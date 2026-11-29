@@ -69,6 +69,8 @@ button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 :root[data-theme=light] #dock button{background:rgba(250,250,248,.78);color:#1b2229}:root[data-theme=dark] #dock button{background:rgba(22,27,34,.72);color:#e9edf1}
 #dock svg{width:22px;height:22px}
 #dock .zoom{display:none}
+#dock #compass{display:none}#dock #compass.show{display:grid}#dock #compass svg{transition:transform .2s ease}
+#dock button.on{background:var(--yel)!important;color:#121212!important}
 #logN{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--yel);color:#121212;font:700 11px/20px 'Overpass Mono',monospace;padding:0 5px;display:none}
 @media (hover:hover) and (pointer:fine){#dock .zoom{display:grid}}
 
@@ -162,6 +164,8 @@ body.sheet #dock{opacity:0;pointer-events:none}
 <nav id="dock">
   <button class="card" id="tower" aria-label="Tower Mode: letiště samo ukazuje, co se děje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 22l1-12h4l1 12"/><path d="M6 6h12l-2 4H8z"/><path d="M12 2v4"/></svg></button>
   <button class="card" id="log" aria-label="Deník pozorování"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span id="logN"></span></button>
+  <button class="card" id="d3" aria-label="Šikmý 3D pohled" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+  <button class="card" id="compass" aria-label="Natočit na sever"><svg viewBox="0 0 24 24"><path d="M12 3l3.2 9H8.8z" fill="#c8102e"/><path d="M12 21l-3.2-9h6.4z" fill="currentColor" opacity=".55"/></svg></button>
   <button class="card zoom" id="zin" aria-label="Přiblížit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="card zoom" id="zout" aria-label="Oddálit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
   <button class="card" id="home" aria-label="Celé letiště"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
