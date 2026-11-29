@@ -198,7 +198,7 @@ function drawTower(c,s,lamps){if(!lamps)return;const b=BLD.find(q=>q.kind==='twr
 let FAST=false,stFast=false;
 function renderStatic(fast){const t0=performance.now();FAST=!!fast;stFast=FAST;
   const sw=Math.ceil(W*(1+2*M)*DPR),sh=Math.ceil(H*(1+2*M)*DPR);if(st.width!==sw||st.height!==sh){st.width=sw;st.height=sh}
-  sv={cx:view.cx,cy:view.cy,s:view.s,rot:view.rot,tilt:view.tilt};camVecs(sv);$('thc').setAttribute('content',C('bg'));const s=view.s,c=sx;
+  sv={cx:view.cx,cy:view.cy,s:view.s,rot:view.rot,tilt:view.tilt};camVecs(sv);$('thc').setAttribute('content',C('bg'));document.documentElement.style.background=document.body.style.background=C('bg');const s=view.s,c=sx;
   const T=(ox=0,oy=0)=>setCam(c,sv,ox,oy,W*M,H*M);
   c.setTransform(1,0,0,1,0,0);c.fillStyle=C('bg');c.fillRect(0,0,sw,sh);
   if(!G)return;T();c.lineJoin='round';c.lineCap='round';
@@ -558,8 +558,8 @@ function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-l
 
 /* ---------- ovládání kamery ---------- */
 let drag=null,pinch=null,rotAnim=null;const ptrs=new Map();
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;stDirty=true}
-addEventListener('resize',resize);
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(innerWidth,Math.round(r.width));H=Math.max(innerHeight,Math.round(r.height));cv.width=W*DPR;cv.height=H*DPR;stDirty=true}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 const clampS=s=>clamp(s,.03,4);
 function zoomAt(f,px,py){const w=unproj(px,py);view.s=clampS(view.s*f);const d=scr2w(px-W/2,py-H/2);view.cx=w[0]-d[0];view.cy=w[1]-d[1]}
 function rotAt(da,px,py){const w=unproj(px,py);view.rot=(view.rot+da)%(Math.PI*2);const d=scr2w(px-W/2,py-H/2);view.cx=w[0]-d[0];view.cy=w[1]-d[1];updCompass()}
