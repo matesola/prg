@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Malá Ruzyně</title>
-<meta name="description" content="Malý živý model Letiště Václava Havla Praha. Opravdová letadla přistávají, pojíždějí ke stáním a odlétají.">
+<meta name="description" content="Živé dioráma Letiště Václava Havla Praha. Opravdová letadla přistávají, pojíždějí a odlétají, ve skutečném čase a počasí.">
 <meta property="og:title" content="Malá Ruzyně">
-<meta property="og:description" content="Malý živý model pražského letiště. Letadla, auta i počasí jsou opravdová.">
+<meta property="og:description" content="Živé dioráma pražského letiště. Letadla, auta i počasí jsou opravdová.">
 <meta name="theme-color" content="#0f1720" id="thc">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,520 +21,151 @@
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: klidný, přesný, s jiskrou. Letiště jako hračka na stole, data opravdová.
+VOICE: klidný, přesný, hravý bez dětinskosti. Akvárium, ve kterém plavou Boeingy.
 IDEA: letištní značení. Černá cedule se žlutým písmem (poloha), červená s bílým (dráha).
-PICTURE: celé letiště shora, živá letadla se stínem, noc a mlha podle skutečnosti.
-COLOUR and TYPE: tráva, asfalt, signální žlutá a červená. Overpass (písmo dálničních cedulí).
-LAYOUT: mapa přes celou obrazovku, karta vlevo nahoře, detail letadla dole.
+PICTURE: celé letiště jako dioráma shora, světlo a počasí podle skutečnosti.
+COLOUR and TYPE: tráva, asfalt, signální žlutá a červená. Overpass (písmo dopravních cedulí).
+LAYOUT: scéna přes celou obrazovku, dvě drobné cedule nahoře, dok u palce, bottom sheet.
 */
-:root{--ink:#11161c;--sign:#121212;--yel:#ffd21f;--red:#c8102e;--card:rgba(255,255,255,.94);--mut:#5b6470;--line:rgba(0,0,0,.09)}
-@media (prefers-color-scheme:dark){:root{--ink:#eef1f4;--card:rgba(20,26,33,.92);--mut:#9aa5b1;--line:rgba(255,255,255,.1)}}
-:root[data-theme=light]{--ink:#11161c;--card:rgba(255,255,255,.94);--mut:#5b6470;--line:rgba(0,0,0,.09)}
-:root[data-theme=dark]{--ink:#eef1f4;--card:rgba(20,26,33,.92);--mut:#9aa5b1;--line:rgba(255,255,255,.1)}
+:root{--ink:#11161c;--sign:#121212;--yel:#ffd21f;--red:#c8102e;--card:rgba(250,250,248,.94);--mut:#5b6470;--line:rgba(0,0,0,.09);--arr:#2b7bd8;--dep:#e8731a;--ease:cubic-bezier(.23,1,.32,1);--ios:cubic-bezier(.32,.72,0,1);--sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
+@media (prefers-color-scheme:dark){:root{--ink:#eef1f4;--card:rgba(22,27,34,.93);--mut:#9aa5b1;--line:rgba(255,255,255,.1)}}
+:root[data-theme=light]{--ink:#11161c;--card:rgba(250,250,248,.94);--mut:#5b6470;--line:rgba(0,0,0,.09)}
+:root[data-theme=dark]{--ink:#eef1f4;--card:rgba(22,27,34,.93);--mut:#9aa5b1;--line:rgba(255,255,255,.1)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{overscroll-behavior:none}
-button,[role=button],ul.fl li,.handle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-html,body{margin:0;height:100%;overflow:hidden;background:#0f1720;color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0f1720;color:var(--ink);font:15px/1.45 Overpass,system-ui,sans-serif}
+button,[role=button],.chip,.handle,.sh-head{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 canvas#c.drag{cursor:grabbing}
-.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-#side{overscroll-behavior:contain;position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));width:330px;max-height:calc(100% - 24px - env(safe-area-inset-top));overflow:auto;padding:16px 18px 14px;z-index:2}
-h1{margin:0;font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.card{background:var(--card);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 8px 28px rgba(0,0,0,.22)}
 .sign{display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 'Overpass Mono',monospace;padding:5px 7px 4px;border-radius:3px;background:var(--sign);color:var(--yel);border:1.5px solid var(--yel);white-space:nowrap}
 .sign.rwy{background:var(--red);color:#fff;border-color:#fff;box-shadow:0 0 0 1.5px var(--red)}
-.lead{margin:8px 0 12px;color:var(--mut);font-size:14px}
-h2{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:3px 0}
-.row b{font-weight:600}
-.big{font-size:22px;font-weight:800;line-height:1.1}
 .num{font-family:'Overpass Mono',monospace;white-space:nowrap}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
-.stats div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.stats small{display:block;color:var(--mut);font-size:12px}
-ul.fl{list-style:none;margin:0;padding:0}
-ul.fl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:6px}
-ul.fl li:active{background:var(--line)}
-@media (hover:hover) and (pointer:fine){ul.fl li:hover{background:var(--line)}}
-ul.fl .cs{font:700 13px 'Overpass Mono',monospace}
-ul.fl .rt{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.empty{color:var(--mut);font-size:13px;padding:6px 0}
-#metar{font:12px/1.4 'Overpass Mono',monospace;color:var(--mut);margin-top:6px;overflow-wrap:anywhere}
-.foot{margin-top:14px;font-size:12px;color:var(--mut)}
-.foot a{color:inherit}
-#live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fbf71;margin-right:6px;vertical-align:1px}
-#live.stale{background:#e0a100}#live.dead{background:#d33}
-#plane{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:340px;padding:16px 18px;z-index:3;touch-action:none;transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .22s cubic-bezier(.32,.72,0,1),opacity .18s ease-out,visibility 0s .22s}
-#plane.on{transform:none;opacity:1;visibility:visible;transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s ease-out,visibility 0s}
-.handle{display:none;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 10px}
-#plane .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-#plane .route{font-size:20px;font-weight:800;margin:8px 0 2px;line-height:1.15}
-#plane .ph{color:var(--mut);font-size:14px}
-#plane .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:12px;font-size:14px}
-#plane .grid small{display:block;color:var(--mut);font-size:12px}
-#plane .grid .num{white-space:pre-line}
-.btns{display:flex;gap:8px;margin-top:14px}
-button{font:600 14px Overpass,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-button{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .15s ease}
+button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:transform .16s var(--ease),background-color .15s ease}
 button:active{transform:scale(.97)}
 button.pri{background:var(--sign);color:var(--yel);border-color:var(--sign)}
 button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
-#x{min-height:36px;width:36px;padding:0;font-size:20px;line-height:1}
-#tools{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:2}
-#tools button{width:44px;height:44px;padding:0;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:grid;place-items:center}
-#tools button.on{background:var(--yel);color:#121212;border-color:var(--yel)}
-#tools svg{width:22px;height:22px}
-#cap{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;visibility:hidden;transition:transform .2s cubic-bezier(.23,1,.32,1),opacity .15s,visibility 0s .2s;padding:9px 14px;z-index:2;font-weight:600;font-size:14px;white-space:nowrap;max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-#cap.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .3s cubic-bezier(.23,1,.32,1),opacity .2s,visibility 0s}
-#toast{cursor:pointer;white-space:nowrap}
-#dlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:5;padding:16px}
-#dlg.on{display:flex}
-#dlg .card{max-width:440px;padding:20px 22px}
-#dlg p{margin:8px 0}
-#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility .35s;padding:10px 16px;z-index:6;font-weight:600}
-#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
-#mini{display:none}
-@media (max-width:640px){
-  #side{width:auto;right:calc(12px + env(safe-area-inset-right));padding:12px 14px;max-height:62%}
-  #side:not(.open) .more{display:none}
-  #mini{display:block;margin-top:6px;color:var(--mut);font-size:13px}
-  #side.open #mini{display:none}
-  h1{font-size:24px}
-  .lead{display:none}#side.open .lead{display:block}
-  #plane{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:auto;padding-top:14px}
-  #plane .route{font-size:18px}
-  .handle{display:block}
-  #side.open .more{animation:drop .24s cubic-bezier(.23,1,.32,1)}
-  #toast{top:calc(96px + env(safe-area-inset-top))}
-  #cap{left:calc(12px + env(safe-area-inset-left));transform:translateY(20px);max-width:calc(100% - 90px)}
-  #cap.on{transform:none}
-  #tools{top:auto;bottom:calc(12px + env(safe-area-inset-bottom))}
-  body.sel #tools{display:none}
+
+/* HUD: dvě cedule */
+#hud{position:fixed;top:calc(10px + var(--sa-t));left:calc(10px + var(--sa-l));right:calc(10px + var(--sa-r));display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none;transition:opacity .3s ease,transform .3s var(--ease)}
+.chip{pointer-events:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 7px;border-radius:12px;cursor:pointer;border:0;font:600 14px Overpass,sans-serif;color:var(--ink)}
+.chip b{font-weight:800;font-size:16px}
+.chip small{color:var(--mut);font-size:12px;font-weight:600;display:block;line-height:1.1}
+#live{width:8px;height:8px;border-radius:50%;background:#2fbf71;flex:none;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+#live.stale{background:#e0a100;box-shadow:0 0 0 3px rgba(224,161,0,.2)}#live.dead{background:#d33;box-shadow:none}
+#wx{padding:6px 12px}
+#wx svg{width:26px;height:26px;flex:none}
+#wxT{font:800 17px 'Overpass Mono',monospace}
+
+/* dok u palce */
+#dock{position:fixed;right:calc(10px + var(--sa-r));bottom:calc(14px + var(--sa-b));display:flex;flex-direction:column;gap:10px;z-index:3;transition:opacity .25s ease,transform .3s var(--ease)}
+#dock button{width:52px;height:52px;padding:0;border-radius:16px;display:grid;place-items:center;position:relative;border:0}
+#dock svg{width:24px;height:24px}
+#dock .zoom{display:none}
+#logN{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--yel);color:#121212;font:700 11px/20px 'Overpass Mono',monospace;padding:0 5px;display:none}
+@media (hover:hover) and (pointer:fine){#dock .zoom{display:grid}}
+
+/* bottom sheet */
+#sheet{position:fixed;left:calc(8px + var(--sa-l));right:calc(8px + var(--sa-r));bottom:calc(8px + var(--sa-b));max-height:min(78dvh,640px);display:flex;flex-direction:column;border-radius:22px;z-index:4;touch-action:pan-y;
+  transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .22s var(--ios),opacity .18s ease-out,visibility 0s .22s}
+#sheet.on{transform:none;opacity:1;visibility:visible;transition:transform .44s var(--ios),opacity .2s ease-out,visibility 0s}
+.sh-head{padding:8px 16px 4px;cursor:grab;touch-action:none}
+.handle{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sh-top h2{margin:0;font-size:22px;line-height:1.15;font-weight:800;text-wrap:balance}
+#shX{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1;border-radius:20px;flex:none}
+#shBody{overflow:auto;overscroll-behavior:contain;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:3px 9px;border-radius:20px;background:var(--line)}
+.badge i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-arr{color:var(--arr)}.b-dep{color:var(--dep)}.b-gnd{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:14px 0 4px}
+.grid small,.lbl{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.grid .num{white-space:pre-line}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btns button{flex:1 1 0}
+h3{font-size:13px;margin:16px 0 4px;color:var(--mut);font-weight:700}
+ul.fl{list-style:none;margin:0;padding:0}
+ul.fl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;padding:6px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+ul.fl li:active{background:var(--line)}
+@media (hover:hover) and (pointer:fine){ul.fl li:hover{background:var(--line)}}
+ul.fl .rt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+ul.fl .rt small{display:block;color:var(--mut);font-size:12px}
+.empty{color:var(--mut);font-size:14px;padding:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font:800 22px 'Overpass Mono',monospace}
+.stats small{color:var(--mut);font-size:12px}
+.note{color:var(--mut);font-size:12px;margin-top:14px}
+.note a{color:inherit}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.raw{font:12px/1.5 'Overpass Mono',monospace;color:var(--mut);overflow-wrap:anywhere}
+.big{font-size:20px;font-weight:800;line-height:1.2;margin:10px 0 4px;text-wrap:balance}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.types span{font:700 12px 'Overpass Mono',monospace;padding:5px 8px;border-radius:6px;background:var(--line)}
+.types span.new{background:var(--yel);color:#121212}
+
+/* živé momenty */
+#moment{position:fixed;left:50%;top:calc(66px + var(--sa-t));z-index:5;max-width:min(92vw,460px);padding:10px 14px;border-radius:14px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer;
+  transform:translate(-50%,-12px) scale(.97);opacity:0;visibility:hidden;transition:transform .2s var(--ease),opacity .15s ease,visibility 0s .2s}
+#moment.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .32s var(--ease),opacity .2s ease,visibility 0s}
+#moment .t{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* tower mode */
+#cap{position:fixed;left:calc(12px + var(--sa-l));bottom:calc(16px + var(--sa-b));z-index:3;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:14px;max-width:calc(100% - 24px);
+  transform:translateY(16px);opacity:0;visibility:hidden;transition:transform .2s var(--ease),opacity .15s,visibility 0s .2s}
+#cap.on{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .4s,visibility 0s}
+#capT{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#capT small{display:block;color:var(--mut);font-size:12px}
+#capX{min-height:36px;padding:0 12px;font-size:13px;flex:none}
+body.tv #hud,body.tv #dock{opacity:0;pointer-events:none;transform:translateY(-6px)}
+body.tv #dock{transform:translateY(8px)}
+body.sheet #dock{opacity:0;pointer-events:none}
+
+/* razítko deníku */
+#stamp{position:fixed;left:50%;top:42%;z-index:6;pointer-events:none;transform:translate(-50%,-50%) rotate(-8deg) scale(.9);opacity:0;padding:12px 18px;border:3px solid var(--red);color:var(--red);border-radius:10px;font:800 20px/1.1 Overpass,sans-serif;text-transform:none;background:rgba(255,255,255,.9);text-align:center}
+#stamp small{display:block;font:700 13px 'Overpass Mono',monospace;color:#121212;margin-top:4px}
+#stamp.on{animation:stamp 1.6s var(--ease) forwards}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.35)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(.96)}20%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+
+@media (min-width:760px){
+  #sheet{left:calc(14px + var(--sa-l));right:auto;bottom:14px;width:390px;max-height:calc(100dvh - 90px)}
+  body.sheet #dock{opacity:1;pointer-events:auto}
+  #moment{top:calc(14px + var(--sa-t))}
+  #cap{left:50%;transform:translate(-50%,16px)}#cap.on{transform:translate(-50%,0)}
 }
-@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){#toast,#plane,#plane.on,#cap,#cap.on,button{transition:opacity .15s}#side.open .more{animation:none}button:active{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #sheet,#sheet.on,#moment,#moment.on,#cap,#cap.on,#hud,#dock,button{transition:opacity .15s}
+  button:active{transform:none}#stamp.on{animation:none;opacity:1}
+}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Živá mapa Letiště Václava Havla Praha"></canvas>
+<canvas id="c" aria-label="Živé dioráma Letiště Václava Havla Praha"></canvas>
 
-<aside id="side" class="card">
-  <h1 id="ttl"><span class="sign">PRG</span> Malá Ruzyně</h1>
-  <div id="mini"></div>
-  <p class="lead">Malý živý model Letiště Václava Havla. Letadla, auta na odbavovací ploše i počasí jsou opravdová, zbytek je drobná nadsázka.</p>
-  <div class="more">
-    <div class="stats">
-      <div><small>Na zemi</small><span class="big num" id="nG">0</span></div>
-      <div><small>Ve vzduchu</small><span class="big num" id="nA">0</span></div>
-      <div><small>Vozidla</small><span class="big num" id="nV">0</span></div>
-    </div>
-    <h2>Dráha v provozu</h2>
-    <div class="row"><span id="rwy"><span class="sign rwy">24</span></span><span id="rwyWhy" style="color:var(--mut);font-size:13px"></span></div>
-    <h2>Počasí</h2>
-    <div class="row"><span class="big" id="wT">,</span><span id="wW" class="num"></span></div>
-    <div class="row"><span id="wV"></span><span id="wQ" class="num"></span></div>
-    <div id="metar"></div>
-    <h2>Přilétají</h2>
-    <ul class="fl" id="arr"></ul>
-    <h2>Odlétají</h2>
-    <ul class="fl" id="dep"></ul>
-    <p class="foot"><span id="live" class="stale"></span><span id="age">Načítám provoz…</span><br>
-    Letadla: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> · trasy: <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a> · METAR: <a href="https://aviationweather.gov" target="_blank" rel="noopener">AWC</a> · mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><br>
-    Neslouží k navigaci. Klepněte na věž.</p>
-  </div>
-</aside>
+<header id="hud">
+  <button class="chip card" id="brand" aria-label="Přehled letiště"><span class="sign">PRG</span><span><b>Malá Ruzyně</b><small id="brandSub">načítám provoz…</small></span><i id="live" class="stale"></i></button>
+  <button class="chip card" id="wx" aria-label="Počasí"><span id="wxI"></span><span><span id="wxT">,</span><small id="wxS"></small></span></button>
+</header>
 
-<div id="tools">
-  <button id="tv" aria-label="Divácký režim" aria-pressed="false" title="Divák: kamera sama hledá, kde se něco děje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/><path d="M10 10.5v5l4.5-2.5z" fill="currentColor"/></svg></button>
-  <button id="zin" aria-label="Přiblížit">+</button>
-  <button id="zout" aria-label="Oddálit">−</button>
-  <button id="home" aria-label="Celé letiště">⌂</button>
-</div>
+<nav id="dock">
+  <button class="card" id="tower" aria-label="Tower Mode: letiště samo ukazuje, co se děje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 22l1-12h4l1 12"/><path d="M6 6h12l-2 4H8z"/><path d="M12 2v4"/></svg></button>
+  <button class="card" id="log" aria-label="Deník pozorování"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg><span id="logN"></span></button>
+  <button class="card zoom" id="zin" aria-label="Přiblížit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="card zoom" id="zout" aria-label="Oddálit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+  <button class="card" id="home" aria-label="Celé letiště"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
 
-<section id="plane" class="card" aria-live="polite"><div class="handle" aria-hidden="true"></div>
-  <div class="top"><div><span class="sign" id="pCs">,</span> <span id="pAl" style="font-weight:600"></span></div><button id="x" aria-label="Zavřít">×</button></div>
-  <div class="route" id="pRt"></div>
-  <div class="ph" id="pPh"></div>
-  <div class="grid">
-    <div><small>Typ</small><span id="pTy"></span></div>
-    <div><small>Imatrikulace</small><span class="num" id="pRg"></span></div>
-    <div><small>Výška</small><span class="num" id="pAlt"></span></div>
-    <div><small>Rychlost</small><span class="num" id="pGs"></span></div>
-  </div>
-  <div class="btns"><button class="pri" id="fol">Sledovat</button><button id="ctr">Najít</button></div>
+<section id="sheet" class="card" aria-live="polite" role="dialog" aria-labelledby="shT">
+  <div class="sh-head" id="shHead"><div class="handle" aria-hidden="true"></div><div class="sh-top"><div id="shT"></div><button id="shX" aria-label="Zavřít">×</button></div></div>
+  <div id="shBody"></div>
 </section>
 
-<div id="dlg" role="dialog" aria-modal="true"><div class="card"><div class="row"><span class="sign">TWR</span><button id="dx" aria-label="Zavřít">×</button></div><div id="dTx"></div></div></div>
-<div id="toast" class="card" role="button"></div>
-<div id="cap" class="card" role="button"></div>
+<div id="moment" class="card" role="button"></div>
+<div id="cap" class="card"><div id="capT" role="button"></div><button id="capX">Ukončit</button></div>
+<div id="stamp" aria-live="assertive"></div>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LAT0=50.1008,LON0=14.26,KX=111320*Math.cos(LAT0*Math.PI/180),KY=110540,ELEV_FT=1247;
-const LIFT=a=>a>2?70*Math.log1p(a/40):0,COARSE=matchMedia('(pointer:coarse)').matches,RM=matchMedia('(prefers-reduced-motion:reduce)');
-const toW=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KY];
-const cv=$('c'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1;
-const view={cx:-300,cy:-300,s:0.2};
-let follow=null,sel=null,G=null;
-
-/* ---------- barvy: den a noc ---------- */
-const PAL={
- bg:['#c9cf9f','#141c22'],farm:['#d8d3a1','#151d22'],grass:['#a9c784','#18241f'],wood:['#7fa266','#122019'],urban:['#e4ddcf','#1b2127'],water:['#8fc3dd','#0e2433'],
- roadC:['#b9b3a6','#0b0f13'],road:['#fbf8f0','#2b3036'],rail:['#8b857c','#3a3a3a'],apron:['#cfcdc8','#2a2e33'],twy:['#a3a4a7','#25292e'],rwy:['#5d6066','#1c1f23'],
- mark:['#ffffff','#9aa0a6'],twyLine:['#f2c200','#8a7a1c'],bld:['#efe9df','#2c3138'],bldT:['#f7f7f5','#39414b'],shadow:['rgba(60,70,40,.35)','rgba(0,0,0,0)'],hangar:['#dfe4ea','#323a44']
-};
-const hex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
-const mix=(a,b,t)=>{if(a.startsWith('rgba'))return t<.5?a:b;const x=hex(a),y=hex(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'};
-let night=0,sunS={el:30,az:180};
-const C=k=>mix(PAL[k][0],PAL[k][1],night);
-
-function sun(d){const r=Math.PI/180,n=d/864e5+2440587.5-2451545,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*r,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,ra=Math.atan2(Math.cos(e)*Math.sin(lam),Math.cos(lam)),dec=Math.asin(Math.sin(e)*Math.sin(lam)),gm=(280.46061837+360.98564736629*n)%360,Hh=(gm+LON0)*r-ra,la=LAT0*r,el=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(Hh)),az=Math.atan2(-Math.sin(Hh),Math.tan(dec)*Math.cos(la)-Math.sin(la)*Math.cos(Hh));return{el:el/r,az:(az/r+360)%360}}
-function updSun(){sunS=sun(Date.now());const n=Math.min(1,Math.max(0,(4-sunS.el)/10));const ch=Math.abs(n-night)>.02;night=n;return ch}
-
-/* ---------- geometrie ---------- */
-const P={},RWY=[],LIGHTS={edge:[],ctr:[],thr:[],end:[],twy:[],appr:{}};
-function poly(arr,close){const p=new Path2D();for(const it of arr){const a=it.p;p.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);if(close)p.closePath()}return p}
-function along(a,step,fn){let carry=0;for(let i=2;i<a.length;i+=2){const x0=a[i-2],y0=a[i-1],dx=a[i]-x0,dy=a[i+1]-y0,L=Math.hypot(dx,dy);let d=carry;while(d<L){fn(x0+dx*d/L,y0+dy*d/L,dx/L,dy/L);d+=step}carry=d-L}}
-function build(g){
-  for(const k of['farm','grass','wood','urban','water','apron','terminal','hangar','blast_pad','helipad'])P[k]=poly(g[k]||[],true);
-  P.bld=poly(g.building||[],true);
-  P.roadMaj=poly(g.road_major||[],false);P.roadMin=poly(g.road_minor||[],false);P.rail=poly(g.rail||[],false);
-  P.twy=new Path2D();P.twyL=new Path2D();
-  for(const t of g.taxiway||[]){const one=poly([t],false);P.twyL.addPath(one);P.twy.addPath(one);
-    along(t.p,32,(x,y)=>LIGHTS.twy.push(x,y))}
-  // dráhy: spojit kusy se stejným označením, krajní body
-  const by={};for(const r of g.runway){(by[r.ref]=by[r.ref]||[]).push(r.p)}
-  for(const ref in by){const pts=[];for(const a of by[ref])for(let i=0;i<a.length;i+=2)pts.push([a[i],a[i+1]]);
-    let best=[pts[0],pts[1]],bd=0;for(const a of pts)for(const b of pts){const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>bd){bd=d;best=[a,b]}}
-    let [A,B]=best;let brg=(Math.atan2(B[0]-A[0],-(B[1]-A[1]))*180/Math.PI+360)%360;
-    const ids=ref.split('/');const num=Math.round(((brg-4.5+360)%360)/10)||36;
-    let n1=ids.find(s=>Math.abs(+s-num)<=1||Math.abs(+s-num)>=35)||ids[0];
-    const n2=ids.find(s=>s!==n1)||ids[1];
-    const L=bd,ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L;
-    RWY.push({ref,A,B,L,ux,uy,brg,ids:[n1,n2],w:45});
-  }
-  for(const r of RWY){const {A,ux,uy,L,w}=r,nx=-uy,ny=ux;
-    for(let d=0;d<=L;d+=60)for(const s of[-1,1])LIGHTS.edge.push(A[0]+ux*d+nx*s*(w/2+1.5),A[1]+uy*d+ny*s*(w/2+1.5));
-    for(let d=15;d<L;d+=30)LIGHTS.ctr.push(A[0]+ux*d,A[1]+uy*d);
-    for(let o=-w/2;o<=w/2;o+=3){LIGHTS.thr.push(A[0]+nx*o-ux*2,A[1]+ny*o-uy*2);LIGHTS.end.push(r.B[0]+nx*o+ux*2,r.B[1]+ny*o+uy*2)}
-  }
-}
-
-/* ---------- statická vrstva (kešovaná) ---------- */
-const st=document.createElement('canvas'),sx=st.getContext('2d');const M=.25;let sv=null,stDirty=true,lastSt=0;
-function fillP(c,p,col){c.fillStyle=col;c.fill(p)}
-function strokeP(c,p,col,w,s){c.strokeStyle=col;c.lineWidth=Math.max(w,.8/s);c.stroke(p)}
-function drawRunways(c,s){
-  for(const r of RWY){const {A,ux,uy,L,w}=r,nx=-uy,ny=ux;
-    c.fillStyle=C('rwy');c.beginPath();c.moveTo(A[0]+nx*w/2,A[1]+ny*w/2);c.lineTo(r.B[0]+nx*w/2,r.B[1]+ny*w/2);c.lineTo(r.B[0]-nx*w/2,r.B[1]-ny*w/2);c.lineTo(A[0]-nx*w/2,A[1]-ny*w/2);c.closePath();c.fill();
-    if(s<.05)continue;
-    c.fillStyle=C('mark');
-    const rect=(d0,len,o,wd)=>{c.beginPath();const x=A[0]+ux*d0+nx*o,y=A[1]+uy*d0+ny*o;c.moveTo(x-nx*wd/2,y-ny*wd/2);c.lineTo(x-nx*wd/2+ux*len,y-ny*wd/2+uy*len);c.lineTo(x+nx*wd/2+ux*len,y+ny*wd/2+uy*len);c.lineTo(x+nx*wd/2,y+ny*wd/2);c.fill()};
-    for(let d=130;d<L-160;d+=50)rect(d,30,0,.9);
-    rect(0,L,w/2-1,.9);rect(0,L,-w/2+1,.9);
-    for(const end of[0,1]){const D=end?d=>L-d:d=>d,sg=end?-1:1;
-      const R=(d0,len,o,wd)=>end?rect(L-d0-len,len,-o,wd):rect(d0,len,o,wd);
-      for(let i=0;i<6;i++){R(6,30,3+i*3.2,1.8);R(6,30,-3-i*3.2,1.8)}
-      R(300,45,6.5,4);R(300,45,-6.5,4);for(const dd of[150,450,600]){R(dd,22,9,1.8);R(dd,22,-9,1.8)}
-      if(r.w*s>6){c.save();const d=D(70);c.translate(A[0]+ux*d,A[1]+uy*d);c.rotate(Math.atan2(uy,ux)*1+(end?-Math.PI/2:Math.PI/2));c.font='800 18px Overpass, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(r.ids[end],0,0);c.restore()}
-    }
-  }
-}
-function renderStatic(){
-  const sw=Math.ceil(W*(1+2*M)*DPR),sh=Math.ceil(H*(1+2*M)*DPR);
-  if(st.width!==sw||st.height!==sh){st.width=sw;st.height=sh}
-  sv={cx:view.cx,cy:view.cy,s:view.s};$('thc').setAttribute('content',C('bg'));const s=view.s,c=sx;
-  c.setTransform(1,0,0,1,0,0);c.fillStyle=C('bg');c.fillRect(0,0,sw,sh);
-  if(!G)return;
-  c.setTransform(DPR*s,0,0,DPR*s,DPR*(W*M+W/2-view.cx*s),DPR*(H*M+H/2-view.cy*s));
-  c.lineJoin='round';c.lineCap='round';
-  fillP(c,P.farm,C('farm'));fillP(c,P.urban,C('urban'));fillP(c,P.grass,C('grass'));fillP(c,P.wood,C('wood'));fillP(c,P.water,C('water'));
-  strokeP(c,P.rail,C('rail'),2.5,s);
-  strokeP(c,P.roadMin,C('roadC'),8,s);strokeP(c,P.roadMaj,C('roadC'),16,s);strokeP(c,P.roadMin,C('road'),6,s);strokeP(c,P.roadMaj,C('road'),13,s);
-  fillP(c,P.apron,C('apron'));fillP(c,P.blast_pad,C('twy'));
-  strokeP(c,P.twy,C('twy'),23,s);
-  drawRunways(c,s);
-  if(s>.12)strokeP(c,P.twyL,C('twyLine'),.6,s);
-  // stíny budov podle skutečného slunce
-  if(night<.95&&sunS.el>1){const k=Math.min(4,1/Math.tan(Math.max(6,sunS.el)*Math.PI/180)),a=(sunS.az+180)*Math.PI/180,dx=Math.sin(a)*k,dy=-Math.cos(a)*k;
-    c.save();c.globalAlpha=.32*(1-night);c.fillStyle='#2d3420';
-    for(const [p,h] of[[P.bld,7],[P.hangar,14],[P.terminal,16]]){c.setTransform(DPR*s,0,0,DPR*s,DPR*(W*M+W/2-view.cx*s+dx*h*s),DPR*(H*M+H/2-view.cy*s+dy*h*s));c.fill(p)}
-    c.restore();c.setTransform(DPR*s,0,0,DPR*s,DPR*(W*M+W/2-view.cx*s),DPR*(H*M+H/2-view.cy*s))}
-  fillP(c,P.bld,C('bld'));fillP(c,P.hangar,C('hangar'));fillP(c,P.terminal,C('bldT'));
-  if(s>.25){c.strokeStyle=night>.5?'rgba(255,200,120,.55)':'rgba(40,90,140,.5)';c.lineWidth=1.4/s;c.stroke(P.terminal)}
-  // stání a čísla
-  if(s>.9&&G.stand){c.fillStyle=night>.5?'#c9b14a':'#b08d00';c.font=`600 ${10/s}px Overpass, sans-serif`;c.textAlign='center';for(const t of G.stand)if(t.r)c.fillText(t.r,t.p[0],t.p[1])}
-  // noční světla
-  if(night>.05){c.save();c.globalAlpha=night;
-    if(G.stand){c.globalCompositeOperation='lighter';for(const t of G.stand){const g=c.createRadialGradient(t.p[0],t.p[1],0,t.p[0],t.p[1],70);g.addColorStop(0,'rgba(255,190,110,.22)');g.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=g;c.fillRect(t.p[0]-70,t.p[1]-70,140,140)}c.globalCompositeOperation='source-over'}
-    const dot=(arr,col,r)=>{c.fillStyle=col;const R=Math.max(r,1.1/s);for(let i=0;i<arr.length;i+=2)c.fillRect(arr[i]-R/2,arr[i+1]-R/2,R,R)};
-    if(s>.15)dot(LIGHTS.twy,'#39e07a',1.2);else{c.globalAlpha=night*.5;dot(LIGHTS.twy.filter((v,i)=>i%6<2),'#39e07a',1);c.globalAlpha=night}dot(LIGHTS.edge,'#fff6d8',1.6);dot(LIGHTS.ctr,'#ffffff',1);dot(LIGHTS.thr,'#3dff6e',1.6);dot(LIGHTS.end,'#ff3b30',1.6);
-    c.restore()}
-  // věž a rukávy
-  for(const t of G.tower||[]){const z=Math.max(14,16/s);c.save();c.translate(t.p[0],t.p[1]);c.scale(z,z);c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-.12,-.1,.5,.2);c.fillStyle=night>.5?'#56606b':'#e8ecef';c.fillRect(-.09,-.9,.18,.9);c.fillStyle=night>.5?'#ffd98a':'#2c6fb0';c.beginPath();c.moveTo(-.28,-1.05);c.lineTo(.28,-1.05);c.lineTo(.2,-.85);c.lineTo(-.2,-.85);c.fill();c.fillStyle='#1c2a38';c.fillRect(-.3,-1.12,.6,.08);c.restore()}
-  stDirty=false;lastSt=performance.now();
-}
-
-/* ---------- provoz ---------- */
-const AC=new Map();let feedT=0,feedOk=0,qnh=1013;
-const LEN={A319:33.8,A320:37.6,A20N:37.6,A321:44.5,A21N:44.5,A318:31.4,B737:31.2,B738:39.5,B38M:39.5,B739:42,B39M:42.2,B752:47.3,B763:54.9,B764:61.4,B772:63.7,B77W:73.9,B788:56.7,B789:62.8,A332:58.8,A333:63.7,A339:63.7,A359:66.8,A35K:73.8,A388:72.7,B744:70.7,B748:76.3,E190:36.2,E195:38.7,E290:36.2,E295:41.5,AT76:27.2,AT75:27.2,AT72:27.2,DH8D:32.8,CRJ9:36.4,CRJ7:32.5,BCS3:38.7,BCS1:35,SU95:29.9,A306:54.1,B734:36.4,B733:33.4,BE40:14.8,PC12:14.4,PC24:16.9,C25A:14.4,C560:15.8,C68A:19.4,CL35:20.9,CL60:21,GLF6:30.4,GLEX:30.3,F2TH:20.2,FA7X:23.2,E55P:15.6,C172:8.3,P28A:7.3,EC35:12.2,EC45:13,H145:13.6,A139:16.7};
-const CATL={A1:9,A2:16,A3:38,A4:47,A5:64,A7:14,B1:7};
-const LIV={CSA:['#d6202f','#1d3f8f','Czech Airlines'],TVS:['#0a5ca8','#7fc241','Smartwings'],RYR:['#073590','#f1c933','Ryanair'],RUK:['#073590','#f1c933','Ryanair UK'],WZZ:['#c6007e','#2a2a6c','Wizz Air'],WMT:['#c6007e','#2a2a6c','Wizz Air Malta'],EZY:['#ff6600','#ff6600','easyJet'],EJU:['#ff6600','#ff6600','easyJet Europe'],EZS:['#ff6600','#ff6600','easyJet Switzerland'],DLH:['#0a1d3d','#f9b000','Lufthansa'],AFR:['#002157','#e1001a','Air France'],KLM:['#00a1de','#00a1de','KLM'],BAW:['#0b2a5b','#d40e14','British Airways'],SWR:['#e2001a','#e2001a','Swiss'],AUA:['#e2001a','#e2001a','Austrian'],LOT:['#173b6e','#173b6e','LOT'],UAE:['#d71921','#2a7d2e','Emirates'],QTR:['#5c0632','#5c0632','Qatar Airways'],THY:['#c70a0c','#c70a0c','Turkish Airlines'],SAS:['#000f3c','#000f3c','SAS'],FIN:['#0b1560','#0b1560','Finnair'],EWG:['#a5027d','#1e3264','Eurowings'],AEE:['#0e2f6e','#7b8fd1','Aegean'],ELY:['#0b2e7a','#0b2e7a','El Al'],SXS:['#ffb300','#e30613','SunExpress'],PGT:['#ffd200','#e5007d','Pegasus'],VLG:['#ffcc00','#5a5a5a','Vueling'],TAP:['#e3001b','#3aaa35','TAP'],ITY:['#0a4e9b','#0a4e9b','ITA Airways'],IBE:['#d7192d','#fcb200','Iberia'],KLJ:['#1a3c6e','#1a3c6e','Kluane'],ETD:['#bd8b13','#bd8b13','Etihad'],CCA:['#d7192d','#d7192d','Air China'],KAL:['#1c75bc','#1c75bc','Korean Air'],GEL:['#18396b','#18396b','Georgian'],DHK:['#ffcc00','#d40511','DHL'],BCS:['#ffcc00','#d40511','DHL'],UPS:['#5a3e2b','#f2b705','UPS'],FDX:['#4d148c','#ff6600','FedEx'],LDM:['#d00','#d00','Lauda'],BEL:['#002a5c','#e30613','Brussels Airlines'],TRA:['#00d66c','#00d66c','Transavia'],NOZ:['#d81939','#d81939','Norwegian'],ICE:['#0b2a5b','#f5a800','Icelandair'],RAM:['#c1272d','#c1272d','Royal Air Maroc'],FDB:['#0b2a5b','#f39200','flydubai'],SVA:['#0d5c3e','#0d5c3e','Saudia'],AIC:['#d32027','#f39200','Air India'],TOM:['#00a4e4','#00a4e4','TUI'],TUI:['#00a4e4','#00a4e4','TUI']};
-const GND=a=>a.c==='C1'||a.c==='C2'||a.t==='GND';
-
-async function poll(){
-  try{const r=await fetch('/api/traffic',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();const now=performance.now();feedOk=Date.now();
-    const seen=new Set();
-    for(const a of d.ac){if(a.c==='C0'||a.t==='TWR')continue;seen.add(a.h);
-      const [x,y]=toW(a.lat,a.lon);const agl=a.alt==='g'||a.alt==null?0:Math.max(0,((a.alt+(qnh-1013.25)*27)-ELEV_FT)*.3048);
-      let o=AC.get(a.h);const t0=now-(a.s||0)*1000;const wasG=o?o.gnd:undefined;
-      if(!o){o={h:a.h,x,y,dx:x,dy:y,hd:a.tr??0,dhd:a.tr??0,agl,dagl:agl,born:now};AC.set(a.h,o)}
-      const ms=(a.gs||0)*.5144,tr=a.tr;
-      if(tr==null&&o.x!=null){const mv=Math.hypot(x-o.x,y-o.y);if(mv>3)o.hd=(Math.atan2(x-o.x,-(y-o.y))*180/Math.PI+360)%360}else if(tr!=null)o.hd=tr;
-      Object.assign(o,{x,y,t0,ms,agl,vr:a.vr||0,f:a.f,ty:a.t,desc:a.d,r:a.r,c:a.c,alt:a.alt,gs:a.gs,gnd:a.alt==='g',veh:GND(a),last:now,sq:a.sq});
-      if(wasG!==undefined&&wasG!==o.gnd)evt(o,wasG?'up':'down');
-      if(o.f&&!o.veh&&!o.rt&&!o.rtq)queueRoute(o)}
-    for(const [h,o] of AC)if(!seen.has(h)&&now-o.last>45000)AC.delete(h);
-    updLists();
-  }catch(e){}
-  setTimeout(poll,document.hidden?15000:2500)
-}
-const RC=new Map();let rq=[],rqBusy=false;
-try{const s=JSON.parse(localStorage.getItem('rc')||'{}');for(const k in s)RC.set(k,s[k])}catch(e){}
-function queueRoute(o){o.rtq=1;if(RC.has(o.f)){o.rt=RC.get(o.f);return}rq.push(o);runQ()}
-async function runQ(){if(rqBusy)return;rqBusy=true;while(rq.length){const o=rq.shift();try{const r=await fetch('/api/route?cs='+encodeURIComponent(o.f));const d=await r.json();RC.set(o.f,d);o.rt=d;if(sel===o)showPlane(o)}catch(e){}await new Promise(r=>setTimeout(r,350))}rqBusy=false;
-  try{const obj={};let i=0;for(const [k,v] of RC){if(i++>400)break;obj[k]=v}localStorage.setItem('rc',JSON.stringify(obj))}catch(e){}}
-
-async function metar(){
-  try{const m=await(await fetch('/api/metar')).json();if(m&&m.rawOb){W_=m;qnh=m.altim||qnh;showWx()}}catch(e){}
-  setTimeout(metar,10*60000)
-}
-let W_=null,WX={vis:9999,fog:0,snow:0,rain:0};
-function showWx(){const m=W_,raw=m.rawOb;const v=/CAVOK/.test(raw)?9999:(raw.match(/\s(\d{4})(?:\s|NDV)/)||[])[1];const vis=v?+v:9999;
-  const wx=m.wxString||'';WX={vis,fog:/FG|BR|HZ/.test(wx)||vis<5000?1:0,snow:/SN|SG/.test(wx)?1:0,rain:/RA|DZ/.test(wx)?1:0};
-  $('wT').textContent=(m.temp>0?'+':'')+m.temp+' °C';
-  $('wW').textContent=m.wspd?((m.wdir==='VRB'?'proměnlivý':m.wdir+'°')+' '+m.wspd+(m.wgst?'G'+m.wgst:'')+' kt'):'bezvětří';
-  const cl=(m.clouds||[]).map(c=>({FEW:'skoro jasno',SCT:'polojasno',BKN:'oblačno',OVC:'zataženo'}[c.cover]||'')+(c.base?' '+Math.round(c.base*.3048/10)*10+' m':'')).filter(Boolean)[0];
-  $('wV').textContent=/CAVOK/.test(raw)?'CAVOK, výborná dohlednost':(cl||'')+(vis<9999?(cl?', ':'')+'dohlednost '+(vis>=1000?(vis/1000).toLocaleString('cs')+' km':vis+' m'):'');
-  $('wQ').textContent='QNH '+m.altim;$('metar').textContent=raw;updRwy()}
-
-/* ---------- dráha v provozu ---------- */
-let activeRwy=null;
-function updRwy(){const votes={};
-  for(const o of AC.values()){if(o.veh||o.gnd||o.agl>900)continue;const d=Math.hypot(o.x,o.y);if(d>14000)continue;
-    for(const r of RWY)for(const [i,b] of[[0,r.brg],[1,(r.brg+180)%360]]){let df=Math.abs(((o.hd-b+540)%360)-180);if(df<15){const k=r.ids[i];votes[k]=(votes[k]||0)+1}}}
-  let best=null,bv=0;for(const k in votes)if(votes[k]>bv){bv=votes[k];best=k}
-  let why='podle letadel na přiblížení a odletu';
-  if(!best){why='odhad podle větru';const wd=+(W_&&W_.wdir),ws=W_&&W_.wspd||0;
-    if(!isFinite(wd)||ws<4)best='24';else{let hv=-1e9;for(const r of RWY)for(const [i,b] of[[0,r.brg],[1,(r.brg+180)%360]]){const h=Math.cos((wd-b)*Math.PI/180)*ws+(r.ref==='06/24'?2:0);if(h>hv){hv=h;best=r.ids[i]}}}}
-  activeRwy=best;$('rwy').innerHTML='<span class="sign rwy">'+esc(best)+'</span>';$('rwyWhy').textContent=why}
-
-/* ---------- seznamy ---------- */
-function phase(o){if(o.veh)return'Vozidlo';const d=Math.hypot(o.x,o.y);
-  if(o.gnd)return o.gs<2?'Stojí':o.gs<38?'Pojíždí':'Na dráze';
-  if(o.agl<1500&&d<18000&&o.vr<-250)return'Na přiblížení';if(o.vr>250&&d<30000&&o.agl<4000)return'Stoupá po vzletu';if(o.agl<600&&d<6000)return'Nízko nad letištěm';return'Přelet'}
-function rtBad(o){const r=o.rt;if(!r||!r.o||!r.d)return true;if(r.o.ic&&r.o.ic===r.d.ic)return true;return Math.hypot(o.x,o.y)<20000&&(o.gnd||o.agl<3000)&&r.o.ic!=='LKPR'&&r.d.ic!=='LKPR'}
-function rtTxt(o){const r=o.rt;if(!r||rtBad(o))return'';const o_=r.o&&(r.o.c||r.o.i),d_=r.d&&(r.d.c||r.d.i);return(o_||'?')+' → '+(d_||'?')}
-function li(o,extra){return`<li data-h="${esc(o.h)}"><span class="sign">${esc(o.f||o.r||o.h)}</span><span class="rt">${esc(rtTxt(o)||o.ty)}</span><span class="num">${esc(extra)}</span></li>`}
-function updLists(){let g=0,a=0,v=0;const arr=[],dep=[];
-  for(const o of AC.values()){if(o.veh){v++;continue}if(o.gnd)g++;else a++;
-    const d=Math.hypot(o.x,o.y);const toward=-(o.x*Math.sin(o.hd*Math.PI/180)-o.y*Math.cos(o.hd*Math.PI/180))/Math.max(d,1);
-    const okR=!rtBad(o),toPRG=okR&&o.rt.d.ic==='LKPR',fromPRG=okR&&o.rt.o.ic==='LKPR';
-    if(!o.gnd&&(toPRG||(!o.rt&&toward>.6&&o.vr<-200))&&o.ms>30)arr.push([d/o.ms/60,o]);
-    else if(!o.gnd&&(fromPRG||(!o.rt&&toward<-.6&&o.vr>200))&&d<60000)dep.push([d,o]);
-    else if(o.gnd&&fromPRG&&o.gs>3)dep.push([-1,o]);}
-  arr.sort((x,y)=>x[0]-y[0]);dep.sort((x,y)=>x[0]-y[0]);
-  $('nG').textContent=g;$('nA').textContent=a;$('nV').textContent=v;
-  $('arr').innerHTML=arr.slice(0,5).map(([m,o])=>li(o,'za '+Math.max(1,Math.round(m))+' min')).join('')||'<li class="empty">Teď nikdo na přiblížení.</li>';
-  $('dep').innerHTML=dep.slice(0,5).map(([d,o])=>li(o,d<0?'pojíždí':Math.round(o.agl)+' m')).join('')||'<li class="empty">Teď nikdo neodlétá.</li>';
-  $('mini').textContent=`${g} na zemi, ${a} ve vzduchu, dráha ${activeRwy||'24'}`+(W_?`, ${W_.temp>0?'+':''}${W_.temp} °C`:'');
-  updRwy();if(sel)showPlane(sel)}
-for(const id of['arr','dep'])$(id).addEventListener('click',e=>{const l=e.target.closest('li[data-h]');if(!l)return;const o=AC.get(l.dataset.h);if(o){if(tv)setTV(false);if(innerWidth<=640)$('side').classList.remove('open');select(o);flyTo(o.dx,o.dy,Math.max(view.s,.5))}});
-
-/* ---------- detail letadla ---------- */
-function showPlane(o){const L=LIV[(o.f||'').slice(0,3)];
-  $('pCs').textContent=o.f||o.r||o.h;$('pAl').textContent=(o.rt&&o.rt.al)||(L&&L[2])||'';
-  const r=rtBad(o)?null:o.rt;$('pRt').textContent=r?`${r.o?.c||r.o?.i||'?'} (${r.o?.i||'?'}) → ${r.d?.c||r.d?.i||'?'} (${r.d?.i||'?'})`:(o.veh?'Vozidlo na letišti':o.rt?'Trasa nejistá':'Trasa neznámá');
-  $('pPh').textContent=phase(o)+(o.sq==='7700'?' · NOUZE 7700':o.sq==='7600'?' · bez spojení 7600':'');
-  $('pTy').textContent=o.desc?o.desc.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())+(o.ty?' ('+o.ty+')':''):(o.ty||',');
-  $('pRg').textContent=o.r||',';
-  $('pAlt').textContent=o.gnd?'na zemi':(o.alt!=null?Math.round(o.alt).toLocaleString('cs')+' ft\n'+Math.round(o.agl).toLocaleString('cs')+' m nad letištěm':',');
-  $('pGs').textContent=o.gs!=null?Math.round(o.gs)+' kt\n'+Math.round(o.gs*1.852)+' km/h':',';
-  $('fol').textContent=follow===o?'Nesledovat':'Sledovat'}
-function select(o){if(o&&o!==sel)try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}sel=o;document.body.classList.toggle('sel',!!o);$('plane').classList.toggle('on',!!o);if(o)showPlane(o);else follow=null}
-$('x').onclick=()=>select(null);
-$('fol').onclick=()=>{follow=follow===sel?null:sel;if(follow&&view.s<.35)view.s=.5;showPlane(sel)};
-$('ctr').onclick=()=>sel&&flyTo(sel.dx,sel.dy,Math.max(view.s,.6));
-
-/* ---------- kreslení letadel ---------- */
-const PL=new Path2D();{const h=[[0,-.5],[.04,-.47],[.06,-.4],[.06,-.1],[.42,.13],[.42,.18],[.06,.1],[.05,.33],[.17,.43],[.17,.47],[.02,.45],[0,.5]];PL.moveTo(0,-.5);for(const p of h)PL.lineTo(p[0],p[1]);for(const p of h.slice().reverse())PL.lineTo(-p[0],p[1]);PL.closePath()}
-function lenOf(o){return LEN[o.ty]||CATL[o.c]||34}
-function drawAc(c,o,t,s){
-  const L0=lenOf(o),heli=o.c==='A7'||/^(EC|H1|A1|AS|B06)/.test(o.ty||''),len=Math.max(L0*1.35,(heli?16:22)/s);
-  const lift=LIFT(o.dagl),sc=1+.25*Math.log1p(o.dagl/400);
-  const x=o.dx,y=o.dy,hd=o.dhd*Math.PI/180,Lv=LIV[(o.f||'').slice(0,3)]||['#9aa3ad','#9aa3ad'];
-  if(o===sel){const rr=len*sc*.72*(1+.07*Math.sin(t/220));c.strokeStyle='rgba(255,210,31,.95)';c.lineWidth=2.5/s;c.beginPath();c.arc(x,y-lift,rr,0,7);c.stroke();c.strokeStyle='rgba(255,210,31,.35)';c.lineWidth=6/s;c.stroke()}
-  // stín
-  c.save();c.translate(x+lift*.25,y+lift*.12);c.rotate(hd);c.scale(len,len);c.fillStyle=`rgba(20,25,20,${night>.6?.15:.28*Math.max(.25,1-lift/400)})`;c.fill(PL);c.restore();
-  c.save();c.translate(x,y-lift);c.rotate(hd);c.scale(len*sc,len*sc);
-  if(heli){c.fillStyle=Lv[0];c.beginPath();c.ellipse(0,0,.14,.3,0,0,7);c.fill();c.fillRect(-.02,.2,.04,.3);c.strokeStyle='rgba(30,30,30,.7)';c.lineWidth=.03;const a=t/40;c.beginPath();c.moveTo(Math.cos(a)*.5,Math.sin(a)*.5);c.lineTo(-Math.cos(a)*.5,-Math.sin(a)*.5);c.moveTo(-Math.sin(a)*.5,Math.cos(a)*.5);c.lineTo(Math.sin(a)*.5,-Math.cos(a)*.5);c.stroke();c.restore();return}
-  c.fillStyle=night>.6?'#c9ced4':'#fbfbf9';c.fill(PL);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1/(len*sc*s);c.stroke(PL);
-  c.fillStyle='#8b939c';for(const ex of L0>50?[-.3,-.16,.16,.3]:[-.17,.17])c.fillRect(ex-.025,-.06,.05,.1);
-  c.fillStyle=Lv[0];c.fillRect(-.018,.3,.036,.2);c.beginPath();c.moveTo(-.17,.43);c.lineTo(-.17,.47);c.lineTo(.17,.47);c.lineTo(.17,.43);c.lineTo(.045,.36);c.lineTo(-.045,.36);c.fill();
-  c.fillStyle=Lv[1];c.fillRect(-.05,-.42,.1,.025);
-  // navigační světla
-  const blink=(t%1200)<90,str=(t%1000)<60;const r_=Math.max(.018,1.4/(len*sc*s));
-  c.fillStyle='#ff2a2a';c.beginPath();c.arc(-.46,.12,r_,0,7);c.fill();c.fillStyle='#1dff6a';c.beginPath();c.arc(.46,.12,r_,0,7);c.fill();
-  if(blink&&!o.gnd||blink&&o.gs>1){c.fillStyle='#ff3030';c.beginPath();c.arc(0,0,r_*1.6,0,7);c.fill()}
-  if(str&&!o.gnd){c.fillStyle='#fff';for(const sx_ of[-.46,.46]){c.beginPath();c.arc(sx_,.13,r_*2.2,0,7);c.fill()}}
-  c.restore();
-  // ocasní plocha (2.5D, míří k severu = nahoru)
-  c.save();c.translate(x,y-lift);const tx=Math.sin(hd)*-.4*len*sc,ty=Math.cos(hd)*.4*len*sc;c.fillStyle=Lv[0];c.beginPath();c.moveTo(tx,ty);c.lineTo(tx-Math.sin(hd)*-.12*len*sc,ty-Math.cos(hd)*.12*len*sc);c.lineTo(tx-Math.sin(hd)*-.06*len*sc,ty-Math.cos(hd)*.06*len*sc-.16*len*sc);c.closePath();c.fill();c.restore();
-  if(s>.22||o===sel){const fs=11/s;c.font=`700 ${fs}px 'Overpass Mono', monospace`;const lab=o.f||o.r||'';if(lab){const w=c.measureText(lab).width,px=x+len*.55,py=y-lift-len*.35;c.fillStyle=o===sel?'#ffd21f':'rgba(18,18,18,.82)';c.fillRect(px-3/s,py-fs*.95,w+6/s,fs*1.3);c.fillStyle=o===sel?'#121212':'#ffd21f';c.fillText(lab,px,py)}}
-}
-function drawVeh(c,o,t,s){const len=Math.max(7,6/s),w=len*.45,hd=o.dhd*Math.PI/180;c.save();c.translate(o.dx,o.dy);c.rotate(hd);
-  c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-w/2+1,-len/2+1,w,len);
-  const fm=/^FOLLOW/.test(o.f);c.fillStyle=fm?'#ffd21f':/^(PLET|VYSAV|SNOW|ODMR)/.test(o.f)?'#ff7a00':'#f2f2ee';c.fillRect(-w/2,-len/2,w,len);
-  if(fm){c.fillStyle='#111';for(let i=0;i<3;i++)for(let j=0;j<2;j++)if((i+j)%2)c.fillRect(-w/2+j*w/2,-len/2+i*len/3,w/2,len/3)}
-  if((t+o.h.charCodeAt(0)*37)%700<220){c.fillStyle='#ff9d00';c.beginPath();c.arc(0,0,Math.max(1.2,2/s),0,7);c.fill()}
-  c.restore()}
-
-/* ---------- počasí na obrazovce ---------- */
-const parts=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),z:.4+Math.random()*.8}));
-function drawWx(c,dt){
-  if(WX.snow||WX.rain){c.fillStyle=c.strokeStyle=WX.snow?'rgba(255,255,255,.85)':'rgba(200,215,235,.5)';c.lineWidth=1;
-    for(const p of parts){p.y+=dt*(WX.snow?.00005:.0009)*p.z;p.x+=dt*(WX.snow?.00002*Math.sin(p.y*20+p.z*9):-.0002);if(p.y>1){p.y=0;p.x=Math.random()}if(p.x<0)p.x+=1;
-      if(WX.snow){c.beginPath();c.arc(p.x*W,p.y*H,1.6*p.z,0,7);c.fill()}else{c.beginPath();c.moveTo(p.x*W,p.y*H);c.lineTo(p.x*W-3,p.y*H+12*p.z);c.stroke()}}}
-  if(WX.fog){const a=WX.vis<800?.55:WX.vis<2000?.38:.2;c.fillStyle=`rgba(${night>.5?'90,100,110':'235,238,240'},${a})`;c.fillRect(0,0,W,H)}
-}
-
-/* ---------- smyčka ---------- */
-let lastT=performance.now(),lastSun=0;
-function frame(t){const dt=Math.min(100,t-lastT);lastT=t;
-  if(t-lastSun>60000){lastSun=t;if(updSun())stDirty=true}
-  if(inertia){view.cx-=inertia.vx*dt/view.s;view.cy-=inertia.vy*dt/view.s;const f=Math.exp(-dt/325);inertia.vx*=f;inertia.vy*=f;if(Math.hypot(inertia.vx,inertia.vy)<.02)inertia=null}
-  if(tv){if(t-lastDir>1000){lastDir=t;director(t)}if(tvT&&!anim)view.s*=Math.pow(tvZoom/view.s,Math.min(1,dt/1400))}
-  for(const o of AC.values()){const age=Math.min(20,(t-o.t0)/1000);const a=o.hd*Math.PI/180,px=o.x+Math.sin(a)*o.ms*age,py=o.y-Math.cos(a)*o.ms*age;
-    const k=1-Math.exp(-dt/350);o.dx+=(px-o.dx)*k;o.dy+=(py-o.dy)*k;o.dagl+=(o.agl+o.vr*.00508*age-o.dagl)*k;if(o.dagl<0)o.dagl=0;
-    const dh=((o.hd-o.dhd+540)%360)-180;o.dhd=(o.dhd+dh*Math.min(1,dt/500)+360)%360;
-    if(!o.veh&&!o.gnd&&o.dagl>15){if(!o.tl)o.tl=[];if(t-(o.tlT||0)>900){o.tlT=t;o.tl.push(o.dx,o.dy,o.dagl);if(o.tl.length>150)o.tl.splice(0,3)}}else if(o.gnd&&o.tl)o.tl=null}
-  if(follow){if(!AC.has(follow.h))follow=null;else{view.cx+=(follow.dx-view.cx)*.08;view.cy+=(follow.dy-view.cy)*.08}}
-  if(anim){const p=Math.min(1,(t-anim.t0)/700),e=1-Math.pow(1-p,3);view.cx=anim.a.cx+(anim.b.cx-anim.a.cx)*e;view.cy=anim.a.cy+(anim.b.cy-anim.a.cy)*e;view.s=anim.a.s*Math.pow(anim.b.s/anim.a.s,e);if(p>=1)anim=null}
-  const k=sv?view.s/sv.s:1,moved=sv&&(Math.abs(view.cx-sv.cx)*view.s>W*M*.8||Math.abs(view.cy-sv.cy)*view.s>H*M*.8||k<.75||k>1.4);
-  const idle=!drag&&!anim&&!pinch&&!inertia;
-  if(stDirty||moved||(sv&&idle&&(sv.cx!==view.cx||sv.cy!==view.cy||sv.s!==view.s)&&t-lastSt>(follow?400:120)))renderStatic();
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=C('bg');ctx.fillRect(0,0,cv.width,cv.height);
-  if(sv){const kk=view.s/sv.s,X0=(sv.cx-view.cx)*view.s+(-W*M-W/2)*kk+W/2,Y0=(sv.cy-view.cy)*view.s+(-H*M-H/2)*kk+H/2;ctx.imageSmoothingEnabled=true;ctx.drawImage(st,X0*DPR,Y0*DPR,st.width*kk,st.height*kk)}
-  const s=view.s;ctx.setTransform(DPR*s,0,0,DPR*s,DPR*(W/2-view.cx*s),DPR*(H/2-view.cy*s));
-  // přibližovací světla aktivní dráhy (běžící zajíček)
-  if(night>.2&&activeRwy){const r=RWY.find(r=>r.ids.includes(activeRwy));if(r){const end=r.ids[0]===activeRwy?0:1,T=end?r.B:r.A,ux=end?r.ux:-r.ux,uy=end?r.uy:-r.uy,nx=-uy,ny=ux;
-    const R=Math.max(1.4,1.6/s);ctx.globalAlpha=night;ctx.fillStyle='#fff2c4';for(let d=30;d<=900;d+=30){const x=T[0]-ux*-d,y=T[1]-uy*-d;ctx.fillRect(x-R/2,y-R/2,R,R);if(d===300)for(let o=-15;o<=15;o+=3)ctx.fillRect(x+nx*o-R/2,y+ny*o-R/2,R,R)}
-    const ph=(t%500)/500,rd=900-ph*870;ctx.fillStyle='#fff';const rx=T[0]+ux*rd,ry=T[1]+uy*rd;ctx.beginPath();ctx.arc(rx,ry,Math.max(4,5/s),0,7);ctx.fill();ctx.globalAlpha=1}}
-  const list=[...AC.values()];
-  for(const o of list)if(o.veh)drawVeh(ctx,o,t,s);
-  for(const o of list)if(o.tl&&o.tl.length>5)drawTrail(ctx,o,s);
-  list.sort((a,b)=>a.dagl-b.dagl);for(const o of list)if(!o.veh)drawAc(ctx,o,t,s);
-  for(let i=rip.length-1;i>=0;i--){const r=rip[i],p=(t-r.t0)/420;if(p>=1){rip.splice(i,1);continue}ctx.strokeStyle=`rgba(255,210,31,${(1-p)*.8})`;ctx.lineWidth=2/s;ctx.beginPath();ctx.arc(r.x,r.y,(6+34*(1-(1-p)*(1-p)))/s,0,7);ctx.stroke()}
-  // srdce na T2 (jen zblízka)
-  if(s>.8&&G){ctx.save();ctx.translate(338,-560);const z=7/s;ctx.scale(z,z);ctx.fillStyle='#d6202f';ctx.beginPath();ctx.moveTo(0,.35);ctx.bezierCurveTo(-1,-.3,-.45,-1,0,-.45);ctx.bezierCurveTo(.45,-1,1,-.3,0,.35);ctx.fill();ctx.restore()}
-  ctx.setTransform(DPR,0,0,DPR,0,0);drawWx(ctx,dt);
-  const ag=(Date.now()-feedOk)/1000;const lv=$('live');lv.className=!feedOk||ag>30?'dead':ag>8?'stale':'';$('age').textContent=feedOk?'Živě, data staré '+Math.round(ag)+' s':'Načítám provoz…';
-  requestAnimationFrame(frame)}
-
-/* ---------- ovládání ---------- */
-let drag=null,pinch=null,anim=null,inertia=null;const rip=[];const ptrs=new Map();
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;stDirty=true}
-addEventListener('resize',resize);
-function clampS(s){return Math.min(4,Math.max(.03,s))}
-function zoomAt(f,px,py){const s2=clampS(view.s*f),wx=view.cx+(px-W/2)/view.s,wy=view.cy+(py-H/2)/view.s;view.s=s2;view.cx=wx-(px-W/2)/s2;view.cy=wy-(py-H/2)/s2}
-function flyTo(x,y,s){anim={t0:performance.now(),a:{...view},b:{cx:x,cy:y,s:clampS(s)}};if(matchMedia('(prefers-reduced-motion:reduce)').matches){Object.assign(view,anim.b);anim=null}}
-function fit(){const sm=W<=640,top=sm?110:0,left=sm?0:350,aw=W-left-24,ah=H-top-24,s=Math.min(aw/4300,ah/3100);flyTo(-425-(left/2)/s,-260-(top/2)/s,s)}
-cv.addEventListener('wheel',e=>{e.preventDefault();follow=null;inertia=null;if(tv)setTV(false);zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});anim=null;inertia=null;
-  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};drag=null}});
-cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;follow=null;zoomAt(d/pinch.d,mx,my);view.cx-=(mx-pinch.mx)/view.s;view.cy-=(my-pinch.my)/view.s;pinch={d,mx,my}}
-  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){follow=null;cv.classList.add('drag');if(tv)setTV(false)}view.cx-=dx/view.s;view.cy-=dy/view.s;const nw=performance.now(),dm=Math.max(1,nw-(drag.lt||nw-16));drag.vx=.7*(dx/dm)+.3*(drag.vx||0);drag.vy=.7*(dy/dm)+.3*(drag.vy||0);drag.lt=nw;drag.x=e.clientX;drag.y=e.clientY}});
-let lastTap=0;
-function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove('drag');
-  if(drag&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<7&&performance.now()-drag.t<400){const now=performance.now();if(now-lastTap<300){zoomAt(2,e.clientX,e.clientY);lastTap=0}else{lastTap=now;tap(e.clientX,e.clientY)}}
-  else if(drag&&drag.lt&&performance.now()-drag.lt<60&&!RM.matches&&Math.hypot(drag.vx,drag.vy)>.08&&ptrs.size===0)inertia={vx:drag.vx,vy:drag.vy};
-  if(ptrs.size<2)pinch=null;drag=null;if(ptrs.size===1){const p=[...ptrs.values()][0];drag={x:p.x,y:p.y,sx:1e9,sy:1e9,t:0}}}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function tap(px,py){const wx=view.cx+(px-W/2)/view.s,wy=view.cy+(py-H/2)/view.s;let best=null,bd=(COARSE?40:28)/view.s;rip.push({x:wx,y:wy,t0:performance.now()});
-  for(const o of AC.values()){const lift=LIFT(o.dagl);const d=Math.hypot(o.dx-wx,o.dy-lift-wy);if(d<bd){bd=d;best=o}}
-  if(best){select(best);return}
-  if(G)for(const t of G.tower||[]){const z=Math.max(14,16/view.s);if(Math.hypot(t.p[0]-wx,t.p[1]-z*.6-wy)<Math.max(z*.7,22/view.s)){atis();return}}
-  if(view.s>.8&&Math.hypot(338-wx,-560-wy)<12/view.s){toast('Václav Havel ♥');return}
-  select(null)}
-$('zin').onclick=()=>{if(tv)setTV(false);zoomAt(1.6,W/2,H/2)};$('zout').onclick=()=>{if(tv)setTV(false);zoomAt(1/1.6,W/2,H/2)};$('home').onclick=()=>{if(tv)setTV(false);follow=null;fit()};
-addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='+'||e.key==='=')zoomAt(1.4,W/2,H/2);else if(e.key==='-')zoomAt(1/1.4,W/2,H/2);else if(e.key==='Escape'){if($('dlg').classList.contains('on'))$('dlg').classList.remove('on');else select(null)}});
-$('ttl').addEventListener('click',()=>{if(innerWidth<=640)$('side').classList.toggle('open')});
-$('mini').addEventListener('click',()=>$('side').classList.add('open'));
-let tt;function toast(m,o,html){const el=$('toast');if(html)el.innerHTML=m;else el.textContent=m;el.dataset.h=o?o.h:'';el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),o?3600:2200)}
-$('toast').addEventListener('click',()=>{const o=AC.get($('toast').dataset.h);$('toast').classList.remove('on');if(o){if(tv)setTV(false);select(o);flyTo(o.dx,o.dy,Math.max(view.s,.6))}});
-
-/* ---------- události: přistání a vzlet ---------- */
-const evSeen=new Map();
-function rwyFor(o){let best='',bd=25;for(const r of RWY)for(const [i,b] of[[0,r.brg],[1,(r.brg+180)%360]]){const df=Math.abs(((o.hd-b+540)%360)-180);if(df<bd){bd=df;best=r.ids[i]}}return best}
-function evt(o,kind){if(o.veh||!o.f||Math.hypot(o.x,o.y)>6000)return;const k=o.h+kind,n=Date.now();if(n-(evSeen.get(k)||0)<300000)return;evSeen.set(k,n);
-  const rw=rwyFor(o);toast(`<span class="sign">${esc(o.f)}</span> ${kind==='down'?'přistál'+(rw?' na '+esc(rw):''):'vzlétl'+(rw?' z '+esc(rw):'')}`,o,true)}
-
-/* ---------- stopy za letadly ---------- */
-function drawTrail(c,o,s){const a=o.tl,n=a.length/3;c.lineCap='round';c.lineWidth=Math.max(1.5/s,2.5);const col=night>.5?'200,215,255':'255,255,255';
-  for(let i=1;i<n;i++){c.strokeStyle=`rgba(${col},${(i/n)*.45})`;c.beginPath();c.moveTo(a[i*3-3],a[i*3-2]-LIFT(a[i*3-1]));c.lineTo(a[i*3],a[i*3+1]-LIFT(a[i*3+2]));c.stroke()}
-  c.strokeStyle=`rgba(${col},.45)`;c.beginPath();c.moveTo(a[a.length-3],a[a.length-2]-LIFT(a[a.length-1]));c.lineTo(o.dx,o.dy-LIFT(o.dagl));c.stroke()}
-
-/* ---------- Divák: kamera sama hledá akci ---------- */
-let tv=false,tvT=null,tvSince=0,tvZoom=.5,wl=null,lastDir=0;
-function tvScore(o){if(o.veh||!(o.f||o.r))return -1;const d=Math.hypot(o.x,o.y);
-  if(!o.gnd&&o.dagl<700&&d<9000&&o.vr<-150)return 100-d/300;
-  if(o.gnd&&o.gs>40)return 96;
-  if(!o.gnd&&o.dagl<900&&o.vr>200&&d<9000)return 86;
-  if(!o.gnd&&o.dagl<2500&&d<30000&&o.vr<-100)return 60-d/1000;
-  if(o.gnd&&o.gs>6)return 40+(o.h.charCodeAt(1)%10);
-  return -1}
-function tvZ(o){if(o.gnd)return o.gs>40?.45:.9;return o.dagl<900?.3:.14}
-function director(t){let best=null,bs=-1;for(const o of AC.values()){const sc=tvScore(o)+(o===tvT?12:0);if(sc>bs){bs=sc;best=o}}
-  const cur=tvT&&AC.has(tvT.h)?tvScore(tvT):-1,hold=t-tvSince<15000;
-  if(bs>=0&&best!==tvT&&(cur<0||!hold||(tvScore(best)>=86&&cur<86))){tvT=best;tvSince=t}
-  else if(bs<0&&tvT){tvT=null;follow=null;fit()}
-  const cp=$('cap');
-  if(tvT){tvZoom=tvZ(tvT);follow=tvT;cp.innerHTML=`<span class="sign">${esc(tvT.f||tvT.r)}</span> ${esc(phase(tvT))}${rtTxt(tvT)?', '+esc(rtTxt(tvT)):''}`}
-  else cp.textContent='Divák: čekám, až se něco pohne';
-  cp.classList.add('on')}
-async function lock(){try{if(tv&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
-function setTV(on){tv=on;const b=$('tv');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
-  if(on){select(null);tvT=null;tvSince=0;lastDir=0;lock();toast('Divák: kamera sama hledá přistání a vzlety')}
-  else{tvT=null;follow=null;$('cap').classList.remove('on');if(wl){wl.release().catch(()=>{});wl=null}}}
-$('tv').onclick=()=>setTV(!tv);
-$('cap').addEventListener('click',()=>{const o=tvT;setTV(false);if(o){select(o);follow=o}});
-
-/* ---------- tažení karty letadla dolů ---------- */
-{const pl=$('plane');let sw=null;
-  pl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sw={y:e.clientY,t:performance.now(),dy:0,id:e.pointerId};pl.setPointerCapture(e.pointerId);pl.style.transition='none'});
-  pl.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;let dy=e.clientY-sw.y;if(dy<0)dy=-Math.sqrt(-dy)*3;sw.dy=dy;pl.style.transform=`translateY(${dy}px)`});
-  const end=()=>{if(!sw)return;const v=sw.dy/Math.max(1,performance.now()-sw.t),close=sw.dy>90||(v>.11&&sw.dy>16);sw=null;if(close)select(null);pl.style.transition='';pl.style.transform=''};
-  pl.addEventListener('pointerup',end);pl.addEventListener('pointercancel',end)}
-
-/* ---------- věž: neoficiální ATIS z METARu ---------- */
-const NATO=['Alfa','Bravo','Charlie','Delta','Echo','Foxtrot','Golf','Hotel','India','Juliett','Kilo','Lima','Mike','November','Oscar','Papa','Quebec','Romeo','Sierra','Tango','Uniform','Victor','Whiskey','X-ray','Yankee','Zulu'];
-function atis(){const m=W_;const d=new Date();const letter=NATO[d.getUTCHours()%26];let tx;
-  if(!m)tx='<p>Věž zrovna mlčí, počasí se ještě načítá.</p>';else{const tc=x=>x<0?'mínus '+(-x):String(x);
-    tx=`<p><b>Ruzyně, informace ${letter}.</b> Dráha v používání ${esc(activeRwy||'24')}. Vítr ${m.wspd?esc(m.wdir)+' stupňů, '+esc(m.wspd)+' uzlů':'klid'}. ${/CAVOK/.test(m.rawOb)?'CAVOK.':'Dohlednost '+(WX.vis>=9999?'10 kilometrů a více':WX.vis+' metrů')+'.'} Teplota ${tc(m.temp)}, rosný bod ${tc(m.dewp)}. QNH ${esc(m.altim)}. Při prvním spojení ohlaste, že máte informaci ${letter}.</p><p style="color:var(--mut);font-size:13px">Neoficiální, sestaveno z METARu ${esc(m.rawOb.split(' ')[2]||'')}. Skutečný ATIS vysílá ŘLP.</p>`}
-  $('dTx').innerHTML=tx;$('dlg').classList.add('on');$('dx').focus()}
-$('dx').onclick=()=>$('dlg').classList.remove('on');$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').classList.remove('on')});
-
-/* ---------- start ---------- */
-resize();updSun();fit();if(anim){Object.assign(view,anim.b);anim=null}
-fetch('/geo.json').then(r=>r.json()).then(g=>{G=g;build(g);stDirty=true;updRwy()});
-metar();poll();requestAnimationFrame(frame);
-try{if(COARSE&&!localStorage.getItem('hint1')){localStorage.setItem('hint1','1');setTimeout(()=>toast('Klepněte na letadlo, dvěma prsty přiblížíte'),2500)}}catch(e){}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){lock();lastT=performance.now();if(updSun())stDirty=true}});
-}
-</script>
+<script src="/app.js" defer></script>
 </body>
 </html>

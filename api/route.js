@@ -8,8 +8,8 @@ export default async function handler(req, res) {
     const fr = d?.response?.flightroute;
     const out = fr ? {
       al: fr.airline?.name || '', iata: fr.callsign_iata || '',
-      o: { i: fr.origin?.iata_code, c: fr.origin?.municipality, ic: fr.origin?.icao_code },
-      d: { i: fr.destination?.iata_code, c: fr.destination?.municipality, ic: fr.destination?.icao_code }
+      o: { i: fr.origin?.iata_code, c: fr.origin?.municipality, ic: fr.origin?.icao_code, cc: fr.origin?.country_iso_name },
+      d: { i: fr.destination?.iata_code, c: fr.destination?.municipality, ic: fr.destination?.icao_code, cc: fr.destination?.country_iso_name }
     } : null;
     res.setHeader('cache-control', 'public, s-maxage=86400, stale-while-revalidate=604800');
     res.status(200).json(out);
