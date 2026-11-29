@@ -13,4 +13,4 @@ http.createServer(async (req, res) => {
   }
   const f = path.join('public', u.pathname === '/' ? 'index.html' : u.pathname);
   fs.readFile(f, (e, b) => { if (e) { res.statusCode = 404; return res.end('404'); } res.setHeader('content-type', types[path.extname(f)] || 'application/octet-stream'); res.end(b); });
-}).listen(3000, () => console.log('http://localhost:3000'));
+}).listen(process.env.PORT||3000, () => console.log('http://localhost:'+(process.env.PORT||3000)));
