@@ -14,8 +14,8 @@ let W=0,H=0,DPR=1;
 const view={cx:-425,cy:-260,s:.2,rot:0,tilt:0};
 // kamera: rotace a náklon; heights jdou ve směru LV (svět/metr), LU = výška letadel, VD = směr k divákovi na zemi
 let LV=[0,-.72],LU=[0,-1],VD=[0,1];
-function camM(v){const c=Math.cos(v.rot),sn=Math.sin(v.rot),cp=1-.42*v.tilt;return[v.s*c,v.s*cp*sn,-v.s*sn,v.s*cp*c]}
-function camVecs(v){const c=Math.cos(v.rot),sn=Math.sin(v.rot),cp=1-.42*v.tilt,k=(.72+.33*v.tilt)/cp;LV=[-sn*k,-c*k];LU=[LV[0]/.72,LV[1]/.72];VD=[sn,c]}
+function camM(v){const c=Math.cos(v.rot),sn=Math.sin(v.rot),cp=1-.5*v.tilt;return[v.s*c,v.s*cp*sn,-v.s*sn,v.s*cp*c]}
+function camVecs(v){const c=Math.cos(v.rot),sn=Math.sin(v.rot),cp=1-.5*v.tilt,k=(.72+.42*v.tilt)/cp;LV=[-sn*k,-c*k];LU=[LV[0]/.72,LV[1]/.72];VD=[sn,c]}
 function setCam(c,v,ox=0,oy=0,offX=0,offY=0){const m=camM(v),X=v.cx-ox,Y=v.cy-oy;c.setTransform(DPR*m[0],DPR*m[1],DPR*m[2],DPR*m[3],DPR*(offX+CX0-(m[0]*X+m[2]*Y)),DPR*(offY+CY0-(m[1]*X+m[3]*Y)))}
 function proj(x,y,v=view){const m=camM(v);return[m[0]*(x-v.cx)+m[2]*(y-v.cy)+CX0,m[1]*(x-v.cx)+m[3]*(y-v.cy)+CY0]}
 function scr2w(dx,dy,v=view){const m=camM(v),det=m[0]*m[3]-m[1]*m[2];return[(m[3]*dx-m[2]*dy)/det,(-m[1]*dx+m[0]*dy)/det]}
@@ -805,7 +805,7 @@ function drawWx(c,dt,t){
 /* ---------- smyčka ---------- */
 let lastT=performance.now(),lastSun=0,inertia=null,anim=null;const rip=[];
 let lastDraw=0,thcTilt=0;
-function frame(t){if((view.tilt>.02&&!QP.has('flat'))!==PS.on)resize();else perspSet();const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-lastDraw<31){requestAnimationFrame(frame);return}lastDraw=t;const dt=Math.min(100,t-lastT);lastT=t;PERF.fr.push(dt);if(PERF.fr.length>240)PERF.fr.shift();const tf0=performance.now();
+function frame(t){if((view.tilt>.02&&QP.has('persp'))!==PS.on)resize();else perspSet();const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-lastDraw<31){requestAnimationFrame(frame);return}lastDraw=t;const dt=Math.min(100,t-lastT);lastT=t;PERF.fr.push(dt);if(PERF.fr.length>240)PERF.fr.shift();const tf0=performance.now();
   if(t-lastSun>60000){lastSun=t;const p0=dayPhase();if(updSun())stDirty=true;const p1=dayPhase();if(p0!==p1)phaseMoment(p1);$('vig').style.opacity=(.12+.6*night).toFixed(2)}
   if(rotAnim||Math.abs(view.tilt-(thcTilt||0))>.04){thcTilt=view.tilt;updThc()}
   if(rotAnim){const p=Math.min(1,(t-rotAnim.t0)/rotAnim.d),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;view.rot=rotAnim.a.rot+(rotAnim.b.rot-rotAnim.a.rot)*e;view.tilt=rotAnim.a.tilt+(rotAnim.b.tilt-rotAnim.a.tilt)*e;if(p>=1)rotAnim=null}
@@ -861,7 +861,7 @@ function fwdP(u,v){if(!PS.on)return[u,v];const x=u-PS.EW/2,y=v-PS.EH,f=PS.P/(PS.
 const lx=e=>invP(e.clientX,e.clientY)[0],ly=e=>invP(e.clientX,e.clientY)[1];
 function perspSet(){const th=PS.on?34*clamp((view.tilt-.25)/.75,0,1):0;if(Math.abs(th-PS.th)<.05&&PS.th0===PS.on)return;PS.th0=PS.on;PS.th=th;const r=th*Math.PI/180;PS.c=Math.cos(r);PS.s=Math.sin(r);
   cv.style.transform=PS.on?`perspective(${PS.P}px) rotateX(${th.toFixed(2)}deg)`:'';const m=invP(innerWidth/2,innerHeight*.52);CX0=PS.on?m[0]:W/2;CY0=PS.on?m[1]:H/2}
-function resize(){const deep=view.tilt>.02&&!QP.has('flat');PS.on=deep;
+function resize(){const deep=view.tilt>.02&&QP.has('persp');PS.on=deep;
   if(deep){M=.25;const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;DPR=Math.min(weak?1:1.2,window.devicePixelRatio||1);PS.EW=Math.round(innerWidth*1.45);PS.EH=Math.round(innerHeight*1.65);PS.L=-(PS.EW-innerWidth)/2;PS.T=innerHeight-PS.EH;PS.P=innerHeight*1.35;
     Object.assign(cv.style,{width:PS.EW+'px',height:PS.EH+'px',left:PS.L+'px',top:PS.T+'px',transformOrigin:'50% 100%',webkitMaskImage:'linear-gradient(to bottom,transparent 0,rgba(0,0,0,.5) 12%,#000 30%)',maskImage:'linear-gradient(to bottom,transparent 0,rgba(0,0,0,.5) 12%,#000 30%)'});W=PS.EW;H=PS.EH}
   else{M=.25;DPR=Math.min(2,window.devicePixelRatio||1);Object.assign(cv.style,{width:'',height:'',left:'',top:'',transform:'',webkitMaskImage:'',maskImage:''});const r=cv.getBoundingClientRect();W=Math.max(innerWidth,Math.round(r.width));H=Math.max(innerHeight,Math.round(r.height))}
@@ -875,14 +875,14 @@ function flyTo(x,y,s,d=700,io=false){anim={t0:performance.now(),d,io,a:{...view}
 function camTo(rot,tilt,d=900){let r=rot;const cur=view.rot;r=cur+((((r-cur)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI);rotAnim={t0:performance.now(),d,a:{rot:cur,tilt:view.tilt},b:{rot:r,tilt}};if(RM.matches){view.rot=r;view.tilt=tilt;rotAnim=null}setTimeout(updCompass,d+20)}
 // posun středu, aby obsah nekryly HUD nahoře a dok/sheet dole (v souřadnicích obrazovky)
 const scrShift=(dy,s)=>scr2w(0,dy,{...view,s});
-function fitS(){const wide=W>=760,top=wide?0:70,left=wide&&sheetView?410:0,aw=W-left-24,ah=H-top-24;return{s:Math.min(aw/4300,ah/(3100*(1-.42*view.tilt))),left,top}}
+function fitS(){const wide=W>=760,top=wide?0:70,left=wide&&sheetView?410:0,aw=W-left-24,ah=H-top-24;return{s:Math.min(aw/4300,ah/(3100*(1-.5*view.tilt))),left,top}}
 function compose(){const wide=W>=760,top=wide?0:64,bot=wide?0:80;let x=0,y=0,n=0;const add=(px,py,w)=>{x+=px*w;y+=py*w;n+=w};
   for(const t of TERMS)if(t.name==='Terminál 1'||t.name==='Terminál 2')add(t.cx,t.cy,5);
   for(const o of AC.values())if(!o.veh&&Math.hypot(o.x-300,o.y+650)<2400&&(o.gnd||o.dagl<600))add(o.x,o.y,1);
-  if(!n){x=330;y=-650;n=1}x/=n;y/=n;const span=wide?2900:880,s=clamp(Math.min((W-24)/span,(H-top-bot)/(span*1.05*(1-.42*view.tilt))),.1,.7),sh=scrShift(-(top-bot)/2,s);
+  if(!n){x=330;y=-650;n=1}x/=n;y/=n;const span=wide?2900:880,s=clamp(Math.min((W-24)/span,(H-top-bot)/(span*1.05*(1-.5*view.tilt))),.1,.7),sh=scrShift(-(top-bot)/2,s);
   return{cx:x+(wide?-150:20)+sh[0],cy:y-170+sh[1],s}}
 function visOff(){return sheetView&&W<760&&$('sheet').classList.contains('on')?scr2w(0,shCY0-10):[0,0]}
-function fit(d){const f=fitS();if(P.boardBox){const [x0,y0,x1,y1]=P.boardBox,ss=Math.min((W-40)/(x1-x0),(H-f.top-60)/((y1-y0)*(1-.42*view.tilt)+ART.thick*1.6)),sh=scr2w(0,-(f.top-20)/2,{...view,s:ss});flyTo((x0+x1)/2+sh[0],(y0+y1)/2+ART.thick*.4+sh[1],ss,d||700,!!d);return}const sh=scr2w(-f.left/2,-f.top/2,{...view,s:f.s});flyTo(-425+sh[0],-260+sh[1],f.s,d||700,!!d)}
+function fit(d){const f=fitS();if(P.boardBox){const [x0,y0,x1,y1]=P.boardBox,ss=Math.min((W-40)/(x1-x0),(H-f.top-60)/((y1-y0)*(1-.5*view.tilt)+ART.thick*1.6)),sh=scr2w(0,-(f.top-20)/2,{...view,s:ss});flyTo((x0+x1)/2+sh[0],(y0+y1)/2+ART.thick*.4+sh[1],ss,d||700,!!d);return}const sh=scr2w(-f.left/2,-f.top/2,{...view,s:f.s});flyTo(-425+sh[0],-260+sh[1],f.s,d||700,!!d)}
 function userMoved(){userTouched=true;follow=null;inertia=null;anim=null;if(tv)tvManual()}
 cv.addEventListener('wheel',e=>{e.preventDefault();userMoved();if(e.shiftKey)rotAt(e.deltaY*.003,lx(e),ly(e));else if(e.altKey)view.tilt=clamp(view.tilt+e.deltaY*.002,0,1);else zoomAt(Math.exp(-e.deltaY*.0015),lx(e),ly(e))},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
