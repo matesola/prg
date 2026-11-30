@@ -16,10 +16,10 @@ const view={cx:-425,cy:-260,s:.2,rot:0,tilt:0};
 let LV=[0,-.72],LU=[0,-1],VD=[0,1];
 function camM(v){const c=Math.cos(v.rot),sn=Math.sin(v.rot),cp=1-.42*v.tilt;return[v.s*c,v.s*cp*sn,-v.s*sn,v.s*cp*c]}
 function camVecs(v){const c=Math.cos(v.rot),sn=Math.sin(v.rot),cp=1-.42*v.tilt,k=(.72+.33*v.tilt)/cp;LV=[-sn*k,-c*k];LU=[LV[0]/.72,LV[1]/.72];VD=[sn,c]}
-function setCam(c,v,ox=0,oy=0,offX=0,offY=0){const m=camM(v),X=v.cx-ox,Y=v.cy-oy;c.setTransform(DPR*m[0],DPR*m[1],DPR*m[2],DPR*m[3],DPR*(offX+W/2-(m[0]*X+m[2]*Y)),DPR*(offY+H/2-(m[1]*X+m[3]*Y)))}
-function proj(x,y,v=view){const m=camM(v);return[m[0]*(x-v.cx)+m[2]*(y-v.cy)+W/2,m[1]*(x-v.cx)+m[3]*(y-v.cy)+H/2]}
+function setCam(c,v,ox=0,oy=0,offX=0,offY=0){const m=camM(v),X=v.cx-ox,Y=v.cy-oy;c.setTransform(DPR*m[0],DPR*m[1],DPR*m[2],DPR*m[3],DPR*(offX+CX0-(m[0]*X+m[2]*Y)),DPR*(offY+CY0-(m[1]*X+m[3]*Y)))}
+function proj(x,y,v=view){const m=camM(v);return[m[0]*(x-v.cx)+m[2]*(y-v.cy)+CX0,m[1]*(x-v.cx)+m[3]*(y-v.cy)+CY0]}
 function scr2w(dx,dy,v=view){const m=camM(v),det=m[0]*m[3]-m[1]*m[2];return[(m[3]*dx-m[2]*dy)/det,(-m[1]*dx+m[0]*dy)/det]}
-function unproj(px,py,v=view){const d=scr2w(px-W/2,py-H/2,v);return[v.cx+d[0],v.cy+d[1]]}
+function unproj(px,py,v=view){const d=scr2w(px-CX0,py-CY0,v);return[v.cx+d[0],v.cy+d[1]]}
 const lifted=o=>{const l=LIFT(o.dagl);return[o.dx+LU[0]*l,o.dy+LU[1]*l]};
 let follow=null,sel=null,G=null,sheetView=null,tv=false,shH=0;
 const PERF={fr:[],ft:[],st:[]},QS=new URLSearchParams(location.search),TOFF=QS.get('t')&&!isNaN(Date.parse(QS.get('t')))?Date.parse(QS.get('t'))-Date.now():0,NOW=()=>Date.now()+TOFF;
@@ -140,7 +140,7 @@ function build(g){
 }
 
 /* ---------- statická vrstva (kešovaná) ---------- */
-const st=document.createElement('canvas'),sx=st.getContext('2d'),shc=document.createElement('canvas'),M=.25;let sv=null,stDirty=true,lastSt=0;
+const st=document.createElement('canvas'),sx=st.getContext('2d'),shc=document.createElement('canvas');let M=.25;let sv=null,stDirty=true,lastSt=0;
 const fillP=(c,p,col)=>{c.fillStyle=col;c.fill(p)};
 const strokeP=(c,p,col,w,s)=>{c.strokeStyle=col;c.lineWidth=Math.max(w,.8/s);c.stroke(p)};
 function drawRunways(c,s){
@@ -255,7 +255,7 @@ let GP=null;function grassPat(){if(GP)return GP;const n=document.createElement('
   GP=sx.createPattern(n,'repeat');try{GP.setTransform(new DOMMatrix().scale(ART.tex==='stripes'?.7:.18))}catch(e){}return GP}
 function renderStatic(fast){const t0=performance.now();FAST=!!fast;stFast=FAST;
   const sw=Math.ceil(W*(1+2*M)*DPR),sh=Math.ceil(H*(1+2*M)*DPR);if(st.width!==sw||st.height!==sh){st.width=sw;st.height=sh}
-  sv={cx:view.cx,cy:view.cy,s:view.s,rot:view.rot,tilt:view.tilt};camVecs(sv);updThc();document.documentElement.style.background=document.body.style.background=C('bg');const s=view.s,c=sx;
+  sv={cx:view.cx,cy:view.cy,s:view.s,rot:view.rot,tilt:view.tilt};camVecs(sv);updThc();{const bg=C('bg');let v=bg;if(PS.on){const sky=night>.5?'#141c2c':WX.cover>=4||WX.fog?'#d9dee3':'#cfe1ee',hz=night>.5?'#26324a':mixH(C('grass'),'#f4efe2',.55);v=`linear-gradient(to bottom,${sky} 0%,${mixH(sky,hz,.5)} 18%,${hz} 34%,${hz} 100%)`}document.documentElement.style.background=document.body.style.background=v}const s=view.s,c=sx;
   const T=(ox=0,oy=0)=>setCam(c,sv,ox,oy,W*M,H*M);
   c.setTransform(1,0,0,1,0,0);c.fillStyle=C('bg');c.fillRect(0,0,sw,sh);
   if(!G)return;T();c.lineJoin='round';c.lineCap='round';
@@ -645,8 +645,8 @@ function drawAcFlat(c,o,t,s){
   LBL.push([o,X,Y,len])
 }
 // popisky bez kolizí: nejdřív vybrané a letadla v pohybu
-function flushLabels(c,s){if(window.__noLbl){LBL.length=0;return}const pr=o=>o===sel||o===tvT?0:!o.gnd&&o.dagl<1500?1:o.gnd&&o.gs>3?2:3;
-  const obst=LBL.map(([o,x,y,len])=>{const p=proj(x,y),r=Math.max(9,len*s*.52);return[p[0]-r,p[1]-r,2*r,2*r]}),placed=[];
+function flushLabels(c0,s){const c=lbx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,LB.width,LB.height);const W=innerWidth,H=innerHeight;if(window.__noLbl){LBL.length=0;return}const pr=o=>o===sel||o===tvT?0:!o.gnd&&o.dagl<1500?1:o.gnd&&o.gs>3?2:3;
+  const obst=LBL.map(([o,x,y,len])=>{const p=fwdP(...proj(x,y)),r=Math.max(9,len*s*.52);return[p[0]-r,p[1]-r,2*r,2*r]}),placed=[];
   const hit=(rc,arr)=>arr.some(q=>rc[0]<q[0]+q[2]&&rc[0]+rc[2]>q[0]&&rc[1]<q[1]+q[3]&&rc[1]+rc[3]>q[1]);
   const mode=tv?'tv':s<.22?'far':s<.7?'mid':'near';let farN=0;
   LBL.sort((a,b)=>pr(a[0])-pr(b[0]));c.save();c.setTransform(DPR,0,0,DPR,0,0);
@@ -654,7 +654,7 @@ function flushLabels(c,s){if(window.__noLbl){LBL.length=0;return}const pr=o=>o==
     if(mode==='tv'&&!hi)continue;if(mode==='far'&&!hi){const ev=!o.gnd&&o.dagl<700&&Math.hypot(o.x,o.y)<9000||o.gnd&&o.gs>38;if(!ev||farN>=2)continue;farN++}
     const lab=o.f||o.r||'';if(!lab)continue;const two=(mode==='near'||hi&&s>.45)&&!o.veh,sub=two?(rtTxt(o)||tyName(o)):'';
     c.font="700 11px 'Overpass Mono', monospace";const w1=c.measureText(lab).width;c.font="600 11px 'Katagami Round', sans-serif";const w2=sub?c.measureText(sub).width:0;
-    const [sx0,sy0]=proj(x,y),r_=Math.max(9,len*s*.52)+3,w=Math.max(w1,w2)+(two?10:6),h=two?30:14;
+    const [sx0,sy0]=fwdP(...proj(x,y)),r_=Math.max(9,len*s*.52)+3,w=Math.max(w1,w2)+(two?10:6),h=two?30:14;
     const cands=[[sx0+r_*.75,sy0-r_-h],[sx0-r_*.75-w,sy0-r_-h],[sx0-w/2,sy0-r_-h-2],[sx0+r_,sy0-h/2],[sx0-r_-w,sy0-h/2],[sx0-w/2,sy0+r_+2]];
     const order=o.lp!=null?[o.lp,...cands.keys()].filter((v,i,a)=>a.indexOf(v)===i):[...cands.keys()];let ok=null,oi=null;
     for(const i of order){const [px,py]=cands[i],rc=[px,py,w,h];if(px<4||px+w>W-4||py<4||py+h>H-4)continue;if(!hit(rc,placed)&&!hit(rc,obst)){ok=rc;oi=i;break}}
@@ -747,7 +747,7 @@ function drawWx(c,dt,t){
 /* ---------- smyčka ---------- */
 let lastT=performance.now(),lastSun=0,inertia=null,anim=null;const rip=[];
 let lastDraw=0,thcTilt=0;
-function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-lastDraw<31){requestAnimationFrame(frame);return}lastDraw=t;const dt=Math.min(100,t-lastT);lastT=t;PERF.fr.push(dt);if(PERF.fr.length>240)PERF.fr.shift();const tf0=performance.now();
+function frame(t){if((view.tilt>.02&&!QP.has('flat'))!==PS.on)resize();else perspSet();const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-lastDraw<31){requestAnimationFrame(frame);return}lastDraw=t;const dt=Math.min(100,t-lastT);lastT=t;PERF.fr.push(dt);if(PERF.fr.length>240)PERF.fr.shift();const tf0=performance.now();
   if(t-lastSun>60000){lastSun=t;const p0=dayPhase();if(updSun())stDirty=true;const p1=dayPhase();if(p0!==p1)phaseMoment(p1);$('vig').style.opacity=(.12+.6*night).toFixed(2)}
   if(rotAnim||Math.abs(view.tilt-(thcTilt||0))>.04){thcTilt=view.tilt;updThc()}
   if(rotAnim){const p=Math.min(1,(t-rotAnim.t0)/rotAnim.d),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;view.rot=rotAnim.a.rot+(rotAnim.b.rot-rotAnim.a.rot)*e;view.tilt=rotAnim.a.tilt+(rotAnim.b.tilt-rotAnim.a.tilt)*e;if(p>=1)rotAnim=null}
@@ -762,14 +762,14 @@ function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-l
   if(follow&&!anim){if(!AC.has(follow.h))follow=null;else{const P_=lifted(follow),vo=visOff(),tx=P_[0]+vo[0],ty=P_[1]+vo[1];if(ENGINE==='new'){const cv=follow.camV||(follow.camV={vx:0,vy:0}),w=2*Math.PI/(tv?6:3.2),h=Math.min(.05,dt/1000);let ex=tx-view.cx,ey=ty-view.cy;const dz=6/view.s;if(Math.hypot(ex,ey)<dz){ex*=.25;ey*=.25}cv.vx+=(w*w*ex-2*w*cv.vx)*h;cv.vy+=(w*w*ey-2*w*cv.vy)*h;view.cx+=cv.vx*h;view.cy+=cv.vy*h}else{const k=1-Math.exp(-dt/(tv?900:350));view.cx+=(tx-view.cx)*k;view.cy+=(ty-view.cy)*k}}}
   if(anim){const p=Math.min(1,(t-anim.t0)/anim.d),e=anim.io?(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2):1-Math.pow(1-p,3);view.cx=anim.a.cx+(anim.b.cx-anim.a.cx)*e;view.cy=anim.a.cy+(anim.b.cy-anim.a.cy)*e;view.s=anim.a.s*Math.pow(anim.b.s/anim.a.s,e);if(p>=1)anim=null}
   camVecs(view);let WM=null,moved=false;
-  if(sv){const a=camM(view),b=camM(sv),mc=new DOMMatrix([a[0],a[1],a[2],a[3],W/2-(a[0]*view.cx+a[2]*view.cy),H/2-(a[1]*view.cx+a[3]*view.cy)]),ms=new DOMMatrix([b[0],b[1],b[2],b[3],W*M+W/2-(b[0]*sv.cx+b[2]*sv.cy),H*M+H/2-(b[1]*sv.cx+b[3]*sv.cy)]);WM=mc.multiply(ms.inverse());
+  if(sv){const a=camM(view),b=camM(sv),mc=new DOMMatrix([a[0],a[1],a[2],a[3],CX0-(a[0]*view.cx+a[2]*view.cy),CY0-(a[1]*view.cx+a[3]*view.cy)]),ms=new DOMMatrix([b[0],b[1],b[2],b[3],W*M+CX0-(b[0]*sv.cx+b[2]*sv.cy),H*M+CY0-(b[1]*sv.cx+b[3]*sv.cy)]);WM=mc.multiply(ms.inverse());
     const inv=WM.inverse(),bw=W*(1+2*M),bh=H*(1+2*M);for(const [qx,qy] of[[0,0],[W,0],[0,H],[W,H]]){const p=inv.transformPoint({x:qx,y:qy});if(p.x<0||p.y<0||p.x>bw||p.y>bh){moved=true;break}}
     const kk=view.s/sv.s;if(kk<.75||kk>1.4||Math.abs(view.tilt-sv.tilt)>.06||Math.abs(view.rot-sv.rot)>.12)moved=true}
   const idle=!drag&&!anim&&!pinch&&!inertia&&!rotAnim;
   if(stDirty||moved)renderStatic(!idle);else if(sv&&idle&&(stFast||sv.cx!==view.cx||sv.cy!==view.cy||sv.s!==view.s||sv.rot!==view.rot||sv.tilt!==view.tilt)&&t-lastSt>(follow?450:140))renderStatic(false);
   camVecs(view);if(sv&&(stDirty||moved)){}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=C('bg');ctx.fillRect(0,0,cv.width,cv.height);
-  if(sv){const a=camM(view),b=camM(sv),mc=new DOMMatrix([a[0],a[1],a[2],a[3],W/2-(a[0]*view.cx+a[2]*view.cy),H/2-(a[1]*view.cx+a[3]*view.cy)]),ms=new DOMMatrix([b[0]*DPR,b[1]*DPR,b[2]*DPR,b[3]*DPR,DPR*(W*M+W/2-(b[0]*sv.cx+b[2]*sv.cy)),DPR*(H*M+H/2-(b[1]*sv.cx+b[3]*sv.cy))]),wm=mc.multiply(ms.inverse());
+  if(sv){const a=camM(view),b=camM(sv),mc=new DOMMatrix([a[0],a[1],a[2],a[3],CX0-(a[0]*view.cx+a[2]*view.cy),CY0-(a[1]*view.cx+a[3]*view.cy)]),ms=new DOMMatrix([b[0]*DPR,b[1]*DPR,b[2]*DPR,b[3]*DPR,DPR*(W*M+CX0-(b[0]*sv.cx+b[2]*sv.cy)),DPR*(H*M+CY0-(b[1]*sv.cx+b[3]*sv.cy))]),wm=mc.multiply(ms.inverse());
     ctx.setTransform(DPR*wm.a,DPR*wm.b,DPR*wm.c,DPR*wm.d,DPR*wm.e,DPR*wm.f);ctx.drawImage(st,0,0)}
   if(view.tilt>.05){ctx.setTransform(DPR,0,0,DPR,0,0);const g=ctx.createLinearGradient(0,0,0,H*.45),hc=hex(C('bg')).join(',');g.addColorStop(0,`rgba(${hc},${.7*view.tilt})`);g.addColorStop(.3,`rgba(${hc},${.22*view.tilt})`);g.addColorStop(1,`rgba(${hc},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.45)}
   const s=view.s;setCam(ctx,view);
@@ -783,7 +783,7 @@ function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-l
   drawCars(ctx,dt,s);drawTugs(ctx,dt,s,t);drawXmas(ctx,t,s);drawSnowman(ctx,t,s);
   for(const o of list)if(o.tl&&o.tl.length>5)drawTrail(ctx,o,s);
   const stl=staleS()>60;list.sort((a,b)=>a.dagl-b.dagl);for(const o of list)if(!o.veh){const fa=o.fade?Math.min(1,(t-o.fade)/700):1;ctx.globalAlpha=(stl?.42:1)*fa;drawAc(ctx,o,t,s)}ctx.globalAlpha=1;if(stl)LBL.length=0;
-  if(pcWant){LBL.length=0}else flushLabels(ctx,s);
+  if(pcWant){LBL.length=0;lbx.setTransform(1,0,0,1,0,0);lbx.clearRect(0,0,LB.width,LB.height)}else flushLabels(ctx,s);
   drawClouds(ctx,dt);
   for(let i=rip.length-1;i>=0;i--){const r=rip[i],p=(t-r.t0)/420;if(p>=1){rip.splice(i,1);continue}ctx.strokeStyle=`rgba(255,210,31,${(1-p)*.8})`;ctx.lineWidth=2/s;ctx.beginPath();ctx.arc(r.x,r.y,(6+34*(1-(1-p)*(1-p)))/s,0,7);ctx.stroke()}
   if(s>.8&&G){ctx.save();const hp=proj(338,-560);ctx.setTransform(DPR*7,0,0,DPR*7,DPR*hp[0],DPR*hp[1]);ctx.fillStyle='#d6202f';ctx.beginPath();ctx.moveTo(0,.35);ctx.bezierCurveTo(-1,-.3,-.45,-1,0,-.45);ctx.bezierCurveTo(.45,-1,1,-.3,0,.35);ctx.fill();ctx.restore()}
@@ -795,11 +795,22 @@ function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-l
 
 /* ---------- ovládání kamery ---------- */
 let drag=null,pinch=null,rotAnim=null;const ptrs=new Map();
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(innerWidth,Math.round(r.width));H=Math.max(innerHeight,Math.round(r.height));cv.width=W*DPR;cv.height=H*DPR;stDirty=true}
+const LB=document.createElement('canvas');LB.id='lb';Object.assign(LB.style,{position:'fixed',left:'0',top:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'1'});cv.after(LB);const lbx=LB.getContext('2d');
+const PS={on:false,th:0,P:0,EW:0,EH:0,L:0,T:0,c:0,s:0};let CX0=0,CY0=0;
+function invP(X,Y){if(!PS.on)return[X,Y];const xs=X-(PS.L+PS.EW/2),ys=Y-(PS.T+PS.EH),y=ys*PS.P/(PS.P*PS.c+ys*PS.s),f=PS.P/(PS.P-y*PS.s);return[xs/f+PS.EW/2,y+PS.EH]}
+function fwdP(u,v){if(!PS.on)return[u,v];const x=u-PS.EW/2,y=v-PS.EH,f=PS.P/(PS.P-y*PS.s);return[PS.L+PS.EW/2+x*f,PS.T+PS.EH+y*PS.c*f]}
+const lx=e=>invP(e.clientX,e.clientY)[0],ly=e=>invP(e.clientX,e.clientY)[1];
+function perspSet(){const th=PS.on?34*clamp((view.tilt-.25)/.75,0,1):0;if(Math.abs(th-PS.th)<.05&&PS.th0===PS.on)return;PS.th0=PS.on;PS.th=th;const r=th*Math.PI/180;PS.c=Math.cos(r);PS.s=Math.sin(r);
+  cv.style.transform=PS.on?`perspective(${PS.P}px) rotateX(${th.toFixed(2)}deg)`:'';const m=invP(innerWidth/2,innerHeight*.52);CX0=PS.on?m[0]:W/2;CY0=PS.on?m[1]:H/2}
+function resize(){const deep=view.tilt>.02&&!QP.has('flat');PS.on=deep;
+  if(deep){M=.25;const weak=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=3;DPR=Math.min(weak?1:1.2,window.devicePixelRatio||1);PS.EW=Math.round(innerWidth*1.45);PS.EH=Math.round(innerHeight*1.65);PS.L=-(PS.EW-innerWidth)/2;PS.T=innerHeight-PS.EH;PS.P=innerHeight*1.35;
+    Object.assign(cv.style,{width:PS.EW+'px',height:PS.EH+'px',left:PS.L+'px',top:PS.T+'px',transformOrigin:'50% 100%',webkitMaskImage:'linear-gradient(to bottom,transparent 0,rgba(0,0,0,.5) 12%,#000 30%)',maskImage:'linear-gradient(to bottom,transparent 0,rgba(0,0,0,.5) 12%,#000 30%)'});W=PS.EW;H=PS.EH}
+  else{M=.25;DPR=Math.min(2,window.devicePixelRatio||1);Object.assign(cv.style,{width:'',height:'',left:'',top:'',transform:'',webkitMaskImage:'',maskImage:''});const r=cv.getBoundingClientRect();W=Math.max(innerWidth,Math.round(r.width));H=Math.max(innerHeight,Math.round(r.height))}
+  cv.width=W*DPR;cv.height=H*DPR;PS.th=-1;perspSet();if(LB){LB.width=innerWidth*DPR;LB.height=innerHeight*DPR}stDirty=true}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 const clampS=s=>clamp(s,.03,4);
-function zoomAt(f,px,py){const w=unproj(px,py);view.s=clampS(view.s*f);const d=scr2w(px-W/2,py-H/2);view.cx=w[0]-d[0];view.cy=w[1]-d[1]}
-function rotAt(da,px,py){const w=unproj(px,py);view.rot=(view.rot+da)%(Math.PI*2);const d=scr2w(px-W/2,py-H/2);view.cx=w[0]-d[0];view.cy=w[1]-d[1];updCompass()}
+function zoomAt(f,px,py){const w=unproj(px,py);view.s=clampS(view.s*f);const d=scr2w(px-CX0,py-CY0);view.cx=w[0]-d[0];view.cy=w[1]-d[1]}
+function rotAt(da,px,py){const w=unproj(px,py);view.rot=(view.rot+da)%(Math.PI*2);const d=scr2w(px-CX0,py-CY0);view.cx=w[0]-d[0];view.cy=w[1]-d[1];updCompass()}
 function panBy(dx,dy){const d=scr2w(dx,dy);view.cx-=d[0];view.cy-=d[1]}
 function flyTo(x,y,s,d=700,io=false){anim={t0:performance.now(),d,io,a:{...view},b:{cx:x,cy:y,s:clampS(s)}};if(RM.matches){Object.assign(view,anim.b);anim=null}}
 function camTo(rot,tilt,d=900){let r=rot;const cur=view.rot;r=cur+((((r-cur)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI);rotAnim={t0:performance.now(),d,a:{rot:cur,tilt:view.tilt},b:{rot:r,tilt}};if(RM.matches){view.rot=r;view.tilt=tilt;rotAnim=null}setTimeout(updCompass,d+20)}
@@ -811,15 +822,15 @@ function compose(){const wide=W>=760,top=wide?0:64,bot=wide?0:80;let x=0,y=0,n=0
   for(const o of AC.values())if(!o.veh&&Math.hypot(o.x-300,o.y+650)<2400&&(o.gnd||o.dagl<600))add(o.x,o.y,1);
   if(!n){x=330;y=-650;n=1}x/=n;y/=n;const span=wide?2900:880,s=clamp(Math.min((W-24)/span,(H-top-bot)/(span*1.05*(1-.42*view.tilt))),.1,.7),sh=scrShift(-(top-bot)/2,s);
   return{cx:x+(wide?-150:20)+sh[0],cy:y-170+sh[1],s}}
-function visOff(){return sheetView&&W<760&&$('sheet').classList.contains('on')?scr2w(0,shH/2-10):[0,0]}
+function visOff(){return sheetView&&W<760&&$('sheet').classList.contains('on')?scr2w(0,shCY0-10):[0,0]}
 function fit(d){const f=fitS();if(P.boardBox){const [x0,y0,x1,y1]=P.boardBox,ss=Math.min((W-40)/(x1-x0),(H-f.top-60)/((y1-y0)*(1-.42*view.tilt)+ART.thick*1.6)),sh=scr2w(0,-(f.top-20)/2,{...view,s:ss});flyTo((x0+x1)/2+sh[0],(y0+y1)/2+ART.thick*.4+sh[1],ss,d||700,!!d);return}const sh=scr2w(-f.left/2,-f.top/2,{...view,s:f.s});flyTo(-425+sh[0],-260+sh[1],f.s,d||700,!!d)}
 function userMoved(){userTouched=true;follow=null;inertia=null;anim=null;if(tv)tvManual()}
-cv.addEventListener('wheel',e=>{e.preventDefault();userMoved();if(e.shiftKey)rotAt(e.deltaY*.003,e.clientX,e.clientY);else if(e.altKey)view.tilt=clamp(view.tilt+e.deltaY*.002,0,1);else zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();userMoved();if(e.shiftKey)rotAt(e.deltaY*.003,lx(e),ly(e));else if(e.altKey)view.tilt=clamp(view.tilt+e.deltaY*.002,0,1);else zoomAt(Math.exp(-e.deltaY*.0015),lx(e),ly(e))},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});anim=null;inertia=null;
-  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),orbit:e.button===2||e.ctrlKey};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:lx(e),y:ly(e)});anim=null;inertia=null;
+  if(ptrs.size===1)drag={x:lx(e),y:ly(e),sx:lx(e),sy:ly(e),t:performance.now(),orbit:e.button===2||e.ctrlKey};
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,d0:Math.hypot(a.x-b.x,a.y-b.y),a0:Math.atan2(b.y-a.y,b.x-a.x),my0:(a.y+b.y)/2,mode:null};drag=null;userMoved()}});
-cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:lx(e),y:ly(e)});
   if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     // gesto: dva prsty nahoru a dolů naklání, jinak zoom, otáčení a posun
     if(!pinch.mode){const dd=Math.abs(d-pinch.d0),da=Math.abs(((ang-pinch.a0+3*Math.PI)%(2*Math.PI))-Math.PI),dy=Math.abs(my-pinch.my0),flat=Math.abs(Math.sin(ang))<.5;
@@ -827,12 +838,12 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
     if(pinch.mode==='tilt'){view.tilt=clamp(view.tilt-(my-pinch.my)/220,0,1)}
     else if(pinch.mode==='map'){zoomAt(d/pinch.d,mx,my);const dA=((ang-pinch.ang+3*Math.PI)%(2*Math.PI))-Math.PI;if(Math.abs(ang-pinch.a0)>.06||Math.abs(view.rot)>0)rotAt(dA,mx,my);panBy(mx-pinch.mx,my-pinch.my)}
     pinch.d=d;pinch.ang=ang;pinch.mx=mx;pinch.my=my}
-  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.moved=1;userMoved();cv.classList.add('drag')}
-    if(drag.moved){if(drag.orbit){rotAt(dx*.006,W/2,H/2);view.tilt=clamp(view.tilt-dy/250,0,1)}else{panBy(dx,dy);const nw=performance.now(),dm=Math.max(1,nw-(drag.lt||nw-16));drag.vx=.7*(dx/dm)+.3*(drag.vx||0);drag.vy=.7*(dy/dm)+.3*(drag.vy||0);drag.lt=nw}}
-    drag.x=e.clientX;drag.y=e.clientY}});
+  else if(drag){const dx=lx(e)-drag.x,dy=ly(e)-drag.y;if(!drag.moved&&Math.hypot(lx(e)-drag.sx,ly(e)-drag.sy)>6){drag.moved=1;userMoved();cv.classList.add('drag')}
+    if(drag.moved){if(drag.orbit){rotAt(dx*.006,CX0,CY0);view.tilt=clamp(view.tilt-dy/250,0,1)}else{panBy(dx,dy);const nw=performance.now(),dm=Math.max(1,nw-(drag.lt||nw-16));drag.vx=.7*(dx/dm)+.3*(drag.vx||0);drag.vy=.7*(dy/dm)+.3*(drag.vy||0);drag.lt=nw}}
+    drag.x=lx(e);drag.y=ly(e)}});
 let lastTap=0;
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.classList.remove('drag');
-  if(drag&&!drag.moved&&performance.now()-drag.t<450){const now=performance.now();if(now-lastTap<300){userMoved();zoomAt(2,e.clientX,e.clientY);lastTap=0}else{lastTap=now;tap(e.clientX,e.clientY)}}
+  if(drag&&!drag.moved&&performance.now()-drag.t<450){const now=performance.now();if(now-lastTap<300){userMoved();zoomAt(2,lx(e),ly(e));lastTap=0}else{lastTap=now;tap(lx(e),ly(e))}}
   else if(drag&&drag.moved&&!drag.orbit&&performance.now()-drag.lt<60&&!RM.matches&&Math.hypot(drag.vx,drag.vy)>.08&&ptrs.size===0)inertia={vx:drag.vx,vy:drag.vy};
   if(ptrs.size<2){if(pinch)updCompass();pinch=null}drag=null;if(ptrs.size===1){const p=[...ptrs.values()][0];drag={x:p.x,y:p.y,sx:p.x,sy:p.y,t:0,moved:1}}}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -848,14 +859,14 @@ function tap(px,py){const [wx,wy]=unproj(px,py);rip.push({x:wx,y:wy,t0:performan
   if(!sheetView){if(!wasCalm){document.body.classList.add('calm','watch')}return}
   closeSheet()}
 function updCompass(){const b=$('compass');if(!b)return;const off=Math.abs(((view.rot+3*Math.PI)%(2*Math.PI))-Math.PI)>.03||view.tilt>.02;b.classList.toggle('show',off);b.querySelector('svg').style.transform=`rotate(${view.rot}rad)`;$('d3').classList.toggle('on',view.tilt>.5);$('d3').setAttribute('aria-pressed',view.tilt>.5)}
-$('zin').onclick=()=>{userMoved();zoomAt(1.6,W/2,H/2)};$('zout').onclick=()=>{userMoved();zoomAt(1/1.6,W/2,H/2)};
+$('zin').onclick=()=>{userMoved();zoomAt(1.6,CX0,CY0)};$('zout').onclick=()=>{userMoved();zoomAt(1/1.6,CX0,CY0)};
 $('home').onclick=()=>{userMoved();closeSheet();const c=compose();if(Math.abs(view.s-c.s)/c.s<.12&&Math.hypot(view.cx-c.cx,view.cy-c.cy)*view.s<60)fit(900);else flyTo(c.cx,c.cy,c.s,900,true)};
 $('d3').onclick=()=>{userTouched=true;buzz(6);const on=view.tilt<.5;camTo(on?view.rot:0,on?1:0,900);try{localStorage.setItem('tilt',on?'1':'0')}catch(e){}};
 $('compass').onclick=()=>{buzz(6);camTo(0,view.tilt>.5?view.tilt:0,700)};
 $('brand').onclick=()=>openSheet('overview');$('wx').onclick=()=>openSheet('weather');$('log').onclick=()=>openSheet('log');$('tower').onclick=()=>setTV(!tv);
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;const k=e.key;
-  if(k==='Escape'){if(tv)setTV(false);else closeSheet()}else if(k==='+'||k==='=')zoomAt(1.4,W/2,H/2);else if(k==='-')zoomAt(1/1.4,W/2,H/2);
-  else if(k==='q'||k==='Q'){userMoved();rotAt(-.2,W/2,H/2)}else if(k==='e'||k==='E'){userMoved();rotAt(.2,W/2,H/2)}else if(k==='t'||k==='T')$('d3').onclick()});
+  if(k==='Escape'){if(tv)setTV(false);else closeSheet()}else if(k==='+'||k==='=')zoomAt(1.4,CX0,CY0);else if(k==='-')zoomAt(1/1.4,CX0,CY0);
+  else if(k==='q'||k==='Q'){userMoved();rotAt(-.2,CX0,CY0)}else if(k==='e'||k==='E'){userMoved();rotAt(.2,CX0,CY0)}else if(k==='t'||k==='T')$('d3').onclick()});
 
 /* ---------- bottom sheet ---------- */
 function select(o){if(o!==sel)buzz(8);sel=o;o.pop=performance.now();openSheet('plane',o);
@@ -1051,5 +1062,5 @@ setTimeout(()=>{if(!userTouched&&!sel){const c=compose();flyTo(c.cx,c.cy,c.s,140
   try{if(!localStorage.getItem('hint2')){localStorage.setItem('hint2','1');moment('hint',3,'Klepněte na letadlo, vozidlo nebo budovu',null,9000,0)}}catch(e){}},3200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastT=performance.now();lock();if(updSun())stDirty=true}});
 // měření a náhled pro vývoj: ?t=2026-11-30T15:40 a ?wx=snow|rain|fog|ts
-globalThis.__mr={perf:PERF,AC,eng:()=>({ENGINE,DELAY,srvOff}),ac:h=>{const o=AC.get(h);return o?{dx:o.dx,dy:o.dy,dhd:o.dhd,phase:o.phase,B:(o.B||[]).length,hidden:o.hidden,nOut:o.nOut,nJump:o.nJump,phN:o.phN}:null},fit:()=>fit(10),sheet:v=>openSheet(v),sel:h=>{const o=AC.get(h);if(o)select(o)},get:()=>({...view,fit:fitS()}),view:(x,y,s)=>{userTouched=true;Object.assign(view,{cx:x,cy:y,s});stDirty=true},zoomSel:s=>{if(sel){view.s=s;const q=lifted(sel),v=visOff();view.cx=q[0]+v[0];view.cy=q[1]+v[1];stDirty=true}},cam:(r,t)=>{view.rot=r;view.tilt=t;stDirty=true;updCompass()}};
+globalThis.__mr={perf:PERF,scr:(x,y)=>fwdP(...proj(x,y)),AC,eng:()=>({ENGINE,DELAY,srvOff}),ac:h=>{const o=AC.get(h);return o?{dx:o.dx,dy:o.dy,dhd:o.dhd,phase:o.phase,B:(o.B||[]).length,hidden:o.hidden,nOut:o.nOut,nJump:o.nJump,phN:o.phN}:null},fit:()=>fit(10),sheet:v=>openSheet(v),sel:h=>{const o=AC.get(h);if(o)select(o)},get:()=>({...view,fit:fitS()}),view:(x,y,s)=>{userTouched=true;Object.assign(view,{cx:x,cy:y,s});stDirty=true},zoomSel:s=>{if(sel){view.s=s;const q=lifted(sel),v=visOff();view.cx=q[0]+v[0];view.cy=q[1]+v[1];stDirty=true}},cam:(r,t)=>{view.rot=r;view.tilt=t;stDirty=true;updCompass()}};
 }
