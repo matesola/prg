@@ -1,6 +1,6 @@
 // Lokální běh bez Vercelu: node dev.mjs → http://localhost:3000
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
-const api = { traffic: (await import('./api/traffic.js')).default, metar: (await import('./api/metar.js')).default, route: (await import('./api/route.js')).default };
+const api = { traffic: (await import('./api/traffic.js')).default, metar: (await import('./api/metar.js')).default, route: (await import('./api/route.js')).default, ac: (await import('./api/ac.js')).default };
 const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
