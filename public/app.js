@@ -136,7 +136,7 @@ function build(g){
     for(let d=0;d<=L;d+=60)for(const s of[-1,1])LIGHTS.edge.push(A[0]+ux*d+nx*s*(w/2+1.5),A[1]+uy*d+ny*s*(w/2+1.5));
     for(let d=15;d<L;d+=30)LIGHTS.ctr.push(A[0]+ux*d,A[1]+uy*d);
     for(let o=-w/2;o<=w/2;o+=3){LIGHTS.thr.push(A[0]+nx*o-ux*2,A[1]+ny*o-uy*2);LIGHTS.end.push(r.B[0]+nx*o+ux*2,r.B[1]+ny*o+uy*2)}}
-  prepBuildings(g);prepTrees(g);prepBridges(g);prepRoads(g);initCars();prepParking(g);prepTugs(g);
+  segIndex(g);prepBuildings(g);prepTrees(g);prepBridges(g);prepRoads(g);initCars();prepParking(g);prepTugs(g);
 }
 
 /* ---------- statická vrstva (kešovaná) ---------- */
@@ -323,7 +323,7 @@ const alName=o=>(o.rt&&o.rt.al)||(LIV[(o.f||'').slice(0,3)]||[])[2]||'';
 const tyName=o=>o.desc?o.desc.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAtr\b/,'ATR'):(o.ty||'');
 
 async function poll(){
-  try{const r=await fetch('/api/traffic',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();const now=performance.now();feedOk=Date.now();const seen=new Set();
+  try{const r=await fetch('/api/traffic',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();const now=performance.now();feedOk=Date.now();if(d.now){const off=d.now-Date.now()/1000;srvOff=srvOff==null?off:srvOff+(off-srvOff)*.2}const seen=new Set();
     for(const a of d.ac){if(a.c==='C0'||a.t==='TWR')continue;seen.add(a.h);
       const [x,y]=toW(a.lat,a.lon),agl=a.alt==='g'||a.alt==null?0:Math.max(0,((a.alt+(qnh-1013.25)*27)-ELEV_FT)*.3048);
       let o=AC.get(a.h);const t0=now-(a.s||0)*1000,wasG=o?o.gnd:undefined;
@@ -332,7 +332,7 @@ async function poll(){
       if(tr==null){const mv=Math.hypot(x-o.x,y-o.y);if(mv>3)o.hd=(Math.atan2(x-o.x,-(y-o.y))*180/Math.PI+360)%360}else o.hd=tr;
       Object.assign(o,{x,y,t0,ms,agl,vr:a.vr||0,f:a.f,ty:a.t,desc:a.d,r:a.r,c:a.c,alt:a.alt,gs:a.gs,gnd:a.alt==='g',veh:GND(a),last:now,sq:a.sq});
       o.k=cls(o);
-      if(wasG!==undefined&&wasG!==o.gnd)onGround(o,wasG?'up':'down');
+      if(ENGINE==='new')obsPush(o,a,d.now||Date.now()/1000);if(ENGINE==='old'&&wasG!==undefined&&wasG!==o.gnd)onGround(o,wasG?'up':'down');
       if(!firstPoll)watch(o);
       if(o.f&&!o.veh&&!o.rt&&!o.rtq)queueRoute(o)}
     for(const [h,o] of AC)if(!seen.has(h)&&now-o.last>45000){AC.delete(h);if(follow===o)follow=null;if(sel===o){closeSheet();moment('gone'+h,8,`${esc(o.f||o.r||'Letadlo')} je mimo dosah přijímačů. Detail jsme zavřeli.`,null,6000,0)}}
@@ -340,6 +340,68 @@ async function poll(){
   }catch(e){}
   setTimeout(poll,document.hidden?15000:2500)
 }
+/* ---------- 4.1 pohybový engine ----------
+   ADS-B → telemetrický buffer (pozorování) → odhad stavu (filtr stání, odlehlé body, map matching) → trajektorie (Catmull-Rom v čase)
+   → pohyb (setrvačnost, zatáčení s omezenou úhlovou rychlostí, pushback) → renderer. Svět se kreslí se záměrným zpožděním DELAY,
+   aby se poloha skládala ze známých pozorování místo hádání budoucnosti. */
+const QP=new URLSearchParams(location.search),ENGINE=QP.get('engine')==='old'?'old':'new';
+let DELAY=QP.has('delay')?+QP.get('delay'):15;if(ENGINE==='old')DELAY=0;
+let srvOff=null;const simNow=()=>Date.now()/1000+(srvOff||0),renderT=()=>simNow()-DELAY;
+// síť pojezdových a vzletových drah: úsečky v mřížce 60 m
+const SEG=[],SGRID=new Map(),SC=60;
+function segIndex(g){const add=(x0,y0,x1,y1,k,id)=>{const i=SEG.length;SEG.push([x0,y0,x1,y1,k,id]);const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/SC));
+    for(let j=0;j<=n;j++){const x=x0+(x1-x0)*j/n,y=y0+(y1-y0)*j/n,key=Math.floor(x/SC)+','+Math.floor(y/SC);let a=SGRID.get(key);if(!a)SGRID.set(key,a=[]);if(a[a.length-1]!==i)a.push(i)}};
+  let id=0;for(const t of g.taxiway||[]){const a=t.p;for(let i=2;i<a.length;i+=2)add(a[i-2],a[i-1],a[i],a[i+1],'t',id);id++}
+  for(const r of RWY){add(r.A[0],r.A[1],r.B[0],r.B[1],'r',id++)}}
+function matchSeg(x,y,ux,uy,prev){let best=null,bs=1e9;const cx=Math.floor(x/SC),cy=Math.floor(y/SC),seen=new Set();
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=SGRID.get((cx+i)+','+(cy+j));if(!a)continue;for(const k of a){if(seen.has(k))continue;seen.add(k);const sg=SEG[k],dx=sg[2]-sg[0],dy=sg[3]-sg[1],L2=dx*dx+dy*dy||1;
+    let t=((x-sg[0])*dx+(y-sg[1])*dy)/L2;t=Math.max(0,Math.min(1,t));const px=sg[0]+dx*t,py=sg[1]+dy*t,d=Math.hypot(x-px,y-py),L=Math.sqrt(L2),al=ux||uy?Math.abs((dx*ux+dy*uy)/L):1;
+    const sc=d+28*(1-al)+(prev!=null&&sg[5]!==prev?6:0);if(sc<bs){bs=sc;best={px,py,d,id:sg[5],k:sg[4],al}}}}return best}
+const CAT=o=>{const L=lenOf(o);return L>60?{tau:1.4,w:9}:L>45?{tau:1.1,w:12}:L>25?{tau:.85,w:17}:{tau:.55,w:32}};
+// příjem pozorování z ADS-B
+function obsPush(o,a,now){const tObs=now-(a.s||0),B=o.B||(o.B=[]),last=B[B.length-1];if(last&&tObs<=last.t+.15)return;
+  const [x,y]=toW(a.lat,a.lon);let ob={t:tObs,x,y,gs:(a.gs||0)*.5144,tr:a.tr,agl:o.agl,vr:a.vr||0,gnd:a.alt==='g'};
+  if(last){const dt=Math.max(.5,ob.t-last.t),v=Math.hypot(ob.x-last.x,ob.y-last.y)/dt,lim=ob.gnd?Math.max(30,ob.gs*2.2+12):Math.max(140,ob.gs*1.8+60);
+    if(v>lim){if(!o.sus||Math.hypot(ob.x-o.sus.x,ob.y-o.sus.y)>Math.max(60,ob.gs*(ob.t-o.sus.t)*1.6+40)){o.sus=ob;o.nOut=(o.nOut||0)+1;return}o.sus=null;o.jump=1}else o.sus=null}
+  // stání: kotva = medián posledních pozic, telemetrický šum se nepřenáší do modelu
+  if(ob.gnd&&ob.gs<1){const q=o.parkQ||(o.parkQ=[]);q.push([x,y]);if(q.length>9)q.shift();const mx=q.map(p=>p[0]).sort((a,b)=>a-b),my=q.map(p=>p[1]).sort((a,b)=>a-b);
+    if(q.length>=3&&Math.hypot(x-mx[q.length>>1],y-my[q.length>>1])<18){ob.x=mx[q.length>>1];ob.y=my[q.length>>1]}ob.st=1}else o.parkQ=null;
+  // map matching na zemi: měkké přitažení ke středu pojezdové dráhy jen při dostatečné jistotě
+  if(ob.gnd&&ob.gs>=1&&SEG.length){const tr=(ob.tr!=null?ob.tr:last?Math.atan2(x-last.x,-(y-last.y))*180/Math.PI:0)*Math.PI/180,ux=Math.sin(tr),uy=-Math.cos(tr),m=matchSeg(ob.x,ob.y,ux,uy,o.segId);
+    if(m&&m.d<26&&m.al>.8){const w=Math.max(0,Math.min(1,(26-m.d)/16));ob.x+=(m.px-ob.x)*w;ob.y+=(m.py-ob.y)*w;ob.m=w;o.segId=m.id;ob.rw=m.k==='r'}else{ob.m=0;if(!m||m.d>40)o.segId=null}}
+  B.push(ob);while(B.length>2&&B[1].t<simNow()-DELAY-25)B.shift();if(B.length>40)B.shift()}
+// poloha v čase T: Catmull-Rom mezi pozorováními, za posledním omezená a zpomalující extrapolace
+function trajAt(o,T){const B=o.B;if(!B||!B.length)return null;const n=B.length;if(T<B[0].t)return{pre:1,...B[0],vx:0,vy:0,ext:0};
+  let i=n-2;while(i>0&&B[i].t>T)i--;
+  if(T>=B[n-1].t||n<2){const b=B[n-1],tau=T-b.t,E=b.gnd?(b.st?0:6):12,tt=Math.min(tau,E),f=E?tt-tt*tt/(2*E):0,tr=(b.tr??0)*Math.PI/180,v=b.st?0:b.gs;
+    const vx=Math.sin(tr)*v,vy=-Math.cos(tr)*v,fall=E?Math.max(0,1-tau/E):0;return{x:b.x+vx*f,y:b.y+vy*f,vx:vx*fall,vy:vy*fall,agl:Math.max(0,b.agl+b.vr*.00508*Math.min(tau,8)),gnd:b.gnd,st:b.st,ext:tau,rw:b.rw,tr:b.tr}}
+  const a=B[Math.max(0,i-1)],p0=B[i],p1=B[i+1],c=B[Math.min(n-1,i+2)],h=p1.t-p0.t,u=(T-p0.t)/h,u2=u*u,u3=u2*u;
+  if(h>14&&p0.gnd&&Math.hypot(p1.x-p0.x,p1.y-p0.y)>40){const tau=T-p0.t,E=p0.st?0:6,tt=Math.min(tau,E),f=E?tt-tt*tt/(2*E):0,tr=(p0.tr??0)*Math.PI/180,v=p0.st?0:p0.gs;return{x:p0.x+Math.sin(tr)*v*f,y:p0.y-Math.cos(tr)*v*f,vx:0,vy:0,agl:p0.agl,gnd:true,st:p0.st,ext:tau,gap:1,rw:p0.rw,tr:p0.tr}}
+  const m0x=(p1.x-a.x)/Math.max(.1,p1.t-a.t)*h,m0y=(p1.y-a.y)/Math.max(.1,p1.t-a.t)*h,m1x=(c.x-p0.x)/Math.max(.1,c.t-p0.t)*h,m1y=(c.y-p0.y)/Math.max(.1,c.t-p0.t)*h;
+  const h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2;
+  const st=p0.st&&p1.st,x=st?p1.x:h00*p0.x+h10*m0x+h01*p1.x+h11*m1x,y=st?p1.y:h00*p0.y+h10*m0y+h01*p1.y+h11*m1y;
+  const d00=6*u2-6*u,d10=3*u2-4*u+1,d01=-6*u2+6*u,d11=3*u2-2*u,vx=st?0:(d00*p0.x+d10*m0x+d01*p1.x+d11*m1x)/h,vy=st?0:(d00*p0.y+d10*m0y+d01*p1.y+d11*m1y)/h;
+  return{x,y,vx,vy,agl:p0.agl+(p1.agl-p0.agl)*u,gnd:u<.5?p0.gnd:p1.gnd,st,ext:0,rw:p0.rw||p1.rw,tr:p1.tr,gs:p0.gs+(p1.gs-p0.gs)*u}}
+// pohyb modelu: setrvačnost, plynulé zatáčení, pushback, bezpečný přechod při velké korekci
+function motionStep(o,t,dt){const T=renderT(),q=trajAt(o,T);if(!q)return;if(q.pre){o.hidden=1;return}
+  if(o.hidden){o.hidden=0;o.dx=q.x;o.dy=q.y;o.dagl=q.agl;o.fade=t;if(q.tr!=null)o.dhd=q.tr}
+  const c=CAT(o),k=1-Math.exp(-dt/1000/(.18+c.tau*.12)),ex=q.x-o.dx,ey=q.y-o.dy,err=Math.hypot(ex,ey);
+  if(err>(q.gnd?90:900)||(o.wasGap&&!q.gap&&err>15)){o.dx=q.x;o.dy=q.y;o.fade=t;o.nJump=(o.nJump||0)+1;if(q.vx||q.vy)o.dhd=(Math.atan2(q.vx,-q.vy)*180/Math.PI+360)%360}else{o.dx+=ex*k;o.dy+=ey*k}o.wasGap=q.gap;
+  o.dagl+=(q.agl-o.dagl)*k;if(o.dagl<0)o.dagl=0;o.rgnd=q.gnd;o.rst=q.st;o.ext=q.ext;o.rv=Math.hypot(q.vx,q.vy);o.onRw=q.rw;
+  // orientace: ze směru věrohodného pohybu, omezená úhlová rychlost podle velikosti letadla
+  let want=null;const sp=o.rv;
+  if(q.gnd){if(sp>.5){const mv=Math.atan2(q.vx,-q.vy)*180/Math.PI;const back=((mv-o.dhd+540)%360)-180;
+      const pc=o.phase==='stand'||o.phase==='push'||o.phase==='hold'&&o.prevPh==='stand'||(o.phase==='taxi'&&o.prevPh==='stand'&&t-(o.phT||0)<5000);if(pc&&Math.abs(back)>120&&sp<4){if(o.phase!=='push'){o.prevPh=o.phase;o.phase='push';o.phT=t}want=(mv+180)%360}else want=mv}}
+  else want=sp>20?Math.atan2(q.vx,-q.vy)*180/Math.PI:(q.tr??null);
+  if(want!=null){const dh=((want-o.dhd+540)%360)-180,mx=(q.gnd?c.w:6)*dt/1000*(q.gnd&&sp<3?.6:1);o.dhd=(o.dhd+Math.max(-mx,Math.min(mx,dh))+360)%360}
+  // stav s hysterezí
+  const ph=o.phase,now=t;let np=ph;
+  if(q.ext>45&&!q.gnd)np='unknown';else if(q.gnd){if(o.phase==='push'&&sp>.6)np='push';else if(sp<.6)np=(ph==='taxi'&&now-(o.phT||0)<6000)?'hold':(ph==='hold'&&now-(o.phT||0)<20000&&!q.st)?'hold':'stand';else if(q.rw&&sp>22)np=(ph==='landroll'||ph==='approach'||ph==='flare')?'landroll':'takeoff';else np='taxi'}
+  else{np=q.agl<450&&o.vr<-150?(q.agl<60?'flare':'approach'):o.vr>250?'climb':'air'}
+  if(np!==ph){if(!o.phC||o.phC!==np){o.phC=np;o.phCT=now}if(now-o.phCT>(np==='stand'?2500:np==='takeoff'||np==='landroll'?400:1200)||!ph){if(ph&&ph!==np)o.phN=(o.phN||0)+1;o.prevPh=ph;o.phase=np;o.phT=now;o.phC=null}}else o.phC=null;
+  // okamžiky synchronizované s modelem: dosednutí a vzlet až ve chvíli, kdy je uživatel vidí
+  if(o.rgndPrev!==undefined&&o.rgndPrev!==q.gnd&&!o.veh)onGround(o,q.gnd?'down':'up');o.rgndPrev=q.gnd;
+  if(window.__trace&&window.__trace[o.h])window.__trace[o.h].push([+(t/1000).toFixed(3),+o.dx.toFixed(2),+o.dy.toFixed(2),+o.dhd.toFixed(1),o.phase||'',+q.ext.toFixed(1)])}
 const RC=new Map();let rq=[],rqBusy=false;
 try{const s=JSON.parse(localStorage.getItem('rc2')||'{}');for(const k in s)RC.set(k,s[k])}catch(e){}
 function queueRoute(o){o.rtq=1;if(RC.has(o.f)){o.rt=RC.get(o.f);return}rq.push(o);runQ()}
@@ -395,7 +457,7 @@ function lists(){const arr=[],dep=[];
     else if(o.gnd&&dr==='dep')dep.push([-1-(o.gs>3?1:0),o])}
   arr.sort((a,b)=>a[0]-b[0]);dep.sort((a,b)=>a[0]-b[0]);return{arr,dep}}
 function counts(){let g=0,a=0,v=0;for(const o of AC.values()){if(o.veh)v++;else if(o.gnd)g++;else if(Math.hypot(o.x,o.y)<40000)a++}return{g,a,v}}
-function updHud(){const c=counts(),st=staleS();document.body.classList.toggle('offline',st>30&&!!feedOk);$('brandSub').textContent=st>30?(feedOk?`Bez spojení, data ${ago(st)}`:'Připojuji se k živým datům'):`${c.g} na zemi, ${c.a} ve vzduchu`;
+function updHud(){const c=counts(),st=staleS();document.body.classList.toggle('offline',st>30&&!!feedOk);$('brandSub').textContent=st>30?(feedOk?`Bez spojení, data ${ago(st)}`:'Připojuji se k živým datům'):`${c.g} na zemi, ${c.a} ve vzduchu`;{const lv=$('live');if(lv){lv.dataset.d=ENGINE==='new'&&DELAY>0&&st<=30?`−${DELAY} s`:'';lv.title=lv.dataset.d?`Model ukazuje provoz se zpožděním ${DELAY} s`:''}}
   if(W_){$('wxT').textContent=tC(W_.temp);$('wxS').textContent=wxWord();$('wxI').innerHTML=wxIcon()}
   const lg=Object.keys(LOG).length;$('logN').textContent=lg;$('logN').style.display=lg?'block':'none'}
 
@@ -467,7 +529,11 @@ function scheme(o){const p=(o.f||'').slice(0,3);if(LVS[p])return LVS[p];const l=
 let SPM=null;fetch('/ac/meta.json').then(r=>r.json()).then(j=>{SPM=j}).catch(()=>{});
 const SPL={};function sprAsset(code){let a=SPL[code];if(a)return a.ok?a:null;a=SPL[code]={ok:false,n:0};
   for(const [k,ext] of[['base','webp'],['mask','webp'],['top','webp'],['topMask','webp']]){const im=new Image();im.decoding='async';im.onload=()=>{if(++a.n===4)a.ok=true};im.onerror=()=>{a.err=1};im.src=`/ac/${code}.${k}.${ext}`;a[k]=im}return null}
+// skutečné livreje (FlightGear, GPL v2): jen tam, kde sedí rozložení textury na model a livrej je aktuální; jinak stylizované barvy
+const LALIAS={RUK:'RYR',KLC:'KLM',WMT:'WZZ',WUK:'WZZ',EJU:'EZY',EZS:'EZY'};
+const SPLV={};function sprLiv(code,al){const key=code+'-'+al;let a=SPLV[key];if(a)return a.ok?a:null;a=SPLV[key]={ok:false,n:0};for(const k of['base','top']){const im=new Image();im.decoding='async';im.onload=()=>{if(++a.n===2)a.ok=true};im.src=`/ac/${key}.${k}.webp`;a[k]=im}return null}
 const SPH={};function sprHi(code){let a=SPH[code];if(a)return a.ok?a:null;a=SPH[code]={ok:false,n:0};for(const k of['hibase','himask']){const im=new Image();im.decoding='async';im.onload=()=>{if(++a.n===2)a.ok=true};im.src=`/ac/${code}.${k}.${'webp'}`;a[k]=im}return null}
+const SPHL={};function sprHiL(code,al){const key=code+'-'+al;let a=SPHL[key];if(a)return a.ok?a:null;a=SPHL[key]={ok:false};const im=new Image();im.decoding='async';im.onload=()=>{a.ok=true};im.src=`/ac/${key}.hibase.webp`;a.hibase=im;return null}
 const SPC=new Map();const hexRGB=h=>hex(h);
 function sprFrame(code,a,key,img,mk,sx,sy,F,sch,nb){const ck=code+'|'+key+'|'+(sch?sch.id:'-')+'|'+nb;let cv=SPC.get(ck);if(cv){SPC.delete(ck);SPC.set(ck,cv);return cv}
   cv=document.createElement('canvas');cv.width=cv.height=F;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(img,sx,sy,F,F,0,0,F,F);
@@ -479,33 +545,34 @@ function sprFrame(code,a,key,img,mk,sx,sy,F,sch,nb){const ck=code+'|'+key+'|'+(s
     g.putImageData(d,0,0)}
   SPC.set(ck,cv);if(SPC.size>72)SPC.delete(SPC.keys().next().value);return cv}
 function drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd){const mp=ACM[o.ty];if(!mp||!SPM||!SPM[mp[0]]||new URLSearchParams(location.search).get('spr')==='0')return false;const code=mp[0],a=sprAsset(code);if(!a)return false;
-  const me=SPM[code],top=view.tilt<.5,sch0=scheme(o),sch=sch0?Object.assign({id:(o.f||'').slice(0,3)},sch0):null,nb=night<.25?0:night<.5?1:night<.8?2:3;
+  const me=SPM[code],top=view.tilt<.5,nb=night<.25?0:night<.5?1:night<.8?2:3,p3=(o.f||'').slice(0,3),al=LALIAS[p3]||p3,lv=me.liv&&me.liv.includes(al)?sprLiv(code,al):null,ac=lv?code+'-'+al:code,A_=lv?{...a,base:lv.base,top:lv.top}:a;o.livReal=!!lv;
+  const sch0=lv?null:scheme(o),sch=sch0?Object.assign({id:p3},sch0):null;
   const p=proj(X,Y),e=L/L0;let cv,F,k;
-  if(top){F=me.TF;cv=sprFrame(code,a,'top',a.top,a.topMask,0,0,F,sch,nb);const q=proj(X+Math.sin(hd),Y-Math.cos(hd));var ang=Math.atan2(q[0]-p[0],-(q[1]-p[1]));k=e*s*(me.L/(me.L))/me.tppm*(L0/me.L)}
+  if(top){F=me.TF;cv=sprFrame(ac,A_,'top',A_.top,a.topMask,0,0,F,sch,nb);const q=proj(X+Math.sin(hd),Y-Math.cos(hd));var ang=Math.atan2(q[0]-p[0],-(q[1]-p[1]));k=e*s*(me.L/(me.L))/me.tppm*(L0/me.L)}
   else{F=me.F;const dx=-VD[0],dy=-VD[1],nx=Math.sin(hd),ny=-Math.cos(hd);let rel=Math.atan2(dx*ny-dy*nx,dx*nx+dy*ny);const fr=((Math.round(rel/(2*Math.PI)*me.N)%me.N)+me.N)%me.N;
-    k=e*s/me.ppm*(L0/me.L);const hi=F*k>230?sprHi(code):null;if(hi){F=F*2;k/=2;cv=sprFrame(code,hi,'h'+fr,hi.hibase,hi.himask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}else cv=sprFrame(code,a,'f'+fr,a.base,a.mask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}
+    k=e*s/me.ppm*(L0/me.L);const hi=F*k>230?(lv?sprHiL(code,al):sprHi(code)):null;if(hi){F=F*2;k/=2;cv=sprFrame(ac,hi,'h'+fr,hi.hibase,hi.himask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}else cv=sprFrame(ac,A_,'f'+fr,A_.base,a.mask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}
   c.save();c.setTransform(DPR*k,0,0,DPR*k,p[0]*DPR,p[1]*DPR);if(top)c.rotate(ang);c.imageSmoothingQuality='high';c.drawImage(cv,-F/2,-F/2);c.restore();
   // světla: poziční na koncích křídel, maják na hřbetě (v noci výraznější)
   const sp=me.SP/2*e*(L0/me.L),rx=Math.cos(hd),ry=Math.sin(hd),wh=(me.fC*.55)*e,r_=Math.max(1.3,2.4*s*e*.12)/s;
   const pt=(x,y,h)=>[x+LV[0]*h,y+LV[1]*h];const lp=pt(X-rx*sp,Y-ry*sp,wh),rp=pt(X+rx*sp,Y+ry*sp,wh);
   c.fillStyle='#ff2a2a';c.beginPath();c.arc(lp[0],lp[1],r_,0,7);c.fill();c.fillStyle='#1dff6a';c.beginPath();c.arc(rp[0],rp[1],r_,0,7);c.fill();
-  const ph=(t+o.seed%997)%1200;if((!o.gnd||o.gs>1)&&(ph<80||(ph>600&&ph<680))){const bp=pt(X,Y,(me.fC+3.2*me.HH/12)*e);c.fillStyle='#ff3030';c.beginPath();c.arc(bp[0],bp[1],r_*1.6,0,7);c.fill()}
+  const ph=(t+o.seed%997)%1200;if((!(o.rgnd??o.gnd)||o.gs>1)&&(ph<80||(ph>600&&ph<680))){const bp=pt(X,Y,(me.fC+3.2*me.HH/12)*e);c.fillStyle='#ff3030';c.beginPath();c.arc(bp[0],bp[1],r_*1.6,0,7);c.fill()}
   return true}
 function drawAc(c,o,t,s){
-  const L0=lenOf(o),k=o.k||'jet',len=Math.max(L0*exag(s),(k==='heli'?16:k==='ga'?15:22)/s),hop=o.pop&&o.gnd&&!RM.matches&&t-o.pop<650?Math.sin((t-o.pop)/650*Math.PI)*len*.1:0,lift=LIFT(o.dagl)+hop,sc=1+.25*Math.log1p(o.dagl/400),L=len*sc,Lpx=L*s;
+  const L0=lenOf(o),k=o.k||'jet',len=Math.max(L0*exag(s),(k==='heli'?16:k==='ga'?15:22)/s),hop=o.pop&&(o.rgnd??o.gnd)&&!RM.matches&&t-o.pop<650?Math.sin((t-o.pop)/650*Math.PI)*len*.1:0,lift=LIFT(o.dagl)+hop,sc=1+.25*Math.log1p(o.dagl/400),L=len*sc,Lpx=L*s;
   if(k==='heli'||Lpx<28)return drawAcFlat(c,o,t,s);
   const m=getModel(o),x=o.dx,y=o.dy,X=x+LU[0]*lift,Y=y+LU[1]*lift,hd=o.dhd*Math.PI/180,Lv=LIV[(o.f||'').slice(0,3)]||['#9aa3ad','#9aa3ad'],px=1/Lpx;
   if(o===sel){const rr=L*.72*(1+.07*Math.sin(t/220));c.strokeStyle='rgba(255,210,31,.95)';c.lineWidth=2.5/s;c.beginPath();c.ellipse(X,Y,rr,rr,0,0,7);c.stroke();c.strokeStyle='rgba(255,210,31,.3)';c.lineWidth=7/s;c.stroke()}
-  const D=m.D,G=o.gnd?D*.45:0,ch=Math.cos(hd),shd=Math.sin(hd),v=[(ch*LV[0]+shd*LV[1])/L0,(-shd*LV[0]+ch*LV[1])/L0],vd=[ch*VD[0]+shd*VD[1],-shd*VD[0]+ch*VD[1]];
+  const D=m.D,G=(o.rgnd??o.gnd)?D*.45:0,ch=Math.cos(hd),shd=Math.sin(hd),v=[(ch*LV[0]+shd*LV[1])/L0,(-shd*LV[0]+ch*LV[1])/L0],vd=[ch*VD[0]+shd*VD[1],-shd*VD[0]+ch*VD[1]];
   // stín na zemi podle slunce
-  {const so=night>.6?[0,0]:shadowOff(),hh=o.gnd?G+D*.5:Math.min(lift,60)*.5,sa=night>.6?.16:.3*Math.max(.2,1-lift/320);c.save();c.translate(x+so[0]*hh,y+so[1]*hh);c.rotate(hd);c.scale(len,len);c.fillStyle=`rgba(18,24,30,${sa})`;c.fill(m.all);c.restore()}
-  if(o.gnd){c.save();c.translate(x,y);c.rotate(hd);c.fillStyle=`rgba(14,20,26,${night>.6?.3:.26})`;c.beginPath();c.ellipse(0,0,len*m.fw*1.6,len*.46,0,0,7);c.fill();c.restore()}
+  {const so=night>.6?[0,0]:shadowOff(),hh=(o.rgnd??o.gnd)?G+D*.5:Math.min(lift,60)*.5,sa=night>.6?.16:.3*Math.max(.2,1-lift/320);c.save();c.translate(x+so[0]*hh,y+so[1]*hh);c.rotate(hd);c.scale(len,len);c.fillStyle=`rgba(18,24,30,${sa})`;c.fill(m.all);c.restore()}
+  if((o.rgnd??o.gnd)){c.save();c.translate(x,y);c.rotate(hd);c.fillStyle=`rgba(14,20,26,${night>.6?.3:.26})`;c.beginPath();c.ellipse(0,0,len*m.fw*1.6,len*.46,0,0,7);c.fill();c.restore()}
   if(drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd)){LBL.push([o,X+LV[0]*(G+D*2)*L/L0,Y+LV[1]*(G+D*2)*L/L0,len]);return}
   c.save();c.translate(X,Y);c.rotate(hd);c.scale(L,L);
   const at=(h,f)=>{c.save();c.translate(v[0]*h,v[1]*h);f();c.restore()};
   const body=BODY[(o.f||'').slice(0,3)]||(night>.6?'#cdd5de':'#f7f8f6'),shade=mixH(body,night>.6?'#1b2430':'#55606d',.5),wingC=night>.6?'#9aa4af':'#d9dee4',wingD=mixH(wingC,'#3d4652',.45),edge='rgba(0,0,0,.28)';
   const lw=Math.max(px,.004);
-  if(o.gnd){c.strokeStyle='#2a2f36';c.lineWidth=Math.max(.012,1.2*px);c.beginPath();for(const p of[[0,-.36],[m.fw*1.4,.03],[-m.fw*1.4,.03]]){c.moveTo(p[0],p[1]);c.lineTo(p[0]+v[0]*G,p[1]+v[1]*G)}c.stroke();
+  if((o.rgnd??o.gnd)){c.strokeStyle='#2a2f36';c.lineWidth=Math.max(.012,1.2*px);c.beginPath();for(const p of[[0,-.36],[m.fw*1.4,.03],[-m.fw*1.4,.03]]){c.moveTo(p[0],p[1]);c.lineTo(p[0]+v[0]*G,p[1]+v[1]*G)}c.stroke();
     c.fillStyle='#1c2026';for(const p of[[0,-.36],[m.fw*1.4,.03],[-m.fw*1.4,.03]]){c.beginPath();c.ellipse(p[0],p[1],.012,.022,0,0,7);c.fill()}}
   const high=m.high,wH=high?G+D*.92:G+D*.22,eH=m.rear?G+D*.55:high?G+D*.78:G+D*.02;
   const eng=()=>{for(const e of m.eng)for(const sg of[1,-1]){c.beginPath();c.ellipse(e[0]*sg,e[1]+e[3]/2,e[2]/2,e[3]/2,0,0,7);c.fill()}};
@@ -531,12 +598,12 @@ function drawAc(c,o,t,s){
   else at(G+D*.62,()=>{c.fillStyle=wingC;c.fill(m.stabP)});
   if(tt)at(hb+fh,()=>{c.save();c.translate(0,0);c.fillStyle=wingC;c.fill(m.stabP);c.strokeStyle=edge;c.lineWidth=lw;c.stroke(m.stabP);c.restore()});
   // světla: poziční na koncích křídel, maják nahoře a dole, záblesky
-  const tp=m.tip,r_=Math.max(.014,1.3*px),ph=(t+o.seed%997)%1200,beacon=ph<80||(ph>600&&ph<680),q_=(t+o.seed%613)%1100,str=(!o.gnd||o.gs>35)&&(q_<50||(q_>120&&q_<160));
+  const tp=m.tip,r_=Math.max(.014,1.3*px),ph=(t+o.seed%997)%1200,beacon=ph<80||(ph>600&&ph<680),q_=(t+o.seed%613)%1100,str=(!(o.rgnd??o.gnd)||o.gs>35)&&(q_<50||(q_>120&&q_<160));
   at(wH+D*.08,()=>{c.fillStyle='#ff2a2a';c.beginPath();c.arc(-tp[0],tp[1],r_,0,7);c.fill();c.fillStyle='#1dff6a';c.beginPath();c.arc(tp[0],tp[1],r_,0,7);c.fill();if(str){c.fillStyle='#fff';for(const q of[-tp[0],tp[0]]){c.beginPath();c.arc(q,tp[1],r_*2.4,0,7);c.fill()}}});
-  if(beacon&&(!o.gnd||o.gs>1)){at(G+D*1.02,()=>{c.fillStyle='#ff3030';c.beginPath();c.arc(0,.02,r_*1.7,0,7);c.fill()})}
+  if(beacon&&(!(o.rgnd??o.gnd)||o.gs>1)){at(G+D*1.02,()=>{c.fillStyle='#ff3030';c.beginPath();c.arc(0,.02,r_*1.7,0,7);c.fill()})}
   c.restore();
-  if(night>.4&&!o.gnd&&o.dagl<800&&o.vr<-100){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,len*1.4);g.addColorStop(0,`rgba(255,240,200,${.22*night})`);g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(x-len*1.4,y-len*1.4,len*2.8,len*2.8);c.restore()}
-  if(night>.4&&o.gnd&&o.gs>3){c.save();c.globalCompositeOperation='lighter';const fx=x+shd*len*.9,fy=y-ch*len*.9,g=c.createRadialGradient(fx,fy,0,fx,fy,len*.7);g.addColorStop(0,`rgba(255,245,210,${.28*night})`);g.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=g;c.fillRect(fx-len*.7,fy-len*.7,len*1.4,len*1.4);c.restore()}
+  if(night>.4&&!(o.rgnd??o.gnd)&&o.dagl<800&&o.vr<-100){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,len*1.4);g.addColorStop(0,`rgba(255,240,200,${.22*night})`);g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(x-len*1.4,y-len*1.4,len*2.8,len*2.8);c.restore()}
+  if(night>.4&&(o.rgnd??o.gnd)&&o.gs>3){c.save();c.globalCompositeOperation='lighter';const fx=x+shd*len*.9,fy=y-ch*len*.9,g=c.createRadialGradient(fx,fy,0,fx,fy,len*.7);g.addColorStop(0,`rgba(255,245,210,${.28*night})`);g.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=g;c.fillRect(fx-len*.7,fy-len*.7,len*1.4,len*1.4);c.restore()}
   LBL.push([o,X+LV[0]*(G+D)*L/L0,Y+LV[1]*(G+D)*L/L0,len])
 }
 function drawAcFlat(c,o,t,s){
@@ -559,16 +626,16 @@ function drawAcFlat(c,o,t,s){
   if(m.props){c.strokeStyle='rgba(40,40,40,.55)';c.lineWidth=Math.max(.015,px);const a=t/30;for(const q of m.props){c.beginPath();c.moveTo(q[0]-Math.cos(a)*.11,q[1]-Math.sin(a)*.02);c.lineTo(q[0]+Math.cos(a)*.11,q[1]+Math.sin(a)*.02);c.stroke()}}
   if(!m.nofin&&!m.tt){c.fillStyle=Lv[0];c.fillRect(-.018,.3,.036,.2)}
   // světla: poziční stále, maják červeně, záblesky bíle (dvojitě)
-  const tp=m.tip,r_=Math.max(.016,1.3*px),ph=(t+o.seed%997)%1200,beacon=ph<80||(ph>600&&ph<680),str=!o.gnd||o.gs>35?((t+o.seed%613)%1100<50||((t+o.seed%613)%1100>120&&(t+o.seed%613)%1100<160)):false;
+  const tp=m.tip,r_=Math.max(.016,1.3*px),ph=(t+o.seed%997)%1200,beacon=ph<80||(ph>600&&ph<680),str=!(o.rgnd??o.gnd)||o.gs>35?((t+o.seed%613)%1100<50||((t+o.seed%613)%1100>120&&(t+o.seed%613)%1100<160)):false;
   c.fillStyle='#ff2a2a';c.beginPath();c.arc(-tp[0],tp[1],r_,0,7);c.fill();c.fillStyle='#1dff6a';c.beginPath();c.arc(tp[0],tp[1],r_,0,7);c.fill();
-  if(beacon&&(!o.gnd||o.gs>1)){c.fillStyle='#ff3030';c.beginPath();c.arc(0,.02,r_*1.7,0,7);c.fill()}
+  if(beacon&&(!(o.rgnd??o.gnd)||o.gs>1)){c.fillStyle='#ff3030';c.beginPath();c.arc(0,.02,r_*1.7,0,7);c.fill()}
   if(str){c.fillStyle='#fff';for(const q of[-tp[0],tp[0]]){c.beginPath();c.arc(q,tp[1],r_*2.4,0,7);c.fill()}c.beginPath();c.arc(0,.5,r_*1.6,0,7);c.fill()}
   c.restore();
   if(!m.nofin){c.save();c.translate(X,Y);const f=m.tt?.44:.4,tx=-Math.sin(hd)*f*L,ty=Math.cos(hd)*f*L,hh=(m.tt?.13:.16)*L;c.fillStyle=Lv[0];c.beginPath();c.moveTo(tx,ty);c.lineTo(tx+Math.sin(hd)*.12*L,ty-Math.cos(hd)*.12*L);c.lineTo(tx+Math.sin(hd)*.05*L+LU[0]*hh,ty-Math.cos(hd)*.05*L+LU[1]*hh);c.lineTo(tx-Math.sin(hd)*.01*L+LU[0]*hh*.92,ty+Math.cos(hd)*.01*L+LU[1]*hh*.92);c.closePath();c.fill();
     if(det&&Lv[1]!==Lv[0]){c.fillStyle=Lv[1];c.beginPath();c.arc(tx+Math.sin(hd)*.05*L+LU[0]*hh*.55,ty-Math.cos(hd)*.05*L+LU[1]*hh*.55,hh*.16,0,7);c.fill()}
     if(m.tt){c.fillStyle=Lv[0];c.beginPath();c.arc(tx+Math.sin(hd)*.04*L+LU[0]*hh,ty-Math.cos(hd)*.04*L+LU[1]*hh,.06*L,0,7);c.fill()}c.restore()}
-  if(night>.4&&!o.gnd&&o.dagl<800&&o.vr<-100){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,len*1.4);g.addColorStop(0,`rgba(255,240,200,${.25*night})`);g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(x-len*1.4,y-len*1.4,len*2.8,len*2.8);c.restore()}
-  if(night>.4&&o.gnd&&o.gs>3){c.save();c.globalCompositeOperation='lighter';const fx=x+Math.sin(hd)*len*.9,fy=y-Math.cos(hd)*len*.9,g=c.createRadialGradient(fx,fy,0,fx,fy,len*.7);g.addColorStop(0,`rgba(255,245,210,${.3*night})`);g.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=g;c.fillRect(fx-len*.7,fy-len*.7,len*1.4,len*1.4);c.restore()}
+  if(night>.4&&!(o.rgnd??o.gnd)&&o.dagl<800&&o.vr<-100){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,len*1.4);g.addColorStop(0,`rgba(255,240,200,${.25*night})`);g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(x-len*1.4,y-len*1.4,len*2.8,len*2.8);c.restore()}
+  if(night>.4&&(o.rgnd??o.gnd)&&o.gs>3){c.save();c.globalCompositeOperation='lighter';const fx=x+Math.sin(hd)*len*.9,fy=y-Math.cos(hd)*len*.9,g=c.createRadialGradient(fx,fy,0,fx,fy,len*.7);g.addColorStop(0,`rgba(255,245,210,${.3*night})`);g.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=g;c.fillRect(fx-len*.7,fy-len*.7,len*1.4,len*1.4);c.restore()}
   LBL.push([o,X,Y,len])
 }
 // popisky bez kolizí: nejdřív vybrané a letadla v pohybu
@@ -680,11 +747,13 @@ function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-l
   if(rotAnim){const p=Math.min(1,(t-rotAnim.t0)/rotAnim.d),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;view.rot=rotAnim.a.rot+(rotAnim.b.rot-rotAnim.a.rot)*e;view.tilt=rotAnim.a.tilt+(rotAnim.b.tilt-rotAnim.a.tilt)*e;if(p>=1)rotAnim=null}
   if(inertia){const d_=scr2w(inertia.vx*dt,inertia.vy*dt);view.cx-=d_[0];view.cy-=d_[1];const f=Math.exp(-dt/325);inertia.vx*=f;inertia.vy*=f;if(Math.hypot(inertia.vx,inertia.vy)<.02)inertia=null}
   if(tv)tvFrame(t,dt);
-  for(const o of AC.values()){const age0=(t-o.t0)/1000,age=age0<8?age0:8+Math.min(4,(age0-8)*.3),a=o.hd*Math.PI/180,px=o.x+Math.sin(a)*o.ms*age,py=o.y-Math.cos(a)*o.ms*age,k=1-Math.exp(-dt/350);
+  if(ENGINE==='new'){for(const o of AC.values()){if(o.B)motionStep(o,t,dt);else{o.dx=o.x;o.dy=o.y}
+    if(!o.veh&&!o.rgnd&&o.dagl>15&&!o.hidden){if(!o.tl)o.tl=[];if(t-(o.tlT||0)>900){o.tlT=t;o.tl.push(o.dx,o.dy,o.dagl);if(o.tl.length>150)o.tl.splice(0,3)}}else if(o.rgnd&&o.tl)o.tl=null}}
+  else for(const o of AC.values()){const age0=(t-o.t0)/1000,age=age0<8?age0:8+Math.min(4,(age0-8)*.3),a=o.hd*Math.PI/180,px=o.x+Math.sin(a)*o.ms*age,py=o.y-Math.cos(a)*o.ms*age,k=1-Math.exp(-dt/350);
     o.dx+=(px-o.dx)*k;o.dy+=(py-o.dy)*k;o.dagl+=(o.agl+o.vr*.00508*age-o.dagl)*k;if(o.dagl<0)o.dagl=0;
     const dh=((o.hd-o.dhd+540)%360)-180;o.dhd=(o.dhd+dh*Math.min(1,dt/500)+360)%360;
     if(!o.veh&&!o.gnd&&o.dagl>15){if(!o.tl)o.tl=[];if(t-(o.tlT||0)>900){o.tlT=t;o.tl.push(o.dx,o.dy,o.dagl);if(o.tl.length>150)o.tl.splice(0,3)}}else if(o.gnd&&o.tl)o.tl=null}
-  if(follow&&!anim){if(!AC.has(follow.h))follow=null;else{const k=1-Math.exp(-dt/(tv?900:350));const P_=lifted(follow),vo=visOff();view.cx+=(P_[0]+vo[0]-view.cx)*k;view.cy+=(P_[1]+vo[1]-view.cy)*k}}
+  if(follow&&!anim){if(!AC.has(follow.h))follow=null;else{const P_=lifted(follow),vo=visOff(),tx=P_[0]+vo[0],ty=P_[1]+vo[1];if(ENGINE==='new'){const cv=follow.camV||(follow.camV={vx:0,vy:0}),w=2*Math.PI/(tv?6:3.2),h=Math.min(.05,dt/1000);let ex=tx-view.cx,ey=ty-view.cy;const dz=6/view.s;if(Math.hypot(ex,ey)<dz){ex*=.25;ey*=.25}cv.vx+=(w*w*ex-2*w*cv.vx)*h;cv.vy+=(w*w*ey-2*w*cv.vy)*h;view.cx+=cv.vx*h;view.cy+=cv.vy*h}else{const k=1-Math.exp(-dt/(tv?900:350));view.cx+=(tx-view.cx)*k;view.cy+=(ty-view.cy)*k}}}
   if(anim){const p=Math.min(1,(t-anim.t0)/anim.d),e=anim.io?(p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2):1-Math.pow(1-p,3);view.cx=anim.a.cx+(anim.b.cx-anim.a.cx)*e;view.cy=anim.a.cy+(anim.b.cy-anim.a.cy)*e;view.s=anim.a.s*Math.pow(anim.b.s/anim.a.s,e);if(p>=1)anim=null}
   camVecs(view);let WM=null,moved=false;
   if(sv){const a=camM(view),b=camM(sv),mc=new DOMMatrix([a[0],a[1],a[2],a[3],W/2-(a[0]*view.cx+a[2]*view.cy),H/2-(a[1]*view.cx+a[3]*view.cy)]),ms=new DOMMatrix([b[0],b[1],b[2],b[3],W*M+W/2-(b[0]*sv.cx+b[2]*sv.cy),H*M+H/2-(b[1]*sv.cx+b[3]*sv.cy)]);WM=mc.multiply(ms.inverse());
@@ -702,12 +771,12 @@ function frame(t){const busy=drag||pinch||anim||inertia||ptrs.size;if(!busy&&t-l
     ctx.globalAlpha=night;ctx.fillStyle='#fff2c4';for(let d=30;d<=900;d+=30){const x=T[0]+ux*d,y=T[1]+uy*d;ctx.fillRect(x-R/2,y-R/2,R,R);if(d===300)for(let o=-15;o<=15;o+=3)ctx.fillRect(x+nx*o-R/2,y+ny*o-R/2,R,R)}
     const rd=900-((t%500)/500)*870;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(T[0]+ux*rd,T[1]+uy*rd,Math.max(4,5/s),0,7);ctx.fill();ctx.globalAlpha=1}}
   drawSocks(ctx,t,s);drawRadar(ctx,t);
-  const list=[...AC.values()];
-  if(s>.35)for(const o of list)if(!o.veh&&o.gnd&&o.gs<1)drawAmbient(ctx,o,t,s);
+  const list=[...AC.values()].filter(o=>!o.hidden);
+  if(s>.35)for(const o of list)if(!o.veh&&(ENGINE==='new'?o.phase==='stand':o.gnd&&o.gs<1))drawAmbient(ctx,o,t,s);
   for(const o of list)if(o.veh)drawVeh(ctx,o,t,s);
   drawCars(ctx,dt,s);drawTugs(ctx,dt,s,t);drawXmas(ctx,t,s);drawSnowman(ctx,t,s);
   for(const o of list)if(o.tl&&o.tl.length>5)drawTrail(ctx,o,s);
-  const stl=staleS()>60;if(stl)ctx.globalAlpha=.42;list.sort((a,b)=>a.dagl-b.dagl);for(const o of list)if(!o.veh)drawAc(ctx,o,t,s);ctx.globalAlpha=1;if(stl)LBL.length=0;
+  const stl=staleS()>60;list.sort((a,b)=>a.dagl-b.dagl);for(const o of list)if(!o.veh){const fa=o.fade?Math.min(1,(t-o.fade)/700):1;ctx.globalAlpha=(stl?.42:1)*fa;drawAc(ctx,o,t,s)}ctx.globalAlpha=1;if(stl)LBL.length=0;
   if(pcWant){LBL.length=0}else flushLabels(ctx,s);
   drawClouds(ctx,dt);
   for(let i=rip.length-1;i>=0;i--){const r=rip[i],p=(t-r.t0)/420;if(p>=1){rip.splice(i,1);continue}ctx.strokeStyle=`rgba(255,210,31,${(1-p)*.8})`;ctx.lineWidth=2/s;ctx.beginPath();ctx.arc(r.x,r.y,(6+34*(1-(1-p)*(1-p)))/s,0,7);ctx.stroke()}
@@ -762,7 +831,7 @@ function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);cv.clas
   if(ptrs.size<2){if(pinch)updCompass();pinch=null}drag=null;if(ptrs.size===1){const p=[...ptrs.values()][0];drag={x:p.x,y:p.y,sx:p.x,sy:p.y,t:0,moved:1}}}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function tap(px,py){const [wx,wy]=unproj(px,py);rip.push({x:wx,y:wy,t0:performance.now()});camVecs(view);
-  let best=null,bd=COARSE?40:28;for(const o of AC.values()){if(o.veh&&view.s<.3)continue;const q=lifted(o),p=proj(q[0],q[1]),d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=o}}
+  let best=null,bd=COARSE?40:28;for(const o of AC.values()){if(o.veh&&view.s<.3||o.hidden)continue;const q=lifted(o),p=proj(q[0],q[1]),d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=o}}
   if(best){if(tv)setTV(false);select(best);return}
   if(tv){if(!$('cap').classList.toggle('dim'))capT0=performance.now();return}
   const twr=BLD.find(b=>b.kind==='twr');if(twr){const tp=twr.top||40,p0=proj(twr.cx,twr.cy),p1=proj(twr.cx+LV[0]*tp,twr.cy+LV[1]*tp),r=Math.max(18,8*(twr.z||1)*view.s);
@@ -795,7 +864,7 @@ function atisTxt(){const m=W_;if(!m)return'Počasí se ještě načítá.';const
 let shTouch=0;$('sheet').addEventListener('pointerdown',()=>{shTouch=performance.now()},{passive:true});
 function renderSheet(soft){if(!sheetView)return;if(soft&&performance.now()-shTouch<2500)return;const {v,arg}=sheetView;let T='',B='';
   if(v==='plane'){const o=arg;if(!AC.has(o.h)){closeSheet();return}const b=badge(o),inLog=LOG[o.r||o.h],age=(performance.now()-o.last)/1000+(o.t0?Math.max(0,(o.last-o.t0)/1000):0),fu=`<button class="pri" data-act="follow">${follow===o?'Nesledovat':'Sledovat'}</button>`,
-      prov=`<div><small>Poslední zpráva</small><span class="num">${age<5?'živě':ago(age)}</span>${age>=12?'<br><span class="sub" style="display:inline">poloha dopočítaná</span>':''}</div>`;
+      prov=`<div><small>Poslední zpráva</small><span class="num">${age<5?'živě':ago(age)}</span>${age>=12?'<br><span class="sub" style="display:inline">poloha dopočítaná</span>':''}${ENGINE==='new'&&DELAY?`<br><span class="sub" style="display:inline">model se zpožděním ${DELAY} s</span>`:''}</div>`;
     if(o.veh){const vk=vehKind(o);T=`<div>${o.f?`<span class="sign">${esc(o.f)}</span> `:''}<b>${esc(vk.n)}</b></div>`;
       B=`<p class="big">${o.gs>2?'Jede po ploše':'Stojí'}</p>${vk.d?`<p class="sub">${esc(vk.d)}</p>`:''}
       <div class="grid">${o.gs>2?`<div><small>Rychlost</small><span class="num">${Math.round(o.gs*1.852)} km/h</span></div>`:''}${prov}</div>
@@ -832,7 +901,7 @@ function renderSheet(soft){if(!sheetView)return;if(soft&&performance.now()-shTou
       <div><small>Oblačnost</small>${(m.clouds||[]).map(c=>esc(({FEW:'skoro jasno',SCT:'polojasno',BKN:'oblačno',OVC:'zataženo'}[c.cover]||c.cover))+(c.base?' '+Math.round(c.base*.3048/10)*10+' m':'')).join(', ')||'bez oblačnosti pod 1 500 m'}</div><div><small>Pozorováno</small><span class="num">${new Date(m.obsTime*1000).toLocaleTimeString('cs',{hour:'2-digit',minute:'2-digit'})}</span></div></div>
       <details><summary>Pro piloty: METAR</summary><p class="raw">${esc(m.rawOb)}</p></details><p class="note">Zdroj: METAR LKPR z aviationweather.gov. Déšť, sníh, mlha a mraky na mapě jsou výtvarný výklad těchto dat.</p>`:'<p class="empty">Počasí se načítá.</p>'}
   else if(v==='overview'){const c=counts(),{arr,dep}=lists();T=`<h2>Malá Ruzyně</h2>`;
-    B=`<p class="sub">Živé dioráma Letiště Václava Havla. ${esc(dayPhase().replace(/^./,x=>x.toUpperCase()))}, dráha ${esc(activeRwy||'24')}.</p><div class="stats"><div><b>${c.g}</b><small>na zemi</small></div><div><b>${c.a}</b><small>ve vzduchu</small></div><div><b>${c.v}</b><small>vozidel</small></div></div>
+    B=`<p class="sub">Živé dioráma Letiště Václava Havla${ENGINE==='new'&&DELAY?`, pohyb se zpožděním ${DELAY} s, aby byl plynulý`:''}. ${esc(dayPhase().replace(/^./,x=>x.toUpperCase()))}, dráha ${esc(activeRwy||'24')}.</p><div class="stats"><div><b>${c.g}</b><small>na zemi</small></div><div><b>${c.a}</b><small>ve vzduchu</small></div><div><b>${c.v}</b><small>vozidel</small></div></div>
       <h3>Přilétají</h3>${flList(arr.slice(0,5),([m,o])=>fl(o,'za '+Math.max(1,Math.round(m))+' min'),'Teď nikdo na přiblížení.')}
       <h3>Odlétají</h3>${flList(dep.slice(0,5),([d,o])=>fl(o,d<0?(o.gs>3?'pojíždí':'u brány'):Math.round(o.agl)+' m'),'Teď nikdo neodlétá.')}
       <div class="btns"><button data-act="postcard">Pohlednice z tohoto pohledu</button></div>
@@ -976,5 +1045,5 @@ setTimeout(()=>{if(!userTouched&&!sel){const c=compose();flyTo(c.cx,c.cy,c.s,140
   try{if(!localStorage.getItem('hint2')){localStorage.setItem('hint2','1');moment('hint',3,'Klepněte na letadlo, vozidlo nebo budovu',null,9000,0)}}catch(e){}},3200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastT=performance.now();lock();if(updSun())stDirty=true}});
 // měření a náhled pro vývoj: ?t=2026-11-30T15:40 a ?wx=snow|rain|fog|ts
-globalThis.__mr={perf:PERF,fit:()=>fit(10),sheet:v=>openSheet(v),sel:h=>{const o=AC.get(h);if(o)select(o)},get:()=>({...view,fit:fitS()}),view:(x,y,s)=>{userTouched=true;Object.assign(view,{cx:x,cy:y,s});stDirty=true},zoomSel:s=>{if(sel){view.s=s;const q=lifted(sel),v=visOff();view.cx=q[0]+v[0];view.cy=q[1]+v[1];stDirty=true}},cam:(r,t)=>{view.rot=r;view.tilt=t;stDirty=true;updCompass()}};
+globalThis.__mr={perf:PERF,AC,eng:()=>({ENGINE,DELAY,srvOff}),ac:h=>{const o=AC.get(h);return o?{dx:o.dx,dy:o.dy,dhd:o.dhd,phase:o.phase,B:(o.B||[]).length,hidden:o.hidden,nOut:o.nOut,nJump:o.nJump,phN:o.phN}:null},fit:()=>fit(10),sheet:v=>openSheet(v),sel:h=>{const o=AC.get(h);if(o)select(o)},get:()=>({...view,fit:fitS()}),view:(x,y,s)=>{userTouched=true;Object.assign(view,{cx:x,cy:y,s});stDirty=true},zoomSel:s=>{if(sel){view.s=s;const q=lifted(sel),v=visOff();view.cx=q[0]+v[0];view.cy=q[1]+v[1];stDirty=true}},cam:(r,t)=>{view.rot=r;view.tilt=t;stDirty=true;updCompass()}};
 }

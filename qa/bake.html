@@ -1,0 +1,61 @@
+<!doctype html><html><body style="margin:0;background:#888">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const q=new URLSearchParams(location.search),M=q.get('m'),D=+q.get('D')||3.95,KIND=q.get('k')||'jet',F=+q.get('F')||256,TF=+q.get('TF')||384,EL=(+q.get('el')||35)*Math.PI/180,N=36,SS=2;
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const g=await new GLTFLoader().loadAsync(M),raw=g.scene;
+// normalizace: nos -z, nahoru +y, podvozek y=0, střed x,z = 0
+let box=new THREE.Box3().setFromObject(raw),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+const V=[];raw.updateMatrixWorld(true);raw.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);V.push([v.x-c.x,v.y-box.min.y,v.z-c.z])}}});
+// osa svislá: nejmenší rozměr
+const dims=[sz.x,sz.y,sz.z],up=dims.indexOf(Math.min(...dims));
+const hmax=Math.max(...V.map(p=>p[up])),fin=V.filter(p=>p[up]>hmax*.78),ax=[0,1,2].filter(i=>i!==up);
+const off=ax.map(i=>fin.reduce((s,p)=>s+p[i],0)/fin.length),li=Math.abs(off[0])>Math.abs(off[1])?0:1,lenAx=ax[li],spanAx=ax[1-li],aftSign=Math.sign(off[li])||1;
+const piv=new THREE.Group();piv.add(raw);raw.position.set(-c.x,-box.min.y,-c.z);
+// otočit tak, aby délka byla z (záď +z), výška y
+const rot=new THREE.Group();rot.add(piv);
+if(up===2){piv.rotation.x=-Math.PI/2}else if(up===0){piv.rotation.z=Math.PI/2}
+rot.updateMatrixWorld(true);
+// po rotaci určit znovu, kde je záď
+let b2=new THREE.Box3().setFromObject(rot),V2=[];rot.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);V2.push([v.x,v.y,v.z])}}});
+const hm2=b2.max.y,fin2=V2.filter(p=>p[1]>hm2*.78),fx=fin2.reduce((s,p)=>s+p[0],0)/fin2.length,fz=fin2.reduce((s,p)=>s+p[2],0)/fin2.length;
+if(Math.abs(fx)>Math.abs(fz))rot.rotation.y=fx>0?Math.PI/2:-Math.PI/2;else rot.rotation.y=fz>0?0:Math.PI;
+rot.updateMatrixWorld(true);
+const pct=(arr,p)=>{const a=arr.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.floor(a.length*p)))]};
+const PV=()=>{const o=[];rot.traverse(n=>{if(n.isMesh){const p=n.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);o.push([v.x,v.y,v.z])}}});return o};
+let P0=PV();const bx=[pct(P0.map(p=>p[0]),.001),pct(P0.map(p=>p[0]),.999)],by=[pct(P0.map(p=>p[1]),.001),pct(P0.map(p=>p[1]),.999)],bz=[pct(P0.map(p=>p[2]),.001),pct(P0.map(p=>p[2]),.999)];
+// skrýt odlehlé meshe (celé mimo jádro letadla)
+rot.traverse(n=>{if(n.isMesh){const b=new THREE.Box3().setFromObject(n);if(b.min.y>by[1]+1||b.max.y<by[0]-1||b.min.x>bx[1]+1||b.max.x<bx[0]-1||b.min.z>bz[1]+1||b.max.z<bz[0]-1)n.visible=false}});
+rot.position.set(-(bx[0]+bx[1])/2,-by[0],-(bz[0]+bz[1])/2);rot.updateMatrixWorld(true);
+const L=bz[1]-bz[0],SP=bx[1]-bx[0],HH=by[1]-by[0];
+const VV=[];rot.traverse(n=>{if(n.isMesh&&n.visible){const p=n.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i+=2){v.fromBufferAttribute(p,i).applyMatrix4(n.matrixWorld);VV.push([v.x,v.y,v.z])}}});
+const mid=VV.filter(p=>Math.abs(p[0])<D*.3&&Math.abs(p[2])<L*.08&&p[1]>.3);const fTop=pct(mid.map(p=>p[1]),.97),fC=q.get('fc')?+q.get('fc'):fTop-D/2;
+const sc=new THREE.Scene();sc.add(rot);
+// studiové světlo: měkké, teplé, saténový dojem
+sc.add(new THREE.HemisphereLight(0xfff6ea,0x9a8f80,1.55));
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);sc.add(cam);
+const key=new THREE.DirectionalLight(0xfff1dc,2.35);key.position.set(-.55,.9,.6);cam.add(key);cam.add(key.target);key.target.position.set(0,0,-1);
+const rim=new THREE.DirectionalLight(0xdfeaff,.9);rim.position.set(.8,.3,-.9);cam.add(rim);cam.add(rim.target);rim.target.position.set(0,0,-1);
+const NOMAP=q.get('nomap')==='1',TEX=q.get('tex');let LTEX=null;if(TEX){LTEX=await new THREE.TextureLoader().loadAsync(TEX);LTEX.flipY=false;LTEX.colorSpace=THREE.SRGBColorSpace;LTEX.anisotropy=8}rot.traverse(n=>{if(n.isMesh){for(const m of[].concat(n.material)){if(LTEX&&m.map&&m.map.image&&Math.abs(m.map.image.width/m.map.image.height-LTEX.image.width/LTEX.image.height)<.01&&m.map.image.width>=1024){m.map=LTEX;m.needsUpdate=true}else if(NOMAP&&m.map){m.map=null;m.color&&m.color.set(0xf4f2ee);m.needsUpdate=true}if('roughness' in m){m.roughness=.48;m.metalness=0}if(m.color&&!m.map){const hsl={};m.color.getHSL(hsl);if(hsl.l<.12)m.color.setHSL(hsl.h,hsl.s,.14)}}}});
+const H=Math.max(L,SP)*.56,ppm=F/(2*H);
+const rt=new THREE.WebGLRenderTarget(F*SS,F*SS,{samples:4});
+const out=document.createElement('canvas'),ox=out.getContext('2d');
+function shot(az,el,size,mask){cam.left=-H;cam.right=H;cam.top=H;cam.bottom=-H;cam.updateProjectionMatrix();const r=100;
+  if(el>=Math.PI/2-1e-3){cam.position.set(0,r,0);cam.up.set(0,0,-1)}else{cam.position.set(Math.sin(az)*Math.cos(el)*r,Math.sin(el)*r,Math.cos(az)*Math.cos(el)*r);cam.up.set(0,1,0)}
+  cam.lookAt(0,0,0);R.setSize(size*SS,size*SS);if(mask)sc.overrideMaterial=MASK;else sc.overrideMaterial=null;R.setClearColor(0,0);R.render(sc,cam);
+  const t=document.createElement('canvas');t.width=size;t.height=size;const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(R.domElement,0,0,size*SS,size*SS,0,0,size,size);return t}
+const MASK=new THREE.ShaderMaterial({uniforms:{L:{value:L},SP:{value:SP},D:{value:D},fC:{value:fC},HH:{value:HH},K:{value:KIND==='jet'?1:0}},
+  vertexShader:`varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float L,SP,D,fC,HH,K;varying vec3 wp;void main(){float f=(wp.z+L*.5)/L;float ax=abs(wp.x);float r=0.,g=0.,b=0.;
+    float fb=fC+D*.42;if(f>.66&&wp.y>fb&&ax<D*.5){r=clamp((wp.y-fb)/max(.1,HH-fb),.02,1.);}
+    if(K>.5&&f>.18&&f<.5&&ax>D*.62&&ax<SP*.36&&wp.y<fC-D*.38)g=1.;
+    if(ax<D*.62&&wp.y<fC-D*.12&&f>.03&&f<.93&&r==0.)b=1.;
+    gl_FragColor=vec4(r,g,b,1.);}`});
+const pack=(arr,cols,size)=>{const cv=document.createElement('canvas'),rows=Math.ceil(arr.length/cols);cv.width=cols*size;cv.height=rows*size;const x=cv.getContext('2d');arr.forEach((t,i)=>x.drawImage(t,(i%cols)*size,Math.floor(i/cols)*size));return cv};
+const base=[],mask=[];for(let k=0;k<N;k++){const a=k*2*Math.PI/N;base.push(shot(a,EL,F,false));mask.push(shot(a,EL,F,true))}
+const top=shot(0,Math.PI/2,TF,false),topM=shot(0,Math.PI/2,TF,true);
+const A=pack(base,6,F),AM=pack(mask,6,F);
+window.result={base:A.toDataURL('image/webp',.9),mask:AM.toDataURL('image/png'),top:top.toDataURL('image/webp',.92),topMask:topM.toDataURL('image/png'),meta:{L:+L.toFixed(2),SP:+SP.toFixed(2),HH:+HH.toFixed(2),fC:+fC.toFixed(2),ppm:+ppm.toFixed(4),tppm:+(TF/(2*H)).toFixed(4),F,TF,N,el:+(EL*180/Math.PI).toFixed(1)}};
+window.done=1;
+</script></body></html>

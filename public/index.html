@@ -67,6 +67,7 @@ button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 .chip b{font-weight:700;font-size:16px;font-family:'Katagami Round',system-ui,sans-serif}
 .chip small{color:var(--mut);font-size:12px;font-weight:600;display:block;line-height:1.1}
 #live{width:8px;height:8px;border-radius:50%;background:#2fbf71;flex:none;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+#live{position:relative}#live[data-d]:not([data-d=''])::after{content:attr(data-d);position:absolute;left:50%;top:11px;transform:translateX(-50%);font:600 9px/1 'Katagami Round',system-ui,sans-serif;color:var(--ink,#555);opacity:.7;white-space:nowrap}
 #live.stale{background:#e0a100;box-shadow:0 0 0 3px rgba(224,161,0,.2)}#live.dead{background:#d33;box-shadow:none}
 #wx{padding:6px 12px}
 #wx svg{width:26px;height:26px;flex:none}
