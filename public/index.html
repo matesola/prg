@@ -76,6 +76,8 @@ button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
 #dock{position:fixed;right:calc(10px + var(--sa-r));bottom:calc(14px + var(--sa-b));display:flex;flex-direction:column;gap:2px;z-index:3;transition:opacity .25s ease,transform .3s var(--ease)}
 body.calm #hud,body.calm #dock{opacity:.18;transition:opacity 1.4s ease}
 body.calm #hud .chip,body.calm #dock{box-shadow:none}
+body.watch #hud,body.watch #dock{opacity:0;transition:opacity .5s ease}body.offline #hud,body.offline.calm #hud{opacity:1}body.offline #live{background:#d6202f}body.watch #moment{opacity:0}
+.btns.cams{flex-wrap:wrap}.btns.cams button{flex:1 1 40%}
 #dock{background:var(--glass);border-radius:18px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.18);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
 #dock button{width:44px;height:44px;padding:0;border-radius:14px;display:grid;place-items:center;position:relative;border:0;background:transparent;color:var(--ink);box-shadow:none}
 #dock button+button{margin-top:0}
