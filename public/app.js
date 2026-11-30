@@ -158,7 +158,7 @@ function grade(){if(!W_)return{t:null,sat:0,sh:1};if(WX.fog)return{t:'196,206,21
   if(WX.rain||WX.ts)return{t:'190,204,224',ta:.16,sat:.08,sh:.15};if(WX.cover>=4)return{t:'214,224,240',ta:.1,sat:0,sh:.3};if(WX.cover===3)return{t:'236,240,248',ta:.05,sat:0,sh:.6};return{t:null,sat:0,sh:1}}
 let thcLast='';function updThc(){const hc=C('bg');if(hc!==thcLast){thcLast=hc;$('thc').setAttribute('content',hc)}}
 function sunVec(){const a=sunS.az*Math.PI/180;return[Math.sin(a),-Math.cos(a)]}
-function shadowOff(){const k=Math.min(3.2,1/Math.tan(Math.max(8,sunS.el)*Math.PI/180)),a=(sunS.az+180)*Math.PI/180;return[Math.sin(a)*k,-Math.cos(a)*k]}
+function shadowOff(){const k=Math.min(1.7,1/Math.tan(Math.max(8,sunS.el)*Math.PI/180)),a=(sunS.az+180)*Math.PI/180;return[Math.sin(a)*k,-Math.cos(a)*k]}
 const ROOF={b:['#ebe5da','#283240'],h:['#d9dfe5','#2d3846'],t:['#e4e6e6','#3a3f48'],twr:['#e9edf0','#3a4553']},WALL={b:['#c9bfb0','#1a222d'],h:['#aeb8c2','#1c2531'],t:['#86a9c2','#24303e'],twr:['#5f8fbf','#1d2b3d']};
 // 4.0: budova jako vrstvený model se zaoblenými hranami (vrstvy = obrys tažený kulatým spojem), sklo jako pás, střecha se světlou hranou
 const GLASS=['#7fc4cf','#ffcf8a'];
@@ -320,7 +320,7 @@ const LIV={CSA:['#d6202f','#1d3f8f','Czech Airlines'],TVS:['#0a5ca8','#7fc241','
 const SCH=new Set('AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH'.split(' '));
 const GND=a=>a.c==='C1'||a.c==='C2'||a.t==='GND';
 const alName=o=>(o.rt&&o.rt.al)||(LIV[(o.f||'').slice(0,3)]||[])[2]||'';
-const tyName=o=>o.desc?o.desc.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAtr\b/,'ATR'):(o.ty||'');
+const tyName=o=>o.desc?o.desc.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bAtr\b/,'ATR').replace(/\bA-(\d)/,'A$1').replace(/(\d)Neo\b/,'$1neo').replace(/\bMax\b/,'MAX').replace(/\bErj\b/,'ERJ').replace(/\bCrj\b/,'CRJ'):(o.ty||'');
 
 async function poll(){
   try{const r=await fetch('/api/traffic',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();const now=performance.now();feedOk=Date.now();if(d.now){const off=d.now-Date.now()/1000;srvOff=srvOff==null?off:srvOff+(off-srvOff)*.2}const seen=new Set();
@@ -408,7 +408,8 @@ function queueRoute(o){o.rtq=1;if(RC.has(o.f)){o.rt=RC.get(o.f);return}rq.push(o
 async function runQ(){if(rqBusy)return;rqBusy=true;while(rq.length){const o=rq.shift();try{const r=await fetch('/api/route?cs='+encodeURIComponent(o.f));const d=await r.json();RC.set(o.f,d);o.rt=d;inbound(o);if(sel===o)renderSheet(true)}catch(e){}await new Promise(r=>setTimeout(r,350))}rqBusy=false;
   try{const obj={};let i=0;for(const [k,v] of RC){if(i++>500)break;obj[k]=v}localStorage.setItem('rc2',JSON.stringify(obj))}catch(e){}}
 function rtBad(o){const r=o.rt;if(!r||!r.o||!r.d)return true;if(r.o.ic&&r.o.ic===r.d.ic)return true;return Math.hypot(o.x,o.y)<20000&&(o.gnd||o.agl<3000)&&r.o.ic!=='LKPR'&&r.d.ic!=='LKPR'}
-const city=e=>e?(e.ic==='LKPR'?'Praha':(e.c||e.i||'?')):'?';
+const CZC={Zurich:'Curych',Zürich:'Curych',London:'Londýn',Paris:'Paříž',Munich:'Mnichov',München:'Mnichov',Vienna:'Vídeň',Wien:'Vídeň',Rome:'Řím',Roma:'Řím',Warsaw:'Varšava',Warszawa:'Varšava',Brussels:'Brusel',Copenhagen:'Kodaň',Athens:'Atény',Lisbon:'Lisabon',Milan:'Milán',Venice:'Benátky',Naples:'Neapol',Geneva:'Ženeva',Cologne:'Kolín nad Rýnem',Berlin:'Berlín',Dresden:'Drážďany',Moscow:'Moskva',Kiev:'Kyjev',Kyiv:'Kyjev',Bucharest:'Bukurešť',Belgrade:'Bělehrad',Krakow:'Krakov',Cracow:'Krakov',Cairo:'Káhira',Doha:'Dauhá',Dubai:'Dubaj',Reykjavik:'Reykjavík',Seville:'Sevilla',Malaga:'Málaga',Basel:'Basilej',Sofia:'Sofie',Kosice:'Košice',Budapest:'Budapešť',Prague:'Praha',Hanover:'Hannover',Nuremberg:'Norimberk',Brunswick:'Braunschweig',Luxembourg:'Lucemburk',Tbilisi:'Tbilisi',Yerevan:'Jerevan',Istanbul:'Istanbul',Tenerife:'Tenerife',Larnaca:'Larnaka',Heraklion:'Heraklion',Thessaloniki:'Soluň',Marrakech:'Marrákeš',Hurghada:'Hurghada',Bologna:'Boloňa',Florence:'Florencie',Turin:'Turín',Gothenburg:'Göteborg'};
+const city=e=>{if(!e)return'?';if(e.ic==='LKPR')return'Praha';const n=e.c||e.i||'?';return CZC[n]||n};
 const staleS=()=>feedOk?(Date.now()-feedOk)/1000:1e9;
 const VK=[[/^FOLLOW/,'Follow-me','Navádí letadla po ploše'],[/^(HAS|FIRE|HZS)/,'Hasiči','Letištní hasičský záchranný sbor'],[/^(PLET|SNOW|ODMR|DEIC|VYSAV|SWEEP)/,'Údržba plochy','Úklid, zimní údržba nebo odmrazování'],[/^(TUG|PUSH)/,'Tahač','Přetahování letadel']];
 function vehKind(o){const f=o.f||'';for(const k of VK)if(k[0].test(f))return{n:k[1],d:k[2]};return{n:'Letištní vozidlo',d:''}}
@@ -442,7 +443,8 @@ function updRwy(){const votes={};
 function rwyFor(o){let best='',bd=25;for(const r of RWY)for(const [i,b] of[[0,r.brg],[1,(r.brg+180)%360]]){const df=Math.abs(((o.hd-b+540)%360)-180);if(df<bd){bd=df;best=r.ids[i]}}return best}
 
 /* ---------- fáze letu ---------- */
-function phase(o){if(o.veh)return'Vozidlo na ploše';const d=Math.hypot(o.x,o.y);
+const PHT={stand:'Stojí',push:'Pushback',taxi:'Pojíždí',hold:'Čeká',takeoff:'Rozjíždí se ke vzletu',landroll:'Brzdí po přistání',flare:'Dosedá',approach:'Na přiblížení',climb:'Stoupá po vzletu'};
+function phase(o){if(o.veh)return'Vozidlo na ploše';if(o.phase&&PHT[o.phase]&&!o.hidden&&Math.hypot(o.x,o.y)<9000)return o.phase==='hold'&&o.onRw?'Čeká na dráze':PHT[o.phase];const d=Math.hypot(o.x,o.y);
   if(o.gnd)return o.gs<2?'Stojí':o.gs<38?'Pojíždí':'Na dráze';
   if(o.agl<1500&&d<18000&&o.vr<-250)return'Na přiblížení';if(o.vr>250&&d<30000&&o.agl<4000)return'Stoupá po vzletu';if(o.agl<600&&d<6000)return'Nízko nad letištěm';
   const dr=dir(o);return dr==='arr'?'Míří do Prahy':dr==='dep'?'Odlétá z Prahy':'Přelet'}
@@ -457,7 +459,7 @@ function lists(){const arr=[],dep=[];
     else if(o.gnd&&dr==='dep')dep.push([-1-(o.gs>3?1:0),o])}
   arr.sort((a,b)=>a[0]-b[0]);dep.sort((a,b)=>a[0]-b[0]);return{arr,dep}}
 function counts(){let g=0,a=0,v=0;for(const o of AC.values()){if(o.veh)v++;else if(o.gnd)g++;else if(Math.hypot(o.x,o.y)<40000)a++}return{g,a,v}}
-function updHud(){const c=counts(),st=staleS();document.body.classList.toggle('offline',st>30&&!!feedOk);$('brandSub').textContent=st>30?(feedOk?`Bez spojení, data ${ago(st)}`:'Připojuji se k živým datům'):`${c.g} na zemi, ${c.a} ve vzduchu`;{const lv=$('live');if(lv){lv.dataset.d=ENGINE==='new'&&DELAY>0&&st<=30?`−${DELAY} s`:'';lv.title=lv.dataset.d?`Model ukazuje provoz se zpožděním ${DELAY} s`:''}}
+function updHud(){const c=counts(),st=staleS();document.body.classList.toggle('offline',st>30&&!!feedOk);$('brandSub').textContent=st>30?(feedOk?`Bez spojení, data ${ago(st)}`:'Připojuji se k živým datům'):`${c.g} na zemi, ${c.a} ve vzduchu`;{const bt=document.querySelector('#brand b');if(bt){bt.dataset.d=ENGINE==='new'&&DELAY>0&&st<=30?`−${DELAY} s`:'';bt.title=bt.dataset.d?`Model ukazuje provoz se zpožděním ${DELAY} s`:''}}
   if(W_){$('wxT').textContent=tC(W_.temp);$('wxS').textContent=wxWord();$('wxI').innerHTML=wxIcon()}
   const lg=Object.keys(LOG).length;$('logN').textContent=lg;$('logN').style.display=lg?'block':'none'}
 
@@ -508,7 +510,7 @@ const BODY={KLM:'#d8eef9',DHK:'#ffd200',BCS:'#ffd200',ETD:'#e8dcc4',QTR:'#dde0e2
 /* ---------- kreslení: letadla, vozidla, život na zemi ---------- */
 const LBL=[];
 // zvětšení letadel: vzdáleně kvůli čitelnosti, zblízka ve skutečném měřítku k budovám
-const exag=s=>1+.8*clamp((.95-s)/.75,0,1);
+const exag=s=>1+1.05*clamp((.95-s)/.75,0,1);
 // prostorové letadlo: vrstvy trupu, křídla ve výšce, motory, podvozek na zemi, svislá SOP
 /* ---------- 4.0: sběratelské modely letadel (předrenderované sprity ze skutečných 3D modelů) ----------
    Zdroj geometrie: Flightradar24/fr24-3d-models (GPLv2, odvozeno z FlightGear FGMEMBERS). Sprity: public/ac, licence GPLv2, viz public/ac/LICENSE.md.
@@ -544,14 +546,18 @@ function sprFrame(code,a,key,img,mk,sx,sy,F,sch,nb){const ck=code+'|'+key+'|'+(s
       p[i]=Math.min(255,r*nk*nt[0]);p[i+1]=Math.min(255,gg*nk*nt[1]);p[i+2]=Math.min(255,b*nk*nt[2])}
     g.putImageData(d,0,0)}
   SPC.set(ck,cv);if(SPC.size>72)SPC.delete(SPC.keys().next().value);return cv}
-function drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd){const mp=ACM[o.ty];if(!mp||!SPM||!SPM[mp[0]]||new URLSearchParams(location.search).get('spr')==='0')return false;const code=mp[0],a=sprAsset(code);if(!a)return false;
+const SIL={};function silOf(code,top){let c=SIL[code];if(c)return c;c=document.createElement('canvas');c.width=top.width;c.height=top.height;const g=c.getContext('2d');g.drawImage(top,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0e141a';g.fillRect(0,0,c.width,c.height);return SIL[code]=c}
+function drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd,x0,y0){const mp=ACM[o.ty];if(!mp||!SPM||!SPM[mp[0]]||new URLSearchParams(location.search).get('spr')==='0')return false;const code=mp[0],a=sprAsset(code);if(!a)return false;
   const me=SPM[code],top=view.tilt<.5,nb=night<.25?0:night<.5?1:night<.8?2:3,p3=(o.f||'').slice(0,3),al=LALIAS[p3]||p3,lv=me.liv&&me.liv.includes(al)?sprLiv(code,al):null,ac=lv?code+'-'+al:code,A_=lv?{...a,base:lv.base,top:lv.top}:a;o.livReal=!!lv;
   const sch0=lv?null:scheme(o),sch=sch0?Object.assign({id:p3},sch0):null;
-  const p=proj(X,Y),e=L/L0;let cv,F,k;
-  if(top){F=me.TF;cv=sprFrame(ac,A_,'top',A_.top,a.topMask,0,0,F,sch,nb);const q=proj(X+Math.sin(hd),Y-Math.cos(hd));var ang=Math.atan2(q[0]-p[0],-(q[1]-p[1]));k=e*s*(me.L/(me.L))/me.tppm*(L0/me.L)}
+  const p=proj(X,Y),e=L/L0,wk=(L/me.L)/me.tppm;let cv,F,k;
+  // stín: skutečná silueta modelu promítnutá na zem, měkce a krátce (světlo modelového stolu), ve výšce se odpojí
+  {const gnd=(o.rgnd??o.gnd),so=night>.6?[0,0]:shadowOff(),hh=gnd?1.4:Math.min(lift,80)*.55,sa=(night>.6?.18:.26*grade().sh+.06)*Math.max(.25,1-lift/260),sil=silOf(code,a.top);
+    c.save();c.globalAlpha*=sa;c.translate(x0+so[0]*hh,y0+so[1]*hh);c.rotate(hd);c.scale(wk,wk);c.drawImage(sil,-me.TF/2,-me.TF/2);if(gnd){c.globalAlpha*=.7;c.scale(1.04,1.04);c.drawImage(sil,-me.TF/2,-me.TF/2)}c.restore()}
+  if(top){F=me.TF;cv=sprFrame(ac,A_,'top',A_.top,a.topMask,0,0,F,sch,nb);c.save();c.translate(X,Y);c.rotate(hd);c.scale(wk,wk);c.imageSmoothingQuality='high';c.drawImage(cv,-F/2,-F/2);c.restore()}
   else{F=me.F;const dx=-VD[0],dy=-VD[1],nx=Math.sin(hd),ny=-Math.cos(hd);let rel=Math.atan2(dx*ny-dy*nx,dx*nx+dy*ny);const fr=((Math.round(rel/(2*Math.PI)*me.N)%me.N)+me.N)%me.N;
     k=e*s/me.ppm*(L0/me.L);const hi=F*k>230?(lv?sprHiL(code,al):sprHi(code)):null;if(hi){F=F*2;k/=2;cv=sprFrame(ac,hi,'h'+fr,hi.hibase,hi.himask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}else cv=sprFrame(ac,A_,'f'+fr,A_.base,a.mask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}
-  c.save();c.setTransform(DPR*k,0,0,DPR*k,p[0]*DPR,p[1]*DPR);if(top)c.rotate(ang);c.imageSmoothingQuality='high';c.drawImage(cv,-F/2,-F/2);c.restore();
+  if(!top){c.save();c.setTransform(DPR*k,0,0,DPR*k,p[0]*DPR,p[1]*DPR);c.imageSmoothingQuality='high';c.drawImage(cv,-F/2,-F/2);c.restore()}
   // světla: poziční na koncích křídel, maják na hřbetě (v noci výraznější)
   const sp=me.SP/2*e*(L0/me.L),rx=Math.cos(hd),ry=Math.sin(hd),wh=(me.fC*.55)*e,r_=Math.max(1.3,2.4*s*e*.12)/s;
   const pt=(x,y,h)=>[x+LV[0]*h,y+LV[1]*h];const lp=pt(X-rx*sp,Y-ry*sp,wh),rp=pt(X+rx*sp,Y+ry*sp,wh);
@@ -560,14 +566,14 @@ function drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd){const mp=ACM[o.ty];if(!mp||!SPM|
   return true}
 function drawAc(c,o,t,s){
   const L0=lenOf(o),k=o.k||'jet',len=Math.max(L0*exag(s),(k==='heli'?16:k==='ga'?15:22)/s),hop=o.pop&&(o.rgnd??o.gnd)&&!RM.matches&&t-o.pop<650?Math.sin((t-o.pop)/650*Math.PI)*len*.1:0,lift=LIFT(o.dagl)+hop,sc=1+.25*Math.log1p(o.dagl/400),L=len*sc,Lpx=L*s;
-  if(k==='heli'||Lpx<28)return drawAcFlat(c,o,t,s);
+  if(k==='heli'||Lpx<(ACM[o.ty]?18:28))return drawAcFlat(c,o,t,s);
   const m=getModel(o),x=o.dx,y=o.dy,X=x+LU[0]*lift,Y=y+LU[1]*lift,hd=o.dhd*Math.PI/180,Lv=LIV[(o.f||'').slice(0,3)]||['#9aa3ad','#9aa3ad'],px=1/Lpx;
   if(o===sel){const rr=L*.72*(1+.07*Math.sin(t/220));c.strokeStyle='rgba(255,210,31,.95)';c.lineWidth=2.5/s;c.beginPath();c.ellipse(X,Y,rr,rr,0,0,7);c.stroke();c.strokeStyle='rgba(255,210,31,.3)';c.lineWidth=7/s;c.stroke()}
   const D=m.D,G=(o.rgnd??o.gnd)?D*.45:0,ch=Math.cos(hd),shd=Math.sin(hd),v=[(ch*LV[0]+shd*LV[1])/L0,(-shd*LV[0]+ch*LV[1])/L0],vd=[ch*VD[0]+shd*VD[1],-shd*VD[0]+ch*VD[1]];
+  if(drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd,x,y,len)){LBL.push([o,X+LV[0]*(G+D*2)*L/L0,Y+LV[1]*(G+D*2)*L/L0,len]);return}
   // stín na zemi podle slunce
   {const so=night>.6?[0,0]:shadowOff(),hh=(o.rgnd??o.gnd)?G+D*.5:Math.min(lift,60)*.5,sa=night>.6?.16:.3*Math.max(.2,1-lift/320);c.save();c.translate(x+so[0]*hh,y+so[1]*hh);c.rotate(hd);c.scale(len,len);c.fillStyle=`rgba(18,24,30,${sa})`;c.fill(m.all);c.restore()}
   if((o.rgnd??o.gnd)){c.save();c.translate(x,y);c.rotate(hd);c.fillStyle=`rgba(14,20,26,${night>.6?.3:.26})`;c.beginPath();c.ellipse(0,0,len*m.fw*1.6,len*.46,0,0,7);c.fill();c.restore()}
-  if(drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd)){LBL.push([o,X+LV[0]*(G+D*2)*L/L0,Y+LV[1]*(G+D*2)*L/L0,len]);return}
   c.save();c.translate(X,Y);c.rotate(hd);c.scale(L,L);
   const at=(h,f)=>{c.save();c.translate(v[0]*h,v[1]*h);f();c.restore()};
   const body=BODY[(o.f||'').slice(0,3)]||(night>.6?'#cdd5de':'#f7f8f6'),shade=mixH(body,night>.6?'#1b2430':'#55606d',.5),wingC=night>.6?'#9aa4af':'#d9dee4',wingD=mixH(wingC,'#3d4652',.45),edge='rgba(0,0,0,.28)';
@@ -864,13 +870,13 @@ function atisTxt(){const m=W_;if(!m)return'Počasí se ještě načítá.';const
 let shTouch=0;$('sheet').addEventListener('pointerdown',()=>{shTouch=performance.now()},{passive:true});
 function renderSheet(soft){if(!sheetView)return;if(soft&&performance.now()-shTouch<2500)return;const {v,arg}=sheetView;let T='',B='';
   if(v==='plane'){const o=arg;if(!AC.has(o.h)){closeSheet();return}const b=badge(o),inLog=LOG[o.r||o.h],age=(performance.now()-o.last)/1000+(o.t0?Math.max(0,(o.last-o.t0)/1000):0),fu=`<button class="pri" data-act="follow">${follow===o?'Nesledovat':'Sledovat'}</button>`,
-      prov=`<div><small>Poslední zpráva</small><span class="num">${age<5?'živě':ago(age)}</span>${age>=12?'<br><span class="sub" style="display:inline">poloha dopočítaná</span>':''}${ENGINE==='new'&&DELAY?`<br><span class="sub" style="display:inline">model se zpožděním ${DELAY} s</span>`:''}</div>`;
+      prov=`<div><small>Poslední zpráva</small><span class="num">${age<5?'živě':ago(age)}</span>${age>=12?'<br><span class="sub" style="display:inline">poloha dopočítaná</span>':''}${ENGINE==='new'&&DELAY?`<br><span class="sub" style="display:inline">model se zpožděním ${DELAY}&nbsp;s</span>`:''}</div>`;
     if(o.veh){const vk=vehKind(o);T=`<div>${o.f?`<span class="sign">${esc(o.f)}</span> `:''}<b>${esc(vk.n)}</b></div>`;
       B=`<p class="big">${o.gs>2?'Jede po ploše':'Stojí'}</p>${vk.d?`<p class="sub">${esc(vk.d)}</p>`:''}
       <div class="grid">${o.gs>2?`<div><small>Rychlost</small><span class="num">${Math.round(o.gs*1.852)} km/h</span></div>`:''}${prov}</div>
       <div class="btns">${fu}</div><p class="note">Skutečné vozidlo letiště s vysílačem ADS-B. Na mapě je pro čitelnost zvětšené.</p>`}
     else{const ty=tyName(o),rt=rtTxt(o),g=[];
-      if(ty||o.ty)g.push(`<div><small>Typ</small>${esc(ty||o.ty)}${o.ty&&ty&&ty.replace(/\W/g,'').toUpperCase()!==o.ty?` <span class="num">(${esc(o.ty)})</span>`:''}</div>`);
+      if(ty||o.ty)g.push(`<div><small>Typ</small>${esc(ty||o.ty)}${o.ty&&ty&&!ty.replace(/\W/g,'').toUpperCase().includes(o.ty.replace(/\W/g,''))?` <span class="num">(${esc(o.ty)})</span>`:''}</div>`);
       if(o.r)g.push(`<div><small>Imatrikulace</small><span class="num">${esc(o.r)}</span></div>`);
       if(!o.gnd&&o.agl!=null)g.push(`<div><small>Výška nad letištěm</small><span class="num">${Math.round(o.agl/10)*10>0?(Math.round(o.agl/10)*10).toLocaleString('cs')+' m':'těsně nad zemí'}</span>${o.alt!=null&&o.alt!=='g'?`<br><span class="sub" style="display:inline">${Math.round(o.alt).toLocaleString('cs')} ft</span>`:''}</div>`);
       if(o.gs!=null&&o.gs>2)g.push(`<div><small>Rychlost</small><span class="num">${Math.round(o.gs*1.852)} km/h</span><br><span class="sub" style="display:inline">${Math.round(o.gs)} kt</span></div>`);
@@ -944,8 +950,8 @@ $('moment').addEventListener('click',()=>{const o=AC.get($('moment').dataset.h);
 const chip=o=>`<span class="sign">${esc(o.f||o.r)}</span>`;
 const eta=o=>Math.max(1,Math.round(Math.hypot(o.x,o.y)/Math.max(60,o.ms)/60));
 function onGround(o,kind){if(o.veh||!(o.f||o.r)||Math.hypot(o.x,o.y)>6000)return;const rw=rwyFor(o),ok=!rtBad(o);
-  if(kind==='down'){if(mSeen.has('fin'+o.h))return;moment('dn'+o.h,4,`${chip(o)} dosedl na dráhu ${esc(rw||'')}${ok?`. Za sebou má let z: ${esc(city(o.rt.o))}`:''}`,o,20000)}
-  else moment('up'+o.h,4,`${chip(o)} se odlepil od dráhy ${esc(rw||'')}${ok?`. Další zastávka ${esc(city(o.rt.d))}`:''}`,o,20000)}
+  if(kind==='down'){if(mSeen.has('fin'+o.h))return;moment('dn'+o.h,4,`${chip(o)} přistál na dráze ${esc(rw||'')}${ok?` · ${esc(city(o.rt.o))} → Praha`:''}`,o,20000)}
+  else moment('up'+o.h,4,`${chip(o)} vzlétl z dráhy ${esc(rw||'')}${ok?` · Praha → ${esc(city(o.rt.d))}`:''}`,o,20000)}
 const vehMove=new Map();
 function watch(o){const d=Math.hypot(o.x,o.y);
   if(o.veh){if(/^FOLLOW/.test(o.f)){const was=vehMove.get(o.h);const mv=o.gs>6;if(was===false&&mv)moment('fm'+o.h,1,'Follow-me se rozjelo po odbavovací ploše',o,20000,900000);vehMove.set(o.h,mv)}return}

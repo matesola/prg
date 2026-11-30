@@ -44,9 +44,10 @@ function sprFrame(code,a,key,img,mk,sx,sy,F,sch,nb){const ck=code+'|'+key+'|'+(s
       p[i]=Math.min(255,r*nk*nt[0]);p[i+1]=Math.min(255,gg*nk*nt[1]);p[i+2]=Math.min(255,b*nk*nt[2])}
     g.putImageData(d,0,0)}
   SPC.set(ck,cv);if(SPC.size>72)SPC.delete(SPC.keys().next().value);return cv}
+const SIL={};function silOf(code,top){let c=SIL[code];if(c)return c;c=document.createElement('canvas');c.width=top.width;c.height=top.height;const g=c.getContext('2d');g.drawImage(top,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0e141a';g.fillRect(0,0,c.width,c.height);return SIL[code]=c}
 
 const NOTE={a320:'A20N kreslen modelem A320 (chybí sharklety a motory neo).',a321:'A21N kreslen modelem A321.',b738:'B38M kreslen modelem 737-800 (chybí winglety MAX).',e190:'E195 a E2 modelem E190 přeškálovaným na délku.',e170:'E175 modelem E170 přeškálovaným.',crj900:'CRJ700 modelem CRJ900.',atr42:'ATR 72 bez modelu, procedurálně.'};
-const LNOTE={'a320-EZY':'starší podoba (titulek easyJet.com)','a319-EZY':'starší podoba (titulek easyJet.com)','a320-AFR':'','a319-AFR':'','a320-VLG':'','b738-RYR':'aktuální','b738-KLM':'aktuální','e190-KLM':'KLM Cityhopper','e170-LOT':'aktuální'};
+const LNOTE={'a320-EZY':'starší podoba (titulek easyJet.com)','a319-EZY':'starší podoba (titulek easyJet.com)','a320-AFR':'','a319-AFR':'','a320-VLG':'','b738-RYR':'aktuální','b738-KLM':'aktuální','e190-KLM':'KLM Cityhopper','e170-LOT':'aktuální','b738-THY':'starší podoba titulu','b773-UAE':'aktuální','b773-THY':'aktuální','b773-QTR':'aktuální','cs300-BTI':'aktuální'};
 const ALS=[['','neutrální'],['RYR','Ryanair'],['WZZ','Wizz Air'],['EZY','easyJet'],['AFR','Air France'],['KLM','KLM'],['LOT','LOT'],['DLH','Lufthansa'],['CSA','ČSA'],['TVS','Smartwings'],['AUA','Austrian'],['SWR','Swiss'],['BAW','British Airways'],['THY','Turkish'],['UAE','Emirates'],['QTR','Qatar'],['VLG','Vueling'],['EWG','Eurowings'],['FIN','Finnair'],['TAP','TAP']];
 let M=null;const ty=document.getElementById('ty'),alS=document.getElementById('al'),cv=document.getElementById('stage'),g=cv.getContext('2d');const IM={};
 function load(key,parts){if(IM[key])return IM[key];const o={n:0,need:parts.length};for(const [k,f] of parts){const im=new Image();im.onload=()=>{o.n++;draw()};im.src=f;o[k]=im}return IM[key]=o}
