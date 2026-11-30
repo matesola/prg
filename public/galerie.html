@@ -1,0 +1,55 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malá Ruzyně: galerie modelů (interní QA)</title>
+<link rel="preload" href="/fonts/KatagamiSans.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Katagami Sans';src:url(/fonts/KatagamiSans.woff2) format('woff2');font-weight:100 900}
+body{margin:0;background:#efe4d2;color:#1b1f24;font:14px/1.45 'Katagami Sans',system-ui,sans-serif}main{max-width:1200px;margin:0 auto;padding:20px}
+h1{font-size:28px;margin:0 0 4px}.sub{color:#5b6470}table{border-collapse:collapse;width:100%;margin:16px 0;background:#fffaf2;border-radius:12px;overflow:hidden}td,th{padding:6px 8px;border-bottom:1px solid #eadfcc;text-align:left;vertical-align:top}
+.card{background:#fffaf2;border-radius:16px;margin:18px 0;padding:14px;box-shadow:0 1px 0 rgba(0,0,0,.05)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.cell{text-align:center;font-size:11px;color:#5b6470}
+canvas{display:block;border-radius:10px;background:#d9ecc8}.n canvas{background:#1d3a3a}code{font-family:ui-monospace,monospace;font-size:12px}</style></head><body><main>
+<h1>Galerie modelů letadel</h1><p class="sub">Interní QA Malé Ruzyně. Sprity předrenderované ze skutečných 3D modelů. Livreje jsou stylizované barvy aerolinek bez log a nápisů, ne skutečné livreje.</p>
+<div id="tab"></div><div id="cards"></div></main>
+<script>
+const hex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const LIV={CSA:['#d6202f','#1d3f8f'],TVS:['#0a5ca8','#7fc241'],RYR:['#073590','#f1c933'],WZZ:['#c6007e','#2a2a6c'],EZY:['#ff6600','#ff6600'],DLH:['#0a1d3d','#f9b000'],AFR:['#002157','#e1001a'],KLM:['#00a1de','#00a1de'],LOT:['#173b6e','#173b6e'],QTR:['#5c0632','#5c0632']};
+const ACM={A319:['a319',1],A19N:['a319',0],A320:['a320',1],A20N:['a320',0],A321:['a321',1],A21N:['a321',0],B737:['b737',1],B738:['b738',1],B38M:['b738',0],B739:['b739',1],B39M:['b739',0],
+  BCS1:['cs100',1],BCS3:['cs300',1],E170:['e170',1],E75L:['e170',0],E75S:['e170',0],E175:['e170',0],E190:['e190',1],E195:['e190',0],E290:['e190',0],E295:['e190',0],
+  AT43:['atr42',1],AT45:['atr42',1],AT46:['atr42',1],DH8D:['q400',1],CRJ9:['crj900',1],CRJX:['crj900',0],CRJ7:['crj900',0],B788:['b788',1],B789:['b789',1],B78X:['b789',0],
+  B762:['b763',0],B763:['b763',1],B764:['b763',0],B772:['b772',1],B77L:['b772',0],B773:['b773',1],B77W:['b773',0],A332:['a332',1],A333:['a333',1],A338:['a332',0],A339:['a333',0],A359:['a359',1],A35K:['a359',0],A388:['a380',1],
+  C550:['citation',1],C551:['citation',1],P28A:['pa28',1],P28B:['pa28',1],P28R:['pa28',0]};
+// stylizované livreje: barvy aerolinky na ocasu, motorech a břiše, bez log a nápisů (nejsou to skutečné livreje)
+const LVS={RYR:{tail:[[0,'#073590']],eng:'#073590',belly:'#073590'},RUK:{tail:[[0,'#073590']],eng:'#073590',belly:'#073590'},
+  WZZ:{tail:[[0,'#2a2a6c'],[.45,'#c6007e']],eng:'#c6007e'},WMT:{tail:[[0,'#2a2a6c'],[.45,'#c6007e']],eng:'#c6007e'},WUK:{tail:[[0,'#2a2a6c'],[.45,'#c6007e']],eng:'#c6007e'},
+  AFR:{tail:[[0,'#ffffff'],[.1,'#002157'],[.24,'#ffffff'],[.32,'#e1001a'],[.46,'#ffffff']]},EZY:{tail:[[0,'#ff6600']],eng:'#ff6600'},EJU:{tail:[[0,'#ff6600']],eng:'#ff6600'},EZS:{tail:[[0,'#ff6600']],eng:'#ff6600'},
+  AUA:{tail:[[0,'#e2001a'],[.42,'#ffffff'],[.6,'#e2001a']]},CSA:{tail:[[0,'#1d3f8f'],[.55,'#d6202f']]},UAE:{tail:[[0,'#2a7d2e'],[.25,'#ffffff'],[.5,'#1b1b1b'],[.75,'#d71921']]},
+  BAW:{tail:[[0,'#0b2a5b'],[.35,'#d40e14'],[.55,'#ffffff'],[.7,'#0b2a5b']]},PGT:{tail:[[0,'#ffd200'],[.6,'#e5007d']],eng:'#ffd200'},QTR:{tail:[[0,'#5c0632']],belly:'#9aa1a8'},
+  KLM:{tail:[[0,'#00a1de']],belly:'#00a1de'},DLH:{tail:[[0,'#0a1d3d']]},CLH:{tail:[[0,'#0a1d3d']]},TVS:{tail:[[0,'#0a5ca8'],[.62,'#7fc241']]}};
+function scheme(o){const p=(o.f||'').slice(0,3);if(LVS[p])return LVS[p];const l=LIV[p];if(!l)return null;return{tail:l[1]&&l[1]!==l[0]?[[0,l[0]],[.66,l[1]]]:[[0,l[0]]]}}
+
+function scheme(p){if(LVS[p])return LVS[p];const l=LIV[p];if(!l)return null;return{tail:l[1]&&l[1]!==l[0]?[[0,l[0]],[.66,l[1]]]:[[0,l[0]]]}}
+const SPC=new Map();const hexRGB=h=>hex(h);
+function sprFrame(code,a,key,img,mk,sx,sy,F,sch,nb){const ck=code+'|'+key+'|'+(sch?sch.id:'-')+'|'+nb;let cv=SPC.get(ck);if(cv){SPC.delete(ck);SPC.set(ck,cv);return cv}
+  cv=document.createElement('canvas');cv.width=cv.height=F;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(img,sx,sy,F,F,0,0,F,F);
+  if(sch||nb){const d=g.getImageData(0,0,F,F),p=d.data;let m=null;if(sch){const t=document.createElement('canvas');t.width=t.height=F;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(mk,sx,sy,F,F,0,0,F,F);m=tg.getImageData(0,0,F,F).data}
+    const tb=sch?sch.tail.map(b=>[b[0],hexRGB(b[1])]):null,eg=sch&&sch.eng?hexRGB(sch.eng):null,bl=sch&&sch.belly?hexRGB(sch.belly):null,nk=[1,.8,.66,.56][nb],nt=[[1,1,1],[.92,.95,1.05],[.85,.9,1.1],[.8,.86,1.12]][nb];
+    for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let col=null;if(m){const tr=m[i],eg_=m[i+1],be=m[i+2];if(tr>4){const tt=tr/255;col=tb[0][1];for(const b of tb)if(tt>=b[0])col=b[1]}else if(eg_>128&&eg)col=eg;else if(be>128&&bl)col=bl}
+      let r=p[i],gg=p[i+1],b=p[i+2];if(col){const l=Math.min(1.08,(r*.3+gg*.59+b*.11)/228);r=col[0]*l;gg=col[1]*l;b=col[2]*l}
+      p[i]=Math.min(255,r*nk*nt[0]);p[i+1]=Math.min(255,gg*nk*nt[1]);p[i+2]=Math.min(255,b*nk*nt[2])}
+    g.putImageData(d,0,0)}
+  SPC.set(ck,cv);if(SPC.size>72)SPC.delete(SPC.keys().next().value);return cv}
+
+const SRC={a319:'A319',a320:'A320',a321:'A321 (bez textur: domácí livrej Airbus)',b737:'737-700',b738:'737-800',b739:'737-900',cs100:'A220-100 (CS100), bez textur',cs300:'A220-300 (CS300), bez textur',e170:'E170',e190:'E190',atr42:'ATR 42',q400:'Dash 8 Q400, bez textur',crj900:'CRJ900',b788:'787-8, bez textur',b789:'787-9, bez textur',b772:'777-200',b773:'777-300',a332:'A330-200',a333:'A330-300',a359:'A350-900, bez textur',a380:'A380, bez textur',citation:'Citation II, bez textur',pa28:'PA-28, bez textur',b763:'767-300'};
+const NOTE={a320:'A20N kreslen modelem A320: chybí sharklety a větší motory neo.',a321:'A21N kreslen modelem A321: chybí sharklety a motory neo.',b738:'B38M kreslen modelem 737-800: chybí split-scimitar winglety a nový ocasní kužel MAX.',e190:'E195 a E2 kresleny modelem E190 přeškálovaným na skutečnou délku.',e170:'E175 kreslen modelem E170 přeškálovaným na skutečnou délku.',crj900:'CRJ700 kreslen modelem CRJ900 přeškálovaným.',cs100:'Model nemá okna (textury odstraněny kvůli logům).',cs300:'Model nemá okna (textury odstraněny kvůli logům).',atr42:'ATR 72 nemá model, kreslí se procedurálně podle skutečných rozměrů.'};
+fetch('/ac/meta.json').then(r=>r.json()).then(M=>{const cover={};for(const [k,v] of Object.entries(ACM))(cover[v[0]]=cover[v[0]]||[]).push(k+(v[1]?'':'*'));
+ document.getElementById('tab').innerHTML='<table><tr><th>Model</th><th>Zdroj</th><th>Licence</th><th>Kódy ICAO (* nejbližší typ)</th><th>Rozměry modelu</th><th>Poznámka</th></tr>'+Object.keys(M).map(c=>`<tr><td><b>${c}</b></td><td>Flightradar24/fr24-3d-models, ${SRC[c]||''}</td><td>GPLv2</td><td><code>${(cover[c]||[]).join(' ')}</code></td><td>${M[c].L} × ${M[c].SP} × ${M[c].HH} m</td><td>${NOTE[c]||''}</td></tr>`).join('')+'</table>';
+ const AL=[['','neutrální'],['RYR','Ryanair'],['WZZ','Wizz Air'],['AFR','Air France'],['EZY','easyJet'],['CSA','ČSA'],['KLM','KLM'],['DLH','Lufthansa'],['QTR','Qatar']];
+ const cards=document.getElementById('cards');
+ for(const code of Object.keys(M)){const me=M[code],card=document.createElement('div');card.className='card';card.innerHTML=`<b>${code}</b> <span class="sub">${SRC[code]||''}</span><div class="row r1"></div><div class="row r2"></div><div class="row r3 n"></div>`;cards.appendChild(card);
+  const imgs={};let n=0;for(const [k,ext] of[['base','webp'],['mask','webp'],['top','webp'],['topMask','webp']]){const im=new Image();im.onload=()=>{if(++n===4)go()};im.src=`/ac/${code}.${k}.${ext}`;imgs[k]=im}
+  function cell(row,label,src,size,rot){const d=document.createElement('div');d.className='cell';const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.translate(size/2,size/2);if(rot)g.rotate(rot);g.drawImage(src,-size/2,-size/2,size,size);d.appendChild(c);d.append(label);card.querySelector(row).appendChild(d)}
+  function go(){const F=me.F,fr=k=>[(k%6)*F,Math.floor(k/6)*F];
+   for(const [k,lab] of[[0,'od kamery'],[9,'z boku'],[18,'ke kameře'],[24,'izometrie']]){const [x,y]=fr(k);cell('.r1',lab,sprFrame(code,imgs,'f'+k,imgs.base,imgs.mask,x,y,F,null,0),160)}
+   cell('.r1','shora',sprFrame(code,imgs,'top',imgs.top,imgs.topMask,0,0,me.TF,null,0),160,0);
+   const [x,y]=fr(24);cell('.r1','mobilní zoom',sprFrame(code,imgs,'f24',imgs.base,imgs.mask,x,y,F,null,0),64);
+   for(const [p,name] of AL.slice(1)){const sc=scheme(p);cell('.r2',name,sprFrame(code,imgs,'f24',imgs.base,imgs.mask,x,y,F,Object.assign({id:p},sc),0),130)}
+   for(const [p,name] of AL.slice(0,5)){const sc=p?Object.assign({id:p},scheme(p)):null;cell('.r3',name+', noc',sprFrame(code,imgs,'f24',imgs.base,imgs.mask,x,y,F,sc,3),130)}}}
+});
+</script></body></html>

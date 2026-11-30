@@ -446,8 +446,51 @@ const BODY={KLM:'#d8eef9',DHK:'#ffd200',BCS:'#ffd200',ETD:'#e8dcc4',QTR:'#dde0e2
 /* ---------- kreslení: letadla, vozidla, život na zemi ---------- */
 const LBL=[];
 // zvětšení letadel: vzdáleně kvůli čitelnosti, zblízka ve skutečném měřítku k budovám
-const exag=s=>1+.55*clamp((.95-s)/.75,0,1);
+const exag=s=>1+.8*clamp((.95-s)/.75,0,1);
 // prostorové letadlo: vrstvy trupu, křídla ve výšce, motory, podvozek na zemi, svislá SOP
+/* ---------- 4.0: sběratelské modely letadel (předrenderované sprity ze skutečných 3D modelů) ----------
+   Zdroj geometrie: Flightradar24/fr24-3d-models (GPLv2, odvozeno z FlightGear FGMEMBERS). Sprity: public/ac, licence GPLv2, viz public/ac/LICENSE.md.
+   Pořadí výběru: přesný typ, pak nejbližší typ stejné rodiny, jinak procedurální model podle skutečných rozměrů. Nikdy jiný typ kvůli livreji. */
+const ACM={A319:['a319',1],A19N:['a319',0],A320:['a320',1],A20N:['a320',0],A321:['a321',1],A21N:['a321',0],B737:['b737',1],B738:['b738',1],B38M:['b738',0],B739:['b739',1],B39M:['b739',0],
+  BCS1:['cs100',1],BCS3:['cs300',1],E170:['e170',1],E75L:['e170',0],E75S:['e170',0],E175:['e170',0],E190:['e190',1],E195:['e190',0],E290:['e190',0],E295:['e190',0],
+  AT43:['atr42',1],AT45:['atr42',1],AT46:['atr42',1],DH8D:['q400',1],CRJ9:['crj900',1],CRJX:['crj900',0],CRJ7:['crj900',0],B788:['b788',1],B789:['b789',1],B78X:['b789',0],
+  B762:['b763',0],B763:['b763',1],B764:['b763',0],B772:['b772',1],B77L:['b772',0],B773:['b773',1],B77W:['b773',0],A332:['a332',1],A333:['a333',1],A338:['a332',0],A339:['a333',0],A359:['a359',1],A35K:['a359',0],A388:['a380',1],
+  C550:['citation',1],C551:['citation',1],P28A:['pa28',1],P28B:['pa28',1],P28R:['pa28',0]};
+// stylizované livreje: barvy aerolinky na ocasu, motorech a břiše, bez log a nápisů (nejsou to skutečné livreje)
+const LVS={RYR:{tail:[[0,'#073590']],eng:'#073590',belly:'#073590'},RUK:{tail:[[0,'#073590']],eng:'#073590',belly:'#073590'},
+  WZZ:{tail:[[0,'#2a2a6c'],[.45,'#c6007e']],eng:'#c6007e'},WMT:{tail:[[0,'#2a2a6c'],[.45,'#c6007e']],eng:'#c6007e'},WUK:{tail:[[0,'#2a2a6c'],[.45,'#c6007e']],eng:'#c6007e'},
+  AFR:{tail:[[0,'#ffffff'],[.1,'#002157'],[.24,'#ffffff'],[.32,'#e1001a'],[.46,'#ffffff']]},EZY:{tail:[[0,'#ff6600']],eng:'#ff6600'},EJU:{tail:[[0,'#ff6600']],eng:'#ff6600'},EZS:{tail:[[0,'#ff6600']],eng:'#ff6600'},
+  AUA:{tail:[[0,'#e2001a'],[.42,'#ffffff'],[.6,'#e2001a']]},CSA:{tail:[[0,'#1d3f8f'],[.55,'#d6202f']]},UAE:{tail:[[0,'#2a7d2e'],[.25,'#ffffff'],[.5,'#1b1b1b'],[.75,'#d71921']]},
+  BAW:{tail:[[0,'#0b2a5b'],[.35,'#d40e14'],[.55,'#ffffff'],[.7,'#0b2a5b']]},PGT:{tail:[[0,'#ffd200'],[.6,'#e5007d']],eng:'#ffd200'},QTR:{tail:[[0,'#5c0632']],belly:'#9aa1a8'},
+  KLM:{tail:[[0,'#00a1de']],belly:'#00a1de'},DLH:{tail:[[0,'#0a1d3d']]},CLH:{tail:[[0,'#0a1d3d']]},TVS:{tail:[[0,'#0a5ca8'],[.62,'#7fc241']]}};
+function scheme(o){const p=(o.f||'').slice(0,3);if(LVS[p])return LVS[p];const l=LIV[p];if(!l)return null;return{tail:l[1]&&l[1]!==l[0]?[[0,l[0]],[.66,l[1]]]:[[0,l[0]]]}}
+let SPM=null;fetch('/ac/meta.json').then(r=>r.json()).then(j=>{SPM=j}).catch(()=>{});
+const SPL={};function sprAsset(code){let a=SPL[code];if(a)return a.ok?a:null;a=SPL[code]={ok:false,n:0};
+  for(const [k,ext] of[['base','webp'],['mask','webp'],['top','webp'],['topMask','webp']]){const im=new Image();im.decoding='async';im.onload=()=>{if(++a.n===4)a.ok=true};im.onerror=()=>{a.err=1};im.src=`/ac/${code}.${k}.${ext}`;a[k]=im}return null}
+const SPH={};function sprHi(code){let a=SPH[code];if(a)return a.ok?a:null;a=SPH[code]={ok:false,n:0};for(const k of['hibase','himask']){const im=new Image();im.decoding='async';im.onload=()=>{if(++a.n===2)a.ok=true};im.src=`/ac/${code}.${k}.${'webp'}`;a[k]=im}return null}
+const SPC=new Map();const hexRGB=h=>hex(h);
+function sprFrame(code,a,key,img,mk,sx,sy,F,sch,nb){const ck=code+'|'+key+'|'+(sch?sch.id:'-')+'|'+nb;let cv=SPC.get(ck);if(cv){SPC.delete(ck);SPC.set(ck,cv);return cv}
+  cv=document.createElement('canvas');cv.width=cv.height=F;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(img,sx,sy,F,F,0,0,F,F);
+  if(sch||nb){const d=g.getImageData(0,0,F,F),p=d.data;let m=null;if(sch){const t=document.createElement('canvas');t.width=t.height=F;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(mk,sx,sy,F,F,0,0,F,F);m=tg.getImageData(0,0,F,F).data}
+    const tb=sch?sch.tail.map(b=>[b[0],hexRGB(b[1])]):null,eg=sch&&sch.eng?hexRGB(sch.eng):null,bl=sch&&sch.belly?hexRGB(sch.belly):null,nk=[1,.8,.66,.56][nb],nt=[[1,1,1],[.92,.95,1.05],[.85,.9,1.1],[.8,.86,1.12]][nb];
+    for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;let col=null;if(m){const tr=m[i],eg_=m[i+1],be=m[i+2];if(tr>4){const tt=tr/255;col=tb[0][1];for(const b of tb)if(tt>=b[0])col=b[1]}else if(eg_>128&&eg)col=eg;else if(be>128&&bl)col=bl}
+      let r=p[i],gg=p[i+1],b=p[i+2];if(col){const l=Math.min(1.08,(r*.3+gg*.59+b*.11)/228);r=col[0]*l;gg=col[1]*l;b=col[2]*l}
+      p[i]=Math.min(255,r*nk*nt[0]);p[i+1]=Math.min(255,gg*nk*nt[1]);p[i+2]=Math.min(255,b*nk*nt[2])}
+    g.putImageData(d,0,0)}
+  SPC.set(ck,cv);if(SPC.size>72)SPC.delete(SPC.keys().next().value);return cv}
+function drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd){const mp=ACM[o.ty];if(!mp||!SPM||!SPM[mp[0]]||new URLSearchParams(location.search).get('spr')==='0')return false;const code=mp[0],a=sprAsset(code);if(!a)return false;
+  const me=SPM[code],top=view.tilt<.5,sch0=scheme(o),sch=sch0?Object.assign({id:(o.f||'').slice(0,3)},sch0):null,nb=night<.25?0:night<.5?1:night<.8?2:3;
+  const p=proj(X,Y),e=L/L0;let cv,F,k;
+  if(top){F=me.TF;cv=sprFrame(code,a,'top',a.top,a.topMask,0,0,F,sch,nb);const q=proj(X+Math.sin(hd),Y-Math.cos(hd));var ang=Math.atan2(q[0]-p[0],-(q[1]-p[1]));k=e*s*(me.L/(me.L))/me.tppm*(L0/me.L)}
+  else{F=me.F;const dx=-VD[0],dy=-VD[1],nx=Math.sin(hd),ny=-Math.cos(hd);let rel=Math.atan2(dx*ny-dy*nx,dx*nx+dy*ny);const fr=((Math.round(rel/(2*Math.PI)*me.N)%me.N)+me.N)%me.N;
+    k=e*s/me.ppm*(L0/me.L);const hi=F*k>230?sprHi(code):null;if(hi){F=F*2;k/=2;cv=sprFrame(code,hi,'h'+fr,hi.hibase,hi.himask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}else cv=sprFrame(code,a,'f'+fr,a.base,a.mask,(fr%6)*F,Math.floor(fr/6)*F,F,sch,nb)}
+  c.save();c.setTransform(DPR*k,0,0,DPR*k,p[0]*DPR,p[1]*DPR);if(top)c.rotate(ang);c.imageSmoothingQuality='high';c.drawImage(cv,-F/2,-F/2);c.restore();
+  // světla: poziční na koncích křídel, maják na hřbetě (v noci výraznější)
+  const sp=me.SP/2*e*(L0/me.L),rx=Math.cos(hd),ry=Math.sin(hd),wh=(me.fC*.55)*e,r_=Math.max(1.3,2.4*s*e*.12)/s;
+  const pt=(x,y,h)=>[x+LV[0]*h,y+LV[1]*h];const lp=pt(X-rx*sp,Y-ry*sp,wh),rp=pt(X+rx*sp,Y+ry*sp,wh);
+  c.fillStyle='#ff2a2a';c.beginPath();c.arc(lp[0],lp[1],r_,0,7);c.fill();c.fillStyle='#1dff6a';c.beginPath();c.arc(rp[0],rp[1],r_,0,7);c.fill();
+  const ph=(t+o.seed%997)%1200;if((!o.gnd||o.gs>1)&&(ph<80||(ph>600&&ph<680))){const bp=pt(X,Y,(me.fC+3.2*me.HH/12)*e);c.fillStyle='#ff3030';c.beginPath();c.arc(bp[0],bp[1],r_*1.6,0,7);c.fill()}
+  return true}
 function drawAc(c,o,t,s){
   const L0=lenOf(o),k=o.k||'jet',len=Math.max(L0*exag(s),(k==='heli'?16:k==='ga'?15:22)/s),hop=o.pop&&o.gnd&&!RM.matches&&t-o.pop<650?Math.sin((t-o.pop)/650*Math.PI)*len*.1:0,lift=LIFT(o.dagl)+hop,sc=1+.25*Math.log1p(o.dagl/400),L=len*sc,Lpx=L*s;
   if(k==='heli'||Lpx<28)return drawAcFlat(c,o,t,s);
@@ -457,6 +500,7 @@ function drawAc(c,o,t,s){
   // stín na zemi podle slunce
   {const so=night>.6?[0,0]:shadowOff(),hh=o.gnd?G+D*.5:Math.min(lift,60)*.5,sa=night>.6?.16:.3*Math.max(.2,1-lift/320);c.save();c.translate(x+so[0]*hh,y+so[1]*hh);c.rotate(hd);c.scale(len,len);c.fillStyle=`rgba(18,24,30,${sa})`;c.fill(m.all);c.restore()}
   if(o.gnd){c.save();c.translate(x,y);c.rotate(hd);c.fillStyle=`rgba(14,20,26,${night>.6?.3:.26})`;c.beginPath();c.ellipse(0,0,len*m.fw*1.6,len*.46,0,0,7);c.fill();c.restore()}
+  if(drawAcSprite(c,o,t,s,L,L0,X,Y,lift,hd)){LBL.push([o,X+LV[0]*(G+D*2)*L/L0,Y+LV[1]*(G+D*2)*L/L0,len]);return}
   c.save();c.translate(X,Y);c.rotate(hd);c.scale(L,L);
   const at=(h,f)=>{c.save();c.translate(v[0]*h,v[1]*h);f();c.restore()};
   const body=BODY[(o.f||'').slice(0,3)]||(night>.6?'#cdd5de':'#f7f8f6'),shade=mixH(body,night>.6?'#1b2430':'#55606d',.5),wingC=night>.6?'#9aa4af':'#d9dee4',wingD=mixH(wingC,'#3d4652',.45),edge='rgba(0,0,0,.28)';
