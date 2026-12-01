@@ -285,7 +285,7 @@ function bridgeTargets(t,s){if(t-brT<500)return;brT=t;const docked=[...AC.values
   for(const b of BRIDGES){let o=null,bd=32;for(const q of docked){const d=Math.hypot(q.dx-b.st.p[0],q.dy-b.st.p[1]);if(d<bd){bd=d;o=q}}b.o=o}}
 // klidné mosty jsou ve statické vrstvě (nic nestojí), za běhu se kreslí jen ten, který se zrovna přisouvá
 function stepBridges(t,dt,s){if(!BRIDGES.length||s<.08)return;bridgeTargets(t,s);const k=RM.matches?1:1-Math.exp(-dt/1800);
-  for(const b of BRIDGES){let tx=b.home[0],ty=b.home[1];if(b.o){const o=b.o,L=lenOf(o)*exag(s),a=o.dhd*Math.PI/180,hx=Math.sin(a),hy=-Math.cos(a),f=L*.055+1.2;let px=o.dx+hx*L*.33,py=o.dy+hy*L*.33;const lx=hy,ly=-hx,sg=((b.g[0]-px)*lx+(b.g[1]-py)*ly)>=0?1:-1;px+=lx*f*sg;py+=ly*f*sg;const d=Math.hypot(px-b.g[0],py-b.g[1]);if(d<48&&d>10){tx=px;ty=py}}
+  for(const b of BRIDGES){let tx=b.home[0],ty=b.home[1];if(b.o){const o=b.o,L=lenOf(o)*exag(s),a=o.dhd*Math.PI/180,hx=Math.sin(a),hy=-Math.cos(a),f=o.hw3||L*.055+1.2;let px=o.dx+hx*L*.33,py=o.dy+hy*L*.33;const lx=hy,ly=-hx,sg=((b.g[0]-px)*lx+(b.g[1]-py)*ly)>=0?1:-1;px+=lx*f*sg;py+=ly*f*sg;const d=Math.hypot(px-b.g[0],py-b.g[1]);if(d<48&&d>10){tx=px;ty=py}}
     const e=Math.hypot(tx-b.cur[0],ty-b.cur[1]);if(!b.anim&&e>1.5){b.anim=true;stDirty=true}
     if(b.anim){b.cur[0]+=(tx-b.cur[0])*k;b.cur[1]+=(ty-b.cur[1])*k;if(Math.hypot(tx-b.cur[0],ty-b.cur[1])<.3){b.cur[0]=tx;b.cur[1]=ty;b.anim=false;stDirty=true}}}}
 function drawBridges(c,s,dyn){if(!BRIDGES.length||s<.08)return;const nl=night>.5,H=4.6;const vis=BRIDGES.filter(b=>!!b.anim===dyn&&(!dyn||onScr((b.g[0]+b.cur[0])/2,(b.g[1]+b.cur[1])/2,60*s+40)));
@@ -1238,13 +1238,21 @@ function init3D(){const T=T3;G3.T=T;const R=new T.WebGLRenderer({antialias:!WEAK
 function buildBuildings3(){const T=G3.T,solid=[],glass=[];
   const shapeOf=b=>{const a=b.pts,sh=new T.Shape();sh.moveTo(a[0],-a[1]);for(let i=2;i<a.length;i+=2)sh.lineTo(a[i],-a[i+1]);return sh};
   const ext=(b,z0,z1,bev)=>{bev=Math.min(bev,(z1-z0)*.3);let g;try{g=new T.ExtrudeGeometry(shapeOf(b),{depth:Math.max(.1,z1-z0-2*bev),bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:bev>0?2:0,curveSegments:1})}catch(e){return null}g.rotateX(-Math.PI/2);g.translate(0,z0+bev,0);return g.index?g.toNonIndexed():g};
+  // zaoblená deska: bs = poloměr hrany, grow = přesah půdorysu (střecha přečnívá, sklo je zapuštěné)
+  const ext2=(b,z0,z1,bs,grow)=>{bs=Math.max(.01,Math.min(bs,(z1-z0)*.45));let g;try{g=new T.ExtrudeGeometry(shapeOf(b),{depth:Math.max(.05,z1-z0-2*bs),bevelEnabled:true,bevelThickness:bs,bevelSize:bs,bevelOffset:grow-bs,bevelSegments:2,curveSegments:1})}catch(e){return null}g.rotateX(-Math.PI/2);g.translate(0,z0+bs,0);return g.index?g.toNonIndexed():g};
+  const MULL=[];
   for(const b of BLD){if(b.kind==='twr'||!scr.isPointInPath(P.board,b.cx,b.cy))continue;const h=b.h,big=b.kind==='t'||b.kind==='h',bev=b.kind==='b'?Math.min(1.2,h*.15):b.st==='T2'?3:2.2;
-    if(big&&(b.kind==='t'||h>12)){const g1=ext(b,0,h*.3,0),g2=ext(b,h*.3,h*(b.kind==='t'?.84:.7),0),g3=ext(b,h*(b.kind==='t'?.84:.7),h,bev);if(g1)solid.push([g1,b,0]);if(g2)glass.push([g2,b]);if(g3)solid.push([g3,b,1])}
+    if(big&&(b.kind==='t'||h>12)){const gt=b.kind==='t'?.83:.7,g1=ext2(b,0,h*.28,.45,-.45),g2=ext2(b,h*.28,h*gt,.01,-.35),g4=ext2(b,h*gt-.3,h*gt+.35,.25,.6),g3=ext2(b,h*gt+.35,h,Math.min(1.2,h*.06),b.kind==='t'?1.3:.6);
+      if(g1)solid.push([g1,b,5]);if(g2)glass.push([g2,b]);if(g4)solid.push([g4,b,4]);if(g3)solid.push([g3,b,1]);if(b.kind==='t')MULL.push(b);if(b.st==='T2')solid.push([vaultGeo(b),b,3])}
     else{const g=ext(b,0,h,b.st==='T2'?1:bev);if(g)solid.push([g,b,2]);if(b.st==='T2')solid.push([vaultGeo(b),b,3])}}
   const merge=(list,withB)=>{let n=0;for(const [g] of list)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),meta=[];let o=0;
     for(const it of list){const g=it[0],p=g.attributes.position.array,q=g.attributes.normal.array;pos.set(p,o*3);nor.set(q,o*3);meta.push([o,g.attributes.position.count,it[1],it[2]]);o+=g.attributes.position.count;g.dispose()}
     const G_=new T.BufferGeometry();G_.setAttribute('position',new T.BufferAttribute(pos,3));G_.setAttribute('normal',new T.BufferAttribute(nor,3));G_.setAttribute('color',new T.BufferAttribute(col,3));G_.computeBoundingSphere();return{g:G_,meta}};
   G3.bS=merge(solid);G3.bG=merge(glass);
+  // svislé příčky prosklení terminálů (instancované), jako v hero scéně
+  {let n=0;for(const b of MULL)for(const w of b.walls)n+=Math.floor(w[6]/4.5);const im=new T.InstancedMesh(new T.BoxGeometry(.4,1,.45),new T.MeshStandardMaterial({color:0xbfc6cc,roughness:.5}),Math.max(1,n)),m4=new T.Matrix4(),q=new T.Quaternion(),p=new T.Vector3(),sc=new T.Vector3(),Y=new T.Vector3(0,1,0);let k=0;
+    for(const b of MULL){const h=b.h,gh=h*(.83-.28);for(const w of b.walls){const c=Math.floor(w[6]/4.5);for(let i=1;i<=c;i++){const f=i/(c+1),x=w[0]+(w[2]-w[0])*f+w[4]*.25,y=w[1]+(w[3]-w[1])*f+w[5]*.25;p.set(x,h*.28+gh/2,y);q.setFromAxisAngle(Y,-Math.atan2(w[3]-w[1],w[2]-w[0]));sc.set(1,gh,1);m4.compose(p,q,sc);im.setMatrixAt(k++,m4)}}}
+    im.count=k;im.castShadow=true;G3.S.add(im);G3.mull=im}
   G3.bSm=new T.Mesh(G3.bS.g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,envMapIntensity:.4}));G3.bSm.castShadow=G3.bSm.receiveShadow=true;G3.S.add(G3.bSm);
   G3.glD=new T.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:.25,envMapIntensity:1.1});G3.glN=new T.MeshBasicMaterial({vertexColors:true});G3.bGm=new T.Mesh(G3.bG.g,G3.glD);G3.bGm.castShadow=true;G3.S.add(G3.bGm)}
 function colorBuildings3(){const T=G3.T,col=new T.Color(),c2=new T.Color();
@@ -1252,7 +1260,7 @@ function colorBuildings3(){const T=G3.T,col=new T.Color(),c2=new T.Color();
   const STW={T1:['#55707f','#1f2a35'],T4:['#f2f0ea','#3a3d40'],T2p:['#86a9c2','#24303e']};
   paint(G3.bS,(b,part,up,f,out)=>{const rb=b.kind==='t'?ART.term[0]:ART.roofs[b.seed%ART.roofs.length];let roof=mixH(rb,ROOF[b.kind][1],night);if(b.st==='T4')roof=mixH('#f4f2ec','#3c4046',night);if(b.st==='T2')roof=mixH('#eceeee','#3f4249',night);if(WX.snow)roof=mixH(roof,night>.5?'#5a6470':SNOW,.8);
     let wall=b.kind==='t'?mixH(b.st&&STW[b.st]?STW[b.st][0]:'#eef1f2',WALL.t[1],night):mixH(mixH(rb,'#f4efe6',.55),WALL[b.kind][1],night);
-    if(part===3){out.setStyle(up?roof:mixH(roof,'#2b3440',.25));return}out.setStyle(up?roof:mixH(wall,'#2a3440',.18*(1-f)))});
+    if(part===3){out.setStyle(up?roof:mixH(roof,'#2b3440',.25));return}if(part===5){out.setStyle(mixH('#d9d5cc','#3a4048',night));return}if(part===4){out.setStyle(mixH('#bfc6cc','#2a3038',night));return}if(part===1&&b.kind==='t'){out.setStyle(mixH(up?'#f7f4ed':'#efebe3','#3c4148',night));return}out.setStyle(up?roof:mixH(wall,'#2a3440',.18*(1-f)))});
   paint(G3.bG,(b,part,up,f,out)=>{const lit=night>.35;out.setStyle(up?(b.kind==='t'?mixH(ART.term[0],ROOF.t[1],night):mixH(ART.roofs[b.seed%ART.roofs.length],ROOF[b.kind][1],night)):lit?mixH(GLASS[1],'#ffefc8',.15):mixH(GLASS[0],'#2c4a5c',.25*(1-f)))})}
 // stromy, střešní technika, stožáry, věž, mosty
 function buildProps3(){const T=G3.T,S=G3.S,m4=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),sc=new T.Vector3(),ps=new T.Vector3(),col=new T.Color(),bb=P.boardBox;
@@ -1262,28 +1270,31 @@ function buildProps3(){const T=G3.T,S=G3.S,m4=new T.Matrix4(),q=new T.Quaternion
       ps.set(x,hed?0:h*.42,y);sc.set(1,hed?.01:h*.84,1);m4.compose(ps,q,sc);tr.setMatrixAt(k,m4)}
     im.castShadow=true;im.receiveShadow=true;tr.castShadow=true;S.add(im,tr);G3.trees=im}
   {const U=[],K=[];for(const b of BLD){if(!scr.isPointInPath(P.board,b.cx,b.cy))continue;if(b.units)for(const u of b.units)U.push([u,b]);if(b.sky)for(const s_ of b.sky)K.push([s_,b])}
-    const iu=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:0xffffff}),Math.max(1,U.length));U.forEach(([u,b],k)=>{const uh=b.kind==='b'?1.6:2.6;ps.set(u[0],b.h+uh/2,u[1]);q.setFromAxisAngle(Y,-u[4]);sc.set(u[2],uh,u[3]);m4.compose(ps,q,sc);iu.setMatrixAt(k,m4)});iu.castShadow=true;S.add(iu);G3.units=iu;
+    const iu=new T.InstancedMesh(new G3.ADD.RB(1,1,1,2,.12),new T.MeshStandardMaterial({color:0xffffff,roughness:.5,envMapIntensity:.3}),Math.max(1,U.length));U.forEach(([u,b],k)=>{const uh=b.kind==='b'?1.6:2.6;ps.set(u[0],b.h+uh/2,u[1]);q.setFromAxisAngle(Y,-u[4]);sc.set(u[2],uh,u[3]);m4.compose(ps,q,sc);iu.setMatrixAt(k,m4)});iu.castShadow=true;S.add(iu);G3.units=iu;
     const ik=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xffffff}),Math.max(1,K.length));K.forEach(([p,b],k)=>{ps.set(p[0],b.h+.25,p[1]);q.setFromAxisAngle(Y,-b.ang);sc.set(10,.5,3.6);m4.compose(ps,q,sc);ik.setMatrixAt(k,m4)});S.add(ik);G3.sky=ik}
   {const im=new T.InstancedMesh(new T.CylinderGeometry(.3,.4,24,6),new T.MeshLambertMaterial({color:0x8a939c}),Math.max(1,MASTS.length)),il=new T.InstancedMesh(new T.BoxGeometry(3.4,.9,1.6),new T.MeshBasicMaterial({color:0xffffff}),Math.max(1,MASTS.length));
     MASTS.forEach((m,k)=>{ps.set(m[0],12,m[1]);q.identity();sc.set(1,1,1);m4.compose(ps,q,sc);im.setMatrixAt(k,m4);ps.set(m[0],24.3,m[1]);m4.compose(ps,q,sc);il.setMatrixAt(k,m4)});im.castShadow=true;S.add(im);S.add(il);G3.lamps=il}
-  {const b=BLD.find(q_=>q_.kind==='twr');if(b){const g=new T.Group(),cy=(r0,r1,h,y,mat,n=8)=>{const m=new T.Mesh(new T.CylinderGeometry(r0,r1,h,n),mat);m.position.y=y+h/2;m.castShadow=true;g.add(m);return m};
-    G3.twMat={sh:new T.MeshLambertMaterial({color:0xd7d9d6}),ring:new T.MeshLambertMaterial({color:0x4f86bd}),gl:new T.MeshBasicMaterial({color:0x9cc4e0}),cap:new T.MeshLambertMaterial({color:0xf0f2f3})};
-    cy(4.2,4.6,21,0,G3.twMat.sh);cy(6.6,6.2,2.6,21,G3.twMat.ring);cy(7.4,6.8,4.4,23.6,G3.twMat.gl);cy(7.8,7.8,.6,28,G3.twMat.cap);cy(.5,.5,3,28.6,G3.twMat.sh,6);
-    const rad=new T.Mesh(new T.BoxGeometry(9,.6,1),G3.twMat.cap);rad.position.y=31.8;g.add(rad);G3.radar=rad;g.position.set(b.cx,0,b.cy);S.add(g)}}
-  G3.br=[];const bm={t:new T.MeshLambertMaterial({color:0xdfe4e8}),d:new T.MeshLambertMaterial({color:0xa9b2bb}),g:new T.MeshBasicMaterial({color:0x8fcad6}),k:new T.MeshLambertMaterial({color:0x5a636c})};G3.brM=bm;
-  for(const b of BRIDGES){const rot=new T.Mesh(new T.CylinderGeometry(3.4,3.4,6,14),bm.t);rot.position.set(b.g[0],3,b.g[1]);const tun=new T.Mesh(new T.BoxGeometry(1,1,1),bm.t),gl=new T.Mesh(new T.BoxGeometry(1,1,1),bm.g),cab=new T.Mesh(new T.BoxGeometry(3.2,3.6,4.4),bm.d),leg=new T.Mesh(new T.CylinderGeometry(.35,.35,3.2,6),bm.k);
-    for(const m of[rot,tun,cab,leg]){m.castShadow=true;S.add(m)}S.add(gl);G3.br.push({b,tun,gl,cab,leg})}}
-function place3Bridges(){for(const x of G3.br){const b=x.b,dx=b.cur[0]-b.g[0],dy=b.cur[1]-b.g[1],L=Math.max(1,Math.hypot(dx,dy)),a=-Math.atan2(dy,dx),H=4.6;
-  x.tun.position.set(b.g[0]+dx/2,H,b.g[1]+dy/2);x.tun.rotation.y=a;x.tun.scale.set(L,3,3.6);x.gl.position.set(b.g[0]+dx/2,H+.2,b.g[1]+dy/2);x.gl.rotation.y=a;x.gl.scale.set(L*.96,1,3.75);
-  x.cab.position.set(b.cur[0],H,b.cur[1]);x.cab.rotation.y=a;x.leg.position.set(b.g[0]+dx*.72,1.6,b.g[1]+dy*.72)}}
+  {const b=BLD.find(q_=>q_.kind==='twr');if(b){const g=new T.Group(),cy=(r0,r1,h,y,mat,n=20)=>{const m=new T.Mesh(new T.CylinderGeometry(r0,r1,h,n),mat);m.position.y=y+h/2;m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+    G3.twMat={sh:new T.MeshStandardMaterial({color:0xe3e1db,roughness:.55,envMapIntensity:.3}),ring:new T.MeshStandardMaterial({color:0xe9e7e1,roughness:.5}),gl:new T.MeshStandardMaterial({color:0x6fa9bd,roughness:.12,metalness:.25,envMapIntensity:1.1,emissive:0xb9fae4,emissiveIntensity:0}),cap:new T.MeshStandardMaterial({color:0x46525e,roughness:.5}),wh:new T.MeshStandardMaterial({color:0xf6f4ef,roughness:.45})};
+    cy(3,4.2,44,0,G3.twMat.sh);cy(5.8,3.2,3.6,44,G3.twMat.ring);cy(7,6.5,1.2,47.6,G3.twMat.wh,24);cy(7.9,6.6,6.4,48.8,G3.twMat.gl,12);cy(8.5,8.5,1.1,55.2,G3.twMat.cap,24);cy(.35,.35,6,56.3,G3.twMat.sh,8);
+    const rad=new T.Mesh(new G3.ADD.RB(7.4,.6,1.2,2,.25),G3.twMat.wh);rad.position.y=59.6;rad.castShadow=true;g.add(rad);G3.radar=rad;
+    const ao=new T.Mesh(new T.PlaneGeometry(26,26).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:blobTex(),transparent:true,opacity:.5,depthWrite:false}));ao.position.y=.15;g.add(ao);g.position.set(b.cx,0,b.cy);S.add(g)}}
+  G3.br=[];const RB=G3.ADD.RB,bm={t:new T.MeshStandardMaterial({color:0xeef0f2,roughness:.42,envMapIntensity:.4}),d:new T.MeshStandardMaterial({color:0xa9b2bb,roughness:.5}),g:new T.MeshStandardMaterial({color:0x6fa9bd,roughness:.12,metalness:.25,envMapIntensity:1.1,emissive:0xffcf8a,emissiveIntensity:0}),k:new T.MeshStandardMaterial({color:0x3a4048,roughness:.7}),b:new T.MeshStandardMaterial({color:0x2e3338,roughness:.8})};G3.brM=bm;
+  const gT1=new RB(1,3.1,3.8,2,.5),gT2=new RB(1,2.8,3.4,2,.45),gG1=new RB(1,.9,3.86,2,.3),gG2=new RB(1,.8,3.46,2,.3),gCab=new RB(3.4,3.6,4.4,2,.6),gBel=new RB(1.2,3.2,3.6,2,.5),gAx=new RB(3.2,.8,1.2,2,.3),gW=new T.CylinderGeometry(.55,.55,.5,16).rotateZ(Math.PI/2);
+  for(const b of BRIDGES){const rot=new T.Mesh(new T.CylinderGeometry(3.3,3.3,6.4,24),bm.t);rot.position.set(b.g[0],3.6,b.g[1]);const o={b,rot,t1:new T.Mesh(gT1,bm.t),t2:new T.Mesh(gT2,bm.t),g1:new T.Mesh(gG1,bm.g),g2:new T.Mesh(gG2,bm.g),cab:new T.Mesh(gCab,bm.d),bel:new T.Mesh(gBel,bm.b),leg:new T.Mesh(new T.CylinderGeometry(.3,.3,3.2,8),bm.k),ax:new T.Mesh(gAx,bm.k),w1:new T.Mesh(gW,bm.b),w2:new T.Mesh(gW,bm.b)};
+    for(const k of['rot','t1','t2','cab','bel','leg','ax','w1','w2']){o[k].castShadow=true;o[k].receiveShadow=true;S.add(o[k])}S.add(o.g1,o.g2);G3.br.push(o)}}
+function place3Bridges(){for(const x of G3.br){const b=x.b,dx=b.cur[0]-b.g[0],dy=b.cur[1]-b.g[1],L=Math.max(4,Math.hypot(dx,dy)),ux=dx/L,uy=dy/L,a=-Math.atan2(dy,dx),H=4.4,L1=Math.min(L-3,L*.56),L2=Math.max(1,L-L1-1);
+  const seg=(m,gm,s0,len)=>{const cx=b.g[0]+ux*(s0+len/2),cz=b.g[1]+uy*(s0+len/2);m.position.set(cx,H,cz);m.rotation.set(0,a,0);m.scale.set(len,1,1);gm.position.set(cx,H+.55,cz);gm.rotation.set(0,a,0);gm.scale.set(len*.98,1,1)};
+  seg(x.t1,x.g1,2.8,L1);seg(x.t2,x.g2,2.8+L1-.6,L2+.6);x.cab.position.set(b.cur[0],H,b.cur[1]);x.cab.rotation.y=a;x.bel.position.set(b.cur[0]+ux*2.1,H,b.cur[1]+uy*2.1);x.bel.rotation.y=a;
+  const lx=b.g[0]+ux*L*.72,lz=b.g[1]+uy*L*.72;x.leg.position.set(lx,2.2,lz);x.ax.position.set(lx,.7,lz);x.ax.rotation.y=a+Math.PI/2;const px=-uy*1.3,pz=ux*1.3;x.w1.position.set(lx+px,.55,lz+pz);x.w2.position.set(lx-px,.55,lz-pz);x.w1.rotation.y=x.w2.rotation.y=a+Math.PI/2}}
 function theme3(){const T=G3.T,n=night,nl=n>.5,lit=n>.35,ovc=WX.cover>=4||WX.fog,bg=mixH(ovc?'#dfdcd6':'#e9e1d3','#0f1522',n);G3.S.background=new T.Color(bg);G3.S.fog.color.setStyle(bg);G3.table.material.color.setStyle(mixH('#e4dccd','#1b2230',n));G3.plinth.material.color.setStyle(mixH('#cfae86','#3a3226',n));
   // světlo podle počasí: zataženo = měkké, téměř bez stínů; jasno = slunce; noc = měsíc a světla plochy
   const sunK=clamp(sunS.el/10,0,1)*(1-n)*(ovc?.35:1);G3.hemi.intensity=(ovc?.85:.5)*(1-n)+.5*n;G3.hemi.color.setStyle(mixH('#fff6ea','#9fb4ff',n));G3.hemi.groundColor.setStyle(mixH('#8f8a7a','#202838',n));
   G3.sun.intensity=1.55*sunK+.22*n;G3.sun.color.setStyle(n>.5?'#a9bfff':golden>.2?'#ffcf98':'#ffeed6');G3.flood.intensity=.55*n;G3.R.toneMappingExposure=.92+.33*n;G3.S.environment=nl?null:G3.ENV;
   G3.bGm.material=lit?G3.glN:G3.glD;
-  G3.trees.material.color.setStyle(WX.snow?'#dfe6ea':'#ffffff');G3.units.material.color.setStyle(nl?'#3a4048':'#eef1f3');G3.sky.material.color.setStyle(lit?'#ffcf8a':'#bcd9e4');G3.lamps.material.color.setStyle(lit?'#fff1cf':'#6f777f');
-  if(G3.twMat){G3.twMat.gl.color.setStyle(lit?'#b9fae4':'#7fa9c8');G3.twMat.sh.color.setStyle(nl?'#3b4450':'#d7d9d6')}
-  G3.brM.t.color.setStyle(nl?'#4d5560':'#eef1f3');G3.brM.d.color.setStyle(nl?'#3b434d':'#b4bcc4');G3.brM.g.color.setStyle(lit?'#ffcf8a':'#8fcad6');
+  G3.trees.material.color.setStyle(WX.snow?'#dfe6ea':'#ffffff');G3.units.material.color.setStyle(nl?'#3a4048':'#e8ebee');if(G3.mull)G3.mull.material.color.setStyle(nl?'#2a3038':'#bfc6cc');G3.sky.material.color.setStyle(lit?'#ffcf8a':'#bcd9e4');G3.lamps.material.color.setStyle(lit?'#fff1cf':'#6f777f');
+  if(G3.twMat){G3.twMat.gl.emissiveIntensity=lit?1.2:0;G3.twMat.gl.color.setStyle(lit?'#1e3a35':'#6fa9bd');G3.twMat.sh.color.setStyle(nl?'#3b4450':'#e3e1db')}
+  G3.brM.t.color.setStyle(nl?'#4d5560':'#eef0f2');G3.brM.d.color.setStyle(nl?'#3b434d':'#a9b2bb');G3.brM.g.emissiveIntensity=lit?1.1:0;G3.brM.g.color.setStyle(lit?'#3b2a18':'#6fa9bd');
   colorBuildings3();G3.R.shadowMap.needsUpdate=true}
 function paintBase3(){const B=G3.base,c=B.c.getContext('2d'),bb=P.boardBox;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,B.c.width,B.c.height);c.setTransform(B.ppm,0,0,B.ppm,-bb[0]*B.ppm,-bb[1]*B.ppm);drawGroundPlan(c,B.ppm);B.tex.needsUpdate=true}
 function paintDetail3(cx,cy,S_){const D_=G3.det,c=D_.c.getContext('2d'),ppm=D_.c.width/S_,x0=cx-S_/2,y0=cy-S_/2;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,D_.c.width,D_.c.height);c.setTransform(ppm,0,0,ppm,-x0*ppm,-y0*ppm);drawGroundPlan(c,ppm);
@@ -1293,7 +1304,35 @@ let flatQ=null;function flatQuad(){if(flatQ)return flatQ;const T=G3.T,g=new T.Bu
 /* ---------- 5.0: letadla jako skutečné 3D modely (FR24/FlightGear GPLv2, Draco), skutečné livreje FlightGear ----------
    Šablona na typ: normalizace os (příď -z, podvozek y=0), sloučení do pár dávek podle materiálu; varianta na livrej; instance sdílí geometrii. */
 const atStand=o=>{if(o.atSt!==undefined&&o.atStT>performance.now()-3000)return o.atSt;o.atStT=performance.now();return o.atSt=STANDS.some(st=>Math.hypot(st.p[0]-o.dx,st.p[1]-o.dy)<32)};
-const LIV3={a320:['WZZ','EZY','AFR','VLG'],a319:['EZY','AFR'],b738:['RYR','KLM','THY'],cs300:['BTI'],e170:['LOT'],e190:['KLM'],b773:['UAE','QTR','THY']};
+const LIV3={a320:['WZZ','EZY','AFR','VLG','DLH','AUA','CSA','SWR','BAW','EIN','FIN','IBE','AEE'],a319:['EZY','AFR','AUA','DLH','TAP'],a321:['WZZ','AEE'],b738:['RYR','KLM','THY','TRA','EXS'],cs300:['BTI','SWR'],cs100:['SWR'],e170:['LOT'],e190:['KLM','CLH','HOP','KLC','LOT'],b773:['UAE','QTR','THY']};
+const ENG3=new Set(['cs300|BTI','cs300|SWR','cs100|SWR']);
+const LAL3={WMT:'WZZ',WUK:'WZZ',WAZ:'WZZ',EJU:'EZY',EZS:'EZY',RUK:'RYR',LDM:'AUA',TVF:'TRA',KLC:'KLM',CLH:'DLH',DLA:'DLH',SWU:'SWR',EDW:'SWR'};
+function livFor(code,p3){const L=LIV3[code];if(!L)return null;if(L.includes(p3))return p3;const a=LAL3[p3];if(a&&L.includes(a))return a;if(p3==='CLH'&&L.includes('DLH'))return'DLH';return null}
+// stylizované livreje (dočasné, dokud nejsou skutečné): barvy ocasu, břicha, znak na ocasu, nápis na trupu; bez cizích log
+const PL3={TVS:{t:['#183b7a','#183b7a','#d6202f'],s:[.62,.82],n:'smartwings',c:'#183b7a'},CSA:{t:['#1d3f8f','#d6202f'],s:[.55,1],n:'CZECH AIRLINES',c:'#1d3f8f'},EWG:{t:['#7a0e3a'],n:'eurowings',c:'#7a0e3a'},EWL:{t:['#7a0e3a'],n:'eurowings',c:'#7a0e3a'},
+  DLH:{t:['#0a1d3d'],m:1,mc:'#f9b000',n:'Lufthansa',c:'#0a1d3d'},CLH:{t:['#0a1d3d'],m:1,mc:'#f9b000',n:'Lufthansa',c:'#0a1d3d'},SWR:{t:['#e2001a'],m:2,mc:'#ffffff',n:'SWISS',c:'#e2001a'},AUA:{t:['#e2001a','#ffffff','#e2001a'],s:[.42,.62],n:'Austrian',c:'#e2001a'},
+  SAS:{t:['#000f3c'],n:'SAS',c:'#000f3c'},PGT:{t:['#ffd200','#e5007d'],s:[.6,1],n:'Pegasus',c:'#58595b'},WZZ:{t:['#2a2a6c','#c6007e'],s:[.45,1],n:'wizzair.com',c:'#2a2a6c',b:'#c6007e'},WMT:{t:['#2a2a6c','#c6007e'],s:[.45,1],n:'wizzair.com',c:'#2a2a6c'},
+  RYR:{t:['#073590'],n:'RYANAIR',c:'#073590',b:'#073590'},EZY:{t:['#ff6600'],n:'easyJet',c:'#ff6600'},KLM:{t:['#00a1de'],n:'KLM',c:'#00a1de',b:'#00a1de'},THY:{t:['#c8102e'],m:1,mc:'#ffffff',n:'TURKISH AIRLINES',c:'#0a1d3d'},
+  QTR:{t:['#5c0632'],n:'QATAR',c:'#5c0632'},UAE:{t:['#2a7d2e','#ffffff','#1b1b1b','#d71921'],s:[.25,.5,.75],n:'Emirates',c:'#a37b2c'},BTI:{t:['#c4d600'],n:'airBaltic',c:'#3b3f44'},LOT:{t:['#11397e'],n:'LOT',c:'#11397e'},
+  ENT:{t:['#e95d0f'],n:'Enter Air',c:'#3b3f44'},BAW:{t:['#0b2a5b','#d40e14','#ffffff'],s:[.35,.6],n:'BRITISH AIRWAYS',c:'#0b2a5b'},AFR:{t:['#ffffff','#002157','#ffffff','#e1001a'],s:[.12,.26,.4],n:'AIRFRANCE',c:'#002157'},
+  TRA:{t:['#00d66c'],n:'transavia',c:'#00a35a'},VLG:{t:['#ffc800'],n:'vueling',c:'#58595b'},FIN:{t:['#0b1560'],n:'FINNAIR',c:'#0b1560'},AEE:{t:['#1c2f6b'],n:'AEGEAN',c:'#1c2f6b'},ELY:{t:['#0b2a5b'],n:'EL AL',c:'#0b2a5b'},
+  ETD:{t:['#c6a062'],n:'ETIHAD',c:'#8c6a3a'},KAL:{t:['#1f63b6'],n:'KOREAN AIR',c:'#1f63b6'},TAP:{t:['#00a0de','#e4002b'],s:[.55,1],n:'TAP',c:'#00a0de'},IBE:{t:['#d7192d','#ffcc00'],s:[.55,1],n:'IBERIA',c:'#d7192d'},EIN:{t:['#00805a'],n:'Aer Lingus',c:'#00805a'},
+  VOE:{t:['#e4003a'],n:'volotea',c:'#e4003a'},TOM:{t:['#00a0df'],n:'TUI',c:'#d2001e'},SXS:{t:['#f5a623','#d0021b'],s:[.5,1],n:'SunExpress',c:'#d0021b'},ICE:{t:['#00205b'],n:'ICELANDAIR',c:'#00205b'},MSR:{t:['#00265d'],n:'EGYPTAIR',c:'#00265d'}};
+const TTX={};function titleTex(txt,col){const k=txt+col;if(TTX[k])return TTX[k];const c=document.createElement('canvas');c.width=1024;c.height=128;const q=c.getContext('2d');let f=96;q.font=`800 ${f}px 'Katagami Sans',system-ui,sans-serif`;
+  while(q.measureText(txt).width>980&&f>30){f-=4;q.font=`800 ${f}px 'Katagami Sans',system-ui,sans-serif`}q.fillStyle=col;q.textAlign='center';q.textBaseline='middle';q.fillText(txt,512,66);const t=new G3.T.CanvasTexture(c);t.colorSpace=G3.T.SRGBColorSpace;t.anisotropy=4;return TTX[k]=t}
+function schemeFor(o){const p3=(o.f||'').slice(0,3);if(PL3[p3])return PL3[p3];const l=scheme(o);const nm=o.rt&&o.rt.al&&o.rt.al.length<=16?o.rt.al:(typeof alName==='function'?alName(o):'')||'';if(!l)return nm?{t:['#c9d0d6'],n:nm,c:'#3b4652'}:null;
+  const t=l.tail.map(b=>b[1]),s=l.tail.slice(1).map(b=>b[0]);return{t,s,n:nm&&nm.length<=18?nm:'',c:t.find(c=>c.toLowerCase()!=='#ffffff')||'#3b4652',b:l.belly}}
+function paintMat(mat,tpl,sc){const T=G3.T,V=c=>new T.Color(c);const t=sc.t.map(V);while(t.length<4)t.push(t[t.length-1]);const s=(sc.s||[]).slice();while(s.length<3)s.push(2);
+  const U={uL:{value:tpl.L},uFT:{value:tpl.FT},uFB:{value:tpl.FB},uHH:{value:tpl.HH},uFZ:{value:tpl.finZ},uFY:{value:tpl.finY},uFR:{value:tpl.finR},uT0:{value:t[0]},uT1:{value:t[1]},uT2:{value:t[2]},uT3:{value:t[3]},uS:{value:new T.Vector3(s[0],s[1],s[2])},
+    uB:{value:V(sc.b||'#ffffff')},uBO:{value:sc.b?1:0},uM:{value:sc.m||0},uMC:{value:V(sc.mc||'#ffffff')},uTi:{value:sc.n?titleTex(sc.n,sc.c||'#333'):null},uTO:{value:sc.n?1:0}};
+  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='varying vec3 vOP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;');
+    sh.fragmentShader='varying vec3 vOP;uniform float uL,uFT,uFB,uHH,uFZ,uFY,uFR,uBO,uM,uTO;uniform vec3 uT0,uT1,uT2,uT3,uB,uMC,uS;uniform sampler2D uTi;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      {float D=uFT-uFB,zf=(vOP.z+uL*.5)/uL;
+       if(uBO>.5&&vOP.y<uFB+D*.3&&abs(vOP.x)<D*.62&&zf>.06&&zf<.9)diffuseColor.rgb=uB;
+       if(vOP.y>uFT-D*.05&&zf>.58&&abs(vOP.x)<D*.45){float f=clamp((vOP.y-uFT)/max(.1,uHH-uFT),0.,1.);vec3 c=f<uS.x?uT0:f<uS.y?uT1:f<uS.z?uT2:uT3;
+         vec2 d=vec2(vOP.z-uFZ,vOP.y-uFY);if(uM>.5&&uM<1.5&&length(d)<uFR)c=uMC;if(uM>1.5&&((abs(d.x)<uFR*.95&&abs(d.y)<uFR*.32)||(abs(d.x)<uFR*.32&&abs(d.y)<uFR*.95)))c=uMC;diffuseColor.rgb=c;}
+       if(uTO>.5&&abs(vOP.x)>D*.22&&zf>.2&&zf<.6){float v=(vOP.y-(uFB+D*.55))/(D*.3);if(v>0.&&v<1.){float u=(zf-.2)/.4;if(vOP.x>0.)u=1.-u;vec4 tc=texture2D(uTi,vec2(1.-u,v));diffuseColor.rgb=mix(diffuseColor.rgb,tc.rgb,tc.a);}}}`)};
+  mat.customProgramCacheKey=()=>'liv3';return mat}
 const MT={},MV={};let GLL=null;
 function gltfL(){if(GLL)return GLL;const d=new G3.ADD.DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/');return GLL=new G3.ADD.GLTFLoader().setDRACOLoader(d)}
 function modelTpl(code){const m=MT[code];if(m)return m.ok?m:null;MT[code]={ok:false};gltfL().loadAsync('/m3/'+code+'.glb').then(g=>{try{MT[code]=normTpl(g.scene)}catch(e){console.warn('model',code,e);MT[code]={ok:false,err:1}}}).catch(()=>{MT[code]={ok:false,err:1}});return null}
@@ -1309,14 +1348,16 @@ function normTpl(raw){const T=G3.T,v=new T.Vector3();raw.updateMatrixWorld(true)
       g.applyMatrix4(n.matrixWorld);if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();const tw=(mat.userData&&mat.userData.texW)||0,tex=!!mat.map&&tw>0&&g.attributes.uv;for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(tex&&k==='uv'))g.deleteAttribute(k);
       const col=mat.color?mat.color.getHex():0xffffff,key=tex?'t'+tw:'c'+col;if(tex)maxW=Math.max(maxW,tw);if(!groups.has(key))groups.set(key,{tw:tex?tw:0,col,geos:[]});groups.get(key).geos.push(g)}});
   const parts=[];for(const [k,gr] of groups){const geo=G3.ADD.merge(gr.geos,false);if(geo){geo.computeBoundingSphere();parts.push({geo,tw:gr.tw,col:gr.col})}}
-  return{ok:true,parts,maxW,L:bz[1]-bz[0],SP:bx[1]-bx[0],HH:by[1]-by[0]}}
+  const L=bz[1]-bz[0],HH=by[1]-by[0];let FT=-1e9,FB=1e9;for(const p of parts){const a=p.geo.attributes.position.array;for(let i=0;i<a.length;i+=3){if(Math.abs(a[i+2])<L*.3&&Math.abs(a[i])<.6){if(a[i+2]<L*.22&&a[i+1]>FT)FT=a[i+1];if(a[i+1]<FB)FB=a[i+1]}}}
+  if(FT<0){FT=HH*.45;FB=HH*.2}let qz=0,qy=0,qn=0;for(const p of parts){const a=p.geo.attributes.position.array;for(let i=0;i<a.length;i+=3)if(a[i+1]>FT+.5&&a[i+2]>0){qz+=a[i+2];qy+=a[i+1];qn++}}
+  return{ok:true,parts,maxW,L,SP:bx[1]-bx[0],HH,FT,FB,finZ:qn?qz/qn:L*.4,finY:qn?qy/qn:(FT+HH)/2,finR:Math.max(.6,(HH-FT)*.28)}}
 const LTX={};function livTex(code,al){const k=code+'-'+al;if(LTX[k])return LTX[k];const t=new G3.T.TextureLoader().load('/m3/'+k+'.webp');t.flipY=false;t.colorSpace=G3.T.SRGBColorSpace;t.anisotropy=8;return LTX[k]=t}
-function variant(code,tpl,al){const k=code+'|'+(al||'-');if(MV[k])return MV[k];const T=G3.T,mats=tpl.parts.map(p=>{if(p.tw&&al){const t=p.tw===tpl.maxW?livTex(code,al):(code==='cs300'&&p.tw===1024?livTex(code,'BTI-eng'):null);if(t)return new T.MeshStandardMaterial({map:t,roughness:.4,metalness:.05,envMapIntensity:.45})}
-    const c=new T.Color(p.tw?0xf4f3ef:p.col),hsl={};c.getHSL(hsl);if(hsl.l<.12)c.setHSL(hsl.h,hsl.s,.14);return new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.05,envMapIntensity:.45})});return MV[k]=mats}
-function model3(o,code,P_){const tpl=modelTpl(code);if(!tpl)return null;if(P_.m&&P_.mk===code)return P_.m;const T=G3.T,p3=(o.f||'').slice(0,3),al0=LALIAS[p3]||p3,al=LIV3[code]&&LIV3[code].includes(al0)&&ACM[o.ty]?al0:null,mats=variant(code,tpl,al);
+function variant(code,tpl,al,sk,sc){const k=code+'|'+(al||'-')+'|'+(al?'':sk||'');if(MV[k])return MV[k];const T=G3.T,mats=tpl.parts.map(p=>{if(p.tw&&al){const t=p.tw===tpl.maxW?livTex(code,al):(ENG3.has(code+'|'+al)&&p.tw===1024?livTex(code,al+'-eng'):null);if(t)return new T.MeshStandardMaterial({map:t,roughness:.4,metalness:.05,envMapIntensity:.45})}
+    const c=new T.Color(p.tw?0xf4f3ef:p.col),hsl={};c.getHSL(hsl);if(hsl.l<.12)c.setHSL(hsl.h,hsl.s,.14);const m=new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.05,envMapIntensity:.45});if(!al&&sc&&hsl.l>.7)paintMat(m,tpl,sc);return m});return MV[k]=mats}
+function model3(o,code,P_){const tpl=modelTpl(code);if(!tpl)return null;const mkk=code+'|'+(o.rt?1:0);if(P_.m&&P_.mk===mkk)return P_.m;const T=G3.T,p3=(o.f||'').slice(0,3),al=ACM[o.ty]?livFor(code,p3):null,sc=al?null:schemeFor(o),sk=sc?(PL3[p3]?p3:JSON.stringify(sc)):'',mats=variant(code,tpl,al,sk,sc);
   if(P_.m)G3.S.remove(P_.m);const root=new T.Group(),body=new T.Group();body.rotation.order='YXZ';root.add(body);tpl.parts.forEach((p,i)=>{const m=new T.Mesh(p.geo,mats[i]);m.castShadow=true;m.receiveShadow=true;body.add(m)});
   const bl=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:blobTex(),transparent:true,opacity:.55,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));bl.position.y=.12;root.add(bl);
-  root.userData={body,bl,tpl};G3.S.add(root);P_.m=root;P_.mk=code;o.liv3=!!al;return root}
+  root.userData={body,bl,tpl};G3.S.add(root);P_.m=root;P_.mk=mkk;o.liv3=!!al;return root}
 function plane3(o,t,k,seen){const T=G3.T,code=ACM[o.ty]?ACM[o.ty][0]:(o.k==='ga'||o.k==='heli'?'pa28':'a320');if(!SPM||!SPM[code])return;const a=sprAsset(code);if(!a)return;const me=SPM[code];
   const hop=o.pop&&(o.rgnd??o.gnd)&&!RM.matches&&t-o.pop<650?Math.sin((t-o.pop)/650*Math.PI)*3:0,h=LIFT(o.dagl)+hop;o.h3=h;
   const p=proj3(o.dx,o.dy,h);if(p[2]<1||p[0]<-200||p[0]>W+200||p[1]<-200||p[1]>H+200)return;const sL=view.s*k.D/p[2];
@@ -1327,7 +1368,7 @@ function plane3(o,t,k,seen){const T=G3.T,code=ACM[o.ty]?ACM[o.ty][0]:(o.k==='ga'
   {const mdl=sL>.28?model3(o,code,P_):null;if(mdl){const st=o.p3||(o.p3={pitch:0,bank:0,ph:hd,t:t}),dtt=Math.max(1,t-st.t)/1000;let rate=((hd-st.ph+Math.PI*3)%(Math.PI*2)-Math.PI)/dtt;st.ph=hd;st.t=t;
       // výraz modelu (odhad, ne telemetrie): zvednutí přídě při vzletu a dosednutí, náklon v zatáčce ve vzduchu
       const vr=o.vr||0,tgtP=gnd?((o.phase==='takeoff'&&o.gs>125)||(o.phase==='landroll'&&o.gs>110)?.1:0):clamp(.05+vr/2200*.12,-.04,.2),tgtB=gnd?0:clamp(-rate*1.1,-.45,.45),kk=1-Math.exp(-dtt/.9);st.pitch+=(tgtP-st.pitch)*kk;st.bank+=(tgtB-st.bank)*kk;
-      const sc=len/mdl.userData.tpl.L;mdl.position.set(o.dx,h,o.dy);mdl.rotation.y=-hd;mdl.scale.setScalar(sc);mdl.userData.body.rotation.x=st.pitch;mdl.userData.body.rotation.z=st.bank;mdl.visible=fa>.02;
+      const sc=len/mdl.userData.tpl.L;o.hw3=(mdl.userData.tpl.FT-mdl.userData.tpl.FB)*.5*sc+1.9;mdl.position.set(o.dx,h,o.dy);mdl.rotation.y=-hd;mdl.scale.setScalar(sc);mdl.userData.body.rotation.x=st.pitch;mdl.userData.body.rotation.z=st.bank;mdl.visible=fa>.02;
       const bl=mdl.userData.bl,tp=mdl.userData.tpl;bl.visible=h<25;bl.scale.set(tp.SP*.45,1,tp.L*.95);bl.material.opacity=.55*fa*Math.max(0,1-h/25)*(night>.6?.5:1);bl.position.y=(.12-h)/sc;
       P_.sp.visible=P_.fl.visible=P_.sh.visible=false;
       gse3(o,t,sL,sL>.35&&o.k!=='heli'&&o.k!=='ga'&&(ENGINE==='new'?o.phase==='stand':gnd&&o.gs<1)&&atStand(o));navLights3(P_,o,t,{SP:tp.SP,L:tp.L,HH:tp.HH,fC:tp.HH*.32},len,h,sL);
