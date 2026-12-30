@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {surroundings,shine} from './film.js'
 import {V,G,LIT,INSIDE,clamp,mix,turn} from './kit.js'
-import {MASTS} from './field.js'
+import {MASTS,POOLS} from './field.js'
 // Skutečná poloha slunce nad Ruzyní pro daný čas, od ní barva oblohy, síla světla i to, kdy se rozsvítí stožáry.
 export function sunAt(date,lat=50.1008,lon=14.26){const r=Math.PI/180,n=date/864e5+2440587.5-2451545,L=(280.46+.9856474*n)%360,g=(357.528+.9856003*n)*r,l=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-4e-7*n)*r,dec=Math.asin(Math.sin(e)*Math.sin(l)),ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),h=((18.697374558+24.06570982441908*n)%24*15+lon)*r-ra,alt=Math.asin(Math.sin(lat*r)*Math.sin(dec)+Math.cos(lat*r)*Math.cos(dec)*Math.cos(h)),az=Math.atan2(-Math.sin(h),Math.tan(dec)*Math.cos(lat*r)-Math.sin(lat*r)*Math.cos(h));return{alt:alt/r,az:(az/r+360)%360}}
 // výška slunce: dole, nahoře, záře, slunce, síla, expozice, okolí
@@ -21,11 +21,15 @@ export function mood(alt,wx={}){
 }
 export function buildLight(scene,renderer,lab,mastHeads){
  const sun=new T.DirectionalLight(0xffffff,0);scene.add(sun,sun.target);scene.fog=new T.FogExp2(0x9aa3aa,.0002);const hemi=new T.HemisphereLight(0xffffff,0x6b665c,0);scene.add(hemi)
- const spots=MASTS.slice(0,8).map(([x,z],i)=>{const s=new T.SpotLight(0xffe4c4,0,120,1.18,.75,1.7);s.position.copy(mastHeads[i]);s.target.position.set(x+(x<110?6:-6),0,i<4?z-21:z+18);if(i===1||i===2){s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.camera.near=2;s.shadow.camera.far=110;s.shadow.bias=-.0006;s.shadow.normalBias=.05;s.shadow.radius=0}s.visible=false;scene.add(s,s.target);return s})
+ // osm skutečných reflektorů se přesouvá k místu, kam se kouká; ostatní stožáry svítí jen zapečeně na zem
+ const at=i=>({i,p:mastHeads[i],t:[MASTS[i][0]+(i<8?(MASTS[i][0]<110?6:-6):0),MASTS[i][1]+(i<4?-21:18)]}),DM=MASTS.map((m,i)=>i).filter(i=>MASTS[i][0]>280&&MASTS[i][1]>60),land=(x,z,y=14)=>({i:-1,p:V(x,y,z),t:[x,z+1]})
+ let last=null
+ const SETS={C:[1,2,0,3,4,5,6,7].map(at),D:[DM[1],DM[3],DM[0],DM[2],DM[4],DM[5]].map(at).concat(at(3),at(7)),L:[land(350,-84,17),land(405,-84,17),land(460,-84,17),land(440,-126),land(500,-126),land(380,-146),at(DM[1]),at(DM[3])],A:[at(1),at(2),at(5),at(6),at(DM[0]),at(DM[2]),at(DM[4]),land(400,-86,20)]}
+ const spots=SETS.C.map((q,i)=>{const s=new T.SpotLight(0xffe4c4,0,120,1.18,.75,1.7);if(i<2){s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.camera.near=2;s.shadow.camera.far=110;s.shadow.bias=-.0006;s.shadow.normalBias=.05;s.shadow.radius=0}s.visible=false;scene.add(s,s.target);return s});let set='';const move=n=>{if(n===set)return;set=n;SETS[n].forEach((q,i)=>{spots[i].position.copy(q.p);spots[i].target.position.set(q.t[0],0,q.t[1]);spots[i].target.updateMatrixWorld();if(spots[i].castShadow)spots[i].shadow.needsUpdate=true});const used=new Set(SETS[n].map(q=>q.i));MASTS.forEach((m,i)=>POOLS[i].z=used.has(i)?0:1);for(const s of spots)s.intensity=(last?.night||0)*(s.position.y<21?620:1750);renderer.shadowMap.needsUpdate=true};move('C')
  // záře kolem hlavic stožárů; v mlze a vlhku se rozlije do kužele
  const g=new T.BufferGeometry(),P=[];for(const h of mastHeads)P.push(h.x,h.y,h.z);g.setAttribute('position',new T.Float32BufferAttribute(P,3))
  const halo=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.AdditiveBlending,uniforms:{night:G.night,px:{value:900},haze:{value:.3}},vertexShader:'uniform float px,haze;varying float f;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min((9.+26.*haze)*px/-p.z,900.);f=exp(-p.z*p.z*.0000004*(1.+30.*haze));}',fragmentShader:'uniform float night,haze;varying float f;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(vec3(1.,.86,.66)*night*f*(pow(a,7.)*.9+a*a*(.05+.12*haze)),0.);}'}));halo.frustumCulled=false;halo.renderOrder=5;scene.add(halo)
- const vec=c=>V(...c),state={dir:V(0,1,0),key:'',env:null,half:0};let last=null
+ const vec=c=>V(...c),state={dir:V(0,1,0),key:'',env:null,half:0}
  const api={sun,spots,halo,state,
   set({alt,az,wx={}}){
    const m=mood(alt,wx),a=az*Math.PI/180,h=Math.max(alt,-4)*Math.PI/180,[x,z]=turn(Math.sin(a),-Math.cos(a));state.dir.set(x*Math.cos(h),Math.sin(h),z*Math.cos(h)).normalize();lab.sun.copy(state.dir);api.mood=last=m
@@ -33,14 +37,14 @@ export function buildLight(scene,renderer,lab,mastHeads){
     warm:V(.014,.004,-.014),cool:n>.5?V(-.002,.003,.010):V(.0,.002,.004),contrast:mix(.34,.22,n),saturation:1.05,vignette:.34,grain:.022,lift:.0,fringe:.0012,ridges:(wx.vis??9999)<6000?0:.16,summit:0,hill:V(.10,.12,.10).multiplyScalar(clamp((m.low[1]-.01)*1.5))})
    sun.visible=m.power>.05;sun.color.setRGB(...m.sun);sun.intensity=m.power;hemi.color.setRGB(...m.high);hemi.intensity=.35*(1-n*.6)
    if(n>.15){hemi.color.setRGB(1,.80,.56);hemi.groundColor.setRGB(.9,.74,.55);hemi.intensity=.10*n}else hemi.groundColor.setRGB(.42,.40,.36)
-   for(const s of spots){s.visible=n>.05;s.intensity=n*1750}
+   for(const s of spots){s.visible=n>.05;s.intensity=n*(s.position.y<21?620:1750)}
    const f=scene.fog;f.color.setRGB(...m.low).multiplyScalar(.96);const vis=wx.vis??9999;f.density=vis>=9000?mix(.00011,.00016,m.veil):1.9/Math.max(vis,120);halo.material.uniforms.haze.value=clamp(.12+m.fog*1.1+(wx.rain?.4:0))
    for(const m of INSIDE)m.emissiveIntensity=m.userData.glow*mix(.05,2.6,n);scene.environmentIntensity=mix(.66,1,Math.max(n,m.veil*.8));for(const l of LIT){const u=l.userData;l.color.copy(u.base).multiplyScalar(mix(u.day,u.power,n))}
    const key=[alt.toFixed(0),Math.round(az/4),wx.cover,wx.vis,n.toFixed(2)].join();if(key!==state.key){state.key=key;state.env?.dispose();const g=m.low.map(v=>v*.42),lamp=n*.22;state.env=surroundings(renderer,state.dir,{low:vec(m.low.map(v=>v+lamp*.10)),high:vec(m.high),flare:vec(m.flare),ground:V(g[0]+lamp*.9,g[1]+lamp*.72,g[2]+lamp*.5),band:new T.Color(m.low[0]*.30+lamp*.25,m.low[1]*.31+lamp*.2,m.low[2]*.31+lamp*.14),height:.05,ragged:.35,sunPower:m.power>.3?m.power*5:0,strips:n>.4?.9*n:0});scene.environment=state.env}
    lab.bloom.strength=mix(.17,.34,n);api.shade(null,true)
   },
   // stínová mapa sleduje místo, kam se kouká
-  shade(focus,force){const f=focus||state.at||V(100,0,-40),near=(focus?focus.d:state.d||200)<95,half=near?72:175,c=V(clamp(f.x,-20,220),0,clamp(f.z,-110,60));if(!near)c.set(100,0,-35);if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
+  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<95,half=near?72:d<330?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);move(d>330?'A':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
    shine(sun,state.dir,half,{size:4096,far:760,bias:-.0006,normal:near?.11:.22,at:c,soft:.26});sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;return true}
  };return api
 }

@@ -1,10 +1,12 @@
 import * as T from 'three'
 import {WET} from './wet.js'
+// lampy na příjezdu před Terminálem 2
+export const LAND=[[408,-128],[440,-133],[470,-128],[505,-131],[536,-128],[560,-118],[352,-150],[365,-110],[420,-106],[455,-106.5],[490,-106]]
 import {V,Kit,MAT as M,G,skin,toScene,toMap,rnd,reseed,lit} from './kit.js'
 // Zem ve třech plánech: 6 cm, 25 cm a 1,5 m na bod. Podklad Ortofoto ČR © ČÚZK (CC BY 4.0), stání 17 až 20 překreslená podle nového plánu.
-export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[28,39],[70,39],[113,39],[175,39],[-52,-70],[-60,60],[-46,-190],[60,-186],[150,-186],[250,-130],[262,92],[330,92],[400,92],[470,92],[20,-262],[120,-262],[-110,-10],[100,150],[200,150],[-130,140]]
-const pools={value:MASTS.map(m=>V(m[0],m[1],1))},NEAR=[-40,216,-150,106],MID=[-120,560,-420,240],FAR=[-3000,-3000,3000,2400]
-function ground(map,{near=false,far=false}={}){
+export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[28,39],[70,39],[113,39],[175,39],[-52,-70],[-60,60],[-46,-190],[60,-186],[150,-186],[250,-130],[288.5,73],[336.5,73],[381,73],[426,73],[471,73],[519,68],[20,-262],[120,-262],[-110,-10],[100,150],[200,150],[-130,140]]
+export const POOLS=MASTS.map(m=>V(m[0],m[1],1));const pools={value:POOLS},NEAR=[-40,216,-150,106],PD=[216,536,46,160],PR=[304,541,-200,-60],MID=[-120,560,-420,240],FAR=[-3000,-3000,3000,2400]
+export function ground(map,{near=false,far=false,raised=false,street=false}={}){
  const m=new T.MeshStandardMaterial({map,roughness:.88,metalness:0});if(near)m.envMapIntensity=.9
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,wet:G.wet,night:G.night,season:G.season,pools,...WET})
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;').replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;')
@@ -13,25 +15,25 @@ function ground(map,{near=false,far=false}={}){
   {vec4 a=texture2D(tN,at*.011),b=texture2D(tN,at*.16+.3),c=texture2D(tN,at*1.7);gR=b.g;
   float green=clamp((diffuseColor.g-max(diffuseColor.r*1.02,diffuseColor.b*1.05))*14.,0.,1.);gG=green;float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.25))*vec3(1.02,1.,.95),1.-green)*mix(.62,.8,green);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.22,1.05,.62)*l*.8*(.8+.5*b.r),green*season*.72);
-  ${near?`diffuseColor.rgb*=1.+(c.a-.5)*.16+(c.b-.5)*.12+(b.b-.5)*.09;gN=vec2(texture2D(tN,at*1.7+vec2(.004,0.)).b-c.b,texture2D(tN,at*1.7+vec2(0.,.004)).b-c.b);`:'diffuseColor.rgb*=1.+(b.r-.5)*.14;'}
+  ${near?`diffuseColor.rgb*=1.+(c.a-.5)*.16+(c.b-.5)*.12+(b.b-.5)*.09;gN=vec2(texture2D(tN,at*1.7+vec2(.004,0.)).b-c.b,texture2D(tN,at*1.7+vec2(0.,.004)).b-c.b);`:'diffuseColor.rgb*=1.+(b.r-.5)*.14+(c.a-.5)*.14+(c.b-.5)*.10;'}
   ${far?'diffuseColor.rgb*=.92+.16*a.r;':''}
   puddle=wet*smoothstep(.46,.74,a.g*.5+b.r*.5+.06*wet)*(1.-green);diffuseColor.rgb*=mix(1.,.56,wet*(1.-green*.5))*mix(1.,.72,puddle);}`)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+(gR-.5)*.14,.42,wet*.8);roughnessFactor=mix(roughnessFactor,.12,puddle);')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gN.x,0.,gN.y,0.)).xyz*${near?'.8':'0.'}*(1.-puddle));`)
   // v noci: světlo stožárů mimo dosah skutečných reflektorů a teplý pruh pod prstem
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-  if(night>.01){float e=0.;${near?'':`for(int i=${near?0:4};i<${MASTS.length};i++){vec2 d=at-pools[i].xy;e+=pools[i].z/(1.+dot(d,d)/520.)/(1.+dot(d,d)/2600.);}`}
+  if(night>.01){float e=0.;${raised?`{vec2 d=vec2((fract((at.x-330.)/22.+.5)-.5)*22.,at.y+85.5);e+=1.1/(1.+dot(d,d)/70.)/(1.+dot(d,d)/900.)+.9*smoothstep(-80.,-62.,at.y)*step(at.x,478.);}`:street?`{vec2 L[${LAND.length}];${LAND.map((l,i)=>`L[${i}]=vec2(${l[0].toFixed(1)},${l[1].toFixed(1)});`).join('')}for(int i=0;i<${LAND.length};i++){vec2 d=at-L[i];e+=.75/(1.+dot(d,d)/70.)/(1.+dot(d,d)/900.);}e+=.35*smoothstep(-101.,-97.,at.y)*step(at.x,520.);}`:`for(int i=0;i<${MASTS.length};i++){vec2 d=at-pools[i].xy;e+=pools[i].z/(1.+dot(d,d)/520.)/(1.+dot(d,d)/2600.);}`}
   vec2 b=vec2(max(abs(at.x-102.)-108.,0.),min(abs(at.y+9.),abs(at.y-20.)));float strip=exp(-dot(b,b)/22.)*.9;
   totalEmissiveRadiance+=diffuseColor.rgb*night*(vec3(1.,.86,.68)*e*.8+vec3(1.,.78,.5)*strip*.55);}`)
-  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`if(on>.5&&wet>.01){
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`if(on>.5&&wet>.01&&${raised?0:1}==1){
    vec4 q=mirror*vec4(at.x,0.,at.y,1.);vec2 u=q.xy/q.w*.5+.5;float dist=length(vViewPosition),sp=mix(.055,.010,puddle)*clamp(26./dist,.25,1.);vec4 r=vec4(0.);float w=0.,j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
    for(int i=0;i<9;i++){float t=(float(i)-4.+j)/4.;float g=exp(-t*t*1.6);vec4 c=texture2D(tM,u+vec2(gN.x,gN.y)*mix(.05,.012,puddle)+vec2(t*sp*.10*fract(float(i)*.618),t*sp));r+=vec4(min(c.rgb,vec3(2.6)),c.a)*g;w+=g;}r/=w;
    float cs=saturate(dot(vec3(0.,1.,0.),(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz)),fr=.03+.97*pow(1.-cs,5.);fr*=mix(.55,1.,puddle)*wet*(1.-gG);
    outgoingLight=totalDiffuse+totalEmissiveRadiance+mix(totalSpecular*mix(.55,.8,puddle),vec3(0.),r.a)+r.rgb*min(fr*1.5,.85);}
   #include <opaque_fragment>`)
- };m.customProgramCacheKey=()=>'zem'+near+far;return m
+ };m.customProgramCacheKey=()=>'zem'+near+far+raised+street;return m
 }
-function sheet(outer,hole,uv,mat,y=0){const s=new T.Shape(outer.map(p=>new T.Vector2(p[0],-p[1])));if(hole)s.holes.push(new T.Path(hole.map(p=>new T.Vector2(p[0],-p[1]))));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){const q=uv(p.getX(i),p.getZ(i));t.setXY(i,q[0],q[1])}const o=new T.Mesh(g,mat);o.position.y=y;o.receiveShadow=true;return o}
+function sheet(outer,hole,uv,mat,y=0){const s=new T.Shape(outer.map(p=>new T.Vector2(p[0],-p[1])));for(const h of hole?(Array.isArray(hole[0][0])?hole:[hole]):[])s.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],-p[1]))));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){const q=uv(p.getX(i),p.getZ(i));t.setXY(i,q[0],q[1])}const o=new T.Mesh(g,mat);o.position.y=y;o.receiveShadow=true;return o}
 const rect=([a,b,c,d])=>[[a,c],[b,c],[b,d],[a,d]]
 export function buildField(scene,load,max){
  const tex=(u,a)=>{const t=load(u);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(a,max);return t},near=tex('/nova/t/near.webp',12),mid=tex('/nova/t/mid.webp',8),far=tex('/nova/t/far.webp',6)
@@ -41,12 +43,12 @@ export function buildField(scene,load,max){
  const rim=[];for(let i=0;i<48;i++)rim.push([Math.cos(i/48*Math.PI*2)*15000,Math.sin(i/48*Math.PI*2)*15000])
  const land=new T.MeshStandardMaterial({color:0x5a5f42,roughness:1})
  land.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,season:G.season});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;').replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;uniform sampler2D tN;uniform float season;').replace('#include <color_fragment>','#include <color_fragment>\n{vec2 c=floor(at/vec2(420.,260.)+.6*texture2D(tN,at*.00007).r);float h=fract(sin(dot(c,vec2(12.98,78.2)))*4375.5);diffuseColor.rgb=mix(mix(vec3(.10,.14,.05),vec3(.24,.21,.11),h),vec3(.16,.13,.08),season*step(.35,h))*(.8+.5*texture2D(tN,at*.0009).g);}')};land.customProgramCacheKey=()=>'kraj'
- const plates=[n,sheet(rect(MID),rect(NEAR),midUV,midM),sheet(corners,rect(MID),farUV,farM),sheet(rim,corners,()=>[0,0],land)];scene.add(...plates)
- return{plates,midM,farM,midUV,farUV}
+ const plates=[n,sheet(rect(MID),[[[-40,-150],[216,-150],[216,46],[536,46],[536,160],[216,160],[216,106],[-40,106]],rect(PR)],midUV,midM),sheet(rect(PD),null,(x,z)=>[(x-PD[0])/320,1-(z-PD[2])/114],ground(tex('/nova/t/prstd.webp',12),{near:true})),sheet(rect(PR),null,(x,z)=>[(x-PR[0])/237,1-(z-PR[2])/140],ground(tex('/nova/t/prijezd.webp',10),{near:true,street:true})),sheet(corners,rect(MID),farUV,farM),sheet(rim,corners,()=>[0,0],land)];scene.add(...plates)
+ return{plates,deck:tex('/nova/t/most.webp',12),midM,farM,midUV,farUV}
 }
 export function buildMasts(scene){
  const k=new Kit(),heads=[];
- MASTS.forEach(([x,z],i)=>{const H=i<8?25:27,stripe=i===8||i===10||i>18
+ MASTS.forEach(([x,z],i)=>{const H=i<8||x>280?25:27,stripe=i===8||i===10||(i>=20&&x<250)
   k.box(M.concrete,x,.55,z,1.7,1.1,1.7);if(stripe)for(let j=0;j<9;j++)k.cyl(j%2?M.white:M.red,x,1.1+(j+.5)*(H-1)/9,z,.30-.02*j,.28-.02*j,(H-1)/9,12);else k.cyl(M.galv,x,1.1+(H-1)/2,z,.30,.13,H-1,14)
   k.box(M.galv,x,1.9,z+.33,.4,1,.3);k.cyl(M.galv,x,H-.1,z,.95,.95,.10,20,0,0,0,true);k.cyl(M.galv,x,H+.25,z,.07,.07,.9,8);for(let a=0;a<3;a++)k.box(M.galv,x,H-.1,z,1.9,.07,.07,a*Math.PI/3)
   const face=i<4?-1:1,aim=i<4?[[-1.1,.62],[-.45,.7],[.25,.7],[.95,.62],[2.4,.5],[-2.6,.5]]:[0,1,2,3,4,5].map(j=>[j*Math.PI/3,.6])
@@ -67,7 +69,7 @@ export function buildSmall(scene){
 }
 // dráhová a pojezdová světla podle mapy
 export function buildLights(scene,geo){
- const P=[],C=[],S=[];const put=(x,y,h,c,s)=>{const [u,w]=toScene(x,y);if(Math.abs(u-85)<140&&Math.abs(w+22)<128)return;P.push(u,h,w);C.push(...c);S.push(s)}
+ const P=[],C=[],S=[];const put=(x,y,h,c,s)=>{const [u,w]=toScene(x,y);if(Math.abs(u-85)<140&&Math.abs(w+22)<128||u>200&&u<560&&w>-206&&w<158)return;P.push(u,h,w);C.push(...c);S.push(s)}
  const along=(p,step,off,f)=>{for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],dx=p[i]-ax,dy=p[i+1]-ay,L=Math.hypot(dx,dy)||1;for(let t=0;t<L;t+=step)f(ax+dx*t/L-dy/L*off,ay+dy*t/L+dx/L*off)}}
  for(const r of geo.runway)for(const o of [-23,23])along(r.p,60,o,(x,y)=>put(x,y,.4,[1,.93,.78],1.5));for(const r of geo.runway)along(r.p,30,0,(x,y)=>put(x,y,.1,[1,.95,.85],1.0))
  for(const t of geo.taxiway)along(t.p,24,0,(x,y)=>put(x,y,.1,[.12,1,.42],.7));for(const t of geo.taxiway)for(const o of [-13,13])along(t.p,60,o,(x,y)=>put(x,y,.4,[.12,.3,1],.8))

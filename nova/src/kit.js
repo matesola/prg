@@ -50,7 +50,7 @@ export function glass(color,base=.42,{cell=[1.5,1.3],shine=1.5}={}){
 }
 export const lit=(color,power,day=.35)=>{const m=new T.MeshBasicMaterial({color});m.userData={base:new T.Color(color),power,day};LIT.push(m);return m}
 export const LIT=[],INSIDE=[]
-const room=(color,rough,glow)=>{const m=std(color,rough,0,{envMapIntensity:.14});m.emissive=new T.Color(color).multiply(new T.Color(1,.80,.56));m.userData.glow=glow;INSIDE.push(m);return m}
+export const room=(color,rough,glow)=>{const m=std(color,rough,0,{envMapIntensity:.14});m.emissive=new T.Color(color).multiply(new T.Color(1,.80,.56));m.userData.glow=glow;INSIDE.push(m);return m}
 export const MAT={
  roof:skin(std(0xb9bfc3,.42,.55),{dirt:.10,streak:.10,ribs:[{axis:'x',pitch:.6,width:.07,depth:.30,bump:.5},{axis:'x',pitch:12,width:.12,depth:.35,bump:.2}]}),
  roofEnd:skin(std(0xb9bfc3,.42,.55),{dirt:.10,ribs:[{axis:'z',pitch:.6,width:.07,depth:.30,bump:.5}]}),
@@ -65,8 +65,8 @@ export const MAT={
  hvac:skin(std(0xa9aeb0,.6,.3),{dirt:.14,ribs:[{axis:'y',pitch:.16,width:.06,depth:.5,bump:.5}]}),
  membrane:skin(std(0x8c8f8f,.92),{dirt:.22}),
  white:std(0xe4e6e5,.35,.05),yellow:std(0xe0a818,.42),red:std(0xb3211c,.45),orange:std(0xd8571b,.5),rubber:std(0x17181a,.92),blue:std(0x1d4c8c,.45),green:std(0x2f7a57,.5),
- glass:glass(0x0b2a2a,.70),turq:glass(0x2f8f96,.88,{cell:[3,2]}),bridgeGlass:glass(0x164a48,.66,{cell:[1.6,3]}),screen:glass(0x080c0f,.8,{cell:[9,9]}),
- inFloor:room(0x8d8a84,.35,.55),inWall:room(0xcfcabf,.8,.85),inCeil:room(0xb9bab6,.85,.7),seat:room(0x23292e,.5,.4),wood:room(0x9b7a55,.6,.7),
+ glass:glass(0x0b3a40,.74),turq:glass(0x2a8a92,.88,{cell:[3,2]}),bridgeGlass:glass(0x135053,.66,{cell:[1.6,3]}),screen:glass(0x080c0f,.8,{cell:[9,9]}),
+ inFloor:room(0x8d8a84,.35,.55),inWall:room(0xcfcabf,.8,.85),inCeil:room(0xb9bab6,.85,.7),seat:room(0x23292e,.5,.4),wood:room(0x8f7f6c,.6,.45),
  lamp:lit(0xfff0d6,3.4,.9),lampLow:lit(0xffdfb4,3.2,.5),sign:lit(0xf4c22c,1.6,.7),monitor:lit(0x5f9fe0,1.5,.8),flood:lit(0xffe2b8,26,.0),redLamp:lit(0xff2414,9,.6),headlamp:lit(0xfff1da,9,.2),tail:lit(0xff1a10,3,.4)
 }
 const BOX=new T.BoxGeometry(1,1,1).toNonIndexed(),CYL=new Map(),RND=new Map(),m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(0,0,0,'YXZ'),p3=V(),s3=V()

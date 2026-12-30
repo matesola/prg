@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {V,ease,clamp} from './kit.js'
 import {STANDS} from './pier.js'
+import {DSTANDS,DNOSE} from './terminal.js'
 // Ukázka: sedmiminutová smyčka, kterou jsme zrežírovali. Není to živý provoz a stránka to tak i říká.
 export const LOOP=420,NOSE=-43.7
 const path=p=>{const c=new T.CatmullRomCurve3(p.map(q=>V(q[0],0,q[1])),false,'centripetal');c.arcLengthDivisions=400;return{c,L:c.getLength()}}
@@ -10,11 +11,13 @@ export const CAST=[
  {id:'EZY',type:'A319',air:'EZY',stand:17,flight:'easyJet',note:'',seed:3},
  {id:'BTI',type:'BCS3',air:'BTI',stand:19,flight:'airBaltic',note:'',seed:4,out:[150,206,216,286],in:[352,412]},
  {id:'KLM',type:'B738',air:'KLM',stand:20,flight:'KLM',note:'',seed:5,out:[62,116,126,196],in:[280,342]}]
-export function ready(c,L){const u=STANDS[c.stand],w=NOSE-L/2;c.home=[u,w];if(!c.out)return;c.pPush=path([[u,w],[u,w-14],[u+.6,-98],[u+7,-113],[u+20,-120.5],[u+32,-121]]);c.pTaxi=path([[u+32,-121],[u+10,-121],[-60,-121.5],[-150,-123],[-300,-140],[-470,-190]]);c.pIn=path([[-470,-190],[-300,-140],[-150,-123],[-60,-121.5],[u-30,-121],[u-12,-118.5],[u-2.4,-108],[u,-94],[u,w-8],[u,w]])}
+// prst D: stojící letadla dopravců, kteří v Praze létají v Schengenu, tedy z Terminálu 2
+export const CASTD=[{id:'LOT',type:'E190',air:'LOT',stand:26,flight:'LOT',seed:2},{id:'DLH',type:'A320',air:'DLH',stand:28,flight:'Lufthansa',seed:3},{id:'TAP',type:'A319',air:'TAP',stand:29,flight:'TAP',seed:4},{id:'TRA',type:'B738',air:'TRA',stand:30,flight:'Transavia',seed:5}]
+export function ready(c,L){if(c.stand>25){c.home=[DSTANDS[c.stand],DNOSE+L/2];c.dz=-1;return}const u=STANDS[c.stand],w=NOSE-L/2;c.home=[u,w];if(!c.out)return;c.pPush=path([[u,w],[u,w-14],[u+.6,-98],[u+7,-113],[u+20,-120.5],[u+32,-121]]);c.pTaxi=path([[u+32,-121],[u+10,-121],[-60,-121.5],[-150,-123],[-300,-140],[-470,-190]]);c.pIn=path([[-470,-190],[-300,-140],[-150,-123],[-60,-121.5],[u-30,-121],[u-12,-118.5],[u-2.4,-108],[u,-94],[u,w-8],[u,w]])}
 const on=(p,k)=>{const q=clamp(k,0,1),a=p.c.getPointAt(q),t=p.c.getTangentAt(q);return[a.x,a.z,t.x,t.z]}
 // stav letadla v čase smyčky: poloha, směr nosu, most, technika, světla
 export function pose(c,t){
- const s={x:c.home[0],z:c.home[1],dx:0,dz:1,shown:true,dock:true,gear:true,beacon:false,push:null,v:0};if(!c.out)return s
+ const s={x:c.home[0],z:c.home[1],dx:0,dz:c.dz||1,shown:true,dock:true,gear:true,beacon:false,push:null,v:0};if(!c.out)return s
  const [a,b,d,e]=c.out,[f,g]=c.in;if(t<a-22)return s;if(t<a){s.dock=false;s.gear=t<a-14;s.beacon=t>a-10;return s}
  if(t<b){const [x,z,dx,dz]=on(c.pPush,trap((t-a)/(b-a)));return{...s,x,z,dx:-dx,dz:-dz,dock:false,gear:false,beacon:true,push:1,v:-1.2}}
  if(t<d){const [x,z,dx,dz]=on(c.pTaxi,0);return{...s,x,z,dx,dz,dock:false,gear:false,beacon:true,push:t<d-5?1:0}}

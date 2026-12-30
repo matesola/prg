@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {V,Kit,MAT as M,mix,ease,clamp} from './kit.js'
 import {STUBS} from './pier.js'
+import {DSTANDS} from './terminal.js'
 // Pevné krčky na změřených místech, na nich rotunda, teleskopický tunel, podvozek a kabina s měchem.
 // Nové mosty z roku 2026 na žádné dostupné fotce nejsou: tvar kabiny a podvozku je podle mostů, které u prstu C stály předtím.
 const OUT=-28,FLOOR=4.25
@@ -27,10 +28,11 @@ export class Bridges{
     k.bar(M.concrete,V(x+s*1.2,.1,-24.2),V(x+s*1.2,4.2,-19.6),2.2,.22);k.box(M.corrX,x+s*1.2,4.75,-21.6,2.9,.14,5.6);for(const y of [5.05])k.box(M.frame,x+s*1.2,y,-24.3,2.8,.06,.06)}
    this.list.push(this.make(scene,q))
   }
+  for(const [s,c] of Object.entries(DSTANDS)){const u=c-20.8,z=69.8,y=4.55;k.cyl(M.corr,u,y+1.7,z,2.1,2.1,3.5,36);k.cyl(M.alu,u,y+3.55,z,2.3,2.3,.2,36);k.cyl(M.steel,u,y-.1,z,2.25,2.25,.3,36);k.cyl(M.galv,u,2.1,z,.48,.48,4.2,24);k.box(M.concrete,u,.3,z,2,.6,2);k.box(M.panelZ,u+.4,y+1.7,z-1.9,3,3.4,1.2);this.list.push(this.make(scene,{u,z,y,s:+s,f:-1,L:11.2}))}
   k.build(g);scene.add(g)
  }
  make(scene,q){
-  const far=q.s===19||q.s===18,L=far?19.5:11.2,A=new T.Group(),B=new T.Group(),C=new T.Group(),D=new T.Group(),legs=new T.Group(),root=new T.Group();root.position.set(q.u,FLOOR,OUT);root.rotation.order='YXZ'
+  q={f:1,z:OUT,y:FLOOR,...q};const far=q.s===19||q.s===18,L=q.L||(far?19.5:11.2),A=new T.Group(),B=new T.Group(),C=new T.Group(),D=new T.Group(),legs=new T.Group(),root=new T.Group();root.position.set(q.u,q.y,q.z);root.rotation.order='YXZ'
   let k=new Kit();shell(k,1.7,1.7+L,2.55,2.75,.12);k.build(A);k=new Kit();shell(k,-L,0,3.05,3.1,-.06);k.box(M.steel,0,-.42,-L*.42,3.4,.3,.5);k.build(B)
   // kabina: válec, hranatá budka s okny, měch a nárazník
   k=new Kit();k.cyl(M.corr,0,1.55,0,1.95,1.95,3.3,32);k.cyl(M.alu,0,3.26,0,2.1,2.1,.16,32);k.cyl(M.steel,0,-.12,0,2.05,2.05,.3,32);k.build(C)
@@ -44,14 +46,15 @@ export class Bridges{
   root.add(A,B,C,st);C.add(D);scene.add(root,legs,bogie)
   const b={...q,L,A,B,C,D,legs,bogie,st,root,k:0,want:0,door:null,home:this.home(q,L)};this.pose(b);return b
  }
- home(q,L){const a=({20:-.16,19:-.55,18:-.50,17:-.14})[q.s],D=L+5.2;return{x:q.u+Math.sin(a)*D,y:3.5,z:OUT-Math.cos(a)*D}}
+ home(q,L){if(q.f<0){const D=L+5.2;return{x:q.u+Math.sin(.34)*D,y:3.6,z:q.z+Math.cos(.34)*D}}
+  const a=({20:-.16,19:-.55,18:-.50,17:-.14})[q.s],D=L+5.2;return{x:q.u+Math.sin(a)*D,y:3.5,z:OUT-Math.cos(a)*D}}
  // door: bod prahu předních levých dveří ve scéně, nebo null = zpět do základní polohy
  aim(stand,door){const b=this.list.find(b=>b.s===+stand);if(!b)return;if(door)b.door=door.clone();b.want=door?1:0}
  docked(stand){return this.list.find(b=>b.s===+stand)?.k??0}
  pose(b){
-  const k=ease(b.k),h=b.home,d=b.door||h,x=mix(h.x,b.door?d.x+2.98:h.x,k),y=mix(h.y,b.door?d.y:h.y,ease(clamp(b.k*1.4))),z=mix(h.z,d.z,k),dx=x-b.u,dy=y-FLOOR,dz=z-OUT,D=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=-Math.asin(dy/D)
-  b.root.rotation.set(pitch,yaw,0);b.B.position.z=D-1.6;b.C.position.z=D;b.C.rotation.set(-pitch,0,0);b.D.rotation.y=mix(0,-Math.PI/2-yaw,k);b.st.position.set(2.25,0,D-1.9)
-  const t=D-1.6-b.L*.42,lx=b.u+dx/D*t,lz=OUT+dz/D*t,ly=FLOOR+dy/D*t-.5;b.legs.position.set(lx,(ly+1)/2,lz);b.legs.scale.y=ly-1+.2;b.legs.rotation.y=yaw;b.bogie.position.set(lx,0,lz);b.bogie.rotation.y=yaw+(b.k>0&&b.k<1?.9:0)
+  const k=ease(b.k),h=b.home,d=b.door||h,x=mix(h.x,b.door?d.x+b.f*2.98:h.x,k),y=mix(h.y,b.door?d.y:h.y,ease(clamp(b.k*1.4))),z=mix(h.z,d.z,k),dx=x-b.u,dy=y-b.y,dz=z-b.z,D=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=-Math.asin(dy/D)
+  b.root.rotation.set(pitch,yaw,0);b.B.position.z=D-1.6;b.C.position.z=D;b.C.rotation.set(-pitch,0,0);b.D.rotation.y=mix(0,-b.f*Math.PI/2-yaw,k);b.st.position.set(2.25,0,D-1.9)
+  const t=D-1.6-b.L*.42,lx=b.u+dx/D*t,lz=b.z+dz/D*t,ly=b.y+dy/D*t-.5;b.legs.position.set(lx,(ly+1)/2,lz);b.legs.scale.y=ly-1+.2;b.legs.rotation.y=yaw;b.bogie.position.set(lx,0,lz);b.bogie.rotation.y=yaw+(b.k>0&&b.k<1?.9:0)
  }
  step(dt){let moved=false;for(const b of this.list){if(b.k===b.want)continue;const d=dt/16*(b.want>b.k?1:-1);b.k=clamp(b.k+d);if(Math.abs(b.k-b.want)<Math.abs(d)*.6)b.k=b.want;this.pose(b);moved=true}return moved}
 }
