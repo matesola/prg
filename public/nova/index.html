@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prst C, Malá Ruzyně</title>
+<meta name="description" content="Věrný model prstu C pražského letiště se skutečným sluncem, počasím a živým provozem.">
+<meta name="theme-color" content="#10151b">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23121212'/%3E%3Ctext x='16' y='22' font-family='monospace' font-weight='700' font-size='13' text-anchor='middle' fill='%23ffd21f'%3EPRG%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#10151b;color:#f3f1ec;font:500 15px/1.35 ui-sans-serif,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1.1s ease}
+.hotovo canvas{opacity:1}
+header{position:fixed;left:max(20px,env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 12px #0009}
+h1{margin:0;font-size:21px;font-weight:650;letter-spacing:-.01em}
+header p{margin:2px 0 0;opacity:.88;font-size:14px}
+#stav::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0;background:#6fd08a}
+[data-mod=ukazka] #stav::before{background:#f0b63c}.chyba #stav::before{background:#e0533d}
+nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:0 12px;pointer-events:none;opacity:0;transition:opacity .8s .5s}
+.hotovo nav{opacity:1}
+.volba{display:flex;pointer-events:auto;background:#12171dcc;border:1px solid #ffffff1f;border-radius:14px;padding:3px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+button{font:inherit;font-size:14px;color:inherit;background:none;border:0;border-radius:11px;min-height:44px;padding:0 14px;cursor:pointer;opacity:.78;transition:background .16s,opacity .16s,transform .12s}
+button[aria-pressed=true]{background:#f3f1ec;color:#12171d;opacity:1}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid #f0b63c;outline-offset:2px}
+@media(hover:hover){button:hover{opacity:1}}
+#oprojektu{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;padding:0;border-radius:50%;background:#12171dcc;border:1px solid #ffffff1f;font-weight:650}
+#karta{position:fixed;left:0;top:0;max-width:min(300px,86vw);padding:12px 14px;border-radius:14px;background:#12171de6;border:1px solid #ffffff24;will-change:transform}
+#karta[hidden]{display:none}#karta b{display:block;font-size:17px}#karta span,#karta i{display:block;font-style:normal;font-size:14px;opacity:.86}#karta i{margin-top:3px}#karta button{margin:8px -4px -4px;background:#ffffff1c;opacity:1}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(540px,92vw);max-height:84vh;overflow:auto;background:#f3f1ec;color:#1a1f25;-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:#0008}dialog h2{margin:0 0 8px;font-size:20px}dialog p{margin:0 0 10px;font-size:15px;line-height:1.5}dialog a{color:#1d4c8c}dialog button{background:#1a1f25;color:#f3f1ec;opacity:1}
+#nacitam{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .5s;font-size:15px;opacity:.8}.hotovo #nacitam{opacity:0}
+@media(max-width:700px){nav{gap:7px;padding:0 8px}.volba button{padding:0 9px}.volba:first-child button{padding:0 14px}h1{font-size:19px}}
+@media(max-height:480px){nav{flex-wrap:nowrap;gap:6px}button{padding:0 10px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-mod="zivo">
+<canvas aria-label="Trojrozměrný model prstu C na Letišti Václava Havla Praha. Tažením se otáčí, štípnutím přibližuje."></canvas>
+<div id="nacitam">Stavíme prst C</div>
+<header><h1>Malá Ruzyně, prst C</h1><p id="cas"></p><p id="stav"></p></header>
+<button id="oprojektu" aria-label="O modelu a zdrojích">i</button>
+<div id="karta" hidden><b></b><span></span><i></i><button>Přiblížit a sledovat</button></div>
+<nav>
+<div class="volba" role="group" aria-label="Pohled"><button data-pohled="letadlo">U letadla</button><button data-pohled="prst">Prst C</button><button data-pohled="letiste">Letiště</button></div>
+<div class="volba" role="group" aria-label="Světlo"><button data-svetlo="ted">Teď</button><button data-svetlo="rano">Ráno</button><button data-svetlo="vecer">Večer</button><button data-svetlo="noc">Noc</button></div>
+<div class="volba" role="group" aria-label="Provoz"><button data-mod="zivo">Živě</button><button data-mod="ukazka">Ukázka</button></div>
+</nav>
+<dialog aria-label="O modelu">
+<h2>Co je skutečné a co ne</h2>
+<p>Výšky, půdorys prstu C i poloha mostů jsou naměřené z dat ČÚZK. Stání 17 až 20 jsou nakreslená podle plánu Letiště Praha po rekonstrukci z roku 2026. Slunce stojí tam, kde právě je, počasí hlásí ruzyňská meteostanice.</p>
+<p><b>Živě</b> ukazuje jen letadla, která sama vysílají polohu, se zpožděním 15 vteřin. Zaparkované letadlo s vypnutým odpovídačem tu tedy chybí. Přistavení mostu odhadujeme podle toho, že letadlo stojí. Imatrikulace na trupu patří textuře, tu skutečnou ukáže kartička po klepnutí.</p>
+<p><b>Ukázka</b> je naše režie: skutečné typy a barvy, ale žádný skutečný let. Vzhled nových mostů a rozestavění techniky jsou dopočítané podle starších fotek. Letadla ležící naplocho mimo prst C jsou otisk z leteckého snímku, ne provoz.</p>
+<p>Podklad: Ortofoto ČR, DMP a DMR © ČÚZK, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>, upraveno. Mapa © přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Provoz adsb.fi, počasí NOAA. Modely letadel FlightGear a Flightradar24, <a href="/ac/LICENSE.md">GPL v2</a>. S letištěm ani aerolinkami nejsme spojeni.</p>
+<button>Zavřít</button>
+</dialog>
+<script type="module" src="/nova/nova.js"></script>
+</body>
+</html>

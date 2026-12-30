@@ -2,5 +2,9 @@
   "name": "tinyprg",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "node dev.mjs" }
+  "scripts": {
+    "dev": "node dev.mjs",
+    "nova": "esbuild nova/src/main.js --bundle --minify --format=esm --target=es2022 --outfile=public/nova/nova.js"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "0.180.0" }
 }

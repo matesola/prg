@@ -1,0 +1,25 @@
+import * as T from 'three'
+import {V,ease,clamp} from './kit.js'
+import {STANDS} from './pier.js'
+// Ukázka: sedmiminutová smyčka, kterou jsme zrežírovali. Není to živý provoz a stránka to tak i říká.
+export const LOOP=420,NOSE=-43.7
+const path=p=>{const c=new T.CatmullRomCurve3(p.map(q=>V(q[0],0,q[1])),false,'centripetal');c.arcLengthDivisions=400;return{c,L:c.getLength()}}
+const trap=(k,r=.18)=>{k=clamp(k);const v=1/(1-r);return k<r?.5*v*k*k/r:k<1-r?.5*v*r+v*(k-r):1-.5*v*(1-k)*(1-k)/r}
+export const CAST=[
+ {id:'HB-JCJ',type:'BCS3',air:'SWR',stand:18,flight:'SWR1KA',note:'Curych',seed:2},
+ {id:'EZY',type:'A319',air:'EZY',stand:17,flight:'easyJet',note:'',seed:3},
+ {id:'BTI',type:'BCS3',air:'BTI',stand:19,flight:'airBaltic',note:'',seed:4,out:[150,206,216,286],in:[352,412]},
+ {id:'KLM',type:'B738',air:'KLM',stand:20,flight:'KLM',note:'',seed:5,out:[62,116,126,196],in:[280,342]}]
+export function ready(c,L){const u=STANDS[c.stand],w=NOSE-L/2;c.home=[u,w];if(!c.out)return;c.pPush=path([[u,w],[u,w-14],[u+.6,-98],[u+7,-113],[u+20,-120.5],[u+32,-121]]);c.pTaxi=path([[u+32,-121],[u+10,-121],[-60,-121.5],[-150,-123],[-300,-140],[-470,-190]]);c.pIn=path([[-470,-190],[-300,-140],[-150,-123],[-60,-121.5],[u-30,-121],[u-12,-118.5],[u-2.4,-108],[u,-94],[u,w-8],[u,w]])}
+const on=(p,k)=>{const q=clamp(k,0,1),a=p.c.getPointAt(q),t=p.c.getTangentAt(q);return[a.x,a.z,t.x,t.z]}
+// stav letadla v čase smyčky: poloha, směr nosu, most, technika, světla
+export function pose(c,t){
+ const s={x:c.home[0],z:c.home[1],dx:0,dz:1,shown:true,dock:true,gear:true,beacon:false,push:null,v:0};if(!c.out)return s
+ const [a,b,d,e]=c.out,[f,g]=c.in;if(t<a-22)return s;if(t<a){s.dock=false;s.gear=t<a-14;s.beacon=t>a-10;return s}
+ if(t<b){const [x,z,dx,dz]=on(c.pPush,trap((t-a)/(b-a)));return{...s,x,z,dx:-dx,dz:-dz,dock:false,gear:false,beacon:true,push:1,v:-1.2}}
+ if(t<d){const [x,z,dx,dz]=on(c.pTaxi,0);return{...s,x,z,dx,dz,dock:false,gear:false,beacon:true,push:t<d-5?1:0}}
+ if(t<e){const [x,z,dx,dz]=on(c.pTaxi,trap((t-d)/(e-d),.12));return{...s,x,z,dx,dz,dock:false,gear:false,beacon:true,lamp:true,v:8}}
+ if(t<f)return{...s,shown:false,dock:false,gear:false}
+ if(t<g){const k=(t-f)/(g-f),[x,z,dx,dz]=on(c.pIn,1-Math.pow(1-clamp(k),1.55));return{...s,x,z,dx,dz,dock:false,gear:false,beacon:true,lamp:k<.8,v:8*(1-k)}}
+ s.beacon=t<g+3;s.dock=t>g+4;s.gear=t>g+7;return s
+}
