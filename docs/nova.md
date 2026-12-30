@@ -52,6 +52,18 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - `Živě`: jen letadla z `/api/traffic`, zpoždění 15 s, jádro převzaté z `public/app.js`. Most přijíždí po 25 s stání, to je odhad.
 - `Ukázka`: smyčka 7 minut v `nova/src/demo.js`, na stránce vždy označená. Otevře se sama, když u prstu C nikdo nevysílá.
 
+## Tvář a ovládání
+Předloha je letištní značení: žlutá cedule ukazuje směr, černá se žlutým rámem místo, kde právě jsi, červená dráhu. Písmo Overpass (SIL OFL 1.1, `public/nova/overpass-*.woff2`). `src/ui.js` kreslí cedule ve scéně, dok, panel a kartu letu, `src/mista.js` nese texty. Po osmi vteřinách klidu se ovládání schová, v Ukázce zůstane jen nápis, že nejde o živý provoz.
+
+Trasa letu je z `/api/route`. U letadla na zemi a pod 3 000 m se ukáže jen tehdy, když jeden její konec je Praha, jinak karta přizná, že ji neznáme.
+
+Zdroje textů u míst (ověřeno 30. 12. 2026): historie a prst B prg.aero/en/history-vaclav-havel-airport-prague; Terminál 2 prg.aero (tisková zpráva k 20 letům) a blesk.cz/clanek/831253; stará hala denik.cz/ekonomika/ruzyne_letiste_vyroci20070403.html a heslo Letiště Václava Havla Praha na české Wikipedii; věž sipral.cz (plášť 1997 až 1998) a ct24.ceskatelevize.cz (nová věž 80 m); dráhy prg.aero/node/76884, výluka VFR příručka SUP 1/26; výměna mostů tn.nova.cz/zpravodajstvi/clanek/635243; Casino Royale novinky.cz/clanek/kultura-jmenuji-se-bond-james-bond-40139741, honička na ploše Dunsfold podle Filmsquare. Umístění cedule 007 je naše.
+
+## Barva země
+Ze snímku zůstává jas a kresba, zeleň dostává barvu podle roční doby (`ground` v `src/field.js`). Hnědá a suchá místa na letištní ploše se v létě zazelenají, takže odstín trávníku není otisk snímku.
+
+Podklad země končí asi tři kilometry od letiště. Kopce na obloze se proto s výškou kamery sklánějí (`dip` v `src/main.js`), aby seděly na jeho hraně.
+
 ## Světlo
 Laboratoř `nova/src/film.js` je z MOVIERAMA, slunce se počítá pro daný čas, počasí je METAR LKPR. Odraz mokré plochy se kreslí jen za deště a mlhy.
 

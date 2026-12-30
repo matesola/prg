@@ -7,7 +7,7 @@ import {V,Kit,MAT as M,G,skin,toScene,toMap,rnd,reseed,lit} from './kit.js'
 // vysoké stožáry: paty odečtené z ortofota (0 až 3 u nových stání prstu C podle fotek po přestavbě); kontrola nova/tools/check.py
 export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[2.5,39.6],[79.8,38.8],[133.3,39.1],[336,71.2],[425.4,71],[521.4,67.4],[202.6,-160.1],[-102,-276.3],[-101.8,-183.1],[-88.7,-35.8],[-97.8,126.1],[-127.8,227.9],[62.1,230.3],[-4.3,-327.3],[26.1,-269.2],[85.4,-269.7],[149,-272.1],[79.8,-328.3],[148.6,-328.3],[119.8,-626.3],[177.2,-593.6],[225.3,-567.1],[148.1,-549.3],[207.7,-514.9]],POLES=[[37.8,34.5],[166.4,34],[512,61.5]]
 export const POOLS=MASTS.map(m=>V(m[0],m[1],1));const pools={value:POOLS},NEAR=[-40,216,-150,106],PD=[216,536,46,160],PR=[304,541,-200,-60],PT=[300,470,-470,-200],MID=[-120,560,-420,330],ZAP=[-520,-120,-700,330],SEV=[-120,560,-700,-420],OPS=[-520,560,-700,330],FAR=[-3000,-3000,3000,2400]
-export function ground(map,{near=false,far=false,raised=false,street=false,line=false}={}){
+export function ground(map,{near=false,far=false,raised=false,street=false,line=false,wild=false,roof=false}={}){
  const m=new T.MeshStandardMaterial({map,roughness:.88,metalness:0});if(near)m.envMapIntensity=.9
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,wet:G.wet,night:G.night,season:G.season,pools,...WET})
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;'+(line?'attribute vec2 nn;attribute vec3 ss;varying vec4 rib;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;'+(line?`{float d=length((modelViewMatrix*vec4(position,1.)).xyz),px=d*2./(projectionMatrix[1][1]*900.),hw=ss.y+ss.z,h=max(hw,.55*px);transformed.xz+=nn*(h+px);rib=vec4(ss.x*(h+px),h,ss.y/hw*h,min(1.,hw/h));}`:''))
@@ -15,8 +15,12 @@ export function ground(map,{near=false,far=false,raised=false,street=false,line=
   .replace('#include <color_fragment>',`#include <color_fragment>
   ${line?'{float s=abs(rib.x),f=max(fwidth(rib.x),.002),o=1.-smoothstep(rib.y-f*.5,rib.y+f*.5,s),i=1.-smoothstep(rib.z-f*.5,rib.z+f*.5,s);vec3 lem=vec3(.022);diffuseColor.rgb=mix(lem,diffuseColor.rgb,i);diffuseColor.a*=o*rib.w*mix(.55,.95,i)*(.80+.28*texture2D(tN,at*.9).b);if(diffuseColor.a<.01)discard;}':''}
   {vec4 a=texture2D(tN,at*.011),b=texture2D(tN,at*.16+.3),c=texture2D(tN,at*1.7);gR=b.g;
-  float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),green=smoothstep(.04,.14,(diffuseColor.g-diffuseColor.b*1.15)/(l+.004))*smoothstep(-.12,-.02,(diffuseColor.g-diffuseColor.r)/(l+.004))*(1.-smoothstep(.30,.42,l));gG=green;diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.25))*vec3(1.02,1.,.95),1.-green)*mix(.62,.8,green);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.22,1.05,.62)*l*.8*(.8+.5*b.r),green*season*.72);
+  float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),green=smoothstep(.04,.14,(diffuseColor.g-diffuseColor.b*1.15)/(l+.004))*${wild?'smoothstep(-.34,-.16,':'smoothstep(-.12,-.02,'}(diffuseColor.g-diffuseColor.r)/(l+.004))*(1.-smoothstep(.30,.42,l));gG=green;float crop=smoothstep(.06,.22,(diffuseColor.g-diffuseColor.r)/(l+.004))*smoothstep(-.06,.05,(diffuseColor.g-diffuseColor.b)/(l+.004))*(1.-smoothstep(.30,.42,l)),veg=${roof?'0.':wild?'max(green,crop)':'green'};gG=veg;
+  // zeleň: ze snímku zůstává jas a kresba, barvu dává roční doba; zblízka přibude tráva v měřítku stébel
+  {vec4 e=texture2D(tN,at*.045+.7),h=texture2D(tN,at*7.3);float d=clamp(1.-length(vViewPosition)/140.,0.,1.),t=.75*a.r+.45*e.g+.3*b.r-.25;
+   vec3 lawn=mix(vec3(.50,.98,.22),vec3(.88,1.10,.36),t)*(.016+l*1.12)*(.84+.32*b.b);lawn*=1.+((c.a-.5)*.42+(h.b-.5)*.55*d+(h.a-.5)*.35*d);
+   vec3 field=mix(vec3(.44,.94,.34),vec3(.76,1.04,.38),e.g)*(.008+l*1.10);vec3 lush=mix(field,lawn,smoothstep(.0,.55,green));
+   vec3 dry=vec3(1.22,1.05,.62)*l*.8*(.8+.5*b.r);diffuseColor.rgb=mix(pow(diffuseColor.rgb,vec3(1.25))*vec3(1.02,1.,.95)*.68,mix(lush,dry,season*.72),veg);green=veg;}
   ${near?`diffuseColor.rgb*=1.+(c.a-.5)*.16+(c.b-.5)*.12+(b.b-.5)*.09;gN=vec2(texture2D(tN,at*1.7+vec2(.004,0.)).b-c.b,texture2D(tN,at*1.7+vec2(0.,.004)).b-c.b);`:'diffuseColor.rgb*=1.+(b.r-.5)*.14+(c.a-.5)*.14+(c.b-.5)*.10;'}
   ${far?'diffuseColor.rgb*=.92+.16*a.r;':''}
   puddle=wet*smoothstep(.46,.74,a.g*.5+b.r*.5+.06*wet)*(1.-green);diffuseColor.rgb*=mix(1.,.56,wet*(1.-green*.5))*mix(1.,.72,puddle);}`)
@@ -33,7 +37,7 @@ export function ground(map,{near=false,far=false,raised=false,street=false,line=
    float cs=saturate(dot(vec3(0.,1.,0.),(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz)),fr=.03+.97*pow(1.-cs,5.);fr*=mix(.55,1.,puddle)*wet*(1.-gG);
    outgoingLight=totalDiffuse+totalEmissiveRadiance+mix(totalSpecular*mix(.55,.8,puddle),vec3(0.),r.a)+r.rgb*min(fr*1.5,.85);}
   #include <opaque_fragment>`)
- };m.customProgramCacheKey=()=>'zem'+near+far+raised+street+line;return m
+ };m.customProgramCacheKey=()=>'zem'+near+far+raised+street+line+wild+roof;return m
 }
 function sheet(outer,hole,uv,mat,y=0){const s=new T.Shape(outer.map(p=>new T.Vector2(p[0],-p[1])));for(const h of hole?(Array.isArray(hole[0][0])?hole:[hole]):[])s.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],-p[1]))));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){const q=uv(p.getX(i),p.getZ(i));t.setXY(i,q[0],q[1])}const o=new T.Mesh(g,mat);o.position.y=y;o.receiveShadow=true;return o}
 // ČÚZK vrátil výřez o 0,7 % širší, viz nova/tools/frame.py
@@ -43,8 +47,8 @@ export function buildField(scene,load,max){
  const tex=(u,a)=>{const t=load(u);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(a,max);return t},near=tex('/nova/t/near.webp',12),mid=tex('/nova/t/mid.webp',8),far=tex('/nova/t/far.webp',6)
  const n=sheet(rect(NEAR),null,(x,z)=>[(x-NEAR[0])/256,1-(z-NEAR[2])/256],ground(near,{near:true}))
  const midUV=(x,z)=>[(x-MID[0])/680,1-(z-MID[2])/750],farUV=(x,z)=>{const [e,s]=toMap(x,z);return[e/6000/ASP+.5,1-(s-FAR[1])/5400]}
- const box=(b,u,o)=>sheet(o||rect(b),null,(x,z)=>[(x-b[0])/(b[1]-b[0]),1-(z-b[2])/(b[3]-b[2])],ground(tex(u,8),{near:true}))
- const pred1=tex('/nova/t/pred1.webp',12),predM=ground(pred1,{near:true,street:true});const roofM=ground(tex('/nova/t/strechy.webp',8),{near:true});const midM=ground(mid,{near:true}),farM=ground(far,{far:true}),corners=[[FAR[0],FAR[1]],[FAR[2],FAR[1]],[FAR[2],FAR[3]],[FAR[0],FAR[3]]].map(p=>toScene(...p))
+ const box=(b,u,o)=>sheet(o||rect(b),null,(x,z)=>[(x-b[0])/(b[1]-b[0]),1-(z-b[2])/(b[3]-b[2])],ground(tex(u,8),{near:true,wild:true}))
+ const pred1=tex('/nova/t/pred1.webp',12),predM=ground(pred1,{near:true,street:true});const roofM=ground(tex('/nova/t/strechy.webp',8),{near:true,roof:true});const midM=ground(mid,{near:true,wild:true}),farM=ground(far,{far:true,wild:true}),corners=[[FAR[0],FAR[1]],[FAR[2],FAR[1]],[FAR[2],FAR[3]],[FAR[0],FAR[3]]].map(p=>toScene(...p))
  const rim=[];for(let i=0;i<48;i++)rim.push([Math.cos(i/48*Math.PI*2)*15000,Math.sin(i/48*Math.PI*2)*15000])
  const land=new T.MeshStandardMaterial({color:0x5a5f42,roughness:1})
  land.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,season:G.season});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;').replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;uniform sampler2D tN;uniform float season;').replace('#include <color_fragment>','#include <color_fragment>\n{vec2 c=floor(at/vec2(420.,260.)+.6*texture2D(tN,at*.00007).r);float h=fract(sin(dot(c,vec2(12.98,78.2)))*4375.5);diffuseColor.rgb=mix(mix(vec3(.10,.14,.05),vec3(.24,.21,.11),h),vec3(.16,.13,.08),season*step(.35,h))*(.8+.5*texture2D(tN,at*.0009).g);}')};land.customProgramCacheKey=()=>'kraj'

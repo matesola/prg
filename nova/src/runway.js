@@ -6,7 +6,7 @@ export const AXIS=[[90,-1270.6,Math.atan2(3201.7,-1871.5)],[-1054.9,591.9,Math.a
 export const run=(n,a,b=0)=>{const [u,w,t]=AXIS[n],c=Math.cos(t),s=Math.sin(t);return[u+a*c-b*s,w+a*s+b*c]},off=(n,x,z)=>{const [u,w,t]=AXIS[n],c=Math.cos(t),s=Math.sin(t);return[(x-u)*c+(z-w)*s,(z-w)*c-(x-u)*s]}
 export function buildRunways(scene,load,max,P){
  const tex=(u,a)=>{const t=load(u);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(a,max);return t},mesh=(v,t,map,order)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('normal',new T.Float32BufferAttribute(v.map((q,i)=>i%3===1?1:0),3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2))
-  const m=Object.assign(ground(map,{near:true}),{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),o=new T.Mesh(g,m);o.receiveShadow=true;o.frustumCulled=false;o.renderOrder=order;scene.add(o);return o}
+  const m=Object.assign(ground(map,{near:true,wild:true}),{transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),o=new T.Mesh(g,m);o.receiveShadow=true;o.frustumCulled=false;o.renderOrder=order;scene.add(o);return o}
  const quad=(v,t,c,u0,v0,u1,v1)=>{for(const [i,j] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]){const p=c(i,j);v.push(p[0],0,p[1]);t.push(i?u1:u0,1-(j?v1:v0))}}
  const S=P.pas,v=[],t=[];for(const [n,a0,a1,x,wd,row] of S.q)quad(v,t,(i,j)=>run(n,i?a1:a0,j?S.hb:-S.hb),x/S.W,(row*S.row+3)/S.H,(x+wd)/S.W,(row*S.row+3+S.h)/S.H)
  const D=P.dl,q=D.K+2*D.pad,v2=[],t2=[];D.q.forEach(([u,w],k)=>{const x=k%D.n*q+D.pad,y=Math.floor(k/D.n)*q+D.pad;quad(v2,t2,(i,j)=>[u+i*D.T,w+j*D.T],x/D.W,y/D.H,(x+D.K)/D.W,(y+D.K)/D.H)})

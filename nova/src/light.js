@@ -11,8 +11,8 @@ const K=[
  [-3,[.36,.27,.29],[.055,.11,.25],[.80,.30,.14],[1,.5,.3],0,.92,1],
  [1,[.72,.50,.38],[.10,.20,.42],[1.1,.52,.22],[1,.46,.18],2.6,.80,1],
  [8,[.84,.72,.60],[.14,.30,.60],[1,.64,.34],[1,.70,.42],5.4,.64,1],
- [18,[.80,.82,.84],[.13,.31,.66],[.9,.72,.5],[1,.84,.64],6.6,.56,1],
- [40,[.72,.84,.97],[.11,.29,.66],[.8,.72,.6],[1,.93,.82],7.4,.52,1]]
+ [18,[.74,.82,.90],[.12,.32,.70],[.9,.72,.5],[1,.86,.68],6.8,.60,1],
+ [40,[.66,.82,.99],[.10,.30,.70],[.8,.72,.6],[1,.93,.82],7.6,.56,1]]
 const lerp=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],k)):mix(a,b,k)
 export function mood(alt,wx={}){
  let i=0;while(i<K.length-2&&alt>K[i+1][0])i++;const k=clamp((alt-K[i][0])/(K[i+1][0]-K[i][0])),[,low,high,flare,sun,power,exposure]=K[i].map((v,j)=>lerp(v,K[i+1][j],k))
@@ -35,8 +35,8 @@ export function buildLight(scene,renderer,lab,mastHeads){
   set({alt,az,wx={}}){
    const m=mood(alt,wx),a=az*Math.PI/180,h=Math.max(alt,-4)*Math.PI/180,[x,z]=turn(Math.sin(a),-Math.cos(a));state.dir.set(x*Math.cos(h),Math.sin(h),z*Math.cos(h)).normalize();lab.sun.copy(state.dir);api.mood=last=m
    const n=m.night;G.night.value=n;G.wet.value=wx.rain?1:(wx.vis??9999)<3000&&!wx.snow?.55:0;lab.set({low:vec(m.low),high:vec(m.high),flare:vec(m.flare),sunD:state.dir,ground:vec(m.low.map(v=>v*.5)),clouds:m.clouds,starry:alt<-6?(1-m.veil)*.5:0,exposure:m.exposure*(1+.12*n),disk:alt>-1&&m.veil<.5?1:0,rays:.22*(1-m.veil),
-    warm:V(.014,.004,-.014),cool:n>.5?V(-.002,.003,.010):V(.0,.002,.004),contrast:mix(.34,.22,n),saturation:1.05,vignette:.34,grain:.022,lift:.0,fringe:.0012,ridges:(wx.vis??9999)<6000?0:.16,summit:0,hill:V(.10,.12,.10).multiplyScalar(clamp((m.low[1]-.01)*1.5))})
-   sun.visible=m.power>.05;sun.color.setRGB(...m.sun);sun.intensity=m.power;hemi.color.setRGB(...m.high);hemi.intensity=.35*(1-n*.6)
+    warm:V(.014,.004,-.014),cool:n>.5?V(-.002,.003,.010):V(.0,.002,.004),contrast:mix(.30,.22,n),saturation:mix(1.14,1.05,n),vignette:.34,grain:.022,lift:.0,fringe:.0012,ridges:(wx.vis??9999)<6000?0:.16,summit:0,hill:V(.10,.12,.10).multiplyScalar(clamp((m.low[1]-.01)*1.5))})
+   sun.visible=m.power>.05;sun.color.setRGB(...m.sun);sun.intensity=m.power;hemi.color.setRGB(...m.high);hemi.intensity=mix(.35,.62,clamp((alt-6)/14))*(1-n*.6)
    if(n>.15){hemi.color.setRGB(1,.80,.56);hemi.groundColor.setRGB(.9,.74,.55);hemi.intensity=.10*n}else hemi.groundColor.setRGB(.42,.40,.36)
    for(const s of spots){s.visible=n>.05;s.intensity=n*(s.position.y<21?620:1750)}
    const f=scene.fog;f.color.setRGB(...m.low).multiplyScalar(.96);const vis=wx.vis??9999;f.density=vis>=9000?mix(.00011,.00016,m.veil):1.9/Math.max(vis,120);halo.material.uniforms.haze.value=clamp(.12+m.fog*1.1+(wx.rain?.4:0))
