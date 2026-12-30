@@ -11,6 +11,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - osy stání 17 až 20, červené linie a šrafy: plán nového uspořádání (Letiště Praha), stání 18 ověřené proti nahrávce provozu z 30. 11. 2026 (HB-JCJ)
 - fasáda, střecha, přízemí, stožáry: fotografie zdopravy.cz (články 266914, 264252, 272388) a Hochtief
 - ostatní budovy, lesy, dráhy: OpenStreetMap
+- vysoké stožáry: paty odečtené z ortofota podle stínů (čtyři u nových stání prstu C podle fotek po přestavbě). `python3 nova/tools/check.py` hlídá, že žádný nestojí v cestě letadlům: vzdálenost od os pojezdových drah a od konců křídel ve skutečné nahrávce provozu
 - Terminál 2: profil střechy odbavovací haly, prst D, spojovací hala, estakáda a věž z DMP ČÚZK. Celý komplex je proti ose prstu C pootočený asi o 0,4°, model to zanedbává (na délce haly zhruba metr)
 - stání 26 až 31: osy a značení z ortofota, osy 26, 28, 29 a 30 ověřené do metru proti nahrávce provozu z 30. 11. 2026 (DLH3LX, NOZ52Z, BTI8MT, A319 bez volačky)
 - příjezd a parkoviště: rozvržení pruhů, ostrůvků, stromů a řad podle ortofota, plocha je přemalovaná načisto (ortofoto má zapečené stíny a auta)
@@ -25,6 +26,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - imatrikulace na trupu patří textuře
 - Terminál 2: vnitřek haly a prstu D, rozsvícená okna věže, technika na stáních 26 až 31
 - zaparkovaná auta (tvar bez značky, barvy a obsazenost míst), výška a tvar stromů; počet a poloha stromů vychází z ortofota
+- výška stožárů (25 m, dva nižší) je odhad podle délky stínu; stožáry západně od u = −125 a na sever od prstu B chybí
 - mimo namalovanou plochu (u 304 až 541, w −200 až −60) je na příjezdu dál jen rozmazané ortofoto
 
 ## Provoz

@@ -4,7 +4,8 @@ import {WET} from './wet.js'
 export const LAND=[[408,-128],[440,-133],[470,-128],[505,-131],[536,-128],[560,-118],[352,-150],[365,-110],[420,-106],[455,-106.5],[490,-106]]
 import {V,Kit,MAT as M,G,skin,toScene,toMap,rnd,reseed,lit} from './kit.js'
 // Zem ve třech plánech: 6 cm, 25 cm a 1,5 m na bod. Podklad Ortofoto ČR © ČÚZK (CC BY 4.0), stání 17 až 20 překreslená podle nového plánu.
-export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[28,39],[70,39],[113,39],[175,39],[-52,-70],[-60,60],[-46,-190],[60,-186],[150,-186],[250,-130],[288.5,73],[336.5,73],[381,73],[426,73],[471,73],[519,68],[20,-262],[120,-262],[-110,-10],[100,150],[200,150],[-130,140]]
+// vysoké stožáry: paty odečtené z ortofota (0 až 3 u nových stání prstu C podle fotek po přestavbě); kontrola nova/tools/check.py
+export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[4,38.5],[81,38],[134.2,38.5],[336,71.2],[425,71.2],[520.5,68],[202.5,-160],[-101,-277],[-100.5,-184],[-87,-37],[-95.5,124.5],[-125,226],[64,229],[-4,-327.5],[26.5,-269.5],[85.5,-269.8],[148.8,-272]],POLES=[[37.8,34.5],[166.4,34],[512,61.5]]
 export const POOLS=MASTS.map(m=>V(m[0],m[1],1));const pools={value:POOLS},NEAR=[-40,216,-150,106],PD=[216,536,46,160],PR=[304,541,-200,-60],MID=[-120,560,-420,240],FAR=[-3000,-3000,3000,2400]
 export function ground(map,{near=false,far=false,raised=false,street=false}={}){
  const m=new T.MeshStandardMaterial({map,roughness:.88,metalness:0});if(near)m.envMapIntensity=.9
@@ -48,12 +49,13 @@ export function buildField(scene,load,max){
 }
 export function buildMasts(scene){
  const k=new Kit(),heads=[];
- MASTS.forEach(([x,z],i)=>{const H=i<8||x>280?25:27,stripe=i===8||i===10||(i>=20&&x<250)
-  k.box(M.concrete,x,.55,z,1.7,1.1,1.7);if(stripe)for(let j=0;j<9;j++)k.cyl(j%2?M.white:M.red,x,1.1+(j+.5)*(H-1)/9,z,.30-.02*j,.28-.02*j,(H-1)/9,12);else k.cyl(M.galv,x,1.1+(H-1)/2,z,.30,.13,H-1,14)
+ MASTS.forEach(([x,z],i)=>{const H=i===10?20:i===16?18:25
+  k.box(M.concrete,x,.55,z,1.7,1.1,1.7);k.cyl(M.galv,x,1.1+(H-1)/2,z,.30,.13,H-1,14)
   k.box(M.galv,x,1.9,z+.33,.4,1,.3);k.cyl(M.galv,x,H-.1,z,.95,.95,.10,20,0,0,0,true);k.cyl(M.galv,x,H+.25,z,.07,.07,.9,8);for(let a=0;a<3;a++)k.box(M.galv,x,H-.1,z,1.9,.07,.07,a*Math.PI/3)
   const face=i<4?-1:1,aim=i<4?[[-1.1,.62],[-.45,.7],[.25,.7],[.95,.62],[2.4,.5],[-2.6,.5]]:[0,1,2,3,4,5].map(j=>[j*Math.PI/3,.6])
   for(const [a,t] of aim){const dx=Math.sin(a),dz=Math.cos(a)*(i<4?face:1),yaw=Math.atan2(dx,dz);k.box(M.dark,x+dx*1.05,H-.28,z+dz*1.05,.62,.5,.26,yaw,t);k.box(M.flood,x+dx*1.17,H-.36,z+dz*1.17,.5,.36,.05,yaw,t)}
   k.box(M.redLamp,x,H+.75,z,.16,.2,.16);heads.push(V(x,H-.2,z))})
+ for(const [x,z] of POLES){k.box(M.concrete,x,.35,z,.8,.7,.8);k.cyl(M.galv,x,5,z,.11,.07,9.4,12);for(const e of [-1,1]){k.box(M.dark,x+e*.45,9.65,z,.55,.16,.34);k.box(M.lamp,x+e*.45,9.55,z,.42,.03,.26)}}
  k.build(scene);return heads
 }
 // drobnosti, které na fotkách leží na stálých místech: betonové zábrany, sloupky, hydranty, kužely
