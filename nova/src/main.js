@@ -57,7 +57,7 @@ function hud(){const n=near();$('#stav').textContent=mode==='ukazka'?'Zrežírov
  for(const b of document.querySelectorAll('[data-mod]'))b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.mod===mode);for(const b of document.querySelectorAll('[data-svetlo]'))b.setAttribute('aria-pressed',b.dataset.svetlo===light)}
 function setMode(m){mode=m;sel=null;show();for(const [k,p] of planes)if(p)p.visible=false;for(const b of bridges.list)if(b.s)bridges.aim(b.s,null);R.shadowMap.needsUpdate=true;hud()}
 for(const b of document.querySelectorAll('button[data-mod]'))b.onclick=()=>{chosen=true;setMode(b.dataset.mod)};for(const b of document.querySelectorAll('[data-svetlo]'))b.onclick=()=>{light=b.dataset.svetlo;lightNow()};for(const b of document.querySelectorAll('[data-pohled]'))b.onclick=()=>{touched=performance.now();go(b.dataset.pohled)}
-$('#oprojektu').onclick=()=>$('dialog').showModal();$('dialog').onclick=e=>{if(e.target===$('dialog')||e.target.tagName==='BUTTON')$('dialog').close()}
+$('#oprojektu').onclick=()=>{const d=$('dialog');d.showModal();d.scrollTop=0};$('dialog').onclick=e=>{if(e.target===$('dialog')||e.target.tagName==='BUTTON')$('dialog').close()}
 let chosen=Q.has('mod')
 live.onGone=o=>{const p=planes.get(o.h);if(p){S.remove(p);planes.delete(o.h)}if(sel===o.h){sel=null;show()}}
 // ---- krok světa
