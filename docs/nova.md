@@ -72,6 +72,16 @@ Výška letiště 1 234 ft a prahů (06 1 202,1; 24 1 157,5; 12 1 160,1; 30 1 23
 
 Přistávací a pojezdová světla svítí podle zvyklosti (pod 3 000 m a na dráze, při pojíždění jen přední), vysílač jejich stav nehlásí.
 
+## Letadla
+Rodiny A320 (A319, A320, A321, ceo i neo) a 737 (700, 800, 900, MAX) mají kosti: podvozek s dvířky a vzpěrami, klapky, sloty, brzdicí štíty, obraceče, kormidla, větráky, kola, tlumiče, řízení přídě. Osy závěsů jsou z animačních souborů předloh, ne od oka. `src/stroj.js` kosti a materiály, `src/letadlo.js` typ, motor, nátěr a imatrikulace, `src/chovani.js` co letadlo zrovna dělá. Tři volání na letadlo; podrobný model (40 až 90 tisíc trojúhelníků) se stáhne, až když je letadlo na obrazovce velké, jinak stačí 7 až 9 tisíc.
+
+- **Co ví vysílač a co je naše:** vysílač posílá polohu, rychlost, výšku, stoupání a imatrikulaci. Podvozek, klapky, štíty, obraceče ani otáčky nehlásí, řídí je `chovani.js` podle běžných postupů (podvozek dolů pod 620 m, nahoru 2,6 s po odlepení, celý chod 9 s).
+- Imatrikulace na zádi je skutečná, v Ukázce tam není žádná.
+- Motor (CFM, LEAP, V2500, PW1100G) a konec křídla se volí podle typu a dopravce, ne podle konkrétního stroje.
+- A319, A321, 737-700 a 737-900 vznikají posunem úseků trupu, texturu na jejich délku přeskládá plátno v `letadlo.js`. A321 proto nemá vlastní dveře 2 a 3.
+- Ostatní typy zůstávají z FR24: podvozek je zjednodušený, ale zatahuje se, E-Jety, A220, 787 a A330 mají běžící větráky.
+- Výroba: `vyroba.py <a320|b738> <motor>`, `glb.mjs`, `pec.py <a320|b738>`, `ven.py` v `nova/tools/letadla` (předlohy naklonovat do `/tmp/fg/a320` a `/tmp/fg/yv`).
+
 ## Deník pozorování
 `src/denik.js`, klíč `spot1` v localStorage, stejný tvar jako stará verze. Zapsat jde jen živé letadlo, Ukázka ne. Totéž letadlo se znovu počítá až po šesti hodinách.
 
