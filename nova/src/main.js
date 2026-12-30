@@ -7,6 +7,7 @@ import {Bridges} from './bridges.js'
 import {ground,buildField,buildMasts,buildSmall,buildLights} from './field.js'
 import {buildAround} from './around.js'
 import {buildTerminal,DSTANDS,DNOSE} from './terminal.js'
+import {buildMarks} from './marks.js'
 import {buildGreen,buildCars} from './green.js'
 import {gear,service,put,bake} from './gear.js'
 import {makePlane,facing} from './planes.js'
@@ -26,7 +27,7 @@ let W=0,H=0;function size(){W=innerWidth;H=innerHeight;const px=Math.min(deviceP
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});const bridges=new Bridges(S),heads=buildMasts(S);buildSmall(S)
-const [around,geo,lot]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json'].map(u=>fetch(u).then(r=>r.json())));const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),cars=buildCars(S,lot.auta);points.push(buildLights(S,geo));index(geo)
+const [around,geo,lot,cary]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/cary.json'].map(u=>fetch(u).then(r=>r.json())));const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),marks=buildMarks(S,cary,load,R.capabilities.getMaxAnisotropy()),cars=buildCars(S,lot.auta);points.push(buildLights(S,geo));index(geo)
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,field.plates),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- stojící technika mimo stání, stejná v obou režimech
 const yard=new T.Group();for(const [t,x,z,r,o] of [['bus',-27,-36,.05],['dolly',57,-30.5,1.57,0],['dolly',60.6,-30.5,1.57,0],['dolly',64.2,-30.6,1.55,2],['belt',50,-30.2,1.57],['gpu',99,-30.8,1.5],['car',156,-16.5,1.57],['van',174,-30.6,-1.6],['push',2,-31.5,1.57],['fuel',204,-62,0],['cater',204,-78,.02],['tug',150,-30.4,1.6],['dolly',-14,-76,.1,1],['dolly',-14,-80,.04,1],['dolly',-14.2,-84,0,1]])yard.add(put(gear(t,o),x,z,r));for(const [t,x,z,r,o] of [['fuel',441.5,103,Math.PI],['bus',324,52.6,1.57],['van',303,73.6,2.9],['tug',404,71,.6],['dolly',405.6,74,.6,1],['dolly',407.6,77,.6,1],['belt',362,70.6,1.9],['push',342.5,71,1.5],['car',532,70,.2],['cater',234,66,1.6],['dolly',226,72,1.5,0],['dolly',226,75,1.5,0],['dolly',231,72.4,1.5,2],['dolly',231,75.6,1.5,0],['gpu',397,70.5,.3],['push',488,71,1.4]])yard.add(put(gear(t,o),x,z,r));for(const [x,z,r,c] of [[413,-95.6,2.64,1],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,4],[451.8,-95.6,2.64,3],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,4],[456,-75.8,.5,2],[468,-75.8,.5,3],[355,-91.8,2.64,1],[425,-80.4,-1.57,2],[372,-81.4,-1.57,1],[560,-90.6,-1.57,3],[379,-140,0,1]]){const q=put(gear('car',c),x,z,r);q.position.y=x>518?3.4:6.24;yard.add(q)}S.add(bake(yard))

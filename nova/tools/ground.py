@@ -1,5 +1,5 @@
 # Zem kolem prstu C. Podklad: Ortofoto ČR, © ČÚZK, CC BY 4.0. Stání 17 až 20 jsou namalovaná znovu podle plánu Letiště Praha
-# (uspořádání po rekonfiguraci), protože letecký snímek je starší. Výstup: public/nova/t/{near,mid,far}.webp
+# (uspořádání po rekonfiguraci), protože letecký snímek je starší. Výstup: public/nova/t/{near,far}.webp; pořadí: ground3.py, ground.py, ground2.py yard
 import sys;from frame import *
 OUT='../../public/nova/t/';rng=np.random.default_rng(7)
 R=.0625;U0,U1,W0,W1=-40,216,-150,106;N=int((U1-U0)/R)
@@ -14,7 +14,7 @@ def noise(size,oct=5,gain=.55):   # hladký šum přes celý list, size v metrec
     o/=t;return (o-o.mean())/o.std()
 def box(u0,u1,w0,w1,soft=.6):
     f=lambda d:np.clip(d/soft+.5,0,1);return f(uu-u0)*f(u1-uu)*f(ww-w0)*f(w1-ww)
-base=rect(load('ref/near.jpg')[:,:,::-1],NEAR,U0,U1,W0,W1,R).astype(np.float32)
+base=cv2.resize(np.load('ref/op_near.npy'),(N,N),interpolation=cv2.INTER_CUBIC).astype(np.float32)   # vyčištěný podklad z ground3.py
 n1,n2,n3=noise(40),noise(6),noise(.9,3);grain=rng.normal(0,1,(N,N)).astype(np.float32)
 # beton: desky 5 × 5 m, každá o chlup jiná
 def concrete(col,old=1.,su=5.,sw=5.,ou=0,ow=0):
@@ -29,7 +29,8 @@ new=concrete((184,190,195),.45);old=concrete((186,191,196),1.1);asf=asphalt((112
 def lay(c,m):
     global base;m=m[...,None];base=base*(1-m)+c*m
 lay(new,box(-7,200.5,-91,-23.6));lay(patch,box(-33,76.6,-98,-90.8,.15)*0+box(76.6,200,-98.5,-90.5)*0)
-lay(old,box(76.7,200.5,-104,-90.6));lay(patch,box(-32.6,76.6,-104,-90.8,.2))
+lay(old,box(76.7,200.5,-104,-90.6));soft=lambda c,u0,u1,w0,w1,k=.4:(lambda m:m+(c-c.reshape(-1,3).mean(0))*k)(np.median(base[int((w0-W0)/R):int((w1-W0)/R):4,int((u0-U0)/R):int((u1-U0)/R):4].reshape(-1,3),0)[None,None])   # tón podle sousedního asfaltu na snímku
+lay(soft(patch,-20,70,-114,-106),box(-32.6,76.6,-104,-90.8,.6))
 lay(old,box(-21,-7,-60,-23.6));lay(asf,box(-14.5,213.5,-24,-12.6,.15));lay(asf,box(190.8,200.6,-150,-23.8,.2)*.0)
 lay(old,box(-16,192,33.8,101,.4));lay(asf,box(-15.5,197,22.6,34,.15));lay(patch,box(-14.5,6,40,71,.2));lay(patch,box(60.5,192,95.8,101.5,.3)*0)
 lay(patch,box(-8.5,214,-13.5,23.5,.2))
@@ -82,7 +83,7 @@ for z in ZON:
 for n,u in ST.items():
     line([(u,-150),(u,-46.5)],YEL,.17);line([(u-.22,-150),(u-.22,-47)],BLK,.09,a=110);line([(u+.22,-150),(u+.22,-47)],BLK,.09,a=110)
     for i,(d,t) in enumerate(((0,'B738'),(1.3,'A320'),(2.6,'A321'))):line([(u-1.1,-48.2-d),(u+1.1,-48.2-d)],YEL,.2);text(t,u-2.6,-48.2-d,.42,YEL)
-    text(str(n),u+2.6,-88,2.2,WHT,180,BLU);text(str(n),u-2.4,-64,1.6,YEL,180);text(str(n),u+2.6,-104,2.2,WHT,180,BLU)
+    text(str(n),u+2.6,-88,2.2,WHT,180,BLU);text(str(n),u-2.4,-64,1.6,YEL,180);pass
 # obslužná komunikace
 line([(-20,-24.1),(200,-24.1)],WHT,.15);line([(-14,-13.9),(213,-13.9)],WHT,.12);line([(-20,-19),(208,-19)],WHT,.13,(3,3.4));line([(-15,33.6),(196,33.6)],WHT,.15);line([(-12,28),(196,28)],WHT,.13,(3,3.4))
 for u in(5,110,196):text('30',u,-16.5,1.2,WHT,90);
@@ -113,12 +114,6 @@ for k in range(26):
 for u in range(0,200,25):
     x,y=[int(v) for v in px(u+6,-25.2)];cv2.rectangle(base,(x,y),(x+14,y+9),(70,72,72),-1);cv2.rectangle(base,(x,y),(x+14,y+9),(45,46,46),1)
 Image.fromarray(np.clip(base,0,255).astype(np.uint8)[:,:,::-1]).save(OUT+'near.webp',quality=82,method=6)
-# ---- střední plán: terminál, prst B, plocha
-mu0,mu1,mw0,mw1,mr=-120,560,-420,240,.25;m=rect(load('ref/term.jpg')[:,:,::-1],TERM,mu0,mu1,mw0,mw1,mr,cv2.INTER_AREA if False else cv2.INTER_LINEAR).astype(np.float32)
-def clone(u0,u1,w0,w1,du,dw,f=2.):
-    a=lambda u,w:(int((u-mu0)/mr),int((w-mw0)/mr));x0,y0=a(u0,w0);x1,y1=a(u1,w1);sx,sy=int(du/mr),int(dw/mr);src=m[y0+sy:y1+sy,x0+sx:x1+sx].copy();h,w=src.shape[:2]
-    e=lambda n:np.clip(np.minimum(np.arange(n),n-1-np.arange(n))/(f/mr),0,1);k=np.minimum.outer(e(h),e(w))[...,None];d=m[y0:y1,x0:x1];m[y0:y1,x0:x1]=d*(1-k)+src*k
-for b in((98,146,-395,-333,-50,0),(126,196,-258,-186,-66,0),(262,306,72,112,45,0),(398,452,70,120,-88,0),(356,402,70,120,-45,0),(440,492,70,120,-130,0),(-12,34,72,118,60,0)):clone(*b)
-Image.fromarray(np.clip(m,0,255).astype(np.uint8)[:,:,::-1]).save(OUT+'mid.webp',quality=80,method=6)
+# střední plán, západ a sever dělá ground3.py
 f=load('ref/far.jpg');Image.fromarray(f).save(OUT+'far.webp',quality=76,method=6)
 v=cv2.resize(np.clip(base,0,255).astype(np.uint8),(1600,1600),interpolation=cv2.INTER_AREA);cv2.imwrite('ref/near_v.jpg',v);x,y=[int(t) for t in px(100,-70)];cv2.imwrite('ref/near_z.jpg',np.clip(base,0,255).astype(np.uint8)[y:y+800,x:x+1200])
