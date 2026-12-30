@@ -65,7 +65,9 @@ dialog{border:0;border-radius:18px;padding:22px;max-width:min(560px,94vw);max-he
 dialog::backdrop{background:#0009}dialog h2{margin:0 0 8px;font-size:24px;font-weight:800;letter-spacing:-.015em}dialog p{margin:0 0 11px;line-height:1.5}dialog a{color:#1d4c8c}dialog button{background:var(--ink);color:var(--yel);font-weight:700;border-radius:12px;position:sticky;bottom:0;display:block;width:100%;box-shadow:0 0 0 22px var(--pap)}
 #nacitam{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:16px;pointer-events:none;transition:opacity .5s;font-weight:600}#nacitam .cedule{font-size:44px;border-radius:9px;box-shadow:inset 0 0 0 4px var(--yel)}#nacitam div{width:168px;height:3px;border-radius:2px;background:#fff2;overflow:hidden}#nacitam i{display:block;height:100%;width:100%;background:var(--yel);transform:scaleX(.04);transform-origin:0 0;transition:transform .3s}.hotovo #nacitam,.chyba #nacitam{opacity:0}
 @media(min-width:760px){#panel{left:16px;bottom:16px;transform:none;max-height:calc(100vh - 120px)}#panel[hidden]{transform:translateY(20px)}}
+@media(min-width:760px) and (max-width:1270px){#panel{bottom:calc(92px + var(--b));max-height:calc(100vh - 196px)}}
 @media(max-height:480px){#dok button{min-height:46px;padding-top:5px}#dok svg{display:none}#panel{bottom:calc(10px + var(--b));max-height:calc(100vh - 20px)}}
+@media(max-height:480px) and (min-width:800px){#dok{left:auto;right:calc(12px + env(safe-area-inset-right));transform:none}#panel{left:calc(12px + env(safe-area-inset-left))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
