@@ -5,21 +5,21 @@ import {V,Kit,MAT as M,reseed,rnd,clamp,mix,skin,glass,room} from './kit.js'
 // Výšky a hrany: DMP ČÚZK. Střechy, světlíky, estakáda: ortofoto. Fasády, konzoly, žaluzie a věž: fotografie z Wikimedia Commons (seznam v docs/nova.md).
 export const D={u0:238.2,u1:476,w0:23.6,w1:47,h:14.4},DSTANDS={26:284.3,27:330.1,28:375.8,29:421.4,30:467.1,31:512.6},DROOT=[240.7,288,335.7,380.7,425.7,470.7],DNOSE=76.6,DECK=6.2
 const std=(c,r,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o})
-const TM={
+export const TM={
  roof:skin(std(0xb4babd,.44,.5),{dirt:.12,streak:0,ribs:[{axis:'x',pitch:.46,width:.06,depth:.26,bump:.4}]}),flat:skin(std(0xc6c5c0,.86),{dirt:.24}),under:skin(std(0x596065,.7,.2),{dirt:.06,ribs:[{axis:'x',pitch:.3,width:.1,depth:.35,bump:.6}]}),
  truss:std(0x2b3238,.5,.4),pale:std(0xc3c8ca,.4,.35),navy:std(0x1c3158,.42,.2),deck:skin(std(0x9d9d98,.9),{dirt:.22,streak:.2,ribs:[{axis:'x',pitch:7.5,width:.05,depth:.5,bump:.2}]}),deckZ:skin(std(0x9d9d98,.9),{dirt:.22,streak:.2,ribs:[{axis:'z',pitch:7.5,width:.05,depth:.5,bump:.2}]}),column:skin(std(0xb9b9b4,.85),{dirt:.12,streak:.1}),
  hall:glass(0x0b434c,.66,{cell:[1.87,1.6]}),clear:glass(0x0c4650,.62,{cell:[2,2]}),sky:(m=>{m.roughness=.12;m.metalness=.1;return m})(room(0x1a2224,.12,.55)),blueGlass:null,bluePanel:std(0x35597c,.5,.2),greyPanel:std(0x7c7f80,.7),louvre:std(0x272f3b,.5,.35),canopy:glass(0x2a7f80,.55,{cell:[2.4,3]})
 }
 // prosklená stěna: tabule a rošt. ax = osa, podél které stěna běží; s = strana, kam se dívá
-function curtain(k,ax,at,s,a,b,y0,y1,dx,rows,mat=M.glass,o={}){
+export function curtain(k,ax,at,s,a,b,y0,y1,dx,rows,mat=M.glass,o={}){
  const X=ax==='x',box=(m,p,y,l,h,d,off=0)=>X?k.box(m,p,y,at+s*off,l,h,d):k.box(m,at+s*off,y,p,d,h,l),L=b-a,n=Math.max(1,Math.round(L/dx)),fm=o.frame||M.frame
  box(mat,(a+b)/2,(y0+y1)/2,L,y1-y0,.05);for(let i=0;i<=n;i++)box(fm,a+L*i/n,(y0+y1)/2,.07,y1-y0,.16,.05);for(let j=0;j<=rows;j++)box(fm,(a+b)/2,mix(y0,y1,j/rows),L,.08,.13,.04)
 }
-const wall=(k,ax,at,s,a,b,y0,y1,d=.22,m)=>ax==='x'?k.box(m||M.panel,(a+b)/2,(y0+y1)/2,at-s*d/2,b-a,y1-y0,d):k.box(m||M.panelZ,at-s*d/2,(y0+y1)/2,(a+b)/2,d,y1-y0,b-a)
+export const wall=(k,ax,at,s,a,b,y0,y1,d=.22,m)=>ax==='x'?k.box(m||M.panel,(a+b)/2,(y0+y1)/2,at-s*d/2,b-a,y1-y0,d):k.box(m||M.panelZ,at-s*d/2,(y0+y1)/2,(a+b)/2,d,y1-y0,b-a)
 // pás oken v plášti: plech, sklo, plech
-function band(k,ax,at,s,a,b,y0,y1,g){let y=y0;for(const [lo,hi,rows=2,dx=3] of g){if(lo>y)wall(k,ax,at,s,a,b,y,lo);curtain(k,ax,at-s*.06,s,a,b,lo,hi,dx,rows);y=hi}if(y<y1)wall(k,ax,at,s,a,b,y,y1)}
-const flat=(k,a,b,c,d,h,edge=.5)=>{k.box(TM.flat,(a+b)/2,h-.1,(c+d)/2,b-a,.2,d-c);if(edge)for(const [x,z,l,w] of [[(a+b)/2,c+.12,b-a,.24],[(a+b)/2,d-.12,b-a,.24],[a+.12,(c+d)/2,.24,d-c],[b-.12,(c+d)/2,.24,d-c]])k.box(M.alu,x,h+edge/2-.05,z,l,edge,w)}
-function rooms(i,a,b,c,d,y,h,{lamps=6,rows=[.25,.75],back=null}={}){i.box(M.inFloor,(a+b)/2,y,(c+d)/2,b-a,.12,d-c);i.box(M.inCeil,(a+b)/2,y+h,(c+d)/2,b-a,.1,d-c);if(back!=null)i.box(M.inWall,(a+b)/2,y+h/2,back,b-a,h,.2);for(let u=a+lamps/2;u<b;u+=lamps)for(const r of rows)i.box(M.lamp,u,y+h-.12,mix(c,d,r),lamps*.42,.05,.18)}
+export function band(k,ax,at,s,a,b,y0,y1,g){let y=y0;for(const [lo,hi,rows=2,dx=3] of g){if(lo>y)wall(k,ax,at,s,a,b,y,lo);curtain(k,ax,at-s*.06,s,a,b,lo,hi,dx,rows);y=hi}if(y<y1)wall(k,ax,at,s,a,b,y,y1)}
+export const flat=(k,a,b,c,d,h,edge=.5)=>{k.box(TM.flat,(a+b)/2,h-.1,(c+d)/2,b-a,.2,d-c);if(edge)for(const [x,z,l,w] of [[(a+b)/2,c+.12,b-a,.24],[(a+b)/2,d-.12,b-a,.24],[a+.12,(c+d)/2,.24,d-c],[b-.12,(c+d)/2,.24,d-c]])k.box(M.alu,x,h+edge/2-.05,z,l,edge,w)}
+export function rooms(i,a,b,c,d,y,h,{lamps=6,rows=[.25,.75],back=null}={}){i.box(M.inFloor,(a+b)/2,y,(c+d)/2,b-a,.12,d-c);i.box(M.inCeil,(a+b)/2,y+h,(c+d)/2,b-a,.1,d-c);if(back!=null)i.box(M.inWall,(a+b)/2,y+h/2,back,b-a,h,.2);for(let u=a+lamps/2;u<b;u+=lamps)for(const r of rows)i.box(M.lamp,u,y+h-.12,mix(c,d,r),lamps*.42,.05,.18)}
 // hala: naměřený řez střechou
 const PROF=[[-73,17.9],[-70,19],[-66,20.3],[-62,21.4],[-58,22.4],[-54,23.3],[-50,24.1],[-46,24.8],[-42,25.35],[-38,25.75],[-34,26.05],[-30,26.25],[-25,26.4],[-20,26.32],[-15,26.1],[-10,25.7],[-5,25.1],[0,24.3],[2,23.9]]
 const roofAt=w=>{for(let i=1;i<PROF.length;i++)if(w<=PROF[i][0]){const a=PROF[i-1],b=PROF[i];return mix(a[1],b[1],(w-a[0])/(b[0]-a[0]))}return PROF[PROF.length-1][1]}
@@ -144,5 +144,5 @@ function letters(scene,lit){
 }
 export function buildTerminal(scene,{ground,tex,lit}){
  TM.tw=glass(0x5f7785,.66,{cell:[1.42,1.61],shine:1.7});TM.tp=skin(std(0x74868f,.2,.3),{dirt:.05});TM.blind=std(0xaab4b5,.8);TM.navyLight=std(0x3d5d80,.45,.2)
- const g=new T.Group(),k=new Kit(),i=new Kit();hall(k,i);prstD(k,i);joint(k,i);middle(k,i);trestles(k);viaduct(scene,k,ground,tex);tower(k,i);k.build(g);i.build(g,{cast:false});scene.add(g);letters(scene,lit);return g
+ const g=new T.Group(),k=new Kit(),i=new Kit();hall(k,i);prstD(k,i);joint(k,i);middle(k,i);trestles(k);viaduct(scene,k,ground,tex);tower(k,i);k.build(g,{stin:true});i.build(g,{cast:false});scene.add(g);letters(scene,lit);return g
 }

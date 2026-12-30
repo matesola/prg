@@ -53,7 +53,7 @@ export function buildPier(scene){
  for(let z=-12;z<=23.3;z+=1.5)k.box(M.frame,-7.95,(a+b)/2,z,.16,b-a,.07);for(const y of [a,a+1.3,a+2.6,b])k.box(M.frame,-7.94,y,5.6,.13,.09,35.2)
  for(let z=-8;z<22;z+=6)k.cyl(M.concrete,-5,s0/2,z,.34,.34,s0,18);k.box(M.concrete,9,s0/2,5.6,.3,s0,26.8)
  k.box(M.panelZ,213,7.9,5.6,.2,8,35)
- k.box(M.soffit,102.5,s0+.12,5.6,221,.16,35);g.name='prst C';k.build(g)
+ k.box(M.soffit,102.5,s0+.12,5.6,221,.16,35);g.name='prst C';k.build(g,{stin:true})
  // vnitřek: čekárny po obou stranách technického jádra
  const i=new Kit();i.box(M.inFloor,102.5,floor-.1,5.6,220,.2,34.8);i.box(M.inCeil,102.5,10.5,5.6,220,.1,34.8);for(const z of [2.4,12.6])i.box(M.inWall,104,7.85,z,212,5.3,.2)
  for(let u=6;u<208;u+=15)for(const z of [2.2,12.8]){i.box(M.wood,u+3,6.6,z,3.4,2.8,.12);i.box(M.sign,u,8.75,z<5?1.6:13.4,1.7,.5,.12);i.box(M.monitor,u+8,8.1,z,1.3,.75,.1);i.box(M.monitor,u+9.6,8.1,z,1.3,.75,.1)}

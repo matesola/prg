@@ -5,7 +5,7 @@ def hgt(p):
     u=[int(a+120) for a,_ in p];w=[int(b+420) for _,b in p]
     if min(u)<2 or min(w)<2 or max(u)>h.shape[1]-3 or max(w)>h.shape[0]-3:return None
     m=np.zeros(h.shape,np.uint8);cv2.fillPoly(m,[np.array(list(zip(u,w)),np.int32)],1);v=h[m>0];return float(np.percentile(v,72)) if v.size else None
-C=[(-14,222,-32,46),(205,500,-104,75)]   # prst C a Terminál 2 jsou modelované ručně
+C=[(-14,222,-32,46),(205,500,-104,75),(-14,362,-530,-96),(80,280,-625,-490)]   # prst C, Terminál 2 a Terminál 1 jsou modelované ručně
 def area(p):return abs(sum(p[i][0]*p[(i+1)%len(p)][1]-p[(i+1)%len(p)][0]*p[i][1] for i in range(len(p))))/2
 for kind in('terminal','hangar','building'):
     for b in g[kind]:

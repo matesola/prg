@@ -5,7 +5,7 @@ export const LAND=[[408,-128],[440,-133],[470,-128],[505,-131],[536,-128],[560,-
 import {V,Kit,MAT as M,G,skin,toScene,toMap,rnd,reseed,lit} from './kit.js'
 // Zem ve třech plánech: 6 cm, 25 až 30 cm a 1,5 m na bod, značení je zvlášť v marks.js. Podklad Ortofoto ČR © ČÚZK (CC BY 4.0), stání 17 až 20 překreslená podle nového plánu.
 // vysoké stožáry: paty odečtené z ortofota (0 až 3 u nových stání prstu C podle fotek po přestavbě); kontrola nova/tools/check.py
-export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[2.5,39.6],[79.8,38.8],[133.3,39.1],[336,71.2],[425.4,71],[521.4,67.4],[202.6,-160.1],[-102,-276.3],[-101.8,-183.1],[-88.7,-35.8],[-97.8,126.1],[-127.8,227.9],[62.1,230.3],[-4.3,-327.3],[26.1,-269.2],[85.4,-269.7],[149,-272.1]],POLES=[[37.8,34.5],[166.4,34],[512,61.5]]
+export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[2.5,39.6],[79.8,38.8],[133.3,39.1],[336,71.2],[425.4,71],[521.4,67.4],[202.6,-160.1],[-102,-276.3],[-101.8,-183.1],[-88.7,-35.8],[-97.8,126.1],[-127.8,227.9],[62.1,230.3],[-4.3,-327.3],[26.1,-269.2],[85.4,-269.7],[149,-272.1],[79.8,-328.3],[148.6,-328.3],[119.8,-626.3],[177.2,-593.6],[225.3,-567.1],[148.1,-549.3],[207.7,-514.9]],POLES=[[37.8,34.5],[166.4,34],[512,61.5]]
 export const POOLS=MASTS.map(m=>V(m[0],m[1],1));const pools={value:POOLS},NEAR=[-40,216,-150,106],PD=[216,536,46,160],PR=[304,541,-200,-60],MID=[-120,560,-420,330],ZAP=[-520,-120,-700,330],SEV=[-120,560,-700,-420],OPS=[-520,560,-700,330],FAR=[-3000,-3000,3000,2400]
 export function ground(map,{near=false,far=false,raised=false,street=false,line=false}={}){
  const m=new T.MeshStandardMaterial({map,roughness:.88,metalness:0});if(near)m.envMapIntensity=.9

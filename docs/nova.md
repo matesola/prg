@@ -1,4 +1,4 @@
-# Nová Ruzyně: prst C a Terminál 2 (`/nova/`)
+# Nová Ruzyně: Terminál 1, Terminál 2 a prsty A až D (`/nova/`)
 
 Samostatná stránka vedle dnešní aplikace a `/hero/`. Zdroj je v `nova/src`, balík `public/nova/nova.js` se sestavuje příkazem `npm run nova` a commituje se. Vercel nic nestaví.
 
@@ -22,7 +22,13 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - příjezd a parkoviště: rozvržení pruhů, ostrůvků, stromů a řad podle ortofota, plocha je přemalovaná načisto (ortofoto má zapečené stíny a auta)
 - fasády Terminálu 2 a věže: fotografie z Wikimedia Commons, jen jako předloha, na stránce ani v repu nejsou
 
+- prst A, prst B, odletová hala, stará hala a budova Panorama: půdorysy z ortofota, výšky z DMP. Výška stěn nad střechami prstů (asi 4,5 m) vychází z délky stínů a sedí s DMP na konci prstu B. Terén je v modelu rovný, ve skutečnosti je u Terminálu 1 na straně silnice o 4 až 5 m výš, proto má střecha staré haly v modelu spád
+- stání 9 až 16 u prstu B a 3 až 7 a 1B u prstu A: osy, rotundy a odstavené mosty z ortofota. Zaparkované letadlo na nich v nahrávce z 30. 11. 2026 nebylo, osy tedy provozem ověřené nejsou
+- nápis PRAHA na východní římse: poloha dopočítaná z fotografie z roku 2008 přes zaměření kamery. Budova Panorama: fotografie zhotovitelů po rekonstrukci (předání konec října 2025)
+
 ## Co je naše
+- mosty prstů A a B mají tvar mostů od prstu C, vzhled krčků, vnitřky a světla uvnitř obou prstů, haly i Panoramy jsou odhad. Místo nápisů TERMINAL 1 a VÁCLAV HAVEL AIRPORT PRAGUE pod římsou je přibližné, stejně tak lampy před halou
+- ortofoto u Terminálu 1 je starší než snímek drah (Panorama je na něm v lešení). Letadla, mosty a jejich stíny jsme ze země u prstů A a B smazali a obslužné silnice přemalovali
 - povrch úseků B, C, J a L a tráva kolem: ortofoto je z jara 2026, z výluky 06/24, a je na něm staveniště. Dostavěné jsou podle os OpenStreetMap s šířkou 23 až 24 m a krajnicí, skutečný tvar napojení může být jiný. Kříže zavřené dráhy, zábrany a techniku jsme vymazali
 - tvar přibližovacích soustav (příručka uvádí jen typ a délku, rozestupy jsou z předpisu L14), poloha PAPI podle zaměřovacích bodů. Záblesková světla nesvítí
 - přistání a vzlety na dráze 24 v ukázce
@@ -34,7 +40,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - imatrikulace na trupu patří textuře
 - Terminál 2: vnitřek haly a prstu D, rozsvícená okna věže, technika na stáních 26 až 31
 - zaparkovaná auta (tvar bez značky, barvy a obsazenost míst), výška a tvar stromů; počet a poloha stromů vychází z ortofota
-- výška stožárů (25 m, dva nižší) je odhad podle délky stínu; stožáry západně od u = −125 a na sever od prstu B chybí
+- výška stožárů (25 m, dva nižší) je odhad podle délky stínu; stožáry západně od u = −125 chybí
 - ukazatele stání 17 až 20 u trasy J jsou posunuté k novým osám podle vzoru ostatních, snímek je starší než přestavba; stav uzavřených úseků (žluté kříže, zábrany) odpovídá datu snímku
 - mimo namalovanou plochu (u 304 až 541, w −200 až −60) je na příjezdu dál jen rozmazané ortofoto
 
@@ -44,6 +50,9 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 
 ## Světlo
 Laboratoř `nova/src/film.js` je z MOVIERAMA, slunce se počítá pro daný čas, počasí je METAR LKPR. Odraz mokré plochy se kreslí jen za deště a mlhy.
+
+## Výkon
+Vzdálené mosty mají materiály sloučené do barev vrcholů (`Kit.fuse`), stín celé skupiny se kreslí jedním voláním (`stin` v `Kit.build`).
 
 ## Nástroje
 `nova/tools`: `fetch.py` stáhne podklady ČÚZK do `ref/` (není v repu), `ground.py` maluje zem u prstu C, `fetch_op.py`, `lines.py`, `trace.py` a `ground3.py` vytahují značení (ručně přečtené nápisy jsou v `napisy.json`), `ground2.py` u Terminálu 2 (stání, estakáda, příjezd, `parkoviste.json`), `around.py` připraví okolí. Dráhy: `runway_fetch.py tiles` a `mosaic`, `runway_trace.py`, pak pořadí `ground3.py`, `ground.py`, `ground2.py yard`, `runway_marks.py` (čáry a doplnění `napisy.json`), znovu `ground3.py` a nakonec `runway_base.py` (podklad `drahy.webp` 0,35 m, `pojezd.webp` 0,5 m, rozvržení `pasy.json`; výjimky k úklidu jsou v `uklid.json`). Kreslí je `src/runway.js`.

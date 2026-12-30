@@ -71,6 +71,9 @@ export const MAT={
 }
 const BOX=new T.BoxGeometry(1,1,1).toNonIndexed(),CYL=new Map(),RND=new Map(),m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(0,0,0,'YXZ'),p3=V(),s3=V()
 const at=(x,y,z,sx,sy,sz,ry=0,rx=0,rz=0)=>m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),s3.set(sx,sy,sz))
+const FUSED=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22})
+const SHADE=new T.MeshBasicMaterial(),SHADES=[]
+export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap);R.shadowMap.render=(...a)=>{for(const o of SHADES)o.visible=true;f(...a);for(const o of SHADES)o.visible=false}}
 export class Kit{
  constructor(){this.map=new Map()}
  add(mat,g,m){g=g.index?g.toNonIndexed():g.clone();if(m)g.applyMatrix4(m);for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(mat.map&&k==='uv'))g.deleteAttribute(k);if(!this.map.has(mat))this.map.set(mat,[]);this.map.get(mat).push(g);return this}
@@ -80,5 +83,10 @@ export class Kit{
  bar(mat,a,b,t=.1,t2=t){const d=V().subVectors(b,a),L=d.length();m4.compose(V().addVectors(a,b).multiplyScalar(.5),q4.setFromUnitVectors(V(0,0,1),d.divideScalar(L)),s3.set(t,t2,L));return this.add(mat,BOX,m4)}
  // bok vytažený do šířky: pts = [z, y] obrysu vozidla, zkosené hrany
  profile(mat,pts,width,bevel=.06,x=0,y=0,z=0,ry=0){const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeGeometry(s,{depth:width-bevel*2,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,steps:1,curveSegments:8});g.translate(0,0,-(width-bevel*2)/2);g.rotateY(-Math.PI/2);return this.add(mat,g,at(x,y,z,1,1,1,ry))}
- build(parent,{cast=true,receive=true}={}){for(const [mat,l] of this.map){const g=mergeGeometries(l,false);g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial;o.receiveShadow=receive&&!mat.isMeshBasicMaterial;if(mat.transparent)o.renderOrder=4;parent.add(o)}this.map.clear();return parent}
+ fuse(){const c=new T.Color(),all=[];for(const [m,l] of [...this.map])if(m.isMeshStandardMaterial&&!m.transparent&&!m.map){for(const g of l){c.copy(m.color);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));all.push(g)}this.map.delete(m)}if(all.length)this.map.set(FUSED,all);return this}
+ build(parent,{cast=true,receive=true,stin=false}={}){
+  // stín se kreslí jedním voláním za celou skupinu, ne zvlášť za každý materiál
+  const C=stin?[...this.map].filter(([m])=>!m.transparent&&!m.isMeshBasicMaterial&&m.side!==T.DoubleSide):[],one=C.length>1
+  if(one){const P=C.flatMap(([,l])=>l.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q})),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o)}
+  const solo=new Set(one?C.map(([m])=>m):[]);for(const [mat,l] of this.map){const g=mergeGeometries(l,false);g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial&&!solo.has(mat);o.receiveShadow=receive&&!mat.isMeshBasicMaterial;if(mat.transparent)o.renderOrder=4;parent.add(o)}this.map.clear();return parent}
 }

@@ -175,6 +175,9 @@ for u,w in json.loads(re.search(r'MASTS=(\[\[.*?\]\])',open('../src/field.js').r
     if 200<u:continue
     e=(u+27.8,w-20.4);cv2.line(m,px(u+1.2,w-.9),px(*e),255,int(1.5/R/1),cv2.LINE_8,3);cv2.circle(m,px(u+27,w-19.8),int(2.9/R*8),255,-1,cv2.LINE_8,3)
 for u,w,a,b in SIGN['smazat']:cv2.rectangle(m,*[tuple(int(v/8) for v in px(*q)) for q in((u-a/2,w-b/2),(u+a/2,w+b/2))],255,-1)   # stará čísla stání 17 až 20
+# kolem prstů A a B: otištěná letadla, mosty, technika a jejich stíny pryč; ve scéně stojí skutečné modely
+UK=json.load(open('uklid.json'));AA=math.radians(29.2);TA=lambda p:(97.1+p[0]*math.cos(AA)-p[1]*math.sin(AA),-608.75+p[0]*math.sin(AA)+p[1]*math.cos(AA))
+BIG=[[tuple(q) for q in p] for p in UK['velkeB']]+[[TA(q) for q in p] for p in UK['velkeA']];SHA=[[tuple(q) for q in p] for p in UK['stinB']]+[[TA(q) for q in p] for p in UK['stinA']]
 rng=np.random.default_rng(3)
 def sheet(b,r,fn,q,clones=()):
     a0,a1,b0,b1=b;im=np.array(A[int((b0-W0)/R):int((b1-W0)/R),int((a0-U0)/R):int((a1-U0)/R)]);mm=m[int((b0-W0)/R):int((b1-W0)/R),int((a0-U0)/R):int((a1-U0)/R)]
@@ -183,6 +186,18 @@ def sheet(b,r,fn,q,clones=()):
         d=cv2.GaussianBlur(g,(0,0),sg/r);f=cv2.GaussianBlur(im*g[...,None],(0,0),sg/r)/np.maximum(d,1e-4)[...,None];t=np.clip(d/.28,0,1)*left;acc+=f*t[...,None];ws+=t;left*=1-np.clip(d/.28,0,1)
     fill=acc/ws[...,None]*(1+.018*cv2.GaussianBlur(rng.normal(0,1,k.shape).astype(np.float32),(0,0),.8))[...,None];ks=cv2.GaussianBlur(k,(0,0),.7)[...,None];im=im*(1-ks)+fill*ks
     P=lambda u,w:(int((u-a0)/r),int((w-b0)/r))
+    if fn in('mid.webp','sever.webp'):
+        pl=lambda L:cv2.GaussianBlur(np.max([cv2.fillPoly(np.zeros(k.shape,np.uint8),[np.array([P(*q) for q in p],np.int32)],1) for p in L],0).astype(np.float32),(0,0),1.2/r)
+        sh=pl(SHA);lum=im@np.float32((.114,.587,.299));w=np.clip((108-cv2.GaussianBlur(lum,(0,0),.5/r))/22,0,1)*np.clip(sh*2-.6,0,1);dk=(w>.6)
+        if dk.any():im=im*(1+w[...,None]*(np.float32((122,124,124))/np.median(im[dk],0)-1))
+        kb=pl(BIG);near=cv2.GaussianBlur((kb>.3).astype(np.float32),(0,0),7/r)>.12;lum=im@np.float32((.114,.587,.299));dk=cv2.dilate((near&(cv2.GaussianBlur(lum,(0,0),.7/r)<138)).astype(np.uint8),np.ones((int(2.4/r),)*2,np.uint8)).astype(np.float32);kb=np.maximum(kb,cv2.GaussianBlur(dk,(0,0),.8/r));g2=(1-k)*(kb<.02)*(lum<222);acc=np.zeros_like(im);ws=np.full(k.shape,1e-6,np.float32);left=np.ones_like(k);s=4;small=lambda a:cv2.resize(a,None,fx=1/s,fy=1/s,interpolation=cv2.INTER_AREA);gi,gg=small(im*g2[...,None]),small(g2);acc=np.zeros_like(gi);ws=np.full(gg.shape,1e-6,np.float32);left=np.ones_like(gg)
+        for sg in(3,8,20,45):
+            d=cv2.GaussianBlur(gg,(0,0),sg/r/s);f=cv2.GaussianBlur(gi,(0,0),sg/r/s)/np.maximum(d,1e-4)[...,None];t=np.clip(d/.25,0,1)*left;acc+=f*t[...,None];ws+=t;left*=1-np.clip(d/.25,0,1)
+        low=cv2.resize(acc/ws[...,None],(k.shape[1],k.shape[0]),interpolation=cv2.INTER_LINEAR)
+        src=cv2.resize(np.array(A[int((-419-W0)/R):int((-373-W0)/R),int((-10-U0)/R):int((62-U0)/R)]).astype(np.float32),None,fx=R/r,fy=R/r,interpolation=cv2.INTER_AREA);hp=np.clip(src-cv2.GaussianBlur(src,(0,0),5/r),-9,9);hp=np.vstack([np.hstack([hp,hp[:,::-1]]),np.hstack([hp[::-1],hp[::-1,::-1]])]);hp=np.tile(hp,(k.shape[0]//hp.shape[0]+1,k.shape[1]//hp.shape[1]+1,1))[:k.shape[0],:k.shape[1]]
+        im=im*(1-kb[...,None])+(low+hp)*kb[...,None]
+        ro=np.max([cv2.fillPoly(np.zeros(k.shape,np.uint8),[np.array([P(*q) for q in p],np.int32)],255) for p in [[tuple(q) for q in p] for p in UK['silniceB']]+[[TA(q) for q in p] for p in UK['silniceA']]],0).astype(np.float32)/255;ro=cv2.GaussianBlur(ro,(0,0),.25/r)[...,None]
+        ns=cv2.GaussianBlur(rng.normal(0,1,k.shape).astype(np.float32),(0,0),1.)*.03+cv2.resize(rng.normal(0,.03,(k.shape[0]//40+1,k.shape[1]//40+1)).astype(np.float32),(k.shape[1],k.shape[0]),interpolation=cv2.INTER_CUBIC);im=im*(1-ro)+np.float32((116,119,120))*(1+ns)[...,None]*ro
     for u0,u1,w0,w1,du,dw in clones:
         f=2.5;x0,y0=P(u0,w0);x1,y1=P(u1,w1);sx,sy=int(du/r),int(dw/r);src=im[y0+sy:y1+sy,x0+sx:x1+sx].copy();h,w=src.shape[:2];e=lambda n:np.clip(np.minimum(np.arange(n),n-1-np.arange(n))/(f/r),0,1);kk=np.minimum.outer(e(h),e(w))[...,None];im[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-kk)+src*kk
     if fn=='zapad.webp':   # úseky B, J, C a L po přestavbě 2026

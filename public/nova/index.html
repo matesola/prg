@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Malá Ruzyně, Terminál 2</title>
-<meta name="description" content="Věrný model Terminálu 2 pražského letiště se skutečným sluncem, počasím a živým provozem.">
+<title>Malá Ruzyně</title>
+<meta name="description" content="Věrný model pražského letiště se skutečným sluncem, počasím a živým provozem.">
 <meta name="theme-color" content="#10151b">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23121212'/%3E%3Ctext x='16' y='22' font-family='monospace' font-weight='700' font-size='13' text-anchor='middle' fill='%23ffd21f'%3EPRG%3C/text%3E%3C/svg%3E">
@@ -38,21 +38,21 @@ dialog::backdrop{background:#0008}dialog h2{margin:0 0 8px;font-size:20px}dialog
 </style>
 </head>
 <body data-mod="zivo">
-<canvas aria-label="Trojrozměrný model Terminálu 2 na Letišti Václava Havla Praha. Tažením se otáčí, štípnutím přibližuje."></canvas>
-<div id="nacitam">Stavíme Terminál 2</div>
-<header><h1>Malá Ruzyně, Terminál 2</h1><p id="cas"></p><p id="stav"></p></header>
+<canvas aria-label="Trojrozměrný model Letiště Václava Havla Praha. Tažením se otáčí, štípnutím přibližuje."></canvas>
+<div id="nacitam">Stavíme letiště</div>
+<header><h1>Malá Ruzyně</h1><p id="cas"></p><p id="stav"></p></header>
 <button id="oprojektu" aria-label="O modelu a zdrojích">i</button>
 <div id="karta" hidden><b></b><span></span><i></i><button>Přiblížit a sledovat</button></div>
 <nav>
-<div class="volba" role="group" aria-label="Pohled"><button data-pohled="letadlo">U letadla</button><button data-pohled="prst">Prst C</button><button data-pohled="terminal">Terminál</button><button data-pohled="draha">Dráha</button><button data-pohled="letiste">Letiště</button></div>
+<div class="volba" role="group" aria-label="Pohled"><button data-pohled="letadlo">U letadla</button><button data-pohled="prst">Prst C</button><button data-pohled="t1" aria-label="Terminál 1">T1</button><button data-pohled="terminal" aria-label="Terminál 2">T2</button><button data-pohled="draha">Dráha</button><button data-pohled="letiste">Letiště</button></div>
 <div class="volba" role="group" aria-label="Světlo"><button data-svetlo="ted">Teď</button><button data-svetlo="rano">Ráno</button><button data-svetlo="vecer">Večer</button><button data-svetlo="noc">Noc</button></div>
 <div class="volba" role="group" aria-label="Provoz"><button data-mod="zivo">Živě</button><button data-mod="ukazka">Ukázka</button></div>
 </nav>
 <dialog aria-label="O modelu">
 <h2>Co je skutečné a co ne</h2>
-<p>Výšky, půdorys a poloha mostů Terminálu 2 jsou naměřené z dat ČÚZK, fasády a věž obkreslené z fotek. Stání 17 až 20 jsou nakreslená podle plánu Letiště Praha po rekonstrukci z roku 2026, stání 26 až 31 podle leteckého snímku. Dráhy 06/24 a 12/30 mají značení na místech odečtených ze snímku a světla podle Letecké informační příručky ČR. Slunce stojí tam, kde právě je, počasí hlásí ruzyňská meteostanice.</p>
+<p>Výšky, půdorysy a poloha mostů obou terminálů jsou naměřené z dat ČÚZK, fasády a věž obkreslené z fotek. Budova Panorama nad starou halou má podobu po rekonstrukci z podzimu 2025. Stání 17 až 20 jsou nakreslená podle plánu Letiště Praha po rekonstrukci z roku 2026, stání 26 až 31 podle leteckého snímku. Dráhy 06/24 a 12/30 mají značení na místech odečtených ze snímku a světla podle Letecké informační příručky ČR. Slunce stojí tam, kde právě je, počasí hlásí ruzyňská meteostanice.</p>
 <p><b>Živě</b> ukazuje jen letadla, která sama vysílají polohu, se zpožděním 15 vteřin. Zaparkované letadlo s vypnutým odpovídačem tu tedy chybí. Přistavení mostu odhadujeme podle toho, že letadlo stojí. Imatrikulace na trupu patří textuře, tu skutečnou ukáže kartička po klepnutí.</p>
-<p><b>Ukázka</b> je naše režie: skutečné typy a barvy, ale žádný skutečný let. Platí to i pro přistání a vzlety na dráze 24. Snímek je z jara 2026, kdy se dráha 06/24 opravovala: povrch úseků B, C, J a L jsme proto dostavěli podle mapy. Vzhled nových mostů u prstu C, vnitřky budov a rozestavění techniky jsou naše. Auta a letadla ležící naplocho dál od terminálu jsou otisk z leteckého snímku, ne provoz.</p>
+<p><b>Ukázka</b> je naše režie: skutečné typy a barvy, ale žádný skutečný let. Platí to i pro přistání a vzlety na dráze 24. Snímek drah je z jara 2026, kdy se 06/24 opravovala: povrch úseků B, C, J a L jsme proto dostavěli podle mapy. Vzhled nových mostů u prstu C, mosty a krčky u prstů A a B, přesné místo menších nápisů, vnitřky budov a rozestavění techniky jsou naše. Auta a letadla ležící naplocho dál od terminálu jsou otisk z leteckého snímku, ne provoz.</p>
 <p>Podklad: Ortofoto ČR, DMP a DMR © ČÚZK, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>, upraveno. Mapa © přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Provoz adsb.fi, počasí NOAA. Modely letadel FlightGear a Flightradar24, <a href="/ac/LICENSE.md">GPL v2</a>. S letištěm ani aerolinkami nejsme spojeni.</p>
 <button>Zavřít</button>
 </dialog>

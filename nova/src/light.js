@@ -22,10 +22,10 @@ export function mood(alt,wx={}){
 export function buildLight(scene,renderer,lab,mastHeads){
  const sun=new T.DirectionalLight(0xffffff,0);scene.add(sun,sun.target);scene.fog=new T.FogExp2(0x9aa3aa,.0002);const hemi=new T.HemisphereLight(0xffffff,0x6b665c,0);scene.add(hemi)
  // osm skutečných reflektorů se přesouvá k místu, kam se kouká; ostatní stožáry svítí jen zapečeně na zem
- const at=(i,du=i<4?(MASTS[i][0]<110?6:-6):0)=>({i,p:mastHeads[i],t:[MASTS[i][0]+du,MASTS[i][1]+(i<4?-21:18)]}),land=(x,z,y=14)=>({i:-1,p:V(x,y,z),t:[x,z+1]})
+ const at=(i,du=i<4?(MASTS[i][0]<110?6:-6):0,dw=i<4?-21:18)=>({i,p:mastHeads[i],t:[MASTS[i][0]+du,MASTS[i][1]+dw]}),land=(x,z,y=14)=>({i:-1,p:V(x,y,z),t:[x,z+1]})
  let last=null
  // u prstu D stojí ve skutečnosti jen tři stožáry, každý proto svítí na obě strany
- const SETS={C:[at(1),at(2),at(0),at(3),at(4),at(5,-10),at(5,14),at(6)],D:[at(8,-14),at(7,14),at(7,-20),at(8,20),at(9,-16),at(9,4),at(3),at(6)],L:[land(350,-84,17),land(405,-84,17),land(460,-84,17),land(440,-126),land(500,-126),land(380,-146),at(8),at(7)],A:[at(1),at(2),at(5),at(6),at(7),at(8),at(9),land(400,-86,20)]}
+ const SETS={C:[at(1),at(2),at(0),at(3),at(4),at(5,-10),at(5,14),at(6)],D:[at(8,-14),at(7,14),at(7,-20),at(8,20),at(9,-16),at(9,4),at(3),at(6)],L:[land(350,-84,17),land(405,-84,17),land(460,-84,17),land(440,-126),land(500,-126),land(380,-146),at(8),at(7)],P:[at(18,0,16),at(19,8,14),at(20,6,16),at(21,-4,-20),at(22,-14,-20),at(17,18,-20),at(19,-8,-14),at(20,-10,-12)],Q:[at(26,-10,18),at(27,-8,18),at(26,14,14),at(24,-14,-18),at(25,-18,-18),at(23,-8,-20),at(25,14,-16),at(21,0,-20)],F:[land(330,-250,15),land(330,-290,15),land(330,-330,15),land(343,-395,15),land(330,-225,15),land(355,-430,15),at(20,0,16),at(22,0,-18)],A:[at(1),at(2),at(5),at(6),at(7),at(8),at(9),land(400,-86,20)]}
  const spots=SETS.C.map((q,i)=>{const s=new T.SpotLight(0xffe4c4,0,120,1.18,.75,1.7);if(i<2){s.castShadow=true;s.shadow.mapSize.set(2048,2048);s.shadow.camera.near=2;s.shadow.camera.far=110;s.shadow.bias=-.0006;s.shadow.normalBias=.05;s.shadow.radius=0}s.visible=false;scene.add(s,s.target);return s});let set='';const move=n=>{if(n===set)return;set=n;SETS[n].forEach((q,i)=>{spots[i].position.copy(q.p);spots[i].target.position.set(q.t[0],0,q.t[1]);spots[i].target.updateMatrixWorld();if(spots[i].castShadow)spots[i].shadow.needsUpdate=true});const used=new Set(SETS[n].map(q=>q.i));MASTS.forEach((m,i)=>POOLS[i].z=used.has(i)?0:1);for(const s of spots)s.intensity=(last?.night||0)*(s.position.y<21?620:1750);renderer.shadowMap.needsUpdate=true};move('C')
  // záře kolem hlavic stožárů; v mlze a vlhku se rozlije do kužele
  const g=new T.BufferGeometry(),P=[];for(const h of mastHeads)P.push(h.x,h.y,h.z);g.setAttribute('position',new T.Float32BufferAttribute(P,3))
@@ -45,7 +45,7 @@ export function buildLight(scene,renderer,lab,mastHeads){
    lab.bloom.strength=mix(.17,.34,n);api.shade(null,true)
   },
   // stínová mapa sleduje místo, kam se kouká
-  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<95,half=near?72:d<330?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);if(f.x<-90||f.x>620||f.z<-230||f.z>240)c.set(f.x,0,f.z);move(d>330?'A':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
+  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<95,half=near?72:d<330?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);if(f.x<-90||f.x>620||f.z<-230||f.z>240)c.set(f.x,0,f.z);move(d>330?'A':f.z<-470||f.x<250&&f.z<-410?'Q':f.x>295&&f.z<-215?'F':f.z<-215?'P':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
    shine(sun,state.dir,half,{size:4096,far:760,bias:-.0006,normal:near?.11:.22,at:c,soft:.26});sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;return true}
  };return api
 }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {V,Kit,MAT as M,mix,ease,clamp} from './kit.js'
 import {STUBS} from './pier.js'
 import {DSTANDS} from './terminal.js'
+import {T1BRIDGES} from './t1.js'
 // Pevné krčky na změřených místech, na nich rotunda, teleskopický tunel, podvozek a kabina s měchem.
 // Nové mosty z roku 2026 na žádné dostupné fotce nejsou: tvar kabiny a podvozku je podle mostů, které u prstu C stály předtím.
 const OUT=-28,FLOOR=4.25
@@ -12,7 +13,7 @@ function shell(k,z0,z1,w,h,y,truss=2.3){ // skleněný tunel podél osy z
   const n=Math.max(2,Math.round(L/truss));for(let i=0;i<=n;i++){const z=z0+L*i/n;k.box(M.steel,x+s*.05,y+h/2,z,.09,h-.2,.09);if(i<n){const e=z0+L*(i+1)/n,u=i%2;k.bar(M.steel,V(x+s*.05,y+(u?.4:h-.3),z),V(x+s*.05,y+(u?h-.3:.4),e),.055)}}}
 }
 export class Bridges{
- constructor(scene,PM){
+ constructor(scene,PM,F){this.F=F
   const k=new Kit(),g=new T.Group();this.list=[]
   for(const q of STUBS){const {u}=q
    // krček: prosklená chodba s oblou stříbrnou střechou, mírně klesá od budovy
@@ -29,28 +30,30 @@ export class Bridges{
    this.list.push(this.make(scene,q))
   }
   for(const [s,c] of Object.entries(DSTANDS)){const u=c-20.8,z=69.8,y=4.55;k.cyl(M.corr,u,y+1.7,z,2.1,2.1,3.5,36);k.cyl(M.alu,u,y+3.55,z,2.3,2.3,.2,36);k.cyl(M.steel,u,y-.1,z,2.25,2.25,.3,36);k.cyl(M.galv,u,2.1,z,.48,.48,4.2,24);k.box(M.concrete,u,.3,z,2,.6,2);k.box(M.panelZ,u+.4,y+1.7,z-1.9,3,3.4,1.2);this.list.push(this.make(scene,{u,z,y,s:+s,f:-1,L:11.2}))}
-  k.build(g);scene.add(g)
+  k.build(g,{stin:true});scene.add(g)
+  // Terminál 1: rotundy na krčcích prstů A a B; polohy v soustavě prstu
+  for(const f of new Set(T1BRIDGES.map(q=>q[0]))){const G=F.get(f),k=new Kit();for(const [q,u,z,x1,z1,s] of T1BRIDGES)if(q===f){const y=4.45,D=Math.hypot(x1-u,z1-z);k.cyl(M.corr,u,y+1.65,z,1.95,1.95,3.4,28);k.cyl(M.alu,u,y+3.45,z,2.15,2.15,.2,28);k.cyl(M.steel,u,y-.1,z,2.1,2.1,.3,28);k.cyl(M.galv,u,2.05,z,.46,.46,4.1,18);k.box(M.concrete,u,.3,z,1.9,.6,1.9);this.list.push(this.make(G,{u,z,y,s,f:z1<0?1:-1,L:Math.max(8,D-3.4),park:{x:x1,y:3.4,z:z1},frame:G,far:1}))}k.build(G,{stin:true})}
  }
  make(scene,q){
-  q={f:1,z:OUT,y:FLOOR,...q};const far=q.s===19||q.s===18,L=q.L||(far?19.5:11.2),A=new T.Group(),B=new T.Group(),C=new T.Group(),D=new T.Group(),legs=new T.Group(),root=new T.Group();root.position.set(q.u,q.y,q.z);root.rotation.order='YXZ'
-  let k=new Kit();shell(k,1.7,1.7+L,2.55,2.75,.12);k.build(A);k=new Kit();shell(k,-L,0,3.05,3.1,-.06);k.box(M.steel,0,-.42,-L*.42,3.4,.3,.5);k.build(B)
+  q={f:1,z:OUT,y:FLOOR,...q};const far=q.s===19||q.s===18,L=q.L||(far?19.5:11.2),A=new T.Group(),B=new T.Group(),C=new T.Group(),D=new T.Group(),legs=new T.Group(),root=new T.Group(),fin=(k,g)=>(q.far?k.fuse():k).build(g,{stin:true});root.position.set(q.u,q.y,q.z);root.rotation.order='YXZ'
+  let k=new Kit();shell(k,1.7,1.7+L,2.55,2.75,.12);fin(k,A);k=new Kit();shell(k,-L,0,3.05,3.1,-.06);k.box(M.steel,0,-.42,-L*.42,3.4,.3,.5);fin(k,B)
   // kabina: válec, hranatá budka s okny, měch a nárazník
-  k=new Kit();k.cyl(M.corr,0,1.55,0,1.95,1.95,3.3,32);k.cyl(M.alu,0,3.26,0,2.1,2.1,.16,32);k.cyl(M.steel,0,-.12,0,2.05,2.05,.3,32);k.build(C)
+  k=new Kit();k.cyl(M.corr,0,1.55,0,1.95,1.95,3.3,32);k.cyl(M.alu,0,3.26,0,2.1,2.1,.16,32);k.cyl(M.steel,0,-.12,0,2.05,2.05,.3,32);fin(k,C)
   k=new Kit();k.box(M.white,-1.5,1.5,1.2,.12,3.1,2.4);k.box(M.white,1.5,1.5,1.2,.12,3.1,2.4);k.box(M.white,0,3.1,1.2,3.1,.12,2.5);k.box(M.steel,0,-.1,1.35,3.2,.24,2.8);k.box(M.inFloor,0,.04,1.35,2.9,.04,2.7)
   for(const s of [-1,1]){k.box(M.screen,s*1.57,1.85,1.35,.04,1.1,1.3);k.box(M.yellow,s*1.57,.35,1.35,.03,.18,2)}k.box(M.lamp,0,2.98,1.2,1.4,.05,.3)
-  for(let i=0;i<5;i++){const z=2.42+i*.11,d=i%2?.07:0;for(const s of [-1,1])k.box(M.black,s*(1.52-d),1.55,z,.12,3.1,.12);k.box(M.black,0,3.12-d,z,3.1,.12,.12)}k.box(M.rubber,0,-.05,2.95,3.1,.22,.18);k.build(D)
+  for(let i=0;i<5;i++){const z=2.42+i*.11,d=i%2?.07:0;for(const s of [-1,1])k.box(M.black,s*(1.52-d),1.55,z,.12,3.1,.12);k.box(M.black,0,3.12-d,z,3.1,.12,.12)}k.box(M.rubber,0,-.05,2.95,3.1,.22,.18);fin(k,D)
   // podvozek s pojezdem a zvedacími sloupy; servisní schody
-  k=new Kit();for(const s of [-1,1]){k.box(M.steel,s*1.85,0,0,.34,1,.34)}k.build(legs);const bogie=new T.Group();k=new Kit();k.box(M.steel,0,.95,0,4.1,.42,.6);k.box(M.steel,0,.62,0,.8,.5,1.5);k.box(M.yellow,0,.95,.31,4.1,.1,.02)
-  for(const s of [-1,1]){k.cyl(M.rubber,s*.62,.55,0,.55,.55,.42,28,0,0,Math.PI/2);k.cyl(M.alu,s*.85,.55,0,.26,.26,.05,18,0,0,Math.PI/2)}k.build(bogie)
-  const st=new T.Group();k=new Kit();const H=3.55;for(const s of [-.42,.42]){k.bar(M.galv,V(s,-.1,0),V(s,-H,-3.4),.06,.22);k.bar(M.galv,V(s,.95,0),V(s,-H+1.05,-3.4),.045);for(let i=0;i<=5;i++){const t=i/5;k.bar(M.galv,V(s,-.1-t*(H-.1),-3.4*t),V(s,.95-t*H+.05*t,-3.4*t),.035)}}for(let i=1;i<14;i++)k.box(M.galv,0,-.1-i*.247,-i*.243,.84,.04,.26);k.box(M.galv,0,-.1,.5,1,.06,1.1);k.build(st)
+  k=new Kit();for(const s of [-1,1]){k.box(M.steel,s*1.85,0,0,.34,1,.34)}fin(k,legs);const bogie=new T.Group();k=new Kit();k.box(M.steel,0,.95,0,4.1,.42,.6);k.box(M.steel,0,.62,0,.8,.5,1.5);k.box(M.yellow,0,.95,.31,4.1,.1,.02)
+  for(const s of [-1,1]){k.cyl(M.rubber,s*.62,.55,0,.55,.55,.42,28,0,0,Math.PI/2);k.cyl(M.alu,s*.85,.55,0,.26,.26,.05,18,0,0,Math.PI/2)}fin(k,bogie)
+  const st=new T.Group();k=new Kit();const H=3.55;for(const s of [-.42,.42]){k.bar(M.galv,V(s,-.1,0),V(s,-H,-3.4),.06,.22);k.bar(M.galv,V(s,.95,0),V(s,-H+1.05,-3.4),.045);for(let i=0;i<=5;i++){const t=i/5;k.bar(M.galv,V(s,-.1-t*(H-.1),-3.4*t),V(s,.95-t*H+.05*t,-3.4*t),.035)}}for(let i=1;i<14;i++)k.box(M.galv,0,-.1-i*.247,-i*.243,.84,.04,.26);k.box(M.galv,0,-.1,.5,1,.06,1.1);fin(k,st)
   root.add(A,B,C,st);C.add(D);scene.add(root,legs,bogie)
   const b={...q,L,A,B,C,D,legs,bogie,st,root,k:0,want:0,door:null,home:this.home(q,L)};this.pose(b);return b
  }
- home(q,L){if(q.f<0){const D=L+5.2;return{x:q.u+Math.sin(.34)*D,y:3.6,z:q.z+Math.cos(.34)*D}}
+ home(q,L){if(q.park)return q.park;if(q.f<0){const D=L+5.2;return{x:q.u+Math.sin(.34)*D,y:3.6,z:q.z+Math.cos(.34)*D}}
   const a=({20:-.16,19:-.55,18:-.50,17:-.14})[q.s],D=L+5.2;return{x:q.u+Math.sin(a)*D,y:3.5,z:OUT-Math.cos(a)*D}}
  // door: bod prahu předních levých dveří ve scéně, nebo null = zpět do základní polohy
- aim(stand,door){const b=this.list.find(b=>b.s===+stand);if(!b)return;if(door)b.door=door.clone();b.want=door?1:0}
- docked(stand){return this.list.find(b=>b.s===+stand)?.k??0}
+ aim(stand,door){const b=this.list.find(b=>b.s&&String(b.s)===String(stand));if(!b)return;if(door)b.door=b.frame?b.frame.worldToLocal(door.clone()):door.clone();b.want=door?1:0}
+ docked(stand){return this.list.find(b=>String(b.s)===String(stand))?.k??0}
  pose(b){
   const k=ease(b.k),h=b.home,d=b.door||h,x=mix(h.x,b.door?d.x+b.f*2.98:h.x,k),y=mix(h.y,b.door?d.y:h.y,ease(clamp(b.k*1.4))),z=mix(h.z,d.z,k),dx=x-b.u,dy=y-b.y,dz=z-b.z,D=Math.hypot(dx,dy,dz),yaw=Math.atan2(dx,dz),pitch=-Math.asin(dy/D)
   b.root.rotation.set(pitch,yaw,0);b.B.position.z=D-1.6;b.C.position.z=D;b.C.rotation.set(-pitch,0,0);b.D.rotation.y=mix(0,-b.f*Math.PI/2-yaw,k);b.st.position.set(2.25,0,D-1.9)
