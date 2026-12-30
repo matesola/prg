@@ -113,8 +113,8 @@ function viaduct(scene,k,ground,tex){
  for(let u=320;u<552;u+=15)for(const w of [N(u)+5,-82.5,...(u<476?[-66]:[])]){const h=H(u)-1.2;if(h<1||w>S(u)-2)continue;k.cyl(TM.column,u,h/2,w,.62,.62,h,24)}
  for(let u=318;u<476;u+=7.5)for(const w of [-93,-76])k.box(M.lampLow,u,H(u)-1.3,w,1.3,.05,.2)
  // spojka k prstu B a krytá lávka
- k.box(TM.deckZ,381,DECK-.55,-261,10.4,1.1,320);k.box(M.membrane,379,DECK+.02,-261,6.2,.06,320);for(const u of [375.8,382.2])k.box(TM.deckZ,u,DECK+.4,-261,.3,1,320);k.box(TM.flat,384.2,DECK+.05,-261,3.8,.08,320);for(let w=-416;w<-104;w+=18)k.cyl(TM.column,380.5,2.5,w,.7,.7,5,20)
- k.box(TM.canopy,384.2,DECK+3,-263,4.4,.05,314,0,0,.05);for(let w=-418;w<-107;w+=4.8){k.bar(TM.navy,V(386.3,DECK,w),V(386.1,DECK+2.9,w),.16,.3);k.bar(TM.navy,V(386.1,DECK+2.95,w),V(382,DECK+3.15,w),.14,.26)}for(const u of [382,386.4])k.box(TM.navy,u,DECK+(u<384?3.1:2.9),-263,.1,.14,314);k.box(TM.navy,386.4,DECK+1.1,-263,.06,.06,314)
+ k.box(TM.deckZ,381,DECK-.55,-261,10.4,1.1,320);for(const u of [375.8,382.2])k.box(TM.deckZ,u,DECK+.4,-261,.3,1,320);k.box(TM.flat,384.2,DECK+.05,-261,3.8,.08,320);for(let w=-416;w<-104;w+=18)k.cyl(TM.column,380.5,2.5,w,.7,.7,5,20)
+ k.box(TM.canopy,384.2,DECK+3,-237.7,4.4,.05,263.4,0,0,.05);for(let w=-368.6;w<-107;w+=4.8){k.bar(TM.navy,V(386.3,DECK,w),V(386.1,DECK+2.9,w),.16,.3);k.bar(TM.navy,V(386.1,DECK+2.95,w),V(382,DECK+3.15,w),.14,.26)}for(const u of [382,386.4])k.box(TM.navy,u,DECK+(u<384?3.1:2.9),-237.7,.1,.14,263.4);k.box(TM.navy,386.4,DECK+1.1,-263,.06,.06,314)
  // dvouramenné lampy na estakádě a tříramenné na příjezdu
  const lamp=(x,y,z,h,arms)=>{k.cyl(M.galv,x,y+h/2,z,.11,.07,h,10);for(const a of arms){const dx=Math.sin(a),dz=Math.cos(a);k.bar(M.galv,V(x,y+h-.5,z),V(x+dx*1.1,y+h+.35,z+dz*1.1),.06);k.soft(M.dark,x+dx*1.45,y+h+.38,z+dz*1.45,.3,.14,.75,.05,a);k.box(M.lampLow,x+dx*1.45,y+h+.29,z+dz*1.45,.22,.03,.55,a)}}
  for(let u=330;u<520;u+=22)lamp(u,H(u),u<390?-86:-85.3,8,[0,Math.PI]);for(const [x,z] of LAND)lamp(x,0,z,10.5,[0,2.1,4.2])

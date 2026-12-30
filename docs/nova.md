@@ -26,7 +26,11 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - stání 9 až 16 u prstu B a 3 až 7 a 1B u prstu A: osy, rotundy a odstavené mosty z ortofota. Zaparkované letadlo na nich v nahrávce z 30. 11. 2026 nebylo, osy tedy provozem ověřené nejsou
 - nápis PRAHA na východní římse: poloha dopočítaná z fotografie z roku 2008 přes zaměření kamery. Budova Panorama: fotografie zhotovitelů po rekonstrukci (předání konec října 2025)
 
+- příjezd před Terminálem 1 (u 300 až 470, w −470 až −200): silnice, zastávky, přechody, stání, zeleň a stromy podle ortofota, nájezd na estakádu z DMP (klesá od w −409 k w −511), čtyřramenné lampy a lampy na okraji estakády podle pat na snímku. Kreslí `ground4.py`
+- střechy garáží a hotelu jsou přímo ortofoto (`strechy.webp`), výška garáží 16,8 m z DMP
+
 ## Co je naše
+- příjezd před Terminálem 1: jižní polovina autobusového nástupiště je na snímku staveniště s jeřábem, dokreslená je podle hotové severní. Naše je i obsazenost a barvy aut, výška lávek k hotelu a garážím nad terénem, stříška hotelu a krytý přechod u haly (na snímku je jen jejich střecha), část šipek a vozovka estakády (vzor po 60 m). Fasády hotelu a garáží jsou obecné, autobusy chybí
 - mosty prstů A a B mají tvar mostů od prstu C, vzhled krčků, vnitřky a světla uvnitř obou prstů, haly i Panoramy jsou odhad. Místo nápisů TERMINAL 1 a VÁCLAV HAVEL AIRPORT PRAGUE pod římsou je přibližné, stejně tak lampy před halou
 - ortofoto u Terminálu 1 je starší než snímek drah (Panorama je na něm v lešení). Letadla, mosty a jejich stíny jsme ze země u prstů A a B smazali a obslužné silnice přemalovali
 - povrch úseků B, C, J a L a tráva kolem: ortofoto je z jara 2026, z výluky 06/24, a je na něm staveniště. Dostavěné jsou podle os OpenStreetMap s šířkou 23 až 24 m a krajnicí, skutečný tvar napojení může být jiný. Kříže zavřené dráhy, zábrany a techniku jsme vymazali
@@ -55,5 +59,5 @@ Laboratoř `nova/src/film.js` je z MOVIERAMA, slunce se počítá pro daný čas
 Vzdálené mosty mají materiály sloučené do barev vrcholů (`Kit.fuse`), stín celé skupiny se kreslí jedním voláním (`stin` v `Kit.build`).
 
 ## Nástroje
-`nova/tools`: `fetch.py` stáhne podklady ČÚZK do `ref/` (není v repu), `ground.py` maluje zem u prstu C, `fetch_op.py`, `lines.py`, `trace.py` a `ground3.py` vytahují značení (ručně přečtené nápisy jsou v `napisy.json`), `ground2.py` u Terminálu 2 (stání, estakáda, příjezd, `parkoviste.json`), `around.py` připraví okolí. Dráhy: `runway_fetch.py tiles` a `mosaic`, `runway_trace.py`, pak pořadí `ground3.py`, `ground.py`, `ground2.py yard`, `runway_marks.py` (čáry a doplnění `napisy.json`), znovu `ground3.py` a nakonec `runway_base.py` (podklad `drahy.webp` 0,35 m, `pojezd.webp` 0,5 m, rozvržení `pasy.json`; výjimky k úklidu jsou v `uklid.json`). Kreslí je `src/runway.js`.
+`nova/tools`: `fetch.py` stáhne podklady ČÚZK do `ref/` (není v repu), `ground.py` maluje zem u prstu C, `fetch_op.py`, `lines.py`, `trace.py` a `ground3.py` vytahují značení (ručně přečtené nápisy jsou v `napisy.json`), `ground2.py` u Terminálu 2 (stání, estakáda, příjezd, `parkoviste.json`), `ground4.py` příjezd před Terminálem 1 (`pred1.webp`, `predt1.json`, `strechy.webp`), `around.py` připraví okolí. Dráhy: `runway_fetch.py tiles` a `mosaic`, `runway_trace.py`, pak pořadí `ground3.py`, `ground.py`, `ground2.py yard`, `runway_marks.py` (čáry a doplnění `napisy.json`), znovu `ground3.py` a nakonec `runway_base.py` (podklad `drahy.webp` 0,35 m, `pojezd.webp` 0,5 m, rozvržení `pasy.json`; výjimky k úklidu jsou v `uklid.json`). Kreslí je `src/runway.js`.
 Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&cover=0..4&vis=&dest&snih&kam=x,y,z,cx,cy,cz&stuj`.
