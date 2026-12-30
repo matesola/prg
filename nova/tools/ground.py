@@ -115,5 +115,8 @@ for u in range(0,200,25):
     x,y=[int(v) for v in px(u+6,-25.2)];cv2.rectangle(base,(x,y),(x+14,y+9),(70,72,72),-1);cv2.rectangle(base,(x,y),(x+14,y+9),(45,46,46),1)
 Image.fromarray(np.clip(base,0,255).astype(np.uint8)[:,:,::-1]).save(OUT+'near.webp',quality=82,method=6)
 # střední plán, západ a sever dělá ground3.py
-f=load('ref/far.jpg');Image.fromarray(f).save(OUT+'far.webp',quality=76,method=6)
+f=load('ref/far.jpg')
+from runway_marks import finish,world as wd_   # staveniště z jara 2026 bylo od 14. 8. 2026 hotové
+f=finish(f[:,:,::-1].copy(),lambda u,w:(lambda q:((q[0]/6000/ASP+.5)*f.shape[1],(q[1]+3000)/5400*f.shape[0]))(wd_(u,w)),6000/f.shape[1])[:,:,::-1]
+Image.fromarray(f).save(OUT+'far.webp',quality=76,method=6)
 v=cv2.resize(np.clip(base,0,255).astype(np.uint8),(1600,1600),interpolation=cv2.INTER_AREA);cv2.imwrite('ref/near_v.jpg',v);x,y=[int(t) for t in px(100,-70)];cv2.imwrite('ref/near_z.jpg',np.clip(base,0,255).astype(np.uint8)[y:y+800,x:x+1200])

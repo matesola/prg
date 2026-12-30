@@ -18,13 +18,15 @@ AR={'←':180,'→':0,'↑':-90,'↖':-135,'↗':-45,'↘':45,'↙':135}
 def sign(cells):
     H=5.3;w=[]
     for c in cells:
-        t=c.strip('*←→↑↖↗↘↙');w.append((2.4 if len(t)==1 else 3.7) if c[0]=='*' else (4.7 if len(t)==1 else 5.5))
+        t=c.strip('*←→↑↖↗↘↙');w.append(3.2 if c==t else (2.4 if len(t)==1 else 3.7) if c[0]=='*' else (4.7 if len(t)==1 else 5.5))
     im=Image.new('RGB',(int(sum(w)*Q),int(H*Q)),YE);d=ImageDraw.Draw(im);x=0;ce=0
     for c,k in zip(cells,w):
         t=c.strip('*←→↑↖↗↘↙');bl=c[0]=='*';x1=x+k*Q
         if bl:d.rectangle([x,0,x1,im.height],fill=WH);d.rectangle([x+4,4,x1-4,im.height-5],fill=BK);glyph(d,im,t,(x+x1)/2,im.height/2,im.height*.68,YE,.5,k*Q*(.56 if len(t)==1 else .66));ce=(x+x1)/2/Q
         else:
-            ar=[q for q in c if q in AR][0];left=c[0] in AR;ax=x+k*Q*(.24 if left else .76);tx=x+k*Q*(.67 if left else .33);glyph(d,im,t,tx,im.height/2,im.height*.62,BK,.5,k*Q*(.33 if len(t)==1 else .44));arrow(d,ax,im.height/2,math.radians(AR[ar]),46,BK);d.rectangle([x,0,x1,im.height-1],outline=(120,92,40),width=2)
+            ar=([q for q in c if q in AR] or [None])[0]
+            if ar is None:glyph(d,im,t,x+k*Q/2,im.height/2,im.height*.62,BK,.5,k*Q*.45);d.rectangle([x,0,x1,im.height-1],outline=(120,92,40),width=2);x=x1;continue
+            left=c[0] in AR;ax=x+k*Q*(.24 if left else .76);tx=x+k*Q*(.67 if left else .33);glyph(d,im,t,tx,im.height/2,im.height*.62,BK,.5,k*Q*(.33 if len(t)==1 else .44));arrow(d,ax,im.height/2,math.radians(AR[ar]),46,BK);d.rectangle([x,0,x1,im.height-1],outline=(120,92,40),width=2)
         x=x1
     return im,ce-sum(w)/2
 def plain(s,h,col,sq=.62,bg=None,pad=.0,edge=None):
@@ -124,7 +126,11 @@ oldst=lambda p:all(inbox(a,(-41,206,-149.5,-103)) for a in p) and np.ptp([a[0] f
 def bad(o):
     k,w,l,p,ds=o;k=str(k);return under(p)>.5 or l<30 and under(p,.9)>.35 or lawn(p)>.45 or skip(p)>.6 or onaxis(p)>.85 or k=='R' and l<7 and under(p,2.5)>.3
 out=finish([o for o in out if not bad(o)]+[('Y',.3,99,[(float(np.polyval(f,a)),a),(float(np.polyval(f,b)),b)],0) for f,a,b in AX])[:-len(AX)]
+from runway_marks import inz,from_uw,N6
+def rebuilt(p):   # staveniště 2026 a dráha 06/24 mají čáry v drahy.json
+    q=res(p);b=from_uw(N6,q[:,0],q[:,1])[1];return (inz.contains_points(q)|(np.abs(b)<27)).mean()>.5
 for k,w,l,p,ds in out:
+    if rebuilt(p):continue
     k=str(k);v=np.ptp([a[0] for a in p])
     if k=='Y' and v<3 and all(inbox(a,(-41,206,-176,-102)) for a in p) and min(a[1] for a in p)>-148:continue
     if any(all(math.hypot(*(np.array(a)-(np.array(P)+np.clip((np.array(a)-P)@(np.array(Q_)-P)/((np.array(Q_)-P)@(np.array(Q_)-P)),0,1)*(np.array(Q_)-P))))<1.1 for a in p) for _,(P,Q_),_,_ in DASH):continue
@@ -151,9 +157,9 @@ for a,b,n in SIGN['drzeni']:
     a,b,n=map(np.array,(a,b,n))
     for o,ds in((0,0),(.6,0),(1.2,(.9,.9)),(1.8,(.9,.9))):C.append(['Y',.3,ds,J([a+n*o,b+n*o])])
 for p,z in wl:
-    if under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['Z' if z else 'W',.3,0,J(p)])
+    if not rebuilt(p) and under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['Z' if z else 'W',.3,0,J(p)])
 for p in wo:
-    if not ondash(p) and under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['W',.3,0,J(p)])
+    if not rebuilt(p) and not ondash(p) and under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['W',.3,0,J(p)])
 json.dump({'q':[[round(v,2) for v in q[1:]]+[*pos[q[0]],tiles[q[0]].width,tiles[q[0]].height] for q in quads],'a':[AW,AH],'c':C},open(OUT+'cary.json','w'),separators=(',',':'));print('čar',len(C))
 # ---- podklad: pod vším, co se kreslí znovu, se fotka dopočítá z okolí
 m=np.zeros(S,np.uint8);px=lambda u,w:(int((u-U0)/R*8),int((w-W0)/R*8))
@@ -179,6 +185,9 @@ def sheet(b,r,fn,q,clones=()):
     P=lambda u,w:(int((u-a0)/r),int((w-b0)/r))
     for u0,u1,w0,w1,du,dw in clones:
         f=2.5;x0,y0=P(u0,w0);x1,y1=P(u1,w1);sx,sy=int(du/r),int(dw/r);src=im[y0+sy:y1+sy,x0+sx:x1+sx].copy();h,w=src.shape[:2];e=lambda n:np.clip(np.minimum(np.arange(n),n-1-np.arange(n))/(f/r),0,1);kk=np.minimum.outer(e(h),e(w))[...,None];im[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-kk)+src*kk
+    if fn=='zapad.webp':   # úseky B, J, C a L po přestavbě 2026
+        from runway_marks import finish
+        im=finish(np.clip(im,0,255).astype(np.uint8),lambda u,w:((u-a0)/r,(w-b0)/r),r)
     if fn:Image.fromarray(np.clip(im,0,255).astype(np.uint8)[:,:,::-1]).save(OUT+fn,quality=q,method=6);print(fn,n)
     return im
 np.save('ref/op_near.npy',sheet((-40,216,-150,106),.125,None,0))

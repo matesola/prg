@@ -45,7 +45,7 @@ export function buildLight(scene,renderer,lab,mastHeads){
    lab.bloom.strength=mix(.17,.34,n);api.shade(null,true)
   },
   // stínová mapa sleduje místo, kam se kouká
-  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<95,half=near?72:d<330?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);move(d>330?'A':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
+  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<95,half=near?72:d<330?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);if(f.x<-90||f.x>620||f.z<-230||f.z>240)c.set(f.x,0,f.z);move(d>330?'A':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
    shine(sun,state.dir,half,{size:4096,far:760,bias:-.0006,normal:near?.11:.22,at:c,soft:.26});sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;return true}
  };return api
 }

@@ -4,7 +4,8 @@ import {daylight,film} from './film.js'
 import {V,G,clamp,mix,ease,toScene,turn,skin,MAT,lit} from './kit.js'
 import {buildPier,STANDS} from './pier.js'
 import {Bridges} from './bridges.js'
-import {ground,buildField,buildMasts,buildSmall,buildLights} from './field.js'
+import {ground,buildField,buildMasts,buildSmall} from './field.js'
+import {buildRunways,buildLights,runwayPaths,CASTR,roll,run} from './runway.js'
 import {buildAround} from './around.js'
 import {buildTerminal,DSTANDS,DNOSE} from './terminal.js'
 import {buildMarks} from './marks.js'
@@ -27,7 +28,7 @@ let W=0,H=0;function size(){W=innerWidth;H=innerHeight;const px=Math.min(deviceP
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});const bridges=new Bridges(S),heads=buildMasts(S);buildSmall(S)
-const [around,geo,lot,cary]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/cary.json'].map(u=>fetch(u).then(r=>r.json())));const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),marks=buildMarks(S,cary,load,R.capabilities.getMaxAnisotropy()),cars=buildCars(S,lot.auta);points.push(buildLights(S,geo));index(geo)
+const [around,geo,lot,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy()),cars=buildCars(S,lot.auta);points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,field.plates),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- stojící technika mimo stání, stejná v obou režimech
 const yard=new T.Group();for(const [t,x,z,r,o] of [['bus',-27,-36,.05],['dolly',57,-30.5,1.57,0],['dolly',60.6,-30.5,1.57,0],['dolly',64.2,-30.6,1.55,2],['belt',50,-30.2,1.57],['gpu',99,-30.8,1.5],['car',156,-16.5,1.57],['van',174,-30.6,-1.6],['push',2,-31.5,1.57],['fuel',204,-62,0],['cater',204,-78,.02],['tug',150,-30.4,1.6],['dolly',-14,-76,.1,1],['dolly',-14,-80,.04,1],['dolly',-14.2,-84,0,1]])yard.add(put(gear(t,o),x,z,r));for(const [t,x,z,r,o] of [['fuel',441.5,103,Math.PI],['bus',324,52.6,1.57],['van',303,73.6,2.9],['tug',404,71,.6],['dolly',405.6,74,.6,1],['dolly',407.6,77,.6,1],['belt',362,70.6,1.9],['push',342.5,71,1.5],['car',532,70,.2],['cater',234,66,1.6],['dolly',226,72,1.5,0],['dolly',226,75,1.5,0],['dolly',231,72.4,1.5,2],['dolly',231,75.6,1.5,0],['gpu',397,70.5,.3],['push',488,71,1.4]])yard.add(put(gear(t,o),x,z,r));for(const [x,z,r,c] of [[413,-95.6,2.64,1],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,4],[451.8,-95.6,2.64,3],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,4],[456,-75.8,.5,2],[468,-75.8,.5,3],[355,-91.8,2.64,1],[425,-80.4,-1.57,2],[372,-81.4,-1.57,1],[560,-90.6,-1.57,3],[379,-140,0,1]]){const q=put(gear('car',c),x,z,r);q.position.y=x>518?3.4:6.24;yard.add(q)}S.add(bake(yard))
@@ -39,7 +40,7 @@ for(const c of FIRST)await cast(c)
 const bus=gear('bus'),train=new T.Group();[['tug',0,0],['dolly',-3.6,2],['dolly',-7.2,2],['dolly',-10.8,1]].forEach(([t,z,o])=>train.add(put(gear(t,o),0,z)));S.add(bus,train)
 function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,5,5),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0)}[light],s=sunAt(d||+now()),real=light==='ted';G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
 // ---- pohledy
-const views={letadlo:()=>W<H?[[163,3.4,-126],[113,7.5,-56]]:[[150,3.0,-94],[106,5.6,-46]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]]}
+const views={letadlo:()=>W<H?[[163,3.4,-126],[113,7.5,-56]]:[[150,3.0,-94],[106,5.6,-46]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-120:-74,W<H?-16:-40),b=run(0,W<H?170:290,W<H?1:-2);return[[a[0],W<H?27:11,a[1]],[b[0],1,b[1]]]}}
 let fly=null,touched=0,drift=0;function go(name,cut){sel=null;show();const [p,t]=views[name]().map(q=>V(...q));for(const b of document.querySelectorAll('[data-pohled]'))b.setAttribute('aria-pressed',b.dataset.pohled===name);if(cut||still){C.position.copy(p);orbit.target.copy(t);fly=null}else fly={t:0,p0:C.position.clone(),t0:orbit.target.clone(),p,q:t,d:mix(2.2,4.2,clamp(C.position.distanceTo(p)/900))}}
 for(const e of ['pointerdown','wheel'])canvas.addEventListener(e,()=>{touched=performance.now();fly=null},{passive:true})
 // ---- výběr letadla
@@ -59,12 +60,12 @@ $('#oprojektu').onclick=()=>$('dialog').showModal();$('dialog').onclick=e=>{if(e
 let chosen=Q.has('mod')
 live.onGone=o=>{const p=planes.get(o.h);if(p){S.remove(p);planes.delete(o.h)}if(sel===o.h){sel=null;show()}}
 // ---- krok světa
-const box=o=>o.position.x>-60&&o.position.x<560&&o.position.z>-150&&o.position.z<160
+const box=o=>{const c=L.state.c,h=L.state.half+40;return c&&Math.abs(o.position.x-c.x)<h&&Math.abs(o.position.z-c.z)<h&&o.position.y<200}
 function place(p,x,y,z,dx,dz){const r=facing(dx,dz),ch=Math.abs(p.position.x-x)+Math.abs(p.position.z-z)+Math.abs(p.rotation.y-r)>.004||!p.visible;p.position.set(x,y,z);p.rotation.y=r;p.visible=true;return ch&&box(p)}
 const docks={};function dock(stand,p,on){const key=on?p.uuid:'';if(docks[stand]===key)return;docks[stand]=key;p.updateMatrixWorld(true);bridges.aim(stand,on?p.userData.door.clone().applyMatrix4(p.matrixWorld):null)}
 function world(dt,t){
  let moved=bridges.step(dt);const night=G.night.value
- for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;if(c.tug)c.tug.visible=false;continue}
+ for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(c.run){if(!p)continue;const s=on?roll(c,((t-clock0)/1000)%LOOP):{};if(!s.shown){p.visible=false;continue}moved=place(p,s.x,s.y,s.z,s.dx,s.dz)||moved;p.userData.body.rotation.x=s.pitch;if(p.userData.feet)p.userData.feet.visible=s.y<420;p.userData.blink(t/1000,{nav:true,beacon:true,strobe:s.strobe});continue}if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;if(c.tug)c.tug.visible=false;continue}
   const s=pose(c,((t-clock0)/1000)%LOOP);if(c.gear.visible!==s.gear){c.gear.visible=s.gear;moved=true}if(!s.shown){p.visible=false}else moved=place(p,s.x,0,s.z,s.dx,s.dz)||moved;dock(c.stand,p,s.dock);p.userData.blink(t/1000,{nav:night>.3||s.beacon,beacon:s.beacon,strobe:false})
   if(c.tug){c.tug.visible=s.push!=null;if(s.push!=null){const d=p.userData.L*.5+1.2;put(c.tug,s.x+s.dx*d,s.z+s.dz*d,Math.atan2(-s.dx,-s.dz))}}}
  bus.visible=train.visible=mode==='ukazka';if(mode==='ukazka'){const q=((t-clock0)/1000)%95,x=mix(-90,212,clamp(q/42)),b=((t-clock0)/1000+40)%130;put(bus,x,-21.4,Math.PI/2);bus.visible=q<42;put(train,mix(205,-60,clamp(b/55)),-16.6,-Math.PI/2);train.visible=b<55;moved=moved||bus.visible||train.visible}
@@ -84,7 +85,7 @@ function draw(dt,t){
  if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const k=ease(fly.t),a=fly.p0.clone().sub(fly.t0),b=fly.p.clone().sub(fly.q),r=mix(a.length(),b.length(),k);orbit.target.lerpVectors(fly.t0,fly.q,k);C.position.copy(a.normalize().lerp(b.normalize(),k).normalize().multiplyScalar(r).add(orbit.target));if(fly.t>=1){if(fly.keep)follow=fly.keep;fly=null}}
  else if(follow){const p=planes.get(follow);if(!p?.visible||sel!==follow)follow=null;else{const g=p.position.clone().add(V(0,3.4,0)).sub(orbit.target);orbit.target.add(g);C.position.add(g)}}
  else if(!still&&!Q.has('stuj')&&t-touched>9000){drift+=dt;const a=Math.sin(drift*.11)*.011*dt;C.position.sub(orbit.target).applyAxisAngle(V(0,1,0),a).add(orbit.target)}
- orbit.target.y=clamp(orbit.target.y,0,60);orbit.update();floor();C.lookAt(orbit.target)
+ orbit.target.y=clamp(orbit.target.y,0,follow?4000:60);orbit.update();floor();C.lookAt(orbit.target)
  const d=C.position.distanceTo(orbit.target);if(L.shade({x:orbit.target.x,z:orbit.target.z,d}))0;else if(moved&&(tick++%2===0))R.shadowMap.needsUpdate=true
  if(G.wet.value>.01){sky.hide(true);mirror.render(C,canvas.width,canvas.height);sky.hide(false)}else WET.on.value=0
  lab.render()
@@ -101,4 +102,4 @@ const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want
 R.info.autoReset=false;window.__n={cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight:n=>{light=n;lightNow()},setMode,go,T,CAST,seek:s=>{clock0=performance.now()-s*1000}}
 R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');requestAnimationFrame(frame)
 // letadla u prstu D se dotáhnou až po prvním snímku
-for(const c of CASTD){await cast(c);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;window.__n.plno=true
+for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;window.__n.plno=true

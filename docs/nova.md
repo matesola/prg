@@ -12,6 +12,9 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - fasáda, střecha, přízemí, stožáry: fotografie zdopravy.cz (články 266914, 264252, 272388) a Hochtief
 - ostatní budovy, lesy, dráhy: OpenStreetMap
 - značení ploch a pojezdových drah (u −520 až 560, w −700 až 330): osy, barevné trasy J, hranice stání, obslužné silnice, směrová pole, čísla stání a vyčkávací místa vytažené z ortofota 12,5 cm jako křivky (`cary.json`) a nápisy (`napisy.webp`), kreslí je `src/marks.js`. Poloha je kontrolovaná překrytím přes snímek, číselně změřená není
+- dráhy 06/24 a 12/30: polohy prahových, dotykových, zaměřovacích a osových pruhů odečtené z ortofota a složené jako čisté obdélníky (`tools/runway_marks.py`), protože fotka je má rozrušené gumou z pneumatik. Žluté čáry pojezdovek jsou vytažené z ortofota a každá prověřená barvou, šířkou a povrchem po stranách. Dvanáct vyčkávacích míst s RWY AHEAD a značky D a F přečtené ručně
+- světla drah: rozestupy, barvy a délky podle AIP ČR, LKPR AD 2.14 (podzim 2026). Směrová světla svítí jen do svého směru, sestupová soustava PAPI mění bílou a červenou podle skutečného úhlu pohledu (3°)
+- kontrola provozem: NOZ52Z a CYF462 z nahrávky 30. 11. 2026 jedou na dráze 24 do pěti metrů od modelové osy, NOZ52Z odbočuje na modelovou D; všech 16 pohybů v nahrávce používá 06/24
 - server ČÚZK vrací výřezy o 0,7 % širší, než se žádá (dorovnává body v Mercatoru). `tools/frame.py` to od 30. 12. 2026 opravuje; Terminál 2 a prst C vznikly před opravou, jejich poloha je proto s chybou do jednoho metru
 - vysoké stožáry: paty odečtené z ortofota podle stínů (čtyři u nových stání prstu C podle fotek po přestavbě). `python3 nova/tools/check.py` hlídá, že žádný nestojí v cestě letadlům: vzdálenost od os pojezdových drah a od konců křídel ve skutečné nahrávce provozu
 - Terminál 2: profil střechy odbavovací haly, prst D, spojovací hala, estakáda a věž z DMP ČÚZK. Celý komplex je proti ose prstu C pootočený asi o 0,4°, model to zanedbává (na délce haly zhruba metr)
@@ -20,6 +23,9 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - fasády Terminálu 2 a věže: fotografie z Wikimedia Commons, jen jako předloha, na stránce ani v repu nejsou
 
 ## Co je naše
+- povrch úseků B, C, J a L a tráva kolem: ortofoto je z jara 2026, z výluky 06/24, a je na něm staveniště. Dostavěné jsou podle os OpenStreetMap s šířkou 23 až 24 m a krajnicí, skutečný tvar napojení může být jiný. Kříže zavřené dráhy, zábrany a techniku jsme vymazali
+- tvar přibližovacích soustav (příručka uvádí jen typ a délku, rozestupy jsou z předpisu L14), poloha PAPI podle zaměřovacích bodů. Záblesková světla nesvítí
+- přistání a vzlety na dráze 24 v ukázce
 - vzhled čtyř nových mostů a betonových schodišť: fotku hotových jsme nenašli, tvar je podle mostů před přestavbou
 - vnitřek čekáren, technika a její rozestavění, kaluže, rozsvícená okna
 - podvozky letadel: modely FlightGear/FR24 jsou bez nich, rozvory jsou přibližné podle typu
@@ -40,5 +46,5 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 Laboratoř `nova/src/film.js` je z MOVIERAMA, slunce se počítá pro daný čas, počasí je METAR LKPR. Odraz mokré plochy se kreslí jen za deště a mlhy.
 
 ## Nástroje
-`nova/tools`: `fetch.py` stáhne podklady ČÚZK do `ref/` (není v repu), `ground.py` maluje zem u prstu C, `fetch_op.py`, `lines.py`, `trace.py` a `ground3.py` vytahují značení (ručně přečtené nápisy jsou v `napisy.json`), `ground2.py` u Terminálu 2 (stání, estakáda, příjezd, `parkoviste.json`), `around.py` připraví okolí.
+`nova/tools`: `fetch.py` stáhne podklady ČÚZK do `ref/` (není v repu), `ground.py` maluje zem u prstu C, `fetch_op.py`, `lines.py`, `trace.py` a `ground3.py` vytahují značení (ručně přečtené nápisy jsou v `napisy.json`), `ground2.py` u Terminálu 2 (stání, estakáda, příjezd, `parkoviste.json`), `around.py` připraví okolí. Dráhy: `runway_fetch.py tiles` a `mosaic`, `runway_trace.py`, pak pořadí `ground3.py`, `ground.py`, `ground2.py yard`, `runway_marks.py` (čáry a doplnění `napisy.json`), znovu `ground3.py` a nakonec `runway_base.py` (podklad `drahy.webp` 0,35 m, `pojezd.webp` 0,5 m, rozvržení `pasy.json`; výjimky k úklidu jsou v `uklid.json`). Kreslí je `src/runway.js`.
 Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&cover=0..4&vis=&dest&snih&kam=x,y,z,cx,cy,cz&stuj`.

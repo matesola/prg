@@ -15,7 +15,7 @@ export function ground(map,{near=false,far=false,raised=false,street=false,line=
   .replace('#include <color_fragment>',`#include <color_fragment>
   ${line?'{float s=abs(rib.x),f=max(fwidth(rib.x),.002),o=1.-smoothstep(rib.y-f*.5,rib.y+f*.5,s),i=1.-smoothstep(rib.z-f*.5,rib.z+f*.5,s);vec3 lem=vec3(.022);diffuseColor.rgb=mix(lem,diffuseColor.rgb,i);diffuseColor.a*=o*rib.w*mix(.55,.95,i)*(.80+.28*texture2D(tN,at*.9).b);if(diffuseColor.a<.01)discard;}':''}
   {vec4 a=texture2D(tN,at*.011),b=texture2D(tN,at*.16+.3),c=texture2D(tN,at*1.7);gR=b.g;
-  float green=clamp((diffuseColor.g-max(diffuseColor.r*1.02,diffuseColor.b*1.05))*14.,0.,1.);gG=green;float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.25))*vec3(1.02,1.,.95),1.-green)*mix(.62,.8,green);
+  float l=dot(diffuseColor.rgb,vec3(.3,.6,.1)),green=smoothstep(.04,.14,(diffuseColor.g-diffuseColor.b*1.15)/(l+.004))*smoothstep(-.12,-.02,(diffuseColor.g-diffuseColor.r)/(l+.004))*(1.-smoothstep(.30,.42,l));gG=green;diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.25))*vec3(1.02,1.,.95),1.-green)*mix(.62,.8,green);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.22,1.05,.62)*l*.8*(.8+.5*b.r),green*season*.72);
   ${near?`diffuseColor.rgb*=1.+(c.a-.5)*.16+(c.b-.5)*.12+(b.b-.5)*.09;gN=vec2(texture2D(tN,at*1.7+vec2(.004,0.)).b-c.b,texture2D(tN,at*1.7+vec2(0.,.004)).b-c.b);`:'diffuseColor.rgb*=1.+(b.r-.5)*.14+(c.a-.5)*.14+(c.b-.5)*.10;'}
   ${far?'diffuseColor.rgb*=.92+.16*a.r;':''}
@@ -72,18 +72,4 @@ export function buildSmall(scene){
  for(const [n,u] of [[20,28.5],[19,74],[18,119.6],[17,165.1]]){const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');q.fillStyle='#14161a';q.fillRect(0,0,256,128);q.fillStyle='#f6c51e';q.font='700 104px Helvetica,Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(n,128,70);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
   const mat=lit(0xffffff,1.2,.9);mat.map=t;const o=new T.Mesh(new T.PlaneGeometry(2.3,1.15).rotateY(Math.PI),mat);o.position.set(u+2.4,10.55,-12.32);scene.add(o);k.box(M.dark,u+2.4,10.55,-12.2,2.5,1.35,.2);k.box(M.dark,u,10.5,-12.35,1.1,1.5,.4);k.box(M.sign,u,10.62,-12.57,.75,.16,.03);k.box(M.sign,u,10.25,-12.57,.10,.42,.03)}
  k.build(scene)
-}
-// dráhová a pojezdová světla podle mapy
-export function buildLights(scene,geo){
- const P=[],C=[],S=[];const put=(x,y,h,c,s)=>{const [u,w]=toScene(x,y);if(Math.abs(u-85)<140&&Math.abs(w+22)<128||u>200&&u<560&&w>-206&&w<158)return;P.push(u,h,w);C.push(...c);S.push(s)}
- const along=(p,step,off,f)=>{for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],dx=p[i]-ax,dy=p[i+1]-ay,L=Math.hypot(dx,dy)||1;for(let t=0;t<L;t+=step)f(ax+dx*t/L-dy/L*off,ay+dy*t/L+dx/L*off)}}
- for(const r of geo.runway)for(const o of [-23,23])along(r.p,60,o,(x,y)=>put(x,y,.4,[1,.93,.78],1.5));for(const r of geo.runway)along(r.p,30,0,(x,y)=>put(x,y,.1,[1,.95,.85],1.0))
- for(const t of geo.taxiway)along(t.p,24,0,(x,y)=>put(x,y,.1,[.12,1,.42],.7));// modrá postranní světla jen tam, kde má dráha okraj: ne na betonové ploše a ne uvnitř křižovatek
- const seg=[];for(const t of geo.taxiway)for(let i=2;i<t.p.length;i+=2)seg.push([t.p[i-2],t.p[i-1],t.p[i],t.p[i+1]])
- const inside=(x,y)=>{const [u,w]=toScene(x,y);if(u>-455&&u<540&&w>-420&&w<245)return true;for(const [a,b,c,d] of seg){const dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/((dx*dx+dy*dy)||1)));if(Math.hypot(x-a-dx*t,y-b-dy*t)<12.4)return true}return false}
- for(const t of geo.taxiway)for(const o of [-13,13])along(t.p,60,o,(x,y)=>{if(!inside(x,y))put(x,y,.4,[.12,.3,1],.8)})
- for(const r of geo.road_major)along(r.p,38,8,(x,y)=>put(x,y,9,[1,.62,.28],1.8));for(const r of geo.road_minor.slice(0,700))along(r.p,55,4,(x,y)=>put(x,y,7,[1,.70,.38],1.1))
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('size',new T.Float32BufferAttribute(S,1))
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.AdditiveBlending,uniforms:{night:G.night,px:{value:900},haze:{value:.0002}},vertexShader:'attribute float size;attribute vec3 color;varying vec3 c;uniform float px,haze;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;float s=size*.55*px/-p.z;gl_PointSize=clamp(s,1.6,26.);c=color*min(1.,max(s,.35)/1.6)*exp(-pow(haze*-p.z,2.));}',fragmentShader:'varying vec3 c;uniform float night;void main(){vec2 q=gl_PointCoord-.5;float d=max(0.,1.-length(q)*2.);gl_FragColor=vec4(c*night*(d*d*2.2+pow(d,8.)*5.),0.);}'})
- const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=3;scene.add(o);return o
 }
