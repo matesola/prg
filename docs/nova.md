@@ -85,6 +85,9 @@ Rodiny A320 (A319, A320, A321, ceo i neo) a 737 (700, 800, 900, MAX) mají kosti
 ## Deník pozorování
 `src/denik.js`, klíč `spot1` v localStorage, stejný tvar jako stará verze. Zapsat jde jen živé letadlo, Ukázka ne. Totéž letadlo se znovu počítá až po šesti hodinách.
 
+## iPhone a sdílení
+`public/nova/manifest.webmanifest`, ikony `ikona-*.png`, obrázek pro sdílení `og.jpg` (1200 × 630, záběr z modelu). Velikost obrazu se bere z plátna (`100lvh`), ne z okna, jinak na ploše iPhonu zůstane dole pruh. `noindex` a adresy v hlavičce se změní, až se nová verze přesune na hlavní adresu. Patička „Matesola, Břevnov, 2026“ je v panelu Více a na konci dialogu.
+
 ## Barva země
 Ze snímku zůstává jas a kresba, zeleň dostává barvu podle roční doby (`ground` v `src/field.js`). Hnědá a suchá místa na letištní ploše se v létě zazelenají, takže odstín trávníku není otisk snímku.
 

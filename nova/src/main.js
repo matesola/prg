@@ -30,7 +30,8 @@ const lab=film(R,S,C,{sun:start,ao:.95,reach:.06,near:.25,wide:2.6,bloom:[.30,.5
 const orbit=new OrbitControls(C,canvas);Object.assign(orbit,{enableDamping:true,dampingFactor:.07,minDistance:5,maxDistance:2600,maxPolarAngle:1.555,rotateSpeed:.55,zoomSpeed:.8,screenSpacePanning:false})
 // ---- velikost obrazu
 let W=0,H=0,px1=1;const base=()=>W<H?46:34;function fov(f){if(Math.abs(C.fov-f)<.001&&fov.h===H)return;C.fov=f;fov.h=H;C.updateProjectionMatrix();const p=H*px1/(2*Math.tan(f*Math.PI/360));for(const o of points)o.material.uniforms.px.value=p}
-function size(){W=innerWidth;H=innerHeight;const px=Math.min(devicePixelRatio||1,2,Math.sqrt(+(Q.get('mp')||2.9)*1e6/(W*H)));R.setPixelRatio(px);R.setSize(W,H,false);C.aspect=W/H;px1=px;fov.h=0;fov(base())}
+// velikost se bere z plátna, ne z okna: na ploše iPhonu okno hlásí méně, než kolik displej opravdu má, a dole by zůstal pruh
+function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHeight;const px=Math.min(devicePixelRatio||1,2,Math.sqrt(+(Q.get('mp')||2.9)*1e6/(W*H)));R.setPixelRatio(px);R.setSize(W,H,false);C.aspect=W/H;px1=px;fov.h=0;fov(base())}
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
