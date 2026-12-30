@@ -59,6 +59,22 @@ Trasa letu je z `/api/route`. U letadla na zemi a pod 3 000 m se ukáže jen teh
 
 Zdroje textů u míst (ověřeno 30. 12. 2026): historie a prst B prg.aero/en/history-vaclav-havel-airport-prague; Terminál 2 prg.aero (tisková zpráva k 20 letům) a blesk.cz/clanek/831253; stará hala denik.cz/ekonomika/ruzyne_letiste_vyroci20070403.html a heslo Letiště Václava Havla Praha na české Wikipedii; věž sipral.cz (plášť 1997 až 1998) a ct24.ceskatelevize.cz (nová věž 80 m); dráhy prg.aero/node/76884, výluka VFR příručka SUP 1/26; výměna mostů tn.nova.cz/zpravodajstvi/clanek/635243; Casino Royale novinky.cz/clanek/kultura-jmenuji-se-bond-james-bond-40139741, honička na ploše Dunsfold podle Filmsquare. Umístění cedule 007 je naše.
 
+## Tower Mode
+`src/rezie.js`. Režie čte jen polohy ve scéně, takže platí pro živý provoz i pro Ukázku. Zapíná se v doku nebo adresou `/nova/?tower` (tablet na poličce). Displej drží rozsvícený přes Screen Wake Lock, když to telefon odmítne, řekne to.
+
+- Přistání: 36 vteřin před dosednutím se střihne na spottera 92 m od osy dráhy s dlouhým sklem, na sluneční straně dráhy. Po dojezdu doprovod v osmi úhlech a pohled z kabiny věže (44 m), nakonec stání.
+- Přednost má přistání a rozjezd, pak letadlo, které už režie sleduje, pak ostatní pojíždění. Když je klid, projíždí místa a občas ukáže stojící letadlo.
+- Jestli něco nestojí ve výhledu, se pozná z výškové mapy, která se jednou vykreslí shora.
+- Tažení předá kameru člověku na 15 vteřin, klepnutí jen ukáže tlačítka.
+- Rozjezd od dojezdu rozliší hlášená rychlost z vysílače, ne rychlost dopočtená z polohy.
+
+Výška letiště 1 234 ft a prahů (06 1 202,1; 24 1 157,5; 12 1 160,1; 30 1 231,9 ft): AIP ČR, LKPR AD 2.2 a 2.12 (ověřeno 30. 12. 2026). Model je rovný a tlakový výškoměr u země chybuje, proto se živé letadlo na finále drží u roviny 3° a po odlepení se výška počítá od země.
+
+Přistávací a pojezdová světla svítí podle zvyklosti (pod 3 000 m a na dráze, při pojíždění jen přední), vysílač jejich stav nehlásí.
+
+## Deník pozorování
+`src/denik.js`, klíč `spot1` v localStorage, stejný tvar jako stará verze. Zapsat jde jen živé letadlo, Ukázka ne. Totéž letadlo se znovu počítá až po šesti hodinách.
+
 ## Barva země
 Ze snímku zůstává jas a kresba, zeleň dostává barvu podle roční doby (`ground` v `src/field.js`). Hnědá a suchá místa na letištní ploše se v létě zazelenají, takže odstín trávníku není otisk snímku.
 

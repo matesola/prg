@@ -2,7 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {V,G,lit,Kit,MAT as M} from './kit.js'
+import {V,G,clamp,lit,Kit,MAT as M} from './kit.js'
 import {PL3,LIV,ACM,LALIAS} from './livery.js'
 // Modely FlightGear / FR24 (GPL v2) z public/m3. Nos míří do −z, kola stojí na y = 0.
 const SKINS=new Set('a319-AFR a319-AUA a319-DLH a319-EZY a319-TAP a320-AEE a320-AFR a320-AUA a320-BAW a320-CSA a320-DLH a320-EIN a320-EZY a320-FIN a320-IBE a320-SWR a320-VLG a320-WZZ a321-AEE a321-WZZ b738-EXS b738-KLM b738-RYR b738-THY b738-TRA b773-QTR b773-THY b773-UAE cs100-SWR-eng cs100-SWR cs300-BTI-eng cs300-BTI cs300-SWR-eng cs300-SWR e170-LOT e190-CLH e190-HOP e190-KLC e190-KLM e190-LOT'.split(' ')),dr=new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'),GL=new GLTFLoader().setDRACOLoader(dr),TX=new T.TextureLoader(),TPL={},MATS=new Map()
@@ -56,7 +56,7 @@ function finish(m,tpl,sc,mapped){ // lak, spáry potahu, okénka a případně b
   float f=fwidth(vOP.z),d=abs(fract(vOP.z/2.4)-.5)*2.4;if(abs(vOP.x)<D*.6)diffuseColor.rgb*=1.-.22*clamp((.012-d)/f+.5,0.,1.)*clamp(.024/f,0.,1.);
   // okénka: tam, kde je v livreji nemá, dokreslená; v noci za nimi svítí
   float wy=(vOP.y-(uFB+D*.585))/(D*.040),wz=(fract(vOP.z/.533)-.5)*.533/.12,in1=step(.13,zf)*step(zf,.80)*step(.55,side)*step(abs(vOP.x),D*.62),q=1.-smoothstep(.75,1.15,length(vec2(wz,wy)));float far=clamp(1.5-f/.18,0.,1.);
-  ${mapped?`float band=in1*(1.-smoothstep(1.0,1.8,abs(wy)));lamp=band*(1.-smoothstep(.05,.22,dot(diffuseColor.rgb,vec3(.33))));`:`q=in1*mix(.32*(1.-smoothstep(.7,1.1,abs(wy))),q,far);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.025,.03),q*.92);lamp=q;`}}`)
+  ${mapped?`float band=in1*(1.-smoothstep(1.0,1.8,abs(wy)));lamp=band*(1.-smoothstep(.05,.22,dot(diffuseColor.rgb,vec3(.33))))*(1.-smoothstep(.30,.55,1.-min(diffuseColor.r,diffuseColor.b)/max(max(diffuseColor.r,diffuseColor.b),.004)));`:`q=in1*mix(.32*(1.-smoothstep(.7,1.1,abs(wy))),q,far);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.025,.03),q*.92);lamp=q;`}}`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.80,.52)*lamp*night*.9;')
  };const key='letadlo'+(sc?1:0)+(mapped?1:0);m.customProgramCacheKey=()=>key;return m
 }
@@ -66,7 +66,10 @@ function materials(code,tpl,air){
   const c=new T.Color(p.tw?0xd6d7d6:p.col),h={};c.getHSL(h);if(!p.tw&&h.s>.25&&h.l>.12){c.set(0x8d9396);c.getHSL(h)}if(h.l>.7)return finish(phys({color:c}),tpl,sc,false);if(h.l<.12){c.setHSL(h.h,h.s,.035);return new T.MeshStandardMaterial({color:c,roughness:.6})}return new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.75})})
  MATS.set(key,l);return l
 }
-const NAV={l:lit(0xff1c14,14,.8),r:lit(0x18ff5a,12,.8),t:lit(0xffffff,12,.8),b:lit(0xff2010,40,2),s:lit(0xffffff,90,8)},BALL=new T.SphereGeometry(.11,10,8)
+const NAV={l:lit(0xff1c14,14,.8),r:lit(0x18ff5a,12,.8),t:lit(0xffffff,12,.8),b:lit(0xff2010,40,2),s:lit(0xffffff,30,8)},BALL=new T.SphereGeometry(.11,10,8)
+// přistávací a pojezdové světlo: ostrá záře jen zepředu, z boku a zezadu není vidět
+const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d'),g=q.createRadialGradient(64,64,0,64,64,64);for(let i=0;i<=12;i++){const r=i/12,a=Math.exp(-r*r*150)+.20*Math.exp(-r*8)*(1-r);g.addColorStop(r,`rgba(255,255,255,${Math.min(1,a).toFixed(3)})`)};q.fillStyle=g;q.fillRect(0,0,128,128);return new T.CanvasTexture(c)})()
+const beam=(body,x,y,z)=>{const s=new T.Sprite(new T.SpriteMaterial({map:GLOW,color:new T.Color(5,4.7,4.1),blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.position.set(x,y,z);s.visible=false;s.renderOrder=5;s.raycast=()=>{};body.add(s);return s},bq=new T.Vector3(),bf=new T.Vector3()
 export async function makePlane(type,airline){
  const code=codeOf(type);if(!code)return null;const tpl=await template(code),p3=LALIAS[airline]||airline||'',root=new T.Group(),body=new T.Group();body.rotation.order='YXZ';root.add(body);const lift=LEGS[code]?.[0]||0;body.position.y=lift;const feet=LEGS[code]?legs(code,tpl):null;if(feet)root.add(feet)
  const mats=materials(code,tpl,p3);tpl.parts.forEach((p,i)=>{const m=new T.Mesh(p.geo,mats[i]);m.castShadow=m.receiveShadow=true;body.add(m)})
@@ -76,6 +79,9 @@ export async function makePlane(type,airline){
  const lights={l:ball(NAV.l,-tip[0]+.15,tip[1]-.1,tip[2]-.3),r:ball(NAV.r,tip[0]-.15,tip[1]-.1,tip[2]-.3),t:ball(NAV.t,0,tpl.FT*.86,tpl.L/2-.25,.8),b:ball(NAV.b,0,tpl.FT+.12,-tpl.L*.05),b2:ball(NAV.b,0,tpl.FB-.08,-tpl.L*.02),s1:ball(NAV.s,-tip[0]+.15,tip[1]-.05,tip[2]),s2:ball(NAV.s,tip[0]-.15,tip[1]-.05,tip[2])}
  const d=DOOR[code]||[4.8,3.2];root.userData={feet,tpl:{...tpl,HH:tpl.HH+lift},body,lights,code,L:tpl.L,SP:tpl.SP,door:V(-tpl.R*.985,d[1],-tpl.L/2+d[0])}
  root.userData.blink=(t,{nav=true,beacon=false,strobe=false})=>{const n=t%1.2;lights.l.visible=lights.r.visible=lights.t.visible=nav;lights.b.visible=beacon&&n<.12;lights.b2.visible=beacon&&n>.6&&n<.72;lights.s1.visible=lights.s2.visible=strobe&&(n<.06||n>.16&&n<.22)}
+ const beams=[beam(body,-tpl.R*1.3,tpl.FB+.5,-tpl.L*.17),beam(body,tpl.R*1.3,tpl.FB+.5,-tpl.L*.17),beam(body,0,tpl.FB*.55,-tpl.L*.36)]
+ // k: 0 zhasnuto, 1 pojezdové, 2 přistávací
+ root.userData.shine=(k,cam,night,fov=34)=>{if(!k){for(const b of beams)b.visible=false;return}const d=bq.copy(cam).sub(root.position).length();bf.set(0,0,-1).applyQuaternion(root.quaternion);const c=bf.dot(bq.divideScalar(d||1)),a=clamp((c-.35)/.6)**2*(.55+.45*night)*clamp(1.25-d/9000,.12,1);beams.forEach((b,i)=>{b.visible=a>.01&&(k>1||i===2);b.scale.setScalar((i===2?.8:1.15)*(1.6+d*2*Math.tan(fov*Math.PI/360)*(.034+.026*night)));b.material.opacity=a})}
  root.userData.blink(0,{});return root
 }
 // směr nosu (dx, dz) → otočení kolem svislé osy

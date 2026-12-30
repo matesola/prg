@@ -28,10 +28,10 @@ header .cedule{font-size:19px;padding:.5em .5em .34em}
 h1{margin:0;font-size:18px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
 header p{margin:2px 0 0;font-size:13.5px;line-height:1.25;color:#fffc}
 #stav::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0;background:#58c77a}
-[data-mod=ukazka] #stav::before{background:var(--yel)}.chyba #stav::before{background:#e0533d}
+[data-mod=ukazka] #stav::before{background:var(--yel)}.chyba #stav::before,.bezdat #stav::before{background:#e0533d}
 #dok{position:fixed;z-index:3;left:50%;bottom:calc(12px + var(--b));transform:translateX(-50%);display:flex;padding:4px;border-radius:18px;background:var(--pan);opacity:0;transition:opacity .5s}
 .hotovo #dok{opacity:1}
-#dok button{display:grid;justify-items:center;gap:3px;min-width:80px;min-height:58px;padding:9px 6px 5px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.1}
+#dok button{display:grid;justify-items:center;gap:3px;min-width:min(80px,calc((100vw - 30px)/5));min-height:58px;padding:9px 6px 5px;border-radius:14px;font-size:13px;font-weight:600;line-height:1.1}
 #dok svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #dok button[aria-expanded=true]{background:var(--yel);color:var(--ink)}
 /* cedule ve scéně */
@@ -60,13 +60,22 @@ header p{margin:2px 0 0;font-size:13.5px;line-height:1.25;color:#fffc}
 .udaje{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 12px}.udaje div{font-size:13px;color:var(--mut);line-height:1.25}.udaje b{display:block;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
 .akce{display:flex;gap:8px;flex-wrap:wrap}.akce button{flex:1 1 auto;padding:3px 18px 0;border-radius:12px;font-weight:700;background:#15171a14}.akce .hl1{background:var(--yel)}
 .klid header,.klid #dok,.klid #znacky,.klid #cil{opacity:0;pointer-events:none}.klid[data-mod=ukazka] header{opacity:.72;background:none;padding-left:0}.klid[data-mod=ukazka] header>.cedule,.klid[data-mod=ukazka] h1,.klid[data-mod=ukazka] #cas{display:none}.klid[data-mod=ukazka] #stav{text-shadow:0 1px 8px #000c}
+/* Tower Mode: jen obraz, titulek a dvě tlačítka; střih přes krátkou tmu */
+#strih{position:fixed;inset:0;z-index:2;background:#07080a;opacity:0;pointer-events:none;transition:opacity .42s ease-out}.strih #strih{opacity:1;transition:opacity .28s ease-in}
+.vez header,.vez #dok,.vez #znacky,.vez #cil{opacity:0!important;pointer-events:none;visibility:hidden}
+#rezie{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(12px + var(--b));display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}#rezie[hidden]{display:none}
+#rezie .co{display:block;text-align:left;padding:10px 15px 9px 11px;border-radius:12px;background:var(--pan);pointer-events:auto;min-width:0;transition:background .5s,padding .5s}
+#rezie .cedule{font-size:16px;margin:0 9px 2px 0}#rezie b{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.25}#rezie small{display:block;margin-top:3px;font-size:14px;line-height:1.3;color:#fffc}#rezie .uk::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0;background:var(--yel)}
+#rezie div{display:flex;gap:6px;flex:none;pointer-events:auto;transition:opacity .5s}#rezie div button{padding:3px 15px 0;border-radius:12px;background:var(--pan);font-weight:700}#rezie [data-r=zapsat]{background:var(--yel);color:var(--ink)}#rezie [data-r=zapsat]:disabled{background:var(--pan);color:#fffc}#rezie [hidden]{display:none}
+.vez-klid{cursor:none}.vez-klid #rezie div{opacity:0;pointer-events:none}.vez-klid #rezie .co{background:#15171a00;padding-left:0;text-shadow:0 1px 10px #000d,0 0 2px #0008}.vez-klid #rezie .cedule{text-shadow:none}
+@media(max-width:520px){#rezie{flex-direction:column;align-items:stretch}#rezie .co{align-self:flex-start}#rezie div{order:-1;justify-content:flex-end}.vez #zprava{bottom:calc(170px + var(--b))}}
 #zprava{position:fixed;z-index:6;left:50%;bottom:calc(96px + var(--b));transform:translateX(-50%);background:var(--ink);color:var(--pap);padding:11px 16px 9px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#zprava.je{opacity:1}
 dialog{border:0;border-radius:18px;padding:22px;max-width:min(560px,94vw);max-height:84vh;overflow:auto;background:var(--pap);color:var(--ink);-webkit-user-select:text;user-select:text}
 dialog::backdrop{background:#0009}dialog h2{margin:0 0 8px;font-size:24px;font-weight:800;letter-spacing:-.015em}dialog p{margin:0 0 11px;line-height:1.5}dialog a{color:#1d4c8c}dialog button{background:var(--ink);color:var(--yel);font-weight:700;border-radius:12px;position:sticky;bottom:0;display:block;width:100%;box-shadow:0 0 0 22px var(--pap)}
 #nacitam{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:16px;pointer-events:none;transition:opacity .5s;font-weight:600}#nacitam .cedule{font-size:44px;border-radius:9px;box-shadow:inset 0 0 0 4px var(--yel)}#nacitam div{width:168px;height:3px;border-radius:2px;background:#fff2;overflow:hidden}#nacitam i{display:block;height:100%;width:100%;background:var(--yel);transform:scaleX(.04);transform-origin:0 0;transition:transform .3s}.hotovo #nacitam,.chyba #nacitam{opacity:0}
 @media(min-width:760px){#panel{left:16px;bottom:16px;transform:none;max-height:calc(100vh - 120px)}#panel[hidden]{transform:translateY(20px)}}
-@media(min-width:760px) and (max-width:1270px){#panel{bottom:calc(92px + var(--b));max-height:calc(100vh - 196px)}}
-@media(max-height:480px){#dok button{min-height:46px;padding-top:5px}#dok svg{display:none}#panel{bottom:calc(10px + var(--b));max-height:calc(100vh - 20px)}}
+@media(min-width:760px) and (max-width:1350px){#panel{bottom:calc(92px + var(--b));max-height:calc(100vh - 196px)}}
+@media(max-height:480px){#dok button{min-height:46px;min-width:66px;padding-top:5px}#dok svg{display:none}#panel{bottom:calc(10px + var(--b));max-height:calc(100vh - 20px)}}
 @media(max-height:480px) and (min-width:800px){#dok{left:auto;right:calc(12px + env(safe-area-inset-right));transform:none}#panel{left:calc(12px + env(safe-area-inset-left))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -79,15 +88,19 @@ dialog::backdrop{background:#0009}dialog h2{margin:0 0 8px;font-size:24px;font-w
 <nav id="dok" aria-label="Ovládání">
 <button data-panel="mista" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M5 4h12l3 3.5L17 11H5z"/></svg>Místa</button>
 <button data-panel="letadla" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 0 1.500 1.200 1.500 2.600V9.500L21 14v2l-7.500-2.300v4L16 19.500V21l-4-1.100L8 21v-1.500l2.500-1.800v-4L3 16v-2l7.500-4.500V5.600C10.500 4.200 11 3 12 3z"/></svg>Letadla</button>
+<button id="tower"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21l.8-11h4.400L15 21M6 5h12l-1.800 5H7.800zM12 5V2.500"/></svg>Tower</button>
 <button data-panel="svetlo" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg>Světlo</button>
 <button data-panel="vice" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>Více</button>
 </nav>
 <section id="panel" role="dialog" aria-labelledby="panelH" hidden><div class="hl"><h2 id="panelH"></h2><button class="x" aria-label="Zavřít">×</button></div><div class="t"></div></section>
+<div id="strih"></div>
+<section id="rezie" aria-label="Tower Mode" hidden><button class="co"></button><div><button data-r="zapsat" hidden>Zapsat</button><button data-r="konec">Konec</button></div></section>
 <div id="zprava" role="status"></div>
 <dialog aria-label="O modelu">
 <h2>Co je skutečné a co ne</h2>
 <p>Výšky, půdorysy a poloha mostů obou terminálů jsou naměřené z dat ČÚZK, fasády a věž obkreslené z fotek. Budova Panorama nad starou halou má podobu po rekonstrukci z podzimu 2025. Příjezdy před terminály jsou překreslené podle leteckého snímku, rozkopaný kus nástupiště u Terminálu 1 jsme dokreslili. Stání 17 až 20 jsou nakreslená podle plánu Letiště Praha po rekonstrukci z roku 2026, stání 26 až 31 podle leteckého snímku. Dráhy 06/24 a 12/30 mají značení na místech odečtených ze snímku a světla podle Letecké informační příručky ČR. Slunce stojí tam, kde právě je, počasí hlásí ruzyňská meteostanice.</p>
-<p><b>Živě</b> ukazuje jen letadla, která sama vysílají polohu, se zpožděním 15 vteřin. Zaparkované letadlo s vypnutým odpovídačem tu tedy chybí. Přistavení mostu odhadujeme podle toho, že letadlo stojí. Imatrikulace na trupu patří textuře, tu skutečnou ukáže karta letu po klepnutí.</p>
+<p><b>Živě</b> ukazuje jen letadla, která sama vysílají polohu, se zpožděním 15 vteřin. Zaparkované letadlo s vypnutým odpovídačem tu tedy chybí. Přistavení mostu odhadujeme podle toho, že letadlo stojí. Imatrikulace na trupu patří textuře, tu skutečnou ukáže karta letu po klepnutí. Na finále držíme letadlo na sestupové rovině 3°, protože hlášená výška se u země mýlí o desítky metrů.</p>
+<p><b>Tower Mode</b> si sám vybírá, na co se dívat: přistání, rozjezd, cestu na stání. Kamera a střih jsou naše, pohyb letadel ne. <b>Deník</b> zůstává jen v tomhle prohlížeči.</p>
 <p><b>Ukázka</b> je naše režie: skutečné typy a barvy, ale žádný skutečný let. Platí to i pro přistání a vzlety na dráze 24. Snímek drah je z jara 2026, kdy se 06/24 opravovala: povrch úseků B, C, J a L jsme proto dostavěli podle mapy. Vzhled nových mostů u prstu C, mosty a krčky u prstů A a B, přesné místo menších nápisů, vnitřky budov, rozestavění techniky a auta na parkovištích jsou naše. Auta a letadla ležící naplocho dál od terminálu jsou otisk z leteckého snímku, ne provoz.</p>
 <p>Podklad: Ortofoto ČR, DMP a DMR © ČÚZK, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>, upraveno. Mapa © přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Provoz adsb.fi, trasy letů adsbdb.com a hexdb.io (občas se pletou), počasí NOAA. Modely letadel FlightGear a Flightradar24, <a href="/ac/LICENSE.md">GPL v2</a>. S letištěm ani aerolinkami nejsme spojeni.</p>
 <button>Zavřít</button>
