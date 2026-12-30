@@ -54,7 +54,7 @@ export function buildRezie(w){
  const mid=(p,out)=>out.copy(p.position).setY(p.position.y+(p.userData.tpl?.HH||11)*.36)
  function vez(p){const b=mid(p,V()),d=V(b.x-EYE.x,0,b.z-EYE.z),l=d.length();if(l<130||l>1250)return null;const c=EYE.clone().addScaledVector(d,7.5/l);return H.clear(c,b,8,len(p)*.5)?c:null}
  function follow(k,list=UHLY){const p=plan(k),f=V(0,0,-1).applyQuaternion(p.quaternion);for(let i=0;i<list.length;i++){const o=list[(ui+i)%list.length];if(o.vez){if(p.position.y>300)continue;const c=vez(p),q=TR.get(k),za=mid(p,V());if(q){za.x+=q.vx*9;za.z+=q.vz*9}if(!c||!H.clear(c,za,8,4))continue;ui+=i+1;return{kind:'vez',k,c,max:17,min:5,fov:0}}
-   const c=uhel(p,o,f,V());if(H.at(c.x,c.z)>c.y-1.2||!vidi(c,p,f))continue;ui+=i+1;return{kind:'jede',k,o:{...o},f,max:15+i%3*2,min:4,turn:(ui%2?1:-1)*(o.vez?0:1.1),list}}
+   const c=uhel(p,o,f,V());if(H.at(c.x,c.z)>c.y-1.2||!vidi(c,p,f))continue;const q=TR.get(k);if(q&&q.s>1&&[4,8,12].some(t=>H.at(c.x+q.vx*t,c.z+q.vz*t)>c.y-1.2))continue;ui+=i+1;return{kind:'jede',k,o:{...o},f,max:15+i%3*2,min:4,turn:(ui%2?1:-1)*(o.vez?0:1.1),list}}
   ui++;return{kind:'jede',k,o:{a:165,r:1.8,h:1.05,m:8},f,max:12,min:4,turn:1,list}}
  function make(k){const q=TR.get(k);guest=q.ph==='pryc'?null:k;if((q.ph==='finale'||q.ph==='start'&&q.s>26)&&q.rw)return spot(k);if(q.ph==='start'||q.ph==='ceka'){const s=follow(k,[{a:172,r:1.5,h:.07,m:2.6},{a:150,r:1.6,h:.12,m:2}]);s.start=1;s.max=q.ph==='ceka'?26:40;return s}
   if(q.ph==='stoji'){const s=follow(k,STANI);s.stani=1;s.max=34;return s}return follow(k)}
@@ -65,7 +65,7 @@ export function buildRezie(w){
  function decide(){if(want)return;const l=cast(),b=l[0]?.s>0?l[0]:null,c=shot?.k?l.find(a=>a.k===shot.k):null
   if(!shot)return cut(b?make(b.k):wide());const age=shot.age,live=c&&c.s>0
   if(b&&b.k!==shot.k&&b.s>=78&&age>5&&(!live||b.s>c.s+14))return cut(make(b.k));if(b&&!live&&age>shot.min)return cut(make(b.k))
-  let over=age>shot.max||shot.over&&age>Math.min(shot.min,2);if(shot.k&&!plan(shot.k)?.visible)over=true
+  let over=age>shot.max||shot.over&&age>Math.min(shot.min,2);if(shot.hned||shot.k&&!plan(shot.k)?.visible)over=true
   if(c){const q=c.q;if(shot.kind==='spot'){const d=plan(shot.k).position.distanceTo(shot.c);if(q.arr&&q.ph!=='finale'&&(d>760||q.s<21)||q.took&&(d>1900||q.y>260)||q.ph==='pryc'||q.ph==='jede'||q.ph==='stoji')over=true}
    if(shot.start&&q.ph==='start'&&q.s>31)over=true;if(!shot.stani&&!shot.klid&&q.ph==='stoji'&&w.stand(shot.k)&&q.still>2&&age>shot.min)over=true}
   if(!over)return;if(live&&(!b||c.s>=b.s-10))return cut(make(c.k));cut(b&&b.k!==shot.k?make(b.k):wide())}
@@ -73,7 +73,7 @@ export function buildRezie(w){
   if(s.kind==='misto'){const k=w.still?0:s.turn*(s.age-s.max/2)*.0085;A.copy(s.p).sub(s.t).applyAxisAngle(V(0,1,0),k).multiplyScalar(w.still?1:1.03-.0028*s.age);C.position.copy(s.t).add(A);orbit.target.copy(s.t)}
   else{const p=plan(s.k);if(!p?.visible){s.over=true;return}const L=len(p),q=TR.get(s.k);mid(p,P)
    if(s.kind==='jede'){f0.set(0,0,-1).applyQuaternion(p.quaternion);s.f.lerp(f0,1-Math.exp(-dt/1.7)).normalize();if(!w.still)s.o.a+=s.turn*dt;uhel(p,s.o,s.f,C.position);C.position.y=Math.max(C.position.y,1.4);orbit.target.copy(P);if(s.o.s)fov=lens(C.position.distanceTo(P),L*(port()?1.4:s.o.s))
-    s.t=(s.t||0)+dt;if(s.t>.4){s.t=0;const bad=H.at(C.position.x,C.position.z)>C.position.y-.8||!vidi(C.position,p,f0);s.bad=bad?(s.bad||0)+1:0;if(s.bad>2)s.over=true}}
+    s.t=(s.t||0)+dt;if(s.t>.4){s.t=0;const bad=H.at(C.position.x,C.position.z)>C.position.y-.8||!vidi(C.position,p,f0);s.bad=bad?(s.bad||0)+1:0;if(s.bad>2)s.over=true;if(H.at(C.position.x,C.position.z)>C.position.y)s.hned=true}}
    else{C.position.copy(s.c);const d=s.c.distanceTo(P),vw=L*(port()?1.5:2.05);const v0=vw/C.aspect,hv=s.kind==='spot'?Math.max(v0,Math.min(1.44*P.y,v0*2.2)):v0;fov=lens(d,hv*C.aspect,s.kind==='vez'?6.5:4.6);if(s.fov)fov=s.fov+(fov-s.fov)*(1-Math.exp(-dt*2.6));s.fov=fov;const lead=q&&q.s>4?.09*d*2*Math.tan(fov*rad/2)*C.aspect/q.s:0;P.x+=(q?.vx||0)*lead;P.z+=(q?.vz||0)*lead;{const v=2*d*Math.tan(fov*rad/2);const u=P.y+(port()?.11*v:0);P.y=s.kind==='spot'?Math.min(u,Math.max(.40*v,P.y-.30*v)):u}s.aim=s.aim?s.aim.lerp(P,1-Math.exp(-dt*9)):P.clone();orbit.target.copy(s.aim)
     if(s.kind==='vez'){s.t=(s.t||0)+dt;if(s.t>.5){s.t=0;s.bad=H.clear(s.c,mid(p,A),8,L*.5)?0:(s.bad||0)+1;if(s.bad>2)s.over=true}}}}
   w.fov(fov);C.lookAt(orbit.target)}
