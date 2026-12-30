@@ -11,7 +11,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - osy stání 17 až 20, červené linie a šrafy: plán nového uspořádání (Letiště Praha), stání 18 ověřené proti nahrávce provozu z 30. 11. 2026 (HB-JCJ)
 - fasáda, střecha, přízemí, stožáry: fotografie zdopravy.cz (články 266914, 264252, 272388) a Hochtief
 - ostatní budovy, lesy, dráhy: OpenStreetMap
-- značení ploch a pojezdových drah (u −520 až 560, w −700 až 330): osy, barevné trasy J, hranice stání, obslužné silnice, směrová pole, čísla stání a vyčkávací místa vytažené z ortofota 12,5 cm jako křivky (`cary.json`) a nápisy (`napisy.webp`), kreslí je `src/marks.js`. Přesnost proti snímku je do 20 cm
+- značení ploch a pojezdových drah (u −520 až 560, w −700 až 330): osy, barevné trasy J, hranice stání, obslužné silnice, směrová pole, čísla stání a vyčkávací místa vytažené z ortofota 12,5 cm jako křivky (`cary.json`) a nápisy (`napisy.webp`), kreslí je `src/marks.js`. Poloha je kontrolovaná překrytím přes snímek, číselně změřená není
 - server ČÚZK vrací výřezy o 0,7 % širší, než se žádá (dorovnává body v Mercatoru). `tools/frame.py` to od 30. 12. 2026 opravuje; Terminál 2 a prst C vznikly před opravou, jejich poloha je proto s chybou do jednoho metru
 - vysoké stožáry: paty odečtené z ortofota podle stínů (čtyři u nových stání prstu C podle fotek po přestavbě). `python3 nova/tools/check.py` hlídá, že žádný nestojí v cestě letadlům: vzdálenost od os pojezdových drah a od konců křídel ve skutečné nahrávce provozu
 - Terminál 2: profil střechy odbavovací haly, prst D, spojovací hala, estakáda a věž z DMP ČÚZK. Celý komplex je proti ose prstu C pootočený asi o 0,4°, model to zanedbává (na délce haly zhruba metr)
