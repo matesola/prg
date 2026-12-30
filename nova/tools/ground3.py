@@ -130,6 +130,12 @@ for k,w,l,p,ds in out:
     if any(all(math.hypot(*(np.array(a)-(np.array(P)+np.clip((np.array(a)-P)@(np.array(Q_)-P)/((np.array(Q_)-P)@(np.array(Q_)-P)),0,1)*(np.array(Q_)-P))))<1.1 for a in p) for _,(P,Q_),_,_ in DASH):continue
     taxi=k in'BO' or l>60 and w>.3;C.append([k,.30 if taxi else .2,ds if ds else 0,J(p)])
 for c,(p,q),w,(a,b) in DASH:C.append([c,w,(a,b),J([p,q])])
+def ondash(p):
+    c=np.mean(p,0)
+    for _,(P,Q_),_,_ in DASH:
+        P=np.array(P,float);v=np.array(Q_)-P;t=np.clip((c-P)@v/(v@v),0,1)
+        if np.hypot(*(c-P-v*t))<.75:return True
+    return False
 for c,p,q,w in SIGN['plne']:C.append([c,w,0,J([p,q])])
 for P0 in SIGN['zebrik']:
     P_=np.array(P0,float);n=[];
@@ -145,9 +151,9 @@ for a,b,n in SIGN['drzeni']:
     a,b,n=map(np.array,(a,b,n))
     for o,ds in((0,0),(.6,0),(1.2,(.9,.9)),(1.8,(.9,.9))):C.append(['Y',.3,ds,J([a+n*o,b+n*o])])
 for p,z in wl:
-    if under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['Z' if z else 'W',.18,0,J(p)])
+    if under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['Z' if z else 'W',.3,0,J(p)])
 for p in wo:
-    if under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['W',.18,0,J(p)])
+    if not ondash(p) and under(p)<.5 and lawn(p)<.4 and not oldst(p):C.append(['W',.3,0,J(p)])
 json.dump({'q':[[round(v,2) for v in q[1:]]+[*pos[q[0]],tiles[q[0]].width,tiles[q[0]].height] for q in quads],'a':[AW,AH],'c':C},open(OUT+'cary.json','w'),separators=(',',':'));print('čar',len(C))
 # ---- podklad: pod vším, co se kreslí znovu, se fotka dopočítá z okolí
 m=np.zeros(S,np.uint8);px=lambda u,w:(int((u-U0)/R*8),int((w-W0)/R*8))
