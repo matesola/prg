@@ -83,7 +83,8 @@ Rodiny A320 (A319, A320, A321, ceo i neo) a 737 (700, 800, 900, MAX) mají kosti
 - Imatrikulace na zádi je skutečná, v Ukázce tam není žádná.
 - Motor (CFM, LEAP, V2500, PW1100G) a konec křídla se volí podle typu a dopravce, ne podle konkrétního stroje.
 - A319, A321, 737-700 a 737-900 vznikají posunem úseků trupu, texturu na jejich délku přeskládá plátno v `letadlo.js`. A321 proto nemá vlastní dveře 2 a 3.
-- Ostatní typy zůstávají z FR24: podvozek je zjednodušený, ale zatahuje se, E-Jety, A220, 787 a A330 mají běžící větráky.
+- **A220** (100 i 300) má od 31. 12. 2026 stejné kosti jako A320: `a220.py` a `a220.sh`, předloha GodBoyBr/CSeries. Sloty předloha nemá. Model 300 je o půl metru kratší než skutečných 38,71 m. Vlastní nátěr má Swiss a airBaltic, ostatní čistý trup, kýl ze svého A320 nebo 737 a jméno. Barva krytů motorů a rámečky východů jednotlivých strojů ověřené nejsou.
+- Ostatní typy zůstávají z FR24: podvozek je zjednodušený, ale zatahuje se, E-Jety, 787 a A330 mají běžící větráky. Okénka mají buď vymodelovaná (`OKNA` v `planes.js`), nebo dokreslená, nikdy obojí. Kýl si berou ze skutečného nátěru téže linky na A320 nebo 737 (`kyl`).
 - Výroba: `vyroba.py <a320|b738> <motor>`, `glb.mjs`, `pec.py <a320|b738>`, `ven.py` v `nova/tools/letadla` (předlohy naklonovat do `/tmp/fg/a320` a `/tmp/fg/yv`).
 
 ## Pozemní technika

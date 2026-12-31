@@ -21,13 +21,15 @@ Použité textury: A319-111/EZY, A319-111/AFR, A320-231/WZZ, A320-211/VLG (A320 
 ERJ190/KLC, ERJ170/LOT (E-jety).
 
 ## Pohyblivé modely (nová verze, public/m4)
-Rodiny A320 a 737 jsou převedené z modelů FlightGear, licence GNU GPL v2:
+Rodiny A320, 737 a A220 jsou převedené z modelů FlightGear, licence GNU GPL v2:
 - https://github.com/legoboyvdlp/A320-family (draci, podvozek, motory CFM56, LEAP-1A, V2500, PW1100G, nátěry AUA, BAW, DLH, QTR, SAS, SWR)
 - https://github.com/YV3399/737-800YV (737-800 a nátěry 737)
+- https://github.com/GodBoyBr/CSeries (A220-100 a A220-300, nátěry Swiss a airBaltic)
 Zdrojová data jsou v uvedených repozitářích, převodní skripty v `nova/tools/letadla`, výsledek je šířen pod GNU GPL v2.
 Úpravy: osy závěsů přepsané z animačních souborů, sloučení a zjednodušení geometrie, nátěr na jednom archu, délky A319, A321, 737-700
 a 737-900 odvozené posunem úseků trupu, motor a spodní winglet 737 MAX odvozené z 737-800, imatrikulace z předloh vymazané, u easyJetu
-odstraněné „.com“, nálepky výrobců motorů přemalované.
+odstraněné „.com“, nálepky výrobců motorů přemalované. A220-300 má trup z vlastní předlohy a křídla, podvozek, motory a ocas z A220-100,
+u Swiss je odstraněný nápis CSeries, u ostatních jsou červené rámečky východů přebarvené na šedo.
 Nátěry AEE, AFR, CSA, EIN, EZY, FIN, IBE, TAP, VLG a WZZ jsou přenesené z textur v public/m3 (stejná licence).
 Condor, Air Arabia, Eurowings, ASL Airlines a další bez předlohy mají jen barvy a jméno obyčejným písmem, bez loga.
 
