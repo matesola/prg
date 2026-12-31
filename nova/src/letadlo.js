@@ -59,7 +59,7 @@ export async function hrdina(type,code,air,reg){
  const mats=[lak(a.map,rig,okna,reg?{t:znacka(reg,a.reg[0],a.barva),a:r4(a.reg[0]),b:r4(a.reg[1])}:null),mem(DET,n+JSON.stringify(barvy),()=>detail(dt,barvy,rig)),mem(DET,'sklo'+code,()=>sklo(c?(f.v==='100'?-13.2:-14.9):f.m==='b738'?-14.9+(d?.a||0):99))],s=new Stroj(rig,mats,[null,g1])
  s.skryj(f.konec==='plot'?['sharklet']:f.konec==='sharklet'?['fence']:f.konec==='split'?[]:['spodni']);s.setLod(1);let plny=0;s.detailne=()=>{if(!plny){plny=1;geo(n,0,code,vl).then(g=>{s.geos[0]=g;plny=2})}return plny===2}
  const z0=base.z0+(d?.a||0),[L,HH,dz,dy]=TYP[code],posz=-L/2-z0,kola=c?{m:.535,n:.33}:{m:f.m==='a320'?.584:.565,n:f.m==='a320'?.38:.343},stoj=f.m==='a320'?[.42,.10]:[.60,.02]
- const yM=c=>rig.kola.m+.3048*c,z={zM:rig.zadni,zN:rig.pridove+(d?.a||0),posz,yM,yN:c=>rig.kola.n+.3048*c,kola,stoj,m:f.m,x:c?3:0}
+ const sed=f.m==='b738'?.044:f.m==='a320'?.008:.014,yM=c=>rig.kola.m+sed+.3048*c,z={zM:rig.zadni,zN:rig.pridove+(d?.a||0),posz,yM,yN:c=>rig.kola.n+sed+.3048*c,kola,stoj,m:f.m,x:c?3:0}
  const zem=-yM(stoj[0]),tip=rig.tip,sp=rig.rozpeti/2,sv=c?[base.konec[0]-.06,base.konec[1],base.konec[2]-.35]:f.konec==='plot'?[17,.55,2.4]:f.m==='a320'?[17.02,.52,1.75]:[17.0,1.12,3.7]
  return{s,z,L,SP:rig.rozpeti,HH,FT:rig.hrbet+zem,FB:rig.bricho+zem,R:rig.trupR,door:V(-rig.trupR*.985,dy,-L/2+dz),chovani:chovani(s,z),
   svetla:{l:[-sv[0],sv[1],sv[2]],r:sv,t:[0,c?1.0:f.m==='a320'?.62:1.6,base.z1-(d?.b||0)+(c?.06:f.m==='a320'?.05:1.25)],b:[0,rig.hrbet+.1,-2.5],b2:[0,rig.bricho-(f.m==='a320'?.32:.35),-1.5],s1:[-sv[0]+.06,sv[1],sv[2]+.35],s2:[sv[0]-.06,sv[1],sv[2]+.35]},

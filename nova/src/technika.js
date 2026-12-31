@@ -51,7 +51,7 @@ export class Park{
 }
 // drobnost bez kol: kužel, klín
 export class Vec{constructor(P,g){this.P=P;this.a=P.id[g];this.b=P.id[g+'|1'];this.i=P.inst(g);this.on=false;P.veci.push(this)}
- poloz(x,z,ry=0,y=0){this.x=x;this.z=z;this.P.b.setMatrixAt(this.i,mat(L,x,y,z,0,ry));return this}
+ poloz(x,z,ry=0,y=0){this.x=x;this.y=y;this.z=z;this.P.b.setMatrixAt(this.i,mat(L,x,y,z,0,ry));return this}
  ukaz(b){if(b!==this.on){this.on=b;this.P.b.setVisibleAt(this.i,b)}return this}}
 const R1=V(),jmeno=o=>o.userData.name||o.name||o.parent.name
 export class Vuz{

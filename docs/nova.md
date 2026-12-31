@@ -231,3 +231,14 @@ Adresa `/?mereni`, skript `public/nova/mereni.js` (nebalí se, načte se jen s t
 - **Cena**: snímky se kreslí bez čekání na displej v plné kvalitě, po každém se čeká na grafiku (`readPixels`). Stíny se v ceně překreslují pokaždé, v běžném chodu ob snímek.
 - **Co stojí co**: jednotlivé věci se střídavě vypínají a zapínají, uvedený je medián rozdílu a rozptyl.
 - `?mereni=.05` je zkrácená zkouška, `mp=` mění rozlišení.
+
+## Stíny dotyku (vše na ploše sedí na zemi)
+
+Podnět: v noci u stání 17 vypadalo všechno, jako by to levitovalo. Kola a podvozky na zemi stály, chyběl ale stín: stín vrhají jen dva reflektory z osmi a ty mířily ke stáním 18 a 19, stínění v koutech navíc telefon při poklesu výkonu vypíná.
+
+- `nova/src/dotyk.js`: pod každým letadlem (celek a zvlášť každé kolo), vozem, zaparkovaným autem, kuželem, klínem, člověkem (zvlášť každá bota podle zdvihu v kroku), kolem mostu, patkou rotundy, stožárem, svodidlem a sloupkem leží ztmavení země. Jedno volání, asi 1450 pevných a 340 pohyblivých dlaždic, 0,07 ms na snímek, nezávisí na stupni kvality.
+- Tvar není odhad: `nova/tools/dotyk/podhled.py` změří u každého modelu výšku spodku a vršku nad zemí, `dotyk.py` z ní ve 32 směrech spočítá, jakou část oblohy zakrývá (váha kosinu). Výstup `public/nova/t/dotyk.webp` (21 kB) a `dotyk.json`. Po změně modelu letadla nebo vozu se musí obojí spustit znovu.
+- Tvary člověka, boty, patky mostu, bloku a svodidla jsou zjednodušené (složené z kvádrů a elips). Síla (0,94 v noci, 0,9 pod mrakem, 0,52 v plném slunci, za mokra o 15 % míň) je nastavená okem, ne změřená.
+- `light.js`: dvojice reflektorů se stínem se vybírá podle toho, které v místě pohledu svítí nejvíc; vymění se, až když je jiný o třetinu silnější.
+- Při měření vyšlo, že rodina 737 stála koly 4 až 5 cm nad zemí a A320 s A220 do 3 cm. Opraveno posunem dosednutí (`sed` v `letadlo.js`), kola jsou teď do centimetru.
+

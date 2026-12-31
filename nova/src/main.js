@@ -20,6 +20,7 @@ import {park} from './technika.js'
 import {Provoz} from './provoz.js'
 import {miry,FAZE,svet} from './obsluha.js'
 import {nacti} from './lide.js'
+import {nactiDotyk} from './dotyk.js'
 import {Personal} from './personal.js'
 import {makePlane,facing} from './planes.js'
 import {buildLight,sunAt} from './light.js'
@@ -53,7 +54,7 @@ const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
 const [around,geo,lot,lot1,lot2,lot3,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/predt2.json','/nova/t/vychod.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));for(const l of [lot1,lot2,lot3]){lot.auta.push(...l.auta);lot.stromy.push(...l.stromy)}const avi=buildAviaticka(S,field),lampy=lot3.lampy;rozsvit(lampy);buildLampy(S,lampy);const MS=new T.Group();MS.position.y=MESTO;S.add(MS);const hotel=buildHotel(MS),dum=buildParkdum(MS,field.roofM);lot.auta.patra=[...[...hotel.auta,...dum.auta].map(([x,y,...z])=>[x,y+MESTO,...z]),...avi.auta];for(let i=0;i<lot3.smart.length;i+=4){const[u,w,r,k]=lot3.smart.slice(i,i+4);lot.auta.patra.push([u,w<-170?avi.pat.N:avi.pat.S,w,r,k])};const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines,lampy));runwayPaths(geo);field.plates.push(...strips);index(geo)
-const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,[...field.plates,...marks]),sky=precipitation(S);size();addEventListener('resize',size)
+const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,[...field.plates,...marks]),sky=precipitation(S);let dotyk=null;nactiDotyk(S,load).then(d=>{mirror.plane.push(d.m);dotyk=d}).catch(e=>console.warn('stíny dotyku',e));size();addEventListener('resize',size)
 // ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
 let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))
 // ---- lidé: dotáhnou se až po technice
@@ -166,7 +167,7 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden||mer.stop)retu
 // Stíny se kreslí každý druhý snímek. Když by se letadlo nebo vůz od svého stínu vzdálil o víc než půl bodu na obrazovce, kreslí se každý.
 const utika=()=>{const p=C.position,m=H/2/Math.tan(C.fov*Math.PI/360);for(const[,q]of planes){const s=q?.visible&&q.userData.stin,c=L.state.c,r=L.state.half+60;if(s&&c&&Math.abs(s.x-c.x)<r&&Math.abs(s.z-c.z)<r&&s.distanceTo(q.position)*m>.5*s.distanceTo(p))return true}if(p.y<40&&provoz)for(const v of provoz.P.vozy){if(!v.on||v.parkuje||v.sx==null)continue;const d=Math.hypot(v.x-p.x,p.y,v.z-p.z);if(d<70&&Math.hypot(v.x-v.sx,v.z-v.sz)*m>1.5*d)return true}return false}
 function draw(dt,t){
- foto?.krok(dt,t);if(zmrazeno==null)G.time.value+=dt;const moved=world(zmrazeno!=null?0:dt,cas(t));zvuk?.krok(dt,t);
+ foto?.krok(dt,t);if(zmrazeno==null)G.time.value+=dt;const moved=world(zmrazeno!=null?0:dt,cas(t));dotyk?.step({planes,provoz,lide,bridges,cam:C.position,nalada:L.mood,mlha:S.fog.density,mokro:G.wet.value});zvuk?.krok(dt,t);
  const vede=rezie.step(dt);if(!vede&&C.fov!==base())fov(Math.abs(C.fov-base())<.05||still?base():C.fov+(base()-C.fov)*(1-Math.exp(-dt*5)))
  if(vede){if(C.view)C.clearViewOffset();lift=0}else{
  if(fly?.keep){const p=planes.get(fly.keep);if(p?.visible){const g=p.position.clone().add(V(0,3.4,0)).sub(fly.q);fly.q.add(g);fly.p.add(g)}}
@@ -192,7 +193,7 @@ go('letadlo',true);if(Q.has('kam')){const a=Q.get('kam').split(',').map(Number);
 lightNow();setMode(Q.get('mod')||'zivo');live.step(.01)
 if(!chosen){const quiet=()=>[...live.ac.values()].filter(o=>{const b=o.B[o.B.length-1];if(!b||!b.gnd)return false;const [x,z]=toScene(b.x,b.y);return x>-30&&x<235&&z>-130&&z<-30||x>225&&x<540&&z>60&&z<135}).length===0;if(quiet())setMode('ukazka')}
 const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want)continue;const c=CAST.find(c=>c.stand&&String(c.stand)===String(b.s)),p=c&&planes.get('u'+c.id);if(p&&c.home){const s=pose(c,((performance.now()-clock0)/1000)%LOOP);if(s.dock&&s.shown){place(p,s.x,0,s.z,s.dx,s.dz);dock(c.stand,p,true);b.k=b.want;bridges.pose(b)}}}};settle()
-R.info.autoReset=false;window.__n={mer,pocasi:w=>{WX=w;lightNow()},pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,foto,zvuk,seek:s=>{clock0=performance.now()-s*1000}}
+R.info.autoReset=false;window.__n={mer,get dotyk(){return dotyk},pocasi:w=>{WX=w;lightNow()},pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,foto,zvuk,seek:s=>{clock0=performance.now()-s*1000}}
 R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');mer.prvni=performance.now();requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
 // letadla u prstu D se dotáhnou až po prvním snímku
 for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true;for(let i=0;i<200&&!lide;i++)await new Promise(r=>setTimeout(r,100));window.__n.lide=lide;mer.vse=performance.now();if(Q.has('mereni')){const u='/nova/mereni.js';import(u).then(m=>m.default(window.__n))}
