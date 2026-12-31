@@ -104,7 +104,7 @@ const V=(...a)=>new T.Vector3(...a),val=o=>Object.fromEntries(Object.entries(o).
 export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,wingspan=1,tier=2,ao=1,reach=.075,near=.12,wide=1.4,bloom:[bs,br,bt]=[.28,.6,1.1],shutter=null,...look}={}){
  const S=sun.clone().normalize(),half={type:T.HalfFloatType,depthBuffer:false},quad=new T.Mesh(new T.PlaneGeometry(2,2)),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
  quad.frustumCulled=false;const stage=new T.Scene();stage.add(quad)
- let main,shadeMap,mix,ray,w=0,h=0,iris=1,samples=4
+ let main,shadeMap,mix,ray,spare,w=0,h=0,iris=1,samples=4
  const bloom=new UnrealBloomPass(new T.Vector2(256,256),bs,br,bt),unproject=new T.Matrix4(),world=new T.Matrix4(),px=new T.Vector2(),P=V()
  const U={unproject:{value:unproject},px:{value:px},tDepth:{value:null}}
  const shade=pass(`varying vec2 uvv;uniform mat4 projection;${DEPTH}
@@ -165,7 +165,15 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  void main(){vec2 v=(centre-uvv)*.045;vec2 u=uvv+v*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));float s=0.,k=1.;
   for(int i=0;i<20;i++){vec2 q=(u-centre)*vec2(aspect,1.);s+=step(.99999,texture2D(tDepth,u).r)*exp(-dot(q,q)*6.)*k;k*=.94;u+=v;}
   gl_FragColor=vec4(tint*s*power/20.,1.);}`,val({tColor:null,tDepth:null,centre:new T.Vector2(),tint:V(1,.72,.42),power:0,aspect:1}))
- const print=pass(`varying vec2 uvv;uniform sampler2D tColor,tRay;uniform float time,grain,aspect,exposure,contrast,saturation,vignette,lift,ink,fringe;uniform vec3 warm,cool;
+ // foto mód: rozostření podle hloubky scény. coc = podíl výšky obrazu, foc = vzdálenost ostření v metrech
+ const depthOfField=pass(`varying vec2 uvv;uniform sampler2D tColor;uniform float coc,foc,aspect,pocet;${DEPTH}
+ float kruh(float z){return clamp(coc*(z-foc)/z,-coc*1.6,coc);}
+ float hloubka(vec2 u){float d=raw(u);return d>.99999?1e5:-eye(u,d).z;}
+ void main(){float z=hloubka(uvv),c0=kruh(z),R=coc*1.6,j=6.2831*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);vec3 s=texture2D(tColor,uvv).rgb;float k=1.;
+  for(int i=0;i<128;i++){if(float(i)>=pocet)break;float r=sqrt((float(i)+.5)/pocet)*R,a=j+float(i)*2.39996;vec2 u=uvv+r*vec2(cos(a)/aspect,sin(a));if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)continue;
+   float q=hloubka(u),c=abs(kruh(q));if(q>z*1.02)c=min(c,abs(c0));float w=smoothstep(r-px.y*1.5,r+px.y*.5,c);s+=min(texture2D(tColor,u).rgb,vec3(14.))*w;k+=w;}
+  gl_FragColor=vec4(s/k,1.);}`,{...U,...val({tColor:null,coc:0,foc:40,aspect:1,pocet:28})})
+ const print=pass(`varying vec2 uvv;uniform sampler2D tColor,tRay;uniform float time,grain,aspect,exposure,contrast,saturation,vignette,lift,ink,fringe,mono,kino;uniform vec3 warm,cool;
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){
   vec2 c=uvv-.5;float r=dot(c*vec2(aspect,1.),c*vec2(aspect,1.))/max(1.,aspect*aspect*.25+.25);vec2 o=c*fringe*r;
@@ -175,17 +183,19 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   float l=dot(x,vec3(.299,.587,.114));x=mix(vec3(l),x,saturation*mix(1.,1.14,smoothstep(.02,.35,l)));
   x.b=mix(x.b,max(x.r,x.g),ink*clamp((x.b-max(x.r,x.g))*12.,0.,1.)*(1.-smoothstep(.05,.42,l)));
   x+=warm*smoothstep(.4,1.,l)+cool*(1.-smoothstep(0.,.40,l));
-  x=pow(clamp(x,0.,1.),vec3(1./2.2));x=mix(x,x*x*(3.-2.*x),contrast);x=x*(1.-lift)+lift;
+  if(mono>0.){float g=dot(x,vec3(.40,.50,.10));x=mix(x,vec3(g*1.06),mono);}
+  if(kino>0.)x=mix(x,x*vec3(1.05,1.,.90)+vec3(-.004,.004,.012)*(1.-l),kino);
+  x=pow(clamp(x,0.,1.),vec3(1./2.2));x=mix(x,x*x*(3.-2.*x),contrast+mono*.28);if(kino>0.)x=mix(x,x*.91+.045,kino);x=x*(1.-lift)+lift;
   x+=(h(uvv*vec2(1733.,977.)+fract(time*13.7))-.5)*grain*(1.-l*.55);
   gl_FragColor=vec4(clamp(x,0.,1.),1.);
- }`,val({tColor:null,tRay:null,time:0,grain:.035,aspect:1,exposure:.8,contrast:.2,saturation:1.02,vignette:.38,lift:0,ink:0,fringe:.0018,warm:V(.018,.004,-.020),cool:V(.001,.002,.003)}))
+ }`,val({tColor:null,tRay:null,time:0,grain:.035,aspect:1,exposure:.8,contrast:.2,saturation:1.02,vignette:.38,lift:0,ink:0,fringe:.0018,mono:0,kino:0,warm:V(.018,.004,-.020),cool:V(.001,.002,.003)}))
  const air=heaven.uniforms,dev=develop.uniforms,lab=print.uniforms;let base=.8,rays=.30
  const set=o=>{for(const k in o){const u=lab[k]||air[k];if(k==='exposure')base=o[k];else if(k==='rays')rays=o[k];else if(k==='tint')shafts.uniforms.tint.value.copy(o[k]);else if(u)u.value?.copy&&o[k].isVector3?u.value.copy(o[k]):u.value=o[k]}}
  set(look)
  const dark=new T.DataTexture(new Uint8Array(4),1,1);dark.needsUpdate=true
  const sheets=(layers||(wings?[null,wings]:[])).map(c=>{if(!c)return null;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t});air.tSky.value=sheets[0]||dark;air.tFlock.value=sheets[1]||dark
  const draw=(material,target)=>{quad.material=material;renderer.setRenderTarget(target);renderer.render(stage,flat)}
- const free=()=>{for(const t of [main,shadeMap,mix,ray])if(t){t.depthTexture?.dispose();t.dispose()}main=null}
+ const free=()=>{for(const t of [main,shadeMap,mix,ray,spare])if(t){t.depthTexture?.dispose();t.dispose()}main=spare=null}
  function fit(W,H){
   free();w=W;h=H;main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples});main.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType)
   const a=[Math.ceil(w/2),Math.ceil(h/2)];shadeMap=new T.WebGLRenderTarget(...a,{...half,format:T.RGFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter});mix=new T.WebGLRenderTarget(w,h,half);ray=new T.WebGLRenderTarget(Math.ceil(w/4),Math.ceil(h/4),half)
@@ -193,11 +203,12 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  }
  const size=new T.Vector2(),facing=V(),clear=new T.Color(),view=new T.Matrix4(),lastView=new T.Matrix4(),lastBody=new T.Matrix4()
  let primed=false
+ const foto={coc:0,foc:40,pocet:28,ev:0,set mono(v){lab.mono.value=v},set kino(v){lab.kino.value=v}}
  // Slow machines give up the contact shade first and the soft edges of the picture last.
  let slow=0,seen=0,last=0
  function watch(now){const d=now-last;last=now;if(d>400||d<=0)return;seen++;slow+=d;if(seen>=50){const m=slow/seen;seen=slow=0;if(m>30&&tier>0){tier--;samples=tier?4:2;free();w=0}}}
  return {
-  set,air,lab,bloom,sun:S,get tier(){return tier},
+  set,air,lab,bloom,foto,sun:S,get tier(){return tier},
   repaint(k){if(k===undefined)for(const t of sheets)if(t)t.needsUpdate=true;else if(sheets[k])sheets[k].needsUpdate=true},
   cut(){primed=false},
   render({still=false,light=1,open=0}={}){
@@ -212,13 +223,14 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  if(shutter){const b=shutter.body.matrixWorld;view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     if(!still){dev.open.value=primed&&tier?open:0;dev.past.value.multiplyMatrices(lastView,camera.matrixWorld);dev.own.value.copy(b).invert().multiply(camera.matrixWorld);dev.pastOwn.value.multiplyMatrices(lastView,lastBody).multiply(dev.own.value);lastView.copy(view);lastBody.copy(b);primed=true}}
    dev.tColor.value=main.texture;dev.tAO.value=shadeMap.texture;dev.hasAO.value=shading?ao:0
-   draw(develop,mix)
+   draw(develop,mix);let out=mix
+   if(foto.coc>0){spare=spare||new T.WebGLRenderTarget(w,h,half);const u=depthOfField.uniforms;u.tDepth.value=main.depthTexture;u.tColor.value=mix.texture;u.coc.value=foto.coc;u.foc.value=foto.foc;u.pocet.value=foto.pocet;u.aspect.value=w/h;draw(depthOfField,spare);out=spare}else if(spare){spare.dispose();spare=null}
    P.copy(S).multiplyScalar(500).add(camera.position);const front=facing.copy(S).dot(camera.getWorldDirection(V()));P.project(camera)
    const x=P.x*.5+.5,y=P.y*.5+.5,off=Math.max(0,Math.abs(x-.5)-.5,Math.abs(y-.5)-.5),power=front>0&&!air.plain.value?Math.max(0,1-off*1.7)*light:0
    if(power>0&&tier){const u=shafts.uniforms;u.centre.value.set(x,y);u.power.value=power*rays;u.aspect.value=w/h;draw(shafts,ray)}
-   if(tier)bloom.render(renderer,null,mix,0,false)
-   lab.tColor.value=mix.texture;lab.tRay.value=power>0&&tier?ray.texture:dark;if(!still)lab.time.value=(lab.time.value+.0167)%100;lab.aspect.value=w/h
-   iris=1-.18*power;lab.exposure.value=base*iris
+   if(tier)bloom.render(renderer,null,out,0,false)
+   lab.tColor.value=out.texture;lab.tRay.value=power>0&&tier?ray.texture:dark;if(!still)lab.time.value=(lab.time.value+.0167)%100;lab.aspect.value=w/h
+   iris=1-.18*power;lab.exposure.value=base*iris*2**foto.ev
    draw(print,null)
   }
  }

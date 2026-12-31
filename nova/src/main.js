@@ -28,6 +28,7 @@ import {okna,protoc} from './tabule.js'
 import {MISTA} from './mista.js'
 import {podPrstem,priblizeni,uz} from './blizko.js'
 import {buildRezie} from './rezie.js'
+import {Fotomod} from './fotomod.js'
 import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna} from './demo.js'
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas=$('canvas'),fail=t=>{$('#stav').textContent=t;document.body.classList.add('chyba')}
@@ -37,7 +38,7 @@ const S=new T.Scene(),C=new T.PerspectiveCamera(34,1,.4,16000),start=V(.3,.4,-.8
 const lab=film(R,S,C,{sun:start,ao:.95,reach:.06,near:.25,wide:2.6,bloom:[.30,.55,1.15]})
 const orbit=new OrbitControls(C,canvas);Object.assign(orbit,{enableDamping:true,dampingFactor:.07,minDistance:5,maxDistance:2600,maxPolarAngle:1.555,rotateSpeed:.55,zoomSpeed:.8,screenSpacePanning:false})
 // ---- velikost obrazu
-let W=0,H=0,px1=1;const base=()=>W<H?46:34;function fov(f){if(Math.abs(C.fov-f)<.001&&fov.h===H)return;C.fov=f;fov.h=H;C.updateProjectionMatrix();const p=H*px1/(2*Math.tan(f*Math.PI/360));for(const o of points)o.material.uniforms.px.value=p}
+let W=0,H=0,px1=1,foto=null;const base=()=>foto?.on?foto.fov:W<H?46:34;const body=(h,f)=>{const p=h/(2*Math.tan(f*Math.PI/360));for(const o of points)o.material.uniforms.px.value=p};function fov(f){if(Math.abs(C.fov-f)<.001&&fov.h===H)return;C.fov=f;fov.h=H;C.updateProjectionMatrix();body(H*px1,f)}
 // velikost se bere z plátna, ne z okna: na ploše iPhonu okno hlásí méně, než kolik displej opravdu má, a dole by zůstal pruh
 function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHeight;const px=Math.min(devicePixelRatio||1,2,Math.sqrt(+(Q.get('mp')||2.9)*1e6/(W*H)));R.setPixelRatio(px);R.setSize(W,H,false);C.aspect=W/H;px1=px;fov.h=0;fov(base())}
 const points=[]
@@ -69,7 +70,7 @@ const ray=new T.Raycaster();let down=null;// když je ovládání schované, prv
 canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary){down=klep=null;clearTimeout(ceka);return}down=[e.clientX,e.clientY,rezie.on||document.body.classList.contains('klid')]})
 // klepnutí počká čtvrt vteřiny, jestli z něj nebude dvojí
 let klep=null,ceka=0,odkud=null,byl=null;canvas.addEventListener('pointerup',e=>{if(!down||!e.isPrimary||e.button||Math.hypot(e.clientX-down[0],e.clientY-down[1])>9){klep=null;return}const x=e.clientX,y=e.clientY,t=performance.now(),jen=down[2];down=null;clearTimeout(ceka)
- if(klep&&t-klep[2]<330&&Math.hypot(x-klep[0],y-klep[1])<34){klep=null;kMistu(x,y);return}klep=[x,y,t];if(!jen)ceka=setTimeout(vyber,250,x,y)})
+ if(klep&&t-klep[2]<330&&Math.hypot(x-klep[0],y-klep[1])<34){klep=null;kMistu(x,y);return}klep=[x,y,t];if(!jen&&!foto?.on)ceka=setTimeout(vyber,250,x,y)})
 function vyber(x,y){ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),C);let best=null,bd=46;const v=V();for(const [k,p] of planes)if(p?.visible){v.copy(p.position);v.y+=3;v.project(C);if(v.z>1)continue;const d=Math.hypot((v.x*.5+.5)*W-x,(.5-v.y*.5)*H-y);if(d<bd){bd=d;best=k}}const hit=ray.intersectObjects([...planes.values()].filter(p=>p?.visible),true)[0];const k=hit?hit.object.userData.key:best;if(k!==sel)follow=null;sel=k;show()}
 function kMistu(x,y){const c=C.position,vozy=()=>provoz?[...provoz.P.vozy.filter(v=>v.on&&!v.parkuje),...provoz.park].map(v=>({x:v.x,y:v.y,z:v.z,delka:v.D?.L||4.4})):[],h=podPrstem({S,C,planes,vozy},x/W*2-1,1-y/H*2);if(!h)return;if(rezie.on)rezie.touch()
  // kdo si mezitím odjel jinam, začíná přiblížení znovu odsud
@@ -88,10 +89,18 @@ function hodinky(h,x,b){const p=x.padStart(5,'0');h.innerHTML=okna(p,5);h.setAtt
 function setMode(m){mode=m;sel=null;show();for(const [k,p] of planes)if(p)p.visible=false;for(const b of bridges.list)if(b.s)bridges.aim(b.s,null);R.shadowMap.needsUpdate=true;hud()}
 const setLight=(n,d,p)=>{light=n;if(d){vlastni=d;popis=p}lightNow()}
 const fotograf=new Fotograf(R,S,L,lab);
-const ui=buildUI({geo:()=>geo,kde:()=>C.position,cil:()=>orbit.target,polohy:()=>{const l=[];for(const[k,p]of planes)if(p?.visible){const f=V(0,0,-1).applyQuaternion(p.quaternion);l.push({x:p.position.x,z:p.position.z,dx:f.x*50,dz:f.z*50,tu:k===sel})}return l},miry:k=>{const u=planes.get(k)?.userData;return u&&[u.L,u.SP]},plan:()=>plan(geo),foto:(k,done)=>{const p=k&&planes.get(k);if(p)fotograf.fot(p,done);else fotograf.zrus()},sel:()=>sel,pick:k=>{sel=k;if(!k)follow=null},go:n=>{touched=performance.now();go(n)},live:()=>[...live.ac.values()].filter(o=>!o.hidden),ok:()=>live.ok,cast:()=>CAST,mode:()=>mode,light:()=>light,setLight,setMode:m=>{chosen=true;setMode(m)},has:k=>!!planes.get(k),follow:k=>{touched=performance.now();if(planes.get(k)?.visible)chase(k);else{sel=null;go('letiste')}},toggleFollow:()=>{if(follow===sel||fly?.keep===sel){follow=null;fly=null}else chase(sel);show()},refresh:()=>show(),far:()=>live.far,tower:()=>tower(),konec:()=>tower(false),cas:()=>$('#cas').textContent})
+const ui=buildUI({geo:()=>geo,kde:()=>C.position,cil:()=>orbit.target,polohy:()=>{const l=[];for(const[k,p]of planes)if(p?.visible){const f=V(0,0,-1).applyQuaternion(p.quaternion);l.push({x:p.position.x,z:p.position.z,dx:f.x*50,dz:f.z*50,tu:k===sel})}return l},miry:k=>{const u=planes.get(k)?.userData;return u&&[u.L,u.SP]},plan:()=>plan(geo),foto:(k,done)=>{const p=k&&planes.get(k);if(p)fotograf.fot(p,done);else fotograf.zrus()},sel:()=>sel,pick:k=>{sel=k;if(!k)follow=null},go:n=>{touched=performance.now();go(n)},live:()=>[...live.ac.values()].filter(o=>!o.hidden),ok:()=>live.ok,cast:()=>CAST,mode:()=>mode,light:()=>light,setLight,setMode:m=>{chosen=true;setMode(m)},has:k=>!!planes.get(k),follow:k=>{touched=performance.now();if(planes.get(k)?.visible)chase(k);else{sel=null;go('letiste')}},toggleFollow:()=>{if(follow===sel||fly?.keep===sel){follow=null;fly=null}else chase(sel);show()},refresh:()=>show(),far:()=>live.far,tower:()=>tower(),konec:()=>tower(false),fotit:()=>foto.prepni(true),cas:()=>$('#cas').textContent})
 const rezie=buildRezie({C,S,R,planes,orbit,fov,base,still,sun:()=>L.state.dir,trend:k=>{const o=live.ac.get(k);return o?live.trend(o):null},vr:k=>live.ac.get(k)?.vr||0,stand:k=>k[0]==='u'?(c=>c?.gear?.visible?c.stand:0)(CAST.find(q=>'u'+q.id===k)):live.ac.get(k)?.st18||0,places:()=>MISTA.filter(m=>m.id!=='007').map(m=>({...m,v:typeof m.v==='string'?views[m.v==='30'?'draha30':m.v]():wide(m.v)})).concat({n:'Celé letiště',v:views.letiste()}),cap:o=>ui.cap(o,o.k&&CAST.find(q=>'u'+q.id===o.k),o.k&&live.ac.get(o.k)),fade:b=>document.body.classList.toggle('strih',b)})
 // Tower Mode: dá přednost skutečnému provozu; do ukázky sám nepřepne, a když v ní běží a naživo se něco pohne, vrátí se k živému
-async function tower(b=!rezie.on){if(b===rezie.on)return;if(b){sel=null;show();ui.close();go.stop();if(!chosen&&mode==='ukazka'&&zivne())setMode('zivo');ui.tower(true);if(await rezie.start()===false&&rezie.on)ui.say('Displej si hlídá telefon sám, může zhasnout')}else{rezie.stop();ui.tower(false)}}
+async function tower(b=!rezie.on){if(b===rezie.on)return;if(b){foto.prepni(false);sel=null;show();ui.close();go.stop();if(!chosen&&mode==='ukazka'&&zivne())setMode('zivo');ui.tower(true);if(await rezie.start()===false&&rezie.on)ui.say('Displej si hlídá telefon sám, může zhasnout')}else{rezie.stop();ui.tower(false)}}
+// ---- foto mód
+let zmrazeno=null;const cas=t=>zmrazeno??t
+foto=new Fotomod({canvas,R,S,C,lab,planes,vozy:()=>provoz?provoz.P.vozy.filter(v=>v.on&&!v.parkuje).map(v=>({x:v.x,y:v.y,z:v.z,delka:v.D?.L||4.4})):[],rozmer:()=>[W,H],body:h=>body(h,C.fov),zpetVelikost:()=>{size();draw(0,performance.now())},say:t=>ui.say(t),
+ vstup:()=>{if(rezie.on)tower(false);if(!follow)go.stop();ui.close(false);sel=null;show();$('#cil').hidden=true},vystup:()=>{fov.h=0},
+ zmraz:(b,d)=>{if(b){const n=live.now();zmrazeno=performance.now();live.now=()=>n}else{zmrazeno=null;delete live.now;clock0+=d}},
+ // popisek pod fotku: letadlo nejblíž středu rámečku; v ukázce se přizná, že let není skutečný
+ popis:([cx,cy,w,h])=>{let best=null,bd=1e9;const v=V();for(const[k,p]of planes)if(p?.visible){v.copy(p.position);v.y+=3;const m=v.distanceTo(C.position);v.project(C);if(v.z>1||m>1500)continue;const x=(v.x*.5+.5)*W-cx,y=(.5-v.y*.5)*H-cy;if(Math.abs(x)>w*.56||Math.abs(y)>h*.56)continue;const d=Math.hypot(x,y)/w+m/400;if(d<bd){bd=d;best=k}}
+  const svetlo=light==='ted'?'':$('#cas').textContent.split(',')[0]+(light==='cas'?' '+popis:'');if(!best)return{a:'',b:mode==='ukazka'?'Ukázka':'Letiště Praha',svetlo};const c=best[0]==='u'&&CAST.find(q=>'u'+q.id===best),o=c||live.ac.get(best);return{...ui.jmeno(o,!!c),svetlo}}})
 const zivne=()=>live.ok&&[...live.ac.values()].some(o=>{const b=o.B[o.B.length-1];return b&&(b.gnd?b.gs>2&&b.rw!=null:b.agl<900&&Math.hypot(b.x,b.y)<8000)})
 let chosen=Q.has('mod')
 live.onGone=o=>{const p=planes.get(o.h);if(p){S.remove(p);planes.delete(o.h)}if(sel===o.h){sel=null;show()}}
@@ -132,24 +141,24 @@ function world(dt,t){
    moved=place(p,x,vyska(o,x,z,dx,dz,dt),z,dx,dz)||moved;{const h=p.position.y,c=o.gnd||h<.15?0:o.vr<-60&&h<1500?(h<12?.085:.042):clamp((o.vr||0)/9000,-.03,.21),q=p.userData;q.naklon=q.naklon==null?c:q.naklon+(c-q.naklon)*(1-Math.exp(-dt/1.5));if(q.krok)ozij(p,dt,{ziv:1,gnd:o.gnd,v:o.v||0,vr:o.vr||0,drah:!!o.rw,stoji:o.still||0,couva:!!o.back,vlek:!!o.back,pitch:q.naklon});else q.body.rotation.x=q.naklon}p.userData.blink(t/1000+parseInt(o.h,16)%7,{nav:night>.3||!o.gnd,beacon:o.v>.5||!o.gnd,strobe:!o.gnd||o.rw});p.userData.shine(!o.gnd||o.rw&&o.v>1?2:o.v>1&&!o.back?1:0,C.position,night,C.fov)}
   for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
- if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:performance.now()/1000,mode==='ukazka')||moved
- if(lide&&provoz){lide.step(dt,mode==='ukazka'?(t-clock0)/1000:performance.now()/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
+ if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved
+ if(lide&&provoz){lide.step(dt,mode==='ukazka'?(t-clock0)/1000:cas(performance.now())/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
  return moved
 }
 // ---- smyčka
 let last=performance.now(),tick=0;const floor=()=>{if(C.position.y<1.25)C.position.y=1.25}
 function frame(t){requestAnimationFrame(frame);if(document.hidden)return;if(rezie.calm&&t-last<30)return;/* klidný záběr stačí třicetkrát za vteřinu, telefon se tolik nehřeje */const dt=Math.min(.1,(t-last)/1000);last=t;draw(dt,t)}
 function draw(dt,t){
- G.time.value+=dt;const moved=world(dt,t);
+ foto?.krok(dt,t);if(zmrazeno==null)G.time.value+=dt;const moved=world(zmrazeno!=null?0:dt,cas(t));
  const vede=rezie.step(dt);if(!vede&&C.fov!==base())fov(Math.abs(C.fov-base())<.05||still?base():C.fov+(base()-C.fov)*(1-Math.exp(-dt*5)))
  if(vede){if(C.view)C.clearViewOffset();lift=0}else{
  if(fly?.keep){const p=planes.get(fly.keep);if(p?.visible){const g=p.position.clone().add(V(0,3.4,0)).sub(fly.q);fly.q.add(g);fly.p.add(g)}}
  if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const k=ease(fly.t),a=fly.p0.clone().sub(fly.t0),b=fly.p.clone().sub(fly.q),r=mix(a.length(),b.length(),k);orbit.target.lerpVectors(fly.t0,fly.q,k);C.position.copy(a.normalize().lerp(b.normalize(),k).normalize().multiplyScalar(r).add(orbit.target));if(fly.t>=1){if(fly.keep){follow=fly.keep;fly=null;if(ui.open==='let')show()}else fly=null}}
  else if(follow){const p=planes.get(follow);if(!p?.visible||sel!==follow){follow=null;show()}else{const g=p.position.clone().add(V(0,3.4,0)).sub(orbit.target);orbit.target.add(g);C.position.add(g)}}
- else if(!still&&!Q.has('stuj')&&!rezie.on&&t-touched>9000){drift+=dt;const a=Math.sin(drift*.11)*.011*dt;C.position.sub(orbit.target).applyAxisAngle(V(0,1,0),a).add(orbit.target)}
+ else if(!still&&!Q.has('stuj')&&!rezie.on&&!foto?.on&&t-touched>9000){drift+=dt;const a=Math.sin(drift*.11)*.011*dt;C.position.sub(orbit.target).applyAxisAngle(V(0,1,0),a).add(orbit.target)}
  orbit.target.y=clamp(orbit.target.y,0,4000);orbit.update();floor();C.lookAt(orbit.target)
  // otevřený panel na telefonu zakrývá půl obrazu, střed záběru se proto zvedne nad něj
- {const a=ui.lift(),b=lift;lift=still||Math.abs(a-lift)<.6?a:lift+(a-lift)*(1-Math.exp(-dt*7));if(lift!==b||lift&&C.view?.fullHeight!==H||lift&&C.view.fullWidth!==W){if(lift)C.setViewOffset(W,H,0,lift,W,H);else C.clearViewOffset()}}
+ {const a=foto?.on?-foto.posun:ui.lift(),b=lift;lift=still||Math.abs(a-lift)<.6?a:lift+(a-lift)*(1-Math.exp(-dt*7));if(lift!==b||lift&&C.view?.fullHeight!==H||lift&&C.view.fullWidth!==W){if(lift)C.setViewOffset(W,H,0,lift,W,H);else C.clearViewOffset()}}
  }
  const d=C.position.distanceTo(orbit.target)*(vede?Math.tan(C.fov*Math.PI/360)/Math.tan(base()*Math.PI/360):1);if(L.shade({x:orbit.target.x,z:orbit.target.z,d}))0;else if(moved&&(tick++%2===0))R.shadowMap.needsUpdate=true
  if(G.wet.value>.01){sky.hide(true);mirror.render(C,canvas.width,canvas.height);sky.hide(false)}else WET.on.value=0
@@ -166,7 +175,7 @@ go('letadlo',true);if(Q.has('kam')){const a=Q.get('kam').split(',').map(Number);
 lightNow();setMode(Q.get('mod')||'zivo');live.step(.01)
 if(!chosen){const quiet=()=>[...live.ac.values()].filter(o=>{const b=o.B[o.B.length-1];if(!b||!b.gnd)return false;const [x,z]=toScene(b.x,b.y);return x>-30&&x<235&&z>-130&&z<-30||x>225&&x<540&&z>60&&z<135}).length===0;if(quiet())setMode('ukazka')}
 const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want)continue;const c=CAST.find(c=>c.stand&&String(c.stand)===String(b.s)),p=c&&planes.get('u'+c.id);if(p&&c.home){const s=pose(c,((performance.now()-clock0)/1000)%LOOP);if(s.dock&&s.shown){place(p,s.x,0,s.z,s.dx,s.dz);dock(c.stand,p,true);b.k=b.want;bridges.pose(b)}}}};settle()
-R.info.autoReset=false;window.__n={pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,seek:s=>{clock0=performance.now()-s*1000}}
+R.info.autoReset=false;window.__n={pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,foto,seek:s=>{clock0=performance.now()-s*1000}}
 R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
 // letadla u prstu D se dotáhnou až po prvním snímku
 for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true;for(let i=0;i<200&&!lide;i++)await new Promise(r=>setTimeout(r,100));window.__n.lide=lide

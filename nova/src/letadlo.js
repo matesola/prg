@@ -19,7 +19,7 @@ const glb=(n,l)=>mem(GEO,n+l,()=>GL.loadAsync(`/m4/${n}-${l}.glb`).then(g=>{cons
 const geo=(n,l,code,vlastni)=>mem(GEO,[n,l,code,vlastni].join(),async()=>{const g=await glb(n,l),d=Z[code],rig=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json()));return['lak','detail','sklo'].map(k=>{const q=pripravGeo(g[k].clone(),d);if(k==='lak'&&d&&!vlastni){const P=q.attributes.position,U=q.attributes.uv,h=HT/(n[0]==='a'?1216:1600),a=rig.z0+d.a,b=rig.z1-d.b;for(let i=0;i<U.count;i++)if(U.getY(i)<h)U.setX(i,(P.getZ(i)-a)/(b-a))}return q})})
 const tex=u=>mem(TEX,u,()=>TX.loadAsync(u).then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}))
 // ---- arch nátěru: hotový obrázek, nebo na plátně přeskládaný na jinou délku či vybarvený v barvách aerolinky
-const REZ={a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2},ROZTEC={a320:.533,b738:.508}
+const REZ={'a320-EZY':2.2,a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2},ROZTEC={a320:.533,b738:.508}
 function preskladej(c,img,m,rig,d,rez,rezD){
  const H=img.height,z0=rig.z0,z1=rig.z1,n0=z0+d.a,n1=z1-d.b,s=z=>(z-z0)/(z1-z0)*W,t=z=>(z-n0)/(n1-n0)*W,P=ROZTEC[m]*4
  const kus=(a,b,o,y,h)=>{if(b-a>.001)c.drawImage(img,s(a),y,s(b)-s(a),h,t(a+o),y,t(b+o)-t(a+o)+.6,h)}

@@ -141,3 +141,12 @@ Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&co
 - `tabule.js`: překlápěcí okénka (seznam letadel, hodiny v hlavičce, počet v úvodu). Protáčí se jen to, co se změnilo.
 - `mapka.js`: mapa míst se živými letadly a výsečí kamery, sever nahoře.
 - `slunce.js`: čas se volí tažením po skutečném oblouku slunce pro dnešek, 21. 6. nebo 21. 12. Mimo „Teď“ je vždy jasno.
+
+## Foto mód
+`nova/src/fotomod.js`, tlačítko Foto v doku nebo klávesa F. Hledáček dálkoměru: světelný rámeček ukazuje výřez, okolí zůstává vidět.
+
+- Ohniska 21 až 200 mm jsou přepočtená na kinofilm přes úhlopříčku rámečku, formáty 3:2, 16:9, 1:1, 4:5, 2:3 a 9:16.
+- Ostrost: Vše, Portrét, Model. Rozostření počítá `film.js` z hloubky scény a je zesílené, skutečný objektiv by na takovou dálku rozostřil sotva znatelně. Ostří samo na letadlo nejblíž středu rámečku, ťuknutí ostření zamkne.
+- Zastavit čas zmrazí živý provoz i Ukázku. Živá letadla po puštění skočí tam, kde právě jsou.
+- Snímek se vykreslí znovu ve vyšším rozlišení (5 Mpx na dotykovém zařízení, 8,3 Mpx jinde, při nedostatku paměti 60 %). Rámeček nese typ, imatrikulaci, let a datum; v Ukázce přizná, že let není skutečný. Nikam se neposílá, na telefonu se nabídne systémové sdílení.
+
