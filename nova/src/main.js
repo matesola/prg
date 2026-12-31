@@ -21,6 +21,7 @@ import {Live,index,weather} from './live.js'
 import {Mirror,WET,precipitation} from './wet.js'
 import {buildUI} from './ui.js'
 import {MISTA} from './mista.js'
+import {podPrstem,priblizeni,uz} from './blizko.js'
 import {buildRezie} from './rezie.js'
 import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna} from './demo.js'
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -51,14 +52,23 @@ function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),
 const views={letadlo:()=>W<H?[[90,3,-100],[112,7,-62]]:[[92,3.2,-96],[124,5,-50]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,25,-318],[285,8,-286]]:[[370,17,-206],[262,10.5,-318]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
 // na výšku kamera couvne, ať se do záběru vejde totéž co na šířku
 const wide=([p,t])=>W<H?[p.map((v,i)=>t[i]+(v-t[i])*1.28),t]:[p,t]
-let lift=0,fly=null,follow=null,touched=0,drift=0;function go(name,cut){follow=null;const [p,t]=(Array.isArray(name)?wide(name):views[name]()).map(q=>V(...q));if(cut||still){C.position.copy(p);orbit.target.copy(t);fly=null}else fly={t:0,p0:C.position.clone(),t0:orbit.target.clone(),p,q:t,d:mix(2.2,4.2,clamp(C.position.distanceTo(p)/900))}}
+let lift=0,fly=null,follow=null,touched=0,drift=0;function go(name,cut){follow=null;odkud=null;const [p,t]=(Array.isArray(name)?wide(name):views[name]()).map(q=>V(...q));if(cut||still){C.position.copy(p);orbit.target.copy(t);fly=null}else fly={t:0,p0:C.position.clone(),t0:orbit.target.clone(),p,q:t,d:mix(2.2,4.2,clamp(C.position.distanceTo(p)/900))}}
 go.stop=()=>{fly=null;follow=null}
 // v Tower Mode převezme kameru až tažení nebo kolečko, pouhé klepnutí jen ukáže ovládání
 let tah=null;canvas.addEventListener('pointerdown',e=>tah=[e.clientX,e.clientY]);canvas.addEventListener('pointermove',e=>{if(rezie.on&&tah&&e.buttons&&Math.hypot(e.clientX-tah[0],e.clientY-tah[1])>8)rezie.touch()});canvas.addEventListener('wheel',()=>rezie.on&&rezie.touch(),{passive:true})
 for(const e of ['pointerdown','wheel'])canvas.addEventListener(e,()=>{touched=performance.now();if(!fly?.keep)fly=null},{passive:true})
 // ---- výběr letadla
 const ray=new T.Raycaster();let down=null;// když je ovládání schované, první klepnutí ho jen ukáže
-canvas.addEventListener('pointerdown',e=>down=rezie.on||document.body.classList.contains('klid')?null:[e.clientX,e.clientY]);canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)return;ray.setFromCamera(new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),C);let best=null,bd=46;const v=V();for(const [k,p] of planes)if(p?.visible){v.copy(p.position);v.y+=3;v.project(C);if(v.z>1)continue;const d=Math.hypot((v.x*.5+.5)*W-e.clientX,(.5-v.y*.5)*H-e.clientY);if(d<bd){bd=d;best=k}}const hit=ray.intersectObjects([...planes.values()].filter(p=>p?.visible),true)[0];const k=hit?hit.object.userData.key:best;if(k!==sel)follow=null;sel=k;show()})
+canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary){down=klep=null;clearTimeout(ceka);return}down=[e.clientX,e.clientY,rezie.on||document.body.classList.contains('klid')]})
+// klepnutí počká čtvrt vteřiny, jestli z něj nebude dvojí
+let klep=null,ceka=0,odkud=null,byl=null;canvas.addEventListener('pointerup',e=>{if(!down||!e.isPrimary||e.button||Math.hypot(e.clientX-down[0],e.clientY-down[1])>9){klep=null;return}const x=e.clientX,y=e.clientY,t=performance.now(),jen=down[2];down=null;clearTimeout(ceka)
+ if(klep&&t-klep[2]<330&&Math.hypot(x-klep[0],y-klep[1])<34){klep=null;kMistu(x,y);return}klep=[x,y,t];if(!jen)ceka=setTimeout(vyber,250,x,y)})
+function vyber(x,y){ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),C);let best=null,bd=46;const v=V();for(const [k,p] of planes)if(p?.visible){v.copy(p.position);v.y+=3;v.project(C);if(v.z>1)continue;const d=Math.hypot((v.x*.5+.5)*W-x,(.5-v.y*.5)*H-y);if(d<bd){bd=d;best=k}}const hit=ray.intersectObjects([...planes.values()].filter(p=>p?.visible),true)[0];const k=hit?hit.object.userData.key:best;if(k!==sel)follow=null;sel=k;show()}
+function kMistu(x,y){const c=C.position,vozy=()=>provoz?[...provoz.P.vozy.filter(v=>v.on&&!v.parkuje),...provoz.park].map(v=>({x:v.x,y:v.y,z:v.z,delka:v.D?.L||4.4})):[],h=podPrstem({S,C,planes,vozy},x/W*2-1,1-y/H*2);if(!h)return;if(rezie.on)rezie.touch()
+ // kdo si mezitím odjel jinam, začíná přiblížení znovu odsud
+ if(byl&&c.distanceTo(byl)>Math.max(25,h.d*1.5))odkud=null;let o;if(uz(h.d)){o=odkud||{p:c.clone().sub(h.b).multiplyScalar(4).add(h.b),q:h.b};odkud=null}else{if(!odkud)odkud={p:c.clone(),q:orbit.target.clone()};o=priblizeni(c,h);if(h.k&&jede(h.k)){const p=planes.get(h.k);o.q=p.position.clone().add(V(0,3.4,0));o.p=c.clone().sub(o.q);o.p.multiplyScalar(Math.max(26,o.p.length()*.45)/o.p.length()).add(o.q);o.p.y=Math.max(o.p.y,1.6);sel=h.k;o.keep=h.k}}
+ byl=o.p.clone();follow=null;touched=performance.now();show();if(still){c.copy(o.p);orbit.target.copy(o.q);if(o.keep)follow=o.keep;return}fly={t:0,p0:c.clone(),t0:orbit.target.clone(),p:o.p,q:o.q.clone(),d:clamp(.55+c.distanceTo(o.p)/900,.55,1.3)};if(o.keep)fly.keep=o.keep}
+const jede=k=>k[0]==='u'?(planes.get(k)?.userData.v||0)>.4:(live.ac.get(k)?.v||0)>.4
 const card=()=>{if(!sel||!planes.get(sel))return false;const c=sel[0]==='u'&&CAST.find(q=>'u'+q.id===sel),o=c||live.ac.get(sel);if(!o)return false;ui.card(o,c||null,follow===sel||fly?.keep===sel);return true};function show(){if(!sel){if(ui.open==='let')ui.close(false);return}if(!card()){sel=null;if(ui.open==='let')ui.close(false)}}
 function chase(key){const p=planes.get(key);if(!p)return;sel=key;const L=p.userData.L||38;let k=L/38*(W<H?1.6:1.1),f=V(0,0,-1).applyQuaternion(p.quaternion),s=V(-f.z,0,f.x),t=p.position.clone().add(V(0,3.4,0)),near=p.position.y<5;const c=key[0]==='u'?CAST.find(q=>'u'+q.id===key):live.ac.get(key),stoji=near&&(key[0]==='u'?c?.stand&&c.gear?.visible:(c?.v||0)<1);if(stoji){f.multiplyScalar(-1.15);k=Math.min(k,W<H?1.6:1.3)} // u stání se kouká od ocasu a zprava, vlevo stojí most
 
@@ -141,7 +151,7 @@ go('letadlo',true);if(Q.has('kam')){const a=Q.get('kam').split(',').map(Number);
 lightNow();setMode(Q.get('mod')||'zivo');live.step(.01)
 if(!chosen){const quiet=()=>[...live.ac.values()].filter(o=>{const b=o.B[o.B.length-1];if(!b||!b.gnd)return false;const [x,z]=toScene(b.x,b.y);return x>-30&&x<235&&z>-130&&z<-30||x>225&&x<540&&z>60&&z<135}).length===0;if(quiet())setMode('ukazka')}
 const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want)continue;const c=CAST.find(c=>c.stand&&String(c.stand)===String(b.s)),p=c&&planes.get('u'+c.id);if(p&&c.home){const s=pose(c,((performance.now()-clock0)/1000)%LOOP);if(s.dock&&s.shown){place(p,s.x,0,s.z,s.dx,s.dz);dock(c.stand,p,true);b.k=b.want;bridges.pose(b)}}}};settle()
-R.info.autoReset=false;window.__n={cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,seek:s=>{clock0=performance.now()-s*1000}}
+R.info.autoReset=false;window.__n={pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,seek:s=>{clock0=performance.now()-s*1000}}
 R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
 // letadla u prstu D se dotáhnou až po prvním snímku
 for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true

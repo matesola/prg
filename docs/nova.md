@@ -59,6 +59,8 @@ Trasa letu je z `/api/route`. U letadla na zemi a pod 3 000 m se ukáže jen teh
 
 Zdroje textů u míst (ověřeno 30. 12. 2026): historie a prst B prg.aero/en/history-vaclav-havel-airport-prague; Terminál 2 prg.aero (tisková zpráva k 20 letům) a blesk.cz/clanek/831253; stará hala denik.cz/ekonomika/ruzyne_letiste_vyroci20070403.html a heslo Letiště Václava Havla Praha na české Wikipedii; věž sipral.cz (plášť 1997 až 1998) a ct24.ceskatelevize.cz (nová věž 80 m); dráhy prg.aero/node/76884, výluka VFR příručka SUP 1/26; výměna mostů tn.nova.cz/zpravodajstvi/clanek/635243; Casino Royale novinky.cz/clanek/kultura-jmenuji-se-bond-james-bond-40139741, honička na ploše Dunsfold podle Filmsquare. Umístění cedule 007 je naše.
 
+Dvojí klepnutí (`src/blizko.js`) přiletí k místu pod prstem na 38 % vzdálenosti, nejblíž na 8 m. U místa samého další dvojí klepnutí vrátí pohled, ze kterého přiblížení začalo. Jedoucí letadlo se rovnou začne sledovat, v Tower Mode převezme kameru ruka. Jedno klepnutí proto čeká 250 ms.
+
 ## Tower Mode
 `src/rezie.js`. Režie čte jen polohy ve scéně, takže platí pro živý provoz i pro Ukázku. Zapíná se v doku nebo adresou `/nova/?tower` (tablet na poličce). Displej drží rozsvícený přes Screen Wake Lock, když to telefon odmítne, řekne to.
 
