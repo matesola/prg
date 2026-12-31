@@ -5,7 +5,9 @@ import {V,G,clamp,mix,ease,toScene,toMap,turn,skin,MAT,lit,shadows} from './kit.
 import {buildPier,STANDS} from './pier.js'
 import {buildFront} from './front.js'
 import {Bridges} from './bridges.js'
-import {ground,buildField,buildMasts,buildSmall} from './field.js'
+import {ground,buildField,buildMasts,buildSmall,rozsvit} from './field.js'
+import {buildAviaticka} from './aviaticka.js'
+import {buildLampy} from './lampy.js'
 import {buildRunways,buildLights,runwayPaths,CASTR,roll,run,off} from './runway.js'
 import {buildAround} from './around.js'
 import {buildHotel} from './hotel.js'
@@ -48,7 +50,7 @@ function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHei
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
-const [around,geo,lot,lot1,lot2,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/predt2.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));for(const l of [lot1,lot2]){lot.auta.push(...l.auta);lot.stromy.push(...l.stromy)}const MS=new T.Group();MS.position.y=MESTO;S.add(MS);const hotel=buildHotel(MS),dum=buildParkdum(MS,field.roofM);lot.auta.patra=[...hotel.auta,...dum.auta].map(([x,y,...z])=>[x,y+MESTO,...z]);const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
+const [around,geo,lot,lot1,lot2,lot3,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/predt2.json','/nova/t/vychod.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));for(const l of [lot1,lot2,lot3]){lot.auta.push(...l.auta);lot.stromy.push(...l.stromy)}const avi=buildAviaticka(S,field),lampy=lot3.lampy;rozsvit(lampy);buildLampy(S,lampy);const MS=new T.Group();MS.position.y=MESTO;S.add(MS);const hotel=buildHotel(MS),dum=buildParkdum(MS,field.roofM);lot.auta.patra=[...[...hotel.auta,...dum.auta].map(([x,y,...z])=>[x,y+MESTO,...z]),...avi.auta];for(let i=0;i<lot3.smart.length;i+=4){const[u,w,r,k]=lot3.smart.slice(i,i+4);lot.auta.patra.push([u,w<-170?avi.pat.N:avi.pat.S,w,r,k])};const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines,lampy));runwayPaths(geo);field.plates.push(...strips);index(geo)
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,[...field.plates,...marks]),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
 let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))

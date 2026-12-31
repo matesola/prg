@@ -207,3 +207,18 @@ Oba domy byly do té doby krabice s fasádou hangáru. V `okoli.json` zůstávaj
 Odhad, ne měření: výška solární střechy 19,9 m (DMP je starší než ona), zaskladnění aut, šikmé rampy uvnitř garáže za hotelem, zařízení za výkladci, počet malých okének na jihu. Reklamy na jižní stěně nejsou, nápisy jsou obyčejným písmem.
 
 Zátěž: domy vrhají stín zjednodušenou hmotou (`stinidlo`), zábradlí a táhla se kreslí do 300 m (`zblizka`), auta v patrech jen z viditelné strany a bez stínu. Stromy (`green.js`) jsou po políčkách 90 m a mají řidší korunu do dálky a do stínů; to je největší úspora v celé scéně.
+
+## Kulisy za Aviatickou a přechody povrchů (31. 12. 2026, krok K04)
+
+- **Zem** (`nova/tools/ground7.py` → `vychod.webp`, `vychod.json`): u 541 až 852, w −756 až −60, 20 cm na bod. Hrany zeleně a cest, lampy a přechody jsou z OpenStreetMap (ODbL), povrchy, stání, čáry a obsazenost stání podle ortofota (© ČÚZK), koruny stromů z rozdílu DMP a DMR. Okraje a louka jsou přímo ortofoto. Podklady stahují `fetch_vy.py` a `fetch_osm.py`.
+- **Domy** (`nova/src/aviaticka.js`): Airport Business Centre, APC, PA Smart, garáže zaměstnanců, policie, rozvodna PRE, catering. Půdorysy OSM a ortofoto, výšky DMP minus DMR, průčelí podle panoramat Mapy.com. `around.js` je přeskočí podle čísel `DOMY`. Skla, pásy a rámy kreslí materiál `SKLA` v `plochy.js`.
+- **Co na podkladech nebylo vidět a je odhad**: východní průčelí ABC je zrcadlem západního, východní stěna a podnož APC, severní strana PA Smart, východ a sever garáží zaměstnanců, zadní strana policie, celý plášť rozvodny a cateringu, rozsvícená okna, výška lamp (10 m u ulic, 7,5 m na parkovištích). Firemní cedule na ABC jsou jen barevné pruhy bez nápisů.
+- **Lampy** (`lampy.js`): 90 kusů, paty z OSM, rameno k nejbližší vozovce. Jejich světlo na zemi je předpočítané do obrázku 2 m na bod (`rozsvit` ve `field.js`).
+- **Nadjezd** (`nadjezd.js`, `ground9.py` → `nadjezd.webp`): dvě mostovky Aviatické přes ulici K Letišti. Do té doby auta sjížděla do zářezu, protože DMR mosty nemá. `povrch(u,w)` je terén, nebo mostovka nad ním, řídí se jím trasy a lampy. Mostovka leží zhruba o metr níž než ve skutečnosti (terén města je v modelu snížený). Tloušťka desky, sloupy, zábradlí a dlažba pod mostem jsou odhad. Severní konce tras `C`, `E` a `T` jedou po osách z OSM, předtím byly až 10 m vedle.
+- **Spáry betonu** (`nova/tools/spary.py` → `spary.png`): skutečný rastr desek 5 × 5 m změřený z ortofota po polích 10 m, včetně pootočení o 0,3° a posunů mezi bloky. Kreslí ho shader `ground` (`spary`), takže je ostrý v každé vzdálenosti. Odstín desek a tmavší zálivka některých spár jsou náhodné v rozsahu, jaký má malovaný beton u prstu C. Kde na snímku spára vidět není, nekreslí se.
+- **Vyfocené stíny**: `ground3.py` maže stíny stožárů ve skutečném směru (dřív mířil o pár stupňů vedle, zbytky byly vidět vedle živých stínů) a bere modrý nádech z vyjasněného stínu prstu A.
+- **Prstenec** (`fetch_kolem.py` → `kolem.webp`, 0,75 m na bod, u −900 až 1300, w −1150 až 650) leží mezi podrobnou plochou a krajinou. `far.webp` je za to zmenšený na 2 m na bod, k telefonu jde stejně dat jako předtím.
+- **Stromy**: vzdálené koruny (`around.js`) jsou z listových karet místo hladkých koulí. Listí nemá rub (`bezRubu`), jinak byly koruny flekaté.
+- `ground7.py` zapisuje do `okoli.json` změřené výšky malých domů v téhle oblasti (jen `h`).
+
+Zátěž: přímý pohled za Aviatickou stojí asi o 80 % víc než předtím, kdy tam byly krabice, pořád je ale levnější než pohled na celé letiště. Jinde +2 až +12 % (softwarové vykreslování, ne telefon). Textury v paměti +40 MB.

@@ -173,7 +173,7 @@ for k,u,w,th,a,b in quads:
 import re
 for u,w in json.loads(re.search(r'MASTS=(\[\[.*?\]\])',open('../src/field.js').read())[1])[10:]:
     if 200<u:continue
-    e=(u+27.8,w-20.4);cv2.line(m,px(u+1.2,w-.9),px(*e),255,int(1.5/R/1),cv2.LINE_8,3);cv2.circle(m,px(u+27,w-19.8),int(2.9/R*8),255,-1,cv2.LINE_8,3)
+    o,v=((2.6,-.2),(26.9,-20.2)) if w in(-183.1,126.1) else ((0,0),(28.4,-23.6));e=(u+v[0],w+v[1]);cv2.line(m,px(u+o[0],w+o[1]),px(*e),255,int(2.6/R/1),cv2.LINE_8,3);cv2.circle(m,px(u+v[0]-.8,w+v[1]+.7),int(3.6/R*8),255,-1,cv2.LINE_8,3);cv2.circle(m,px(u-.4,w+.6),int(3.2/R*8),255,-1,cv2.LINE_8,3)   # i vyfocený stožár sám
 for u,w,a,b in SIGN['smazat']:cv2.rectangle(m,*[tuple(int(v/8) for v in px(*q)) for q in((u-a/2,w-b/2),(u+a/2,w+b/2))],255,-1)   # stará čísla stání 17 až 20
 # kolem prstů A a B: otištěná letadla, mosty, technika a jejich stíny pryč; ve scéně stojí skutečné modely
 UK=json.load(open('uklid.json'));AA=math.radians(29.2);TA=lambda p:(97.1+p[0]*math.cos(AA)-p[1]*math.sin(AA),-608.75+p[0]*math.sin(AA)+p[1]*math.cos(AA))
@@ -198,6 +198,8 @@ def sheet(b,r,fn,q,clones=()):
         im=im*(1-kb[...,None])+(low+hp)*kb[...,None]
         ro=np.max([cv2.fillPoly(np.zeros(k.shape,np.uint8),[np.array([P(*q) for q in p],np.int32)],255) for p in [[tuple(q) for q in p] for p in UK['silniceB']]+[[TA(q) for q in p] for p in UK['silniceA']]],0).astype(np.float32)/255;ro=cv2.GaussianBlur(ro,(0,0),.25/r)[...,None]
         ns=cv2.GaussianBlur(rng.normal(0,1,k.shape).astype(np.float32),(0,0),1.)*.03+cv2.resize(rng.normal(0,.03,(k.shape[0]//40+1,k.shape[1]//40+1)).astype(np.float32),(k.shape[1],k.shape[0]),interpolation=cv2.INTER_CUBIC);im=im*(1-ro)+np.float32((116,119,120))*(1+ns)[...,None]*ro
+    if fn=='sever.webp':   # u prstu A zůstal po vyjasněných stínech modrý nádech; beton dostane teplotu okolí, jas zůstane
+        kk=cv2.GaussianBlur((cv2.dilate((np.maximum(pl(SHA),pl(BIG))>.02).astype(np.uint8),np.ones((int(26/r),)*2,np.uint8))).astype(np.float32),(0,0),5/r);lum=im@np.float32((.114,.587,.299));bl=cv2.GaussianBlur(im[...,0]-im[...,2],(0,0),.8/r);z=np.clip((bl+4)/8,0,1)*np.clip((lum-96)/14,0,1)*np.clip((60-bl)/20,0,1)*np.clip((206-lum)/10,0,1)*kk;cil=lum[...,None]*np.float32((.955,1.,1.020));im=im*(1-z[...,None])+cil*z[...,None]
     for u0,u1,w0,w1,du,dw in clones:
         f=2.5;x0,y0=P(u0,w0);x1,y1=P(u1,w1);sx,sy=int(du/r),int(dw/r);src=im[y0+sy:y1+sy,x0+sx:x1+sx].copy();h,w=src.shape[:2];e=lambda n:np.clip(np.minimum(np.arange(n),n-1-np.arange(n))/(f/r),0,1);kk=np.minimum.outer(e(h),e(w))[...,None];im[y0:y1,x0:x1]=im[y0:y1,x0:x1]*(1-kk)+src*kk
     if fn=='zapad.webp':   # úseky B, J, C a L po přestavbě 2026

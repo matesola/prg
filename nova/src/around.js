@@ -1,7 +1,10 @@
 import * as T from 'three'
-import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,G,reseed,rnd} from './kit.js'
 import {teren,pata} from './teren.js'
+import {vVY} from './field.js'
+import {DOMY} from './aviaticka.js'
+import {naMoste} from './nadjezd.js'
+import {bezRubu} from './green.js'
 // Zbytek letiště: hrubší kulisa kolem prstu C a Terminálu 2. Výšky z výškového modelu ČÚZK, půdorysy z ortofota a OpenStreetMap.
 // Fasáda kreslená ve shaderu: x = délka stěny, y = výška. Typ 0 terminál (pásy skla), 1 hala (plech), 2 dům (okna).
 export function facade(){
@@ -25,15 +28,20 @@ class Walls{constructor(){this.p=[];this.w=[]}
  mesh(mat){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('wall',new T.Float32BufferAttribute(this.w,4));g.computeVertexNormals();const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}}
 function lid(list,uv,mat){const P=[],U=[];for(const {pts,h} of list){const s=new T.ShapeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],-p[1])))).toNonIndexed(),a=s.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=-a.getY(i);P.push(x,h,z);U.push(...uv(x,z))}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeVertexNormals();const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}
 export function buildAround(scene,data,field){
- const W=new Walls(),near=[],far=[],K=[[421.6,-230.9],[399.9,-365.6]],ma=b=>K.some(q=>Math.hypot(b.p[0]-q[0],b.p[1]-q[1])<1.5) // hotel a parkovací dům C mají vlastní modely, poznají se podle prvního bodu půdorysu
- for(const b of data.b){const pts=[];if(ma(b)||b.p[0]>310&&b.p[0]<350&&b.p[1]>-142&&b.p[1]<-100)continue;for(let i=0;i<b.p.length;i+=2)pts.push([b.p[i],b.p[i+1]]);const z0=pata(pts),z1=Math.max(...pts.map(p=>teren(...p))),h=(z1-z0<1.2?z1:(z0+z1)/2)+b.h;W.ring(pts,z0,h,b.k);const inMid=pts.every(p=>p[0]>-118&&p[0]<558&&p[1]>-418&&p[1]<238);(inMid?near:far).push({pts,h})}
- scene.add(W.mesh(facade()),lid(near,field.midUV,field.midM),lid(far,field.farUV,field.farM))
+ const W=new Walls(),near=[],far=[],vych=[],kol=[],K=[[421.6,-230.9],[399.9,-365.6]],ma=b=>K.some(q=>Math.hypot(b.p[0]-q[0],b.p[1]-q[1])<1.5) // hotel a parkovací dům C mají vlastní modely, poznají se podle prvního bodu půdorysu
+ for(const [n,b] of data.b.entries()){const pts=[];if(DOMY.includes(n)||ma(b)||b.p[0]>310&&b.p[0]<350&&b.p[1]>-142&&b.p[1]<-100)continue;for(let i=0;i<b.p.length;i+=2)pts.push([b.p[i],b.p[i+1]]);const z0=pata(pts),z1=Math.max(...pts.map(p=>teren(...p))),h=(z1-z0<1.2?z1:(z0+z1)/2)+b.h;W.ring(pts,z0,h,b.k);const inMid=pts.every(p=>p[0]>-118&&p[0]<558&&p[1]>-418&&p[1]<238);(inMid?near:pts.every(p=>vVY(...p))?vych:pts.every(p=>field.vKO(...p))?kol:far).push({pts,h})}
+ scene.add(W.mesh(facade()),lid(near,field.midUV,field.midM),lid(vych,field.vyUV,field.vyM),lid(kol,field.koUV,field.koM),lid(far,field.farUV,field.farM))
  // lesy: koruny stromů jako instance
- const t=[];for(let i=0;i<data.t.length;i+=3)if(!(data.t[i]>404&&data.t[i]<560&&data.t[i+1]>-516&&data.t[i+1]<-200))t.push(data.t[i],data.t[i+1],data.t[i+2]) // u hotelu a parkovacího domu jsou stromy podle snímku
- const N=t.length/3,ge=mergeVertices(new T.IcosahedronGeometry(1,1).deleteAttribute('uv').deleteAttribute('normal')),pp=ge.attributes.position;reseed(4);for(let i=0;i<pp.count;i++){const v=V(pp.getX(i),pp.getY(i),pp.getZ(i)),q=1+.22*Math.sin(v.x*5+v.y*3)*Math.cos(v.z*4);pp.setXYZ(i,v.x*q,v.y*q,v.z*q)}ge.computeVertexNormals()
- const tm=new T.MeshStandardMaterial({color:0xffffff,roughness:1,envMapIntensity:.55});const m=new T.Matrix4(),c=new T.Color(),pole=new Map(),kde=[],trees={userData:{}}
- for(let i=0;i<N;i++){const h=t[i*3+2],r=h*rnd(.34,.55),k=Math.floor(t[i*3]/1500)+','+Math.floor(t[i*3+1]/1500);m.compose(V(t[i*3],h*.5+teren(t[i*3],t[i*3+1]),t[i*3+1]),new T.Quaternion().setFromAxisAngle(V(0,1,0),rnd(0,6.3)),V(r,h*.56,r));if(!pole.has(k))pole.set(k,[]);pole.get(k).push([i,m.clone()])}
+ const t=[];for(let i=0;i<data.t.length;i+=3)if(!(data.t[i]>404&&data.t[i]<560&&data.t[i+1]>-516&&data.t[i+1]<-200)&&!vVY(data.t[i],data.t[i+1])&&!naMoste(data.t[i],data.t[i+1]))t.push(data.t[i],data.t[i+1],data.t[i+2]) // u hotelu, parkovacího domu a za Aviatickou jsou stromy podle snímku
+ // koruna z patnácti trsů s listovým obrysem místo hladké koule: z dálky má stejnou kresbu jako stromy u silnic. V zimě totéž v barvě větviček.
+ const N=t.length/3,ge=(()=>{const P=[],O=[],U=[],B=[],q=new T.Quaternion(),e=new T.Euler();reseed(4);for(let i=0;i<15;i++){const a=i*2.4,h=1-2*(i+.5)/15,o=Math.sqrt(1-h*h),d=V(Math.cos(a)*o,h,Math.sin(a)*o),c=V(d.x*.24,.60+d.y*.25,d.z*.24),s=rnd(.24,.31);q.setFromEuler(e.set(rnd(-.45,.45),a+rnd(-.6,.6),rnd(-.5,.5)));const X=V(s,0,0).applyQuaternion(q),Y=V(0,s,0).applyQuaternion(q);for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P.push(c.x+X.x*x+Y.x*y,c.y+X.y*x+Y.y*y,c.z+X.z*x+Y.z*y);O.push(d.x,d.y*.8+.35,d.z);U.push((x+1)/2,(y+1)/2)}}
+  for(const r of[0,Math.PI/2]){const x=Math.cos(r)*.022,z=Math.sin(r)*.022;for(const[a,b]of[[-1,0],[1,0],[1,.5],[-1,0],[1,.5],[-1,.5]]){P.push(x*a,b,z*a);O.push(0,.3,1);U.push(.5,.5)}}
+  for(let i=0;i<P.length/3;i++)B.push(...(i<90?[1,1,1]:[.8,.36,.73])) // kmen hnědý
+  const g=new T.BufferGeometry();g.setAttribute('color',new T.Float32BufferAttribute(B,3));g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(O,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));return g})()
+ const list=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');reseed(29);for(let i=0;i<120;i++){const a=rnd(0,6.283),r=Math.sqrt(rnd())*52,g=rnd(.5,1)*255|0;q.fillStyle=`rgb(${g},${g},${g})`;q.beginPath();q.ellipse(64+Math.cos(a)*r,64+Math.sin(a)*r,rnd(6,11),rnd(4,7),rnd(0,3),0,6.3);q.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t})()
+ const tm=bezRubu(new T.MeshStandardMaterial({map:list,vertexColors:true,alphaTest:.34,side:T.DoubleSide,roughness:1,envMapIntensity:.9}));const m=new T.Matrix4(),c=new T.Color(),pole=new Map(),kde=[],trees={userData:{}}
+ for(let i=0;i<N;i++){const h=t[i*3+2],r=h*rnd(.95,1.35),k=Math.floor(t[i*3]/1500)+','+Math.floor(t[i*3+1]/1500);m.compose(V(t[i*3],teren(t[i*3],t[i*3+1])-.05,t[i*3+1]),new T.Quaternion().setFromAxisAngle(V(0,1,0),rnd(0,6.3)),V(r,h,r));if(!pole.has(k))pole.set(k,[]);pole.get(k).push([i,m.clone()])}
  // po čtvercích 1,5 km, ať se nekreslí lesy za zády
  for(const l of pole.values()){const im=new T.InstancedMesh(ge,tm,l.length);l.forEach(([i,q],j)=>{im.setMatrixAt(j,q);kde[i]=[im,j]});im.computeBoundingSphere();scene.add(im)}
- trees.userData.paint=w=>{reseed(9);for(let i=0;i<N;i++){const e=rnd();c.setRGB(...(w>.5&&e<.62?[.085+.03*rnd(),.066+.02*rnd(),.045]:[.030+.02*rnd(),.050+.025*rnd(),.020+.01*rnd()]));const [im,j]=kde[i];im.setColorAt(j,c);im.instanceColor.needsUpdate=true}};trees.userData.paint(1);return{trees}
+ trees.userData.paint=w=>{reseed(9);for(let i=0;i<N;i++){const e=rnd();c.setRGB(...(w>.5&&e<.62?[.21+.07*rnd(),.17+.05*rnd(),.13+.03*rnd()]:[.075+.05*rnd(),.125+.06*rnd(),.048+.022*rnd()]));const [im,j]=kde[i];im.setColorAt(j,c);im.instanceColor.needsUpdate=true}};trees.userData.paint(1);return{trees}
 }

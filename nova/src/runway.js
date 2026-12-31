@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {G,toScene} from './kit.js'
-import {ground} from './field.js'
+import {ground,vVY} from './field.js'
 import {teren} from './teren.js'
 // Dráhy 06/24 a 12/30: osy z ortofota. a běží po dráze od prahu 24 (12), b kolmo; příletový směr 24 a 12 je tedy +a.
 export const AXIS=[[90,-1270.6,Math.atan2(3201.7,-1871.5)],[-1054.9,591.9,Math.atan2(115.6,3238.2)]]
@@ -16,7 +16,7 @@ export function buildRunways(scene,load,max,P){
 // ---- světla: rozestupy, barvy a délky podle letecké příručky ČR, LKPR AD 2.14 (platnost podzim 2026). Směrová světla svítí jen do svého směru.
 const WHITE=[1,.93,.80],RED=[1,.10,.05],GREEN=[.10,1,.42],YEL=[1,.66,.12],BLUE=[.12,.3,1]
 const LEN=[3710,3241]
-export function buildLights(scene,geo,lines){
+export function buildLights(scene,geo,lines,lampy=[]){
  const P=[],C=[],S=[],D=[],K=[];const put=(u,w,h,c,s,d=[0,0],k=0)=>{P.push(u,h+teren(u,w),w);C.push(...c);S.push(s);D.push(...d);K.push(k)}
  const R=(n,a,b,h,c,s,to=0,k=0)=>{const [u,w]=run(n,a,b),t=AXIS[n][2];put(u,w,h,c,s,[Math.cos(t)*to,Math.sin(t)*to],k)}   // to: ke které straně svítí (+1 ve směru +a)
  // x = vzdálenost od prahu ve směru přistání; e = +1 pro 24 a 12, −1 pro 06 a 30
@@ -46,7 +46,7 @@ export function buildLights(scene,geo,lines){
  const seg=[];for(const t of geo.taxiway)for(let i=2;i<t.p.length;i+=2)seg.push([...toScene(t.p[i-2],t.p[i-1]),...toScene(t.p[i],t.p[i+1])])
  const inside=(x,y)=>{if(x>-455&&x<540&&y>-420&&y<245||onRun(x,y,31))return true;for(const [a,b,c,d] of seg){const dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/((dx*dx+dy*dy)||1)));if(Math.hypot(x-a-dx*t,y-b-dy*t)<12.4)return true}return false}
  for(const t of geo.taxiway)for(const o of [-13,13])along(t.p,60,o,(u,w)=>{if((ED.has(t.ref)||near6(u,w))&&!inside(u,w))put(u,w,.4,BLUE,.8)})
- for(const r of geo.road_major)along(r.p,38,8,(u,w)=>{if(!gate(u,w))put(u,w,9,[1,.62,.28],1.8)});for(const r of geo.road_minor.slice(0,700))along(r.p,55,4,(u,w)=>{if(!gate(u,w))put(u,w,7,[1,.70,.38],1.1)})
+ for(const r of geo.road_major)along(r.p,38,8,(u,w)=>{if(!gate(u,w)&&!vVY(u,w))put(u,w,9,[1,.62,.28],1.8)});for(const r of geo.road_minor.slice(0,700))along(r.p,55,4,(u,w)=>{if(!gate(u,w)&&!vVY(u,w))put(u,w,7,[1,.70,.38],1.1)});for(const[u,w,f,s,r]of lampy)put(u+Math.sin(f)*(r+.4),w+Math.cos(f)*(r+.4),s===1?10.1:7.5,[1,.68,.34],1.2+.5*s)
  const g=new T.BufferGeometry();for(const [n,a,k] of [['position',P,3],['color',C,3],['size',S,1],['dir',D,2],['papi',K,1]])g.setAttribute(n,new T.Float32BufferAttribute(a,k))
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.AdditiveBlending,uniforms:{night:G.night,px:{value:900},haze:{value:.0002}},vertexShader:`attribute float size,papi;attribute vec3 color;attribute vec2 dir;varying vec3 c;uniform float px,haze,night;
  void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;float s=size*.55*px/-p.z;gl_PointSize=clamp(s,1.6,26.);vec3 v=cameraPosition-position;vec2 h=normalize(v.xz+1e-4);float f=dot(dir,dir)>.1?smoothstep(.02,.30,dot(h,dir)):1.,on=night;vec3 k=color;
