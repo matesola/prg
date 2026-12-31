@@ -22,6 +22,9 @@ import {buildLight,sunAt} from './light.js'
 import {Live,index,weather} from './live.js'
 import {Mirror,WET,precipitation} from './wet.js'
 import {buildUI} from './ui.js'
+import {Fotograf} from './foto.js'
+import {plan} from './karta.js'
+import {okna,protoc} from './tabule.js'
 import {MISTA} from './mista.js'
 import {podPrstem,priblizeni,uz} from './blizko.js'
 import {buildRezie} from './rezie.js'
@@ -47,11 +50,11 @@ let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.aut
 // ---- lidé: dotáhnou se až po technice
 let lide=null;technika.then(()=>nacti(S)).then(D=>{lide=new Personal(D,bridges);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('lidé',e))
 // ---- režimy
-const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||'ted',WX={cover:1,vis:9999},wxOk=false,clock0=performance.now()-(+(Q.get('cas')??205))*1000,sel=null
+const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||'ted',WX={cover:1,vis:9999},wxOk=false,vlastni=0,popis='',clock0=performance.now()-(+(Q.get('cas')??205))*1000,sel=null
 const planes=new Map(),add=async(key,type,air,reg)=>{if(planes.has(key))return;planes.set(key,null);try{const p=await makePlane(type,air,reg);if(!p){return}p.visible=false;p.traverse(o=>o.userData.key=key);S.add(p);planes.set(key,p)}catch(e){console.warn('model',type,e)}}
 const CAST=[...FIRST],cast=async c=>{await add('u'+c.id,c.type,c.air);const p=planes.get('u'+c.id);if(!p)return;ready(c,p.userData.L);c.gear={visible:false}}
 for(const c of FIRST)await cast(c)
-function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0)}[light],s=sunAt(d||+now()),real=light==='ted';G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
+function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0),cas:vlastni}[light],s=sunAt(d||+now()),real=light==='ted';G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
 // ---- pohledy
 const views={letadlo:()=>W<H?[[90,3,-100],[112,7,-62]]:[[92,3.2,-96],[124,5,-50]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,25,-318],[285,8,-286]]:[[370,17,-206],[262,10.5,-318]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
 // na výšku kamera couvne, ať se do záběru vejde totéž co na šířku
@@ -80,10 +83,12 @@ function chase(key){const p=planes.get(key);if(!p)return;sel=key;const L=p.userD
 // ---- popisky
 const near=()=>[...live.ac.values()].filter(o=>{if(o.hidden)return false;const [x,z]=toScene(o.x,o.y);return o.agl<5&&(x>-30&&x<235&&z>-130&&z<-30||x>225&&x<540&&z>60&&z<135||x>-30&&x<205&&z>-410&&z<-185||x>40&&x<300&&z>-690&&z<-410)}).length
 function hud(){const n=near();$('#stav').textContent=mode==='ukazka'?'Ukázka, ne živý provoz':live.ok&&!live.count?'V okolí teď žádné letadlo nevysílá':live.ok?`${live.count} ${live.count===1?'letadlo':live.count<5?'letadla':'letadel'} živě${n?`, ${n} u terminálů`:''}`:'Živá data teď nejdou';document.body.dataset.mod=mode;document.body.classList.toggle('bezdat',mode==='zivo'&&!live.ok)
- const t=now().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}),w=['jasno','skoro jasno','polojasno','oblačno','zataženo'][WX.cover];$('#cas').textContent=light==='ted'?t+(wxOk?', '+(WX.rain?'prší':WX.snow?'sněží':WX.vis<1500?'mlha':WX.vis<5000?'opar':w)+(WX.temp!=null?', '+String(Math.round(WX.temp)).replace('-','−')+' °C':''):''):({rano:'Letní ráno, jasno',vecer:'Letní večer, jasno',noc:'Zimní noc, jasno'})[light]}
+ const t=now().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Prague'}),w=['jasno','skoro jasno','polojasno','oblačno','zataženo'][WX.cover];$('#cas').textContent=light==='ted'?t+(wxOk?', '+(WX.rain?'prší':WX.snow?'sněží':WX.vis<1500?'mlha':WX.vis<5000?'opar':w)+(WX.temp!=null?', '+String(Math.round(WX.temp)).replace('-','−')+' °C':''):''):({rano:'Letní ráno, jasno',vecer:'Letní večer, jasno',noc:'Zimní noc, jasno',cas:popis+', jasno'})[light];const h=$('#hod');if(h){const x=light==='ted'?t:light==='cas'?popis.split(' ').pop():'';if(h._x!==x){const b=h._x||'';h._x=x;h.hidden=!x;hodinky(h,x,b)}if(x)$('#cas').textContent=light==='ted'?$('#cas').textContent.slice(t.length+2):'jasno'}}
+function hodinky(h,x,b){const p=x.padStart(5,'0');h.innerHTML=okna(p,5);h.setAttribute('aria-label',x);protoc(h.firstChild,b&&b.padStart(5,'0'))}
 function setMode(m){mode=m;sel=null;show();for(const [k,p] of planes)if(p)p.visible=false;for(const b of bridges.list)if(b.s)bridges.aim(b.s,null);R.shadowMap.needsUpdate=true;hud()}
-const setLight=n=>{light=n;lightNow()}
-const ui=buildUI({sel:()=>sel,pick:k=>{sel=k;if(!k)follow=null},go:n=>{touched=performance.now();go(n)},live:()=>[...live.ac.values()].filter(o=>!o.hidden),ok:()=>live.ok,cast:()=>CAST,mode:()=>mode,light:()=>light,setLight,setMode:m=>{chosen=true;setMode(m)},has:k=>!!planes.get(k),follow:k=>{touched=performance.now();if(planes.get(k)?.visible)chase(k);else{sel=null;go('letiste')}},toggleFollow:()=>{if(follow===sel||fly?.keep===sel){follow=null;fly=null}else chase(sel);show()},refresh:()=>show(),far:()=>live.far,tower:()=>tower(),konec:()=>tower(false),cas:()=>$('#cas').textContent})
+const setLight=(n,d,p)=>{light=n;if(d){vlastni=d;popis=p}lightNow()}
+const fotograf=new Fotograf(R,S,L,lab);
+const ui=buildUI({geo:()=>geo,kde:()=>C.position,cil:()=>orbit.target,polohy:()=>{const l=[];for(const[k,p]of planes)if(p?.visible){const f=V(0,0,-1).applyQuaternion(p.quaternion);l.push({x:p.position.x,z:p.position.z,dx:f.x*50,dz:f.z*50,tu:k===sel})}return l},miry:k=>{const u=planes.get(k)?.userData;return u&&[u.L,u.SP]},plan:()=>plan(geo),foto:(k,done)=>{const p=k&&planes.get(k);if(p)fotograf.fot(p,done);else fotograf.zrus()},sel:()=>sel,pick:k=>{sel=k;if(!k)follow=null},go:n=>{touched=performance.now();go(n)},live:()=>[...live.ac.values()].filter(o=>!o.hidden),ok:()=>live.ok,cast:()=>CAST,mode:()=>mode,light:()=>light,setLight,setMode:m=>{chosen=true;setMode(m)},has:k=>!!planes.get(k),follow:k=>{touched=performance.now();if(planes.get(k)?.visible)chase(k);else{sel=null;go('letiste')}},toggleFollow:()=>{if(follow===sel||fly?.keep===sel){follow=null;fly=null}else chase(sel);show()},refresh:()=>show(),far:()=>live.far,tower:()=>tower(),konec:()=>tower(false),cas:()=>$('#cas').textContent})
 const rezie=buildRezie({C,S,R,planes,orbit,fov,base,still,sun:()=>L.state.dir,trend:k=>{const o=live.ac.get(k);return o?live.trend(o):null},vr:k=>live.ac.get(k)?.vr||0,stand:k=>k[0]==='u'?(c=>c?.gear?.visible?c.stand:0)(CAST.find(q=>'u'+q.id===k)):live.ac.get(k)?.st18||0,places:()=>MISTA.filter(m=>m.id!=='007').map(m=>({...m,v:typeof m.v==='string'?views[m.v==='30'?'draha30':m.v]():wide(m.v)})).concat({n:'Celé letiště',v:views.letiste()}),cap:o=>ui.cap(o,o.k&&CAST.find(q=>'u'+q.id===o.k),o.k&&live.ac.get(o.k)),fade:b=>document.body.classList.toggle('strih',b)})
 // Tower Mode: dá přednost skutečnému provozu; do ukázky sám nepřepne, a když v ní běží a naživo se něco pohne, vrátí se k živému
 async function tower(b=!rezie.on){if(b===rezie.on)return;if(b){sel=null;show();ui.close();go.stop();if(!chosen&&mode==='ukazka'&&zivne())setMode('zivo');ui.tower(true);if(await rezie.start()===false&&rezie.on)ui.say('Displej si hlídá telefon sám, může zhasnout')}else{rezie.stop();ui.tower(false)}}
@@ -151,6 +156,7 @@ function draw(dt,t){
  // zem končí ve třech kilometrech, kopce na obloze proto klesají s výškou kamery tak, aby seděly na její hraně
  {const[e,n]=toMap(C.position.x,C.position.z),[e1,n1]=toMap(orbit.target.x,orbit.target.z),l=Math.hypot(e1-e,n1-n)||1,a=(e1-e)/l,b=(n1-n)/l,far=Math.max(300,Math.min(a>0?(3000-e)/a:a<0?(-3000-e)/a:1e9,b>0?(2400-n)/b:b<0?(-3000-n)/b:1e9)),h=C.position.y;lab.set({dip:Math.min(.5,h/Math.hypot(h,far)+(h>25?.004:0))})}
  lab.render()
+ if(fotograf.fronta)fotograf.krok()
  ui.step(C,W,H,planes)
 }
 async function wx(){try{const w=await weather();live.qnh=w.qnh||1013;WX=w;wxOk=true}catch{wxOk=false}if(Q.has('cover'))WX={cover:+Q.get('cover'),vis:+(Q.get('vis')||9999),rain:Q.has('dest'),snow:Q.has('snih'),wind:6};lightNow();setTimeout(wx,6e5)}

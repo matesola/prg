@@ -126,3 +126,17 @@ Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&co
 - Figuríny řidičů z `technika.glb` jsou pryč, `ridic` ve voze je jen místo za volantem.
 - Souprava s klecemi zastavuje o 4,4 m dál, aby první klec stála u paty pásu. Kvůli tomu mají jiný slot vlak A (246,8) a dodávka B (126,8).
 - Naše rozhodnutí bez zdroje: kroje, počet lidí, kdo kde čeká. Navigátor je i u stání s mostem, kde ho ve skutečnosti často nahrazuje naváděcí panel.
+
+## Holo karta letadla
+
+- `nova/src/foto.js` vyfotí model letadla v jeho nátěru a v aktuálním světle z 21 úhlů (vrstva 1, jeden úhel za snímek, 640 × 430), v noci si přisvítí. `nova/src/karta.js` úhly střídá podle náklonu jako lentikulární obrázek. Fólie je maska z plánu drah (`geo.json`), barva karty je z tabulky aerolinek ztmavená kvůli čitelnosti.
+- Náklon: prst, myš, na telefonu gyroskop. iPhone ho pustí jen po klepnutí na „Naklánět telefonem“.
+- Odkaz: `flightradar24.com/{volací znak}`, bez něj `flightradar24.com/data/aircraft/{imatrikulace}` (ověřeno 31. 12. 2026). Ukázkové lety odkaz nemají.
+- Deník se jmenuje Sbírka. Záznamy zůstávají pod klíčem `spot1`, obrázky karet jsou zvlášť pod `karty1` (posledních 80).
+
+## Ovládání
+
+- `dok.js`: dok je pojezdová dráha, letadélko dojede k otevřenému panelu a rozsvítí před sebou zelená světla.
+- `tabule.js`: překlápěcí okénka (seznam letadel, hodiny v hlavičce, počet v úvodu). Protáčí se jen to, co se změnilo.
+- `mapka.js`: mapa míst se živými letadly a výsečí kamery, sever nahoře.
+- `slunce.js`: čas se volí tažením po skutečném oblouku slunce pro dnešek, 21. 6. nebo 21. 12. Mimo „Teď“ je vždy jasno.

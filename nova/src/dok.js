@@ -1,0 +1,8 @@
+// Dok je pojezdová dráha: žlutá osa, zelená světla a letadélko, které po nich dojede k tomu, co je zrovna otevřené. Podle zelených světel jezdí piloti i doopravdy.
+const KLID=matchMedia('(prefers-reduced-motion: reduce)').matches,N=27
+export class Dok{
+ constructor(el){this.el=el;const o=this.o=document.createElement('div');o.className='osa';o.setAttribute('aria-hidden','true');o.innerHTML='<b></b>'+'<i></i>'.repeat(N)+'<svg viewBox="0 0 24 24"><path d="M21.500 12c0 1-1.200 1.500-2.600 1.500H15L10.500 21h-2l2.300-7.500h-4L5 15.500H3.500L4.600 12 3.500 8.500H5l1.800 2h4L8.500 3h2l4.500 7.500h3.900c1.400 0 2.600.5 2.600 1.500z"/></svg>';el.append(o);this.sv=[...o.querySelectorAll('i')];this.l=o.querySelector('svg');this.x=.035;this.s=1;this.kresli(this.x,this.x);addEventListener('resize',()=>this.kresli(this.x,this.x))}
+ kresli(x,cil){const w=this.o.clientWidth||1;this.l.style.transform=`translate(${(x*w-9).toFixed(1)}px,0) scaleX(${this.s})`;const a=Math.min(x,cil),b=Math.max(x,cil);this.sv.forEach((i,k)=>{const p=(k+.5)/N,z=b-a>.004&&p>a&&p<b;if(i.z!==z){i.z=z;i.className=z?'z':''}})}
+ // t: tlačítko, u kterého má zastavit; null = zpátky na stání vlevo
+ jed(t){let c=.035;if(t){const r=this.o.getBoundingClientRect(),b=t.getBoundingClientRect();if(r.width)c=(b.left+b.width/2-r.left)/r.width}if(Math.abs(c-this.cil)<.002)return;this.cil=c;cancelAnimationFrame(this.raf);if(KLID){this.x=c;this.kresli(c,c);return}const a=this.x,t0=performance.now(),T=260+Math.abs(c-a)*620;this.s=c>=a?1:-1;const k=t=>{const q=Math.min(1,(t-t0)/T),e=q<.5?2*q*q:1-(-2*q+2)**2/2;this.x=a+(c-a)*e;this.kresli(this.x,c);if(q<1)this.raf=requestAnimationFrame(k);else{this.s=1;this.kresli(c,c)}};this.raf=requestAnimationFrame(k)}
+}

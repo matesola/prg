@@ -6,6 +6,10 @@ export const all=()=>Object.values(read()).filter(e=>e&&typeof e==='object').sor
 export const seen=o=>{const e=read()[o.r||o.h];return e?{n:e.n||1,fresh:Date.now()-(e.last||0)<DOBA}:null}
 export function spot(o,name,al){const d=read(),k=o.r||o.h,l=Object.values(d),n=Date.now(),e=d[k],typ=!!o.type&&!l.some(q=>q.t===o.type),spol=!!al&&!l.some(q=>q.al===al)
  if(e){if(n-(e.last||0)<DOBA)return'Už ho dneska máš';e.last=n;e.n=(e.n||1)+1;e.f=o.f||e.f;if(al&&!e.al)e.al=al}else d[k]={r:o.r||'',h:o.h,t:o.type||'',d:name,al:al||'',f:o.f||'',first:n,last:n,n:1}
- if(!write(d))return'Prohlížeč zápis nepustil';return e?`${o.r||o.f}: už ${d[k].n}×`:typ?`Nový typ: ${name}`:spol?`Nová aerolinka: ${al}`:`Zapsáno: ${o.r||o.f||name}`}
-export const clear=()=>write({})
-export const text=()=>['Deník pozorování, Malá Ruzyně',...all().map(e=>[new Date(e.last||0).toLocaleDateString('cs-CZ'),e.f,e.d||e.t,e.r,e.al,(e.n||1)>1?e.n+'×':''].filter(Boolean).join(', '))].join('\n')
+ if(!write(d))return'Prohlížeč uložení nepustil';return e?`${o.r||o.f}: už ${d[k].n}×`:typ?`Nový typ: ${name}`:spol?`Nová aerolinka: ${al}`:`Zapsáno: ${o.r||o.f||name}`}
+// obrázky karet zvlášť, ať starý tvar deníku zůstane beze změny; drží se posledních osmdesát
+const FOTKY='karty1',cti=()=>{try{const d=JSON.parse(localStorage.getItem(FOTKY)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return{}}}
+export const fotky=cti
+export function fotka(o,f,c){const d=cti(),k=o.r||o.h;delete d[k];d[k]={f,c};for(const x of Object.keys(d).slice(0,-80))delete d[x];for(let i=0;i<4;i++)try{localStorage.setItem(FOTKY,JSON.stringify(d));return}catch{for(const x of Object.keys(d).slice(0,12))delete d[x]}}
+export const clear=()=>{try{localStorage.removeItem(FOTKY)}catch{}return write({})}
+export const text=()=>['Sbírka letadel, Malá Ruzyně',...all().map(e=>[new Date(e.last||0).toLocaleDateString('cs-CZ'),e.f,e.d||e.t,e.r,e.al,(e.n||1)>1?e.n+'×':''].filter(Boolean).join(', '))].join('\n')
