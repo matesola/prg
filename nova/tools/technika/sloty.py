@@ -11,7 +11,7 @@ const R=[],info=[];pl.forEach((l,i)=>{l.slot=0;l.hh=null;l.ceka=0;const tr=[];le
  const cil=i*840/pl.length;let b=null;for(let s=0;s<840;s++){let d=Math.abs(s-cil);d=Math.min(d,840-d);const u=c[s]*1e4+d;if(b==null||u<b[0])b=[u,s]}R.push(b[1]/2);info.push([l.voz[0].typ,tr.length/2,c.filter(x=>!x).length/2,c[b[1]]]);for(let q=0;q<tr.length;q++)W[(b[1]+q)%840].push(...tr[q])});return {R,info}}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.on('pageerror',lambda e:print('ERR',str(e)[:600]))
-    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/nova/index.html?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
+    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
     r=pg.evaluate(JS);print(json.dumps(r));b.close()
 import re
 f='/home/claude/prg/nova/src/provoz.js';s=open(f).read();m=re.search(r"export const PLOCHA=(.*)",s);L=eval(m[1])

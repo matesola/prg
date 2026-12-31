@@ -21,6 +21,6 @@ for(const g of sk){const K={};for(let i=0;i<g.length;i++)for(let j=i+1;j<g.lengt
 return {F,zpr,info,uv}}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.on('pageerror',lambda e:print('ERR',str(e)[:600]))
-    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/nova/index.html?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
+    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
     r=pg.evaluate(JS);print(json.dumps(r['F']));print(json.dumps({k:{'cis':v[1],'cat':v[2]} for k,v in r['uv'].items()}));[print('uvnitr',k,v) for k,v in r['uv'].items() if v[0]];[print(z) for z in r['zpr']];[print(k,v) for k,v in r['info'].items()]
     b.close()

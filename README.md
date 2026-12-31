@@ -4,7 +4,8 @@ Malý živý model Letiště Václava Havla Praha, inspirovaný tinysfo.com.
 
 **Produktová vize: [docs/VIZE.md](docs/VIZE.md).** Real data. Beautiful toys. Believable motion.
 
-- `public/index.html`: celá appka (canvas, bez knihoven)
+- `public/index.html`: stránka, zdrojáky 3D modelu jsou v `nova/src` (po změně `npm run nova`), popis v [docs/nova.md](docs/nova.md)
+- `public/stara/`: starší verze (canvas, `public/app.js`)
 - `public/geo.json`: geometrie letiště z OpenStreetMap (snímek 29. 11. 2026)
 - `api/traffic.js`: proxy na adsb.fi (letadla + vozidla na ploše), CDN cache 2 s
 - `api/metar.js`: METAR LKPR z aviationweather.gov, cache 5 min

@@ -1,4 +1,6 @@
-# Nová Ruzyně: Terminál 1, Terminál 2 a prsty A až D (`/nova/`)
+# Malá Ruzyně: Terminál 1, Terminál 2 a prsty A až D
+
+Od 31. 12. 2026 běží na hlavní adrese. Stránka je `public/index.html`, podklady a skript zůstaly v `public/nova/`. Adresa `/nova/` ukazuje totéž (`vercel.json`), kvůli ikonám uloženým na ploše telefonu. Starší verze je na `/stara/`, v hledání se neukazuje.
 
 Samostatná stránka vedle dnešní aplikace a `/hero/`. Zdroj je v `nova/src`, balík `public/nova/nova.js` se sestavuje příkazem `npm run nova` a commituje se. Vercel nic nestaví.
 
@@ -62,7 +64,7 @@ Zdroje textů u míst (ověřeno 30. 12. 2026): historie a prst B prg.aero/en/hi
 Dvojí klepnutí (`src/blizko.js`) přiletí k místu pod prstem na 38 % vzdálenosti, nejblíž na 8 m. U místa samého další dvojí klepnutí vrátí pohled, ze kterého přiblížení začalo. Jedoucí letadlo se rovnou začne sledovat, v Tower Mode převezme kameru ruka. Jedno klepnutí proto čeká 250 ms.
 
 ## Tower Mode
-`src/rezie.js`. Režie čte jen polohy ve scéně, takže platí pro živý provoz i pro Ukázku. Zapíná se v doku nebo adresou `/nova/?tower` (tablet na poličce). Displej drží rozsvícený přes Screen Wake Lock, když to telefon odmítne, řekne to.
+`src/rezie.js`. Režie čte jen polohy ve scéně, takže platí pro živý provoz i pro Ukázku. Zapíná se v doku nebo adresou `/?tower` (tablet na poličce). Displej drží rozsvícený přes Screen Wake Lock, když to telefon odmítne, řekne to.
 
 - Přistání: 36 vteřin před dosednutím se střihne na spottera 92 m od osy dráhy s dlouhým sklem, na sluneční straně dráhy. Po dojezdu doprovod v osmi úhlech a pohled z kabiny věže (44 m), nakonec stání.
 - Přednost má přistání a rozjezd, pak letadlo, které už režie sleduje, pak ostatní pojíždění. Když je klid, projíždí místa a občas ukáže stojící letadlo.
@@ -99,7 +101,7 @@ Kreslí ji `src/technika.js` jedním voláním (BatchedMesh): tělo, kola a pohy
 `src/denik.js`, klíč `spot1` v localStorage, stejný tvar jako stará verze. Zapsat jde jen živé letadlo, Ukázka ne. Totéž letadlo se znovu počítá až po šesti hodinách.
 
 ## iPhone a sdílení
-`public/nova/manifest.webmanifest`, ikony `ikona-*.png`, obrázek pro sdílení `og.jpg` (1200 × 630, záběr z modelu). Velikost obrazu se bere z plátna (`100lvh`), ne z okna, jinak na ploše iPhonu zůstane dole pruh. `noindex` a adresy v hlavičce se změní, až se nová verze přesune na hlavní adresu. Patička „Matesola, Břevnov, 2026“ je v panelu Více a na konci dialogu.
+`public/manifest.webmanifest`, v `public/nova/` ikony `ikona-*.png` a obrázek pro sdílení `og.jpg` (1200 × 630, záběr z modelu). Velikost obrazu se bere z plátna (`100lvh`), ne z okna, jinak na ploše iPhonu zůstane dole pruh. Kdyby přišla vlastní doména, adresa je v hlavičce `public/index.html`, v `robots.txt` a v `sitemap.xml`. Patička „Matesola, Břevnov, 2026“ je v panelu Více a na konci dialogu.
 
 ## Barva země
 Ze snímku zůstává jas a kresba, zeleň dostává barvu podle roční doby (`ground` v `src/field.js`). Hnědá a suchá místa na letištní ploše se v létě zazelenají, takže odstín trávníku není otisk snímku.

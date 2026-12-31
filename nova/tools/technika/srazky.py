@@ -11,7 +11,7 @@ for(let t=0;t<T1-T0;t+=DT){const a=Date.now();n.draw(DT,z+t*1000);ms+=Date.now()
  return {out,max,ms:ms/((T1-T0)/DT),vozu:P.vozy.length,inst:P.b.instanceCount}}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.on('pageerror',lambda e:print('ERR',str(e)[:600]));pg.on('console',lambda m:print('LOG',m.text[:400]) if m.type in('error','warning') and '404' not in m.text and 'GPU' not in m.text else 0)
-    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/nova/index.html?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
+    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
     r=pg.evaluate(JS,[T0,T1,DT]);o=r.pop('out');print(r);
     for k,v in sorted(o.items(),key=lambda q:q[1][0]):print(k,v)
     b.close()

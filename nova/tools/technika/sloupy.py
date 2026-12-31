@@ -9,7 +9,7 @@ const F=new Float32Array(TR),ray=new T.Ray(),h=new T.Vector3(),out={};for(const 
 return [U.size,F.length/9,out]}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.on('pageerror',lambda e:print('ERR',str(e)[:600]))
-    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/nova/index.html?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
+    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
     u,f,o=pg.evaluate(JS);print(u,f)
     for k,v in sorted(o.items(),key=lambda q:q[0].split(' ')[1]):print(k,v)
     b.close()

@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/nova",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/nova/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/nova/index.html",
+      "destination": "/index.html"
+    }
+  ]
+}

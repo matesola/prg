@@ -71,7 +71,7 @@ export function buildUI(w){
   else if(d.a==='smazat'){if(smazat){denik.clear();smazat=0}else{smazat=1;setTimeout(()=>{if(smazat){smazat=0;if(T.querySelector('[data-a=smazat]'))log()}},4000)}const y=T.scrollTop;log();T.scrollTop=y}
   else if(d.a==='kopie'){try{await navigator.clipboard.writeText(denik.text());say('Deník je ve schránce')}catch{say('Schránka není dostupná')}}
   else if(d.a==='letadlo'){close();const l=w.live().filter(o=>w.has(o.h)).sort((a,b)=>rank(a)-rank(b)||a.agl-b.agl);if(w.mode()==='zivo'&&l.length)w.follow(l[0].h);else{w.setMode('ukazka');w.follow('uHB-JCJ')}}
-  else if(d.a==='sdilet'){const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'Malá Ruzyně',url:u}).catch(()=>{});else try{await navigator.clipboard.writeText(u);say('Odkaz je ve schránce')}catch{say(u)}}}
+  else if(d.a==='sdilet'){const u=location.origin+'/';if(navigator.share)navigator.share({title:'Malá Ruzyně',url:u}).catch(()=>{});else try{await navigator.clipboard.writeText(u);say('Odkaz je ve schránce')}catch{say(u)}}}
  // ---- Tower Mode: titulek záběru a tři tlačítka
  const rez=$('#rezie'),co=rez.querySelector('.co');let vez=false,ted=null
  const FAZE={finale:'Přistává',dojezd:'Dosedlo',start:'Startuje',stoupa:'Vzlétá',ceka:'Čeká na dráze',couva:'Couvá od stání',jede:'Pojíždí',stoji:'Stojí'}
