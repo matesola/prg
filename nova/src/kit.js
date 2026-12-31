@@ -78,9 +78,14 @@ export const MAT={
 }
 const BOX=new T.BoxGeometry(1,1,1).toNonIndexed(),CYL=new Map(),RND=new Map(),m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(0,0,0,'YXZ'),p3=V(),s3=V()
 const at=(x,y,z,sx,sy,sz,ry=0,rx=0,rz=0)=>m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),s3.set(sx,sy,sz))
+// co se zapíná a vypíná jen kolem kreslení stínů (auta v patrech garáží)
+export const PRO_STIN=[]
 const FUSED=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22})
 const SHADE=new T.MeshBasicMaterial(),SHADES=[]
-export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap);R.shadowMap.render=(...a)=>{for(const o of SHADES)o.visible=true;f(...a);for(const o of SHADES)o.visible=false}}
+export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap);R.shadowMap.render=(...a)=>{const kresli=R.shadowMap.enabled&&(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate);if(!kresli)return f(...a);for(const o of SHADES)o.visible=true;for(const q of PRO_STIN)q(true);f(...a);for(const o of SHADES)o.visible=false;for(const q of PRO_STIN)q(false)}}
+// zjednodušené stínítko: hrubá hmota, která jen vrhá stín, a drobnosti kreslené jen zblízka
+export function stinidlo(kit,parent){const P=[...kit.map.values()].flat().map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q}),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);kit.map.clear()}
+export function zblizka(kit,parent,[x,y,z],dal){const l=new T.LOD(),g=new T.Group();kit.build(g,{cast:false});l.position.set(x,y,z);g.position.set(-x,-y,-z);l.addLevel(g,0);l.addLevel(new T.Object3D(),dal);parent.add(l)}
 export class Kit{
  constructor(){this.map=new Map()}
  add(mat,g,m){g=g.index?g.toNonIndexed():g.clone();if(m)g.applyMatrix4(m);for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(mat.map&&k==='uv'))g.deleteAttribute(k);if(!this.map.has(mat))this.map.set(mat,[]);this.map.get(mat).push(g);return this}

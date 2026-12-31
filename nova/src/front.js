@@ -19,11 +19,10 @@ export function buildFront(scene,{ground,tex}){
  const k=new Kit(),g=new T.Group();deck(scene,k,ground,tex)
  const glazed=(x0,x1,z0,z1,y)=>{ // krytá lávka napříč: podlaha, modré rámy, zelené sklo střechy
   const L=x1-x0,c=(x0+x1)/2,m=(z0+z1)/2,w=z1-z0;k.box(TM.deck,c,y-.3,m,L,.55,w);k.box(TM.canopy,c,y+3,m,L,.05,w+.3);for(const z of [z0,z1]){k.box(TM.navy,c,y+1.1,z,L,.06,.06);k.box(TM.navy,c,y+2.92,z,L,.12,.1);k.box(M.bridgeGlass,c,y+.6,z,L,.95,.03)}for(let x=x0+.3;x<=x1;x+=2.4){for(const z of [z0,z1])k.box(TM.navy,x,y+1.45,z,.1,2.9,.1);k.box(TM.navy,x,y+2.95,m,.1,.14,w)}k.box(M.lampLow,c,y+2.8,m,L*.9,.04,.14)}
- glazed(386.3,398.6,-369.4,-365.5,DECK);glazed(386.3,403.4,-249.8,-245.6,DECK);k.cyl(TM.column,395.6,2.8,-247.7,.45,.45,5.6,18)
+ glazed(386.3,400,-369.4,-365.8,DECK);glazed(386.3,403.4,-249.8,-245.6,DECK);k.cyl(TM.column,395.6,2.8,-247.7,.45,.45,5.6,18)
  // dál k hotelu je lávka otevřená a širší
  {const p=[[403.4,-249.8,-245.6],[409,-251,-245.8],[420,-251.8,-246]];for(let i=0;i<2;i++){const [a,c,d]=p[i],[b,e,f]=p[i+1];k.box(TM.deck,(a+b)/2,DECK-.3,(c+d+e+f)/4,b-a+.02,.55,((d-c)+(f-e))/2);for(const [q,r] of [[c,e],[d,f]]){k.bar(TM.navy,V(a,DECK+1.1,q),V(b,DECK+1.1,r),.07);k.bar(M.bridgeGlass,V(a,DECK+.55,q),V(b,DECK+.55,r),.03,.95)}}for(const u of [406,414])k.cyl(TM.column,u,2.8,-248.6,.4,.4,5.6,18)}
- // stříška před hotelem a chodník od haly k zastávkám
- k.box(TM.canopy,417.4,4.9,-266.7,4.9,.06,29);for(let z=-281;z<=-252;z+=4.83){k.box(TM.navy,417.4,4.78,z,4.9,.18,.1);k.cyl(TM.navy,415.2,2.4,z,.09,.09,4.8,10)}k.box(M.lampLow,417.2,4.66,-266.7,.14,.04,26)
+ // chodník od haly k zastávkám; stříška před hotelem patří k hotelu (hotel.js)
  k.box(TM.flat,316.6,4.1,-247.7,13,.22,5.1);for(const z of [-250,-245.4])for(const u of [311,316.6,322.2])k.cyl(TM.navy,u,2,z,.1,.1,4,12);k.box(M.lampLow,316.6,3.96,-247.7,11,.04,.16)
  // lampy: čtyřramenné mezi stáními a řada na okraji estakády, paty ze snímku
  const head=(x,y,z,a,r)=>{const dx=Math.sin(a),dz=Math.cos(a);k.bar(M.galv,V(x,y-.1,z),V(x+dx*r,y,z+dz*r),.06);k.soft(M.dark,x+dx*(r+.3),y+.03,z+dz*(r+.3),.32,.13,.8,.05,a);k.box(M.lampLow,x+dx*(r+.3),y-.05,z+dz*(r+.3),.24,.03,.6,a)}

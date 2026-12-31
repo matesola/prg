@@ -8,6 +8,8 @@ import {Bridges} from './bridges.js'
 import {ground,buildField,buildMasts,buildSmall} from './field.js'
 import {buildRunways,buildLights,runwayPaths,CASTR,roll,run,off} from './runway.js'
 import {buildAround} from './around.js'
+import {buildHotel} from './hotel.js'
+import {buildParkdum} from './parkdum.js'
 import {buildTerminal,DSTANDS,DNOSE} from './terminal.js'
 import {buildT1,T1STANDS,FA,FB} from './t1.js'
 import {buildMarks} from './marks.js'
@@ -45,7 +47,7 @@ function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHei
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
-const [around,geo,lot,lot1,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));lot.auta.push(...lot1.auta);lot.stromy.push(...lot1.stromy);const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
+const [around,geo,lot,lot1,lot2,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/predt2.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));for(const l of [lot1,lot2]){lot.auta.push(...l.auta);lot.stromy.push(...l.stromy)}const hotel=buildHotel(S),dum=buildParkdum(S,field.roofM);lot.auta.patra=[...hotel.auta,...dum.auta];const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,[...field.plates,...marks]),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
 let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))
@@ -149,7 +151,7 @@ function world(dt,t){
    moved=place(p,x,vyska(o,x,z,dx,dz,dt),z,dx,dz)||moved;{const h=p.position.y,c=o.gnd||h<.15?0:o.vr<-60&&h<1500?(h<12?.085:.042):clamp((o.vr||0)/9000,-.03,.21),q=p.userData;q.naklon=q.naklon==null?c:q.naklon+(c-q.naklon)*(1-Math.exp(-dt/1.5));if(q.krok)ozij(p,dt,{ziv:1,gnd:o.gnd,v:o.v||0,vr:o.vr||0,drah:!!o.rw,stoji:o.still||0,couva:!!o.back,vlek:!!o.back,pitch:q.naklon});else q.body.rotation.x=q.naklon}p.userData.blink(t/1000+parseInt(o.h,16)%7,{nav:night>.3||!o.gnd,beacon:o.v>.5||!o.gnd,strobe:!o.gnd||o.rw});p.userData.shine(!o.gnd||o.rw&&o.v>1?2:o.v>1&&!o.back?1:0,C.position,night,C.fov)}
   for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
- if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved
+ greens.krok(C.position);if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved
  if(lide&&provoz){lide.step(dt,mode==='ukazka'?(t-clock0)/1000:cas(performance.now())/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
  return moved
 }

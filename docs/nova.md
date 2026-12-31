@@ -29,7 +29,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - nápis PRAHA na východní římse: poloha dopočítaná z fotografie z roku 2008 přes zaměření kamery. Budova Panorama: fotografie zhotovitelů po rekonstrukci (předání konec října 2025)
 
 - příjezd před Terminálem 1 (u 300 až 470, w −470 až −200): silnice, zastávky, přechody, stání, zeleň a stromy podle ortofota, nájezd na estakádu z DMP (klesá od w −409 k w −511), čtyřramenné lampy a lampy na okraji estakády podle pat na snímku. Kreslí `ground4.py`
-- střechy garáží a hotelu jsou přímo ortofoto (`strechy.webp`), výška garáží 16,8 m z DMP
+- hotel a parkovací dům C mají vlastní modely (`hotel.js`, `parkdum.js`), viz Kulisy před Terminálem 1 níž
 
 ## Co je naše
 - příjezd před Terminálem 1: jižní polovina autobusového nástupiště je na snímku staveniště s jeřábem, dokreslená je podle hotové severní. Naše je i obsazenost a barvy aut, výška lávek k hotelu a garážím nad terénem, stříška hotelu a krytý přechod u haly (na snímku je jen jejich střecha), část šipek a vozovka estakády (vzor po 60 m). Fasády hotelu a garáží jsou obecné, autobusy chybí
@@ -180,3 +180,17 @@ Podle obrazového auditu, kroky K00 až K02.
 - Zvuk ke kameře letí 340 m/s, s dálkou ztrácí výšky, letadla mají Dopplerův posun.
 - Zastavený čas ve foto módu zvuk umlčí, otevřená sbírka ho ztlumí.
 - Nahrávky a licence: `public/ac/LICENSE.md`, střih `nova/tools/zvuk/strih.py`. Motory a vozy jsou nahrané jinde než v Praze.
+
+## Kulisy před Terminálem 1: hotel a parkovací dům C (31. 12. 2026)
+
+Oba domy byly do té doby krabice s fasádou hangáru. V `okoli.json` zůstávají beze změny (index 53 a 22), `around.js` je přeskočí podle prvního bodu půdorysu (`K`, `ma()`), takže přegenerování dat starou fasádu nevrátí. Ostatní haly se nemění.
+
+- `plochy.js`: čtyřúhelníky s vlastními souřadnicemi v metrech. Materiály `OKNA` (pokoj se závěsem, vysoká hala, výkladec s hloubkou, portál), `PANELY` (tyrkysové stínicí panely) a `LAMELY` (bílé v přízemí, tmavé pod solární střechou). Číslo kusu se v shaderu zaokrouhluje, jinak v oknech zrní.
+- `hotel.js`: Courtyard / Europort. Půdorys OSM, střecha 27 m z DMP ČÚZK, členění z fotografií v galerii hotelu (skleněný modul 2,71 m = 24 polí, pokoje po 3,79 m, patro 3,14 m) a z panoramat Mapy.com (jižní a východní strana). Zadní strana je opravdu otevřená patrová garáž. Atrium má pilovou střechu, chodba za sklem je skutečný prostor se schodišti.
+- `parkdum.js`: Parking C podle fotografií zhotovitele (HOCHTIEF, 2001) a panoramat. Horní parkovací plocha 16,8 m a věže 20,3 m z DMP, patra po 3,17 m, rampy jsou šroubovice o stejném stoupání.
+- `nova/tools/garaz.py` → `garaz.webp`: rozložení solárních panelů z ortofota, překreslené načisto.
+- `nova/tools/ground6.py` → `pred2.webp`, `predt2.json`: zem u 404 až 560, w −516 až −200 (Aviatická, stání, zeleň, auta, stromy). Ve snímku tu ležely stíny obou domů. Trasy `E` a `T` v `provoz.js` jsou posunuté do skutečných pruhů.
+
+Odhad, ne měření: výška solární střechy 19,9 m (DMP je starší než ona), zaskladnění aut, šikmé rampy uvnitř garáže za hotelem, zařízení za výkladci, počet malých okének na jihu. Reklamy na jižní stěně nejsou, nápisy jsou obyčejným písmem.
+
+Zátěž: domy vrhají stín zjednodušenou hmotou (`stinidlo`), zábradlí a táhla se kreslí do 300 m (`zblizka`), auta v patrech jen z viditelné strany a bez stínu. Stromy (`green.js`) jsou po políčkách 90 m a mají řidší korunu do dálky a do stínů; to je největší úspora v celé scéně.
