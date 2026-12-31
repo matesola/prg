@@ -5,6 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,G,clamp,lit,Kit,MAT as M} from './kit.js'
 import {PL3,LIV,ACM,LALIAS} from './livery.js'
 import {hrdina,umi} from './letadlo.js'
+import {NATERY} from './natery.js'
 import {chovani} from './chovani.js'
 // Modely FlightGear / FR24 (GPL v2) z public/m3. Nos míří do −z, kola stojí na y = 0.
 const SKINS=new Set('a319-AFR a319-AUA a319-DLH a319-EZY a319-TAP a320-AEE a320-AFR a320-AUA a320-BAW a320-CSA a320-DLH a320-EIN a320-EZY a320-FIN a320-IBE a320-SWR a320-VLG a320-WZZ a321-AEE a321-WZZ b738-EXS b738-KLM b738-RYR b738-THY b738-TRA b773-QTR b773-THY b773-UAE cs100-SWR-eng cs100-SWR cs300-BTI-eng cs300-BTI cs300-SWR-eng cs300-SWR e170-LOT e190-CLH e190-HOP e190-KLC e190-KLM e190-LOT'.split(' ')),dr=new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'),GL=new GLTFLoader().setDRACOLoader(dr),TX=new T.TextureLoader(),TPL={},MATS=new Map()
@@ -44,33 +45,42 @@ function norm(raw){
    const col=mat.color?mat.color.getHex():0xffffff,key=tex?'t'+tw:'c'+col;if(tex)maxW=Math.max(maxW,tw);if(!groups.has(key))groups.set(key,{tw:tex?tw:0,col,geos:[]});groups.get(key).geos.push(g)}})
  const parts=[];for(const gr of groups.values()){const geo=mergeGeometries(gr.geos,false);if(geo){geo.computeBoundingSphere();parts.push({geo,tw:gr.tw,col:gr.col})}}
  const L=bz[1]-bz[0],HH=by[1]-by[0];let FT=-1e9,FB=1e9,R=0;for(const p of parts){const a=p.geo.attributes.position.array;for(let i=0;i<a.length;i+=3){if(Math.abs(a[i+2])<L*.3&&Math.abs(a[i])<.6){if(a[i+2]<L*.22&&a[i+1]>FT)FT=a[i+1];if(a[i+1]<FB)FB=a[i+1]}if(a[i+2]<-L*.28&&a[i+2]>-L*.34&&Math.abs(a[i])<4)R=Math.max(R,Math.abs(a[i]))}}
- if(FT<0){FT=HH*.45;FB=HH*.2}let qz=0,qy=0,qn=0;for(const p of parts){const a=p.geo.attributes.position.array;for(let i=0;i<a.length;i+=3)if(a[i+1]>FT+.5&&a[i+2]>0){qz+=a[i+2];qy+=a[i+1];qn++}}
- return{parts,maxW,L,SP:bx[1]-bx[0],HH,FT,FB,R:R||2,finZ:qn?qz/qn:L*.4,finY:qn?qy/qn:(FT+HH)/2,finR:Math.max(.6,(HH-FT)*.28)}
+ if(FT<0){FT=HH*.45;FB=HH*.2}let k0=1e9,k1=-1e9;for(const p of parts){const a=p.geo.attributes.position.array;for(let i=0;i<a.length;i+=3)if(a[i+1]>FT+.12&&a[i+2]>L*.16&&Math.abs(a[i])<.5){k0=Math.min(k0,a[i+2]);k1=Math.max(k1,a[i+2])}}let qz=0,qy=0,qn=0;for(const p of parts){const a=p.geo.attributes.position.array;for(let i=0;i<a.length;i+=3)if(a[i+1]>FT+.5&&a[i+2]>0){qz+=a[i+2];qy+=a[i+1];qn++}}
+ return{parts,maxW,kyl:[k0,k1],L,SP:bx[1]-bx[0],HH,FT,FB,R:R||2,finZ:qn?qz/qn:L*.4,finY:qn?qy/qn:(FT+HH)/2,finR:Math.max(.6,(HH-FT)*.28)}
 }
 // model 787-8 nemá skla kabiny, příď má ale stejnou jako 787-9: skla se půjčí odtud
 export const template=code=>TPL[code]||(TPL[code]=GL.loadAsync('/m3/'+code+'.glb').then(async g=>{const t=norm(g.scene);if(code==='b788'){const o=await template('b789'),k=o.parts.find(p=>{p.geo.computeBoundingBox();const b=p.geo.boundingBox;return b.max.z<-o.L*.40&&b.min.y>o.FB+1.4&&b.max.x-b.min.x>2});if(k)t.parts.push({...k,geo:k.geo.clone().translate(0,0,(o.L-t.L)/2)})}return t}))
 function title(txt,col){const c=document.createElement('canvas');c.width=1024;c.height=128;const q=c.getContext('2d');let f=96;const F=()=>q.font=`700 ${f}px Helvetica,Arial,sans-serif`;F();while(q.measureText(txt).width>980&&f>30){f-=4;F()}q.fillStyle=col;q.textAlign='center';q.textBaseline='middle';q.fillText(txt,512,66);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const schemeOf=p=>{if(PL3[p])return PL3[p];const l=LIV[p];return l?{t:[l[0],l[1]],s:[.66],n:l[2],c:l[0]}:{t:['#c9d0d6']}}
-function finish(m,tpl,sc,mapped,kab){ // lak, spáry potahu, okénka a případně barvy aerolinky
+// typy, které mají okénka cestujících vymodelovaná: do laku se jim už žádná nekreslí
+// ocas: když má linka skutečný nátěr na A320 nebo 737, vezme si z něj kýl i typ, který vlastní nátěr nemá
+const kyl=a=>{for(const[m,H]of[['a320',1216],['b738',1600]])if(m+'-'+a in NATERY){const t=TX.load(`/m4/l/${m}-${a}.webp`);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{t,H}}return null}
+const OKNA=new Set(['cs100','cs300','e170','e190','a359','crj900','q400'])
+// tmavá skla vymodelovaných okének, v noci svítí jako u ostatních
+function okna(m,tpl,sklo){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{night:G.night,uL:{value:tpl.L},uFT:{value:tpl.FT},uFB:{value:tpl.FB}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP,vNO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vNO=normal;')
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP,vNO;uniform float night,uL,uFT,uFB;float lamp=0.;').replace('#include <map_fragment>',`#include <map_fragment>
+ {float D=uFT-uFB,zf=(vOP.z+uL*.5)/uL,y=(vOP.y-uFB)/D;lamp=step(.13,zf)*step(zf,.86)*step(.5,abs(vNO.x))*step(abs(vOP.x),D*.62)*step(.45,y)*step(y,.86);${sklo?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.015,.02),lamp);':''}}`)
+ .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nif(lamp>.5){metalnessFactor=.1;}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.80,.52)*lamp*night*.9*(.7+.3*step(.35,fract(sin(floor(vOP.z*1.9)*12.9)*437.5)));')};m.customProgramCacheKey=()=>'okna'+(sklo?1:0);return m}
+function finish(m,tpl,sc,mapped,kab,bez,ky){ // lak, spáry potahu, okénka a případně barvy aerolinky
  const C=c=>new T.Color(c),U={tN:G.noise,night:G.night,uL:{value:tpl.L},uFT:{value:tpl.FT},uFB:{value:tpl.FB},uHH:{value:tpl.HH}}
- if(sc){const t=sc.t.map(C);while(t.length<4)t.push(t[t.length-1]);const s=(sc.s||[]).slice();while(s.length<3)s.push(2);Object.assign(U,{uT:{value:t},uS:{value:V(...s)},uB:{value:C(sc.b||'#ffffff')},uE:{value:C(sc.e||'#ffffff')},uOn:{value:V(sc.b?1:0,sc.e?1:0,sc.n?1:0)},uSP:{value:tpl.SP},uTi:{value:sc.n?title(sc.n,sc.c||'#333'):G.noise.value}})}
+ if(ky)Object.assign(U,{uK:{value:ky.t},uKB:{value:new T.Vector4(tpl.kyl[0],tpl.kyl[1],tpl.FT-.35,tpl.HH)}});if(sc){const t=sc.t.map(C);while(t.length<4)t.push(t[t.length-1]);const s=(sc.s||[]).slice();while(s.length<3)s.push(2);Object.assign(U,{uT:{value:t},uS:{value:V(...s)},uB:{value:C(sc.b||'#ffffff')},uE:{value:C(sc.e||'#ffffff')},uOn:{value:V(sc.b?1:0,sc.e?1:0,sc.n?1:0)},uSP:{value:tpl.SP},uTi:{value:sc.n?title(sc.n,sc.c||'#333'):G.noise.value}})}
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP,vNO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vNO=normal;')
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vOP,vNO;uniform sampler2D tN;uniform float night,uL,uFT,uFB,uHH;float lamp=0.;${sc?'uniform float uSP;uniform vec3 uT[4],uS,uB,uE,uOn;uniform sampler2D uTi;':''}`)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vOP,vNO;uniform sampler2D tN;uniform float night,uL,uFT,uFB,uHH;float lamp=0.;${sc?'uniform float uSP;uniform vec3 uT[4],uS,uB,uE,uOn;uniform sampler2D uTi;'+(ky?'uniform sampler2D uK;uniform vec4 uKB;':''):''}`)
   .replace('#include <map_fragment>',`#include <map_fragment>
   {float D=uFT-uFB,zf=(vOP.z+uL*.5)/uL,side=abs(vNO.x);
   ${sc?`if(uOn.x>.5&&vOP.y<uFB+D*.3&&abs(vOP.x)<D*.62&&zf>.06&&zf<.9)diffuseColor.rgb=uB;if(uOn.y>.5&&abs(vOP.x)>D*.75&&abs(vOP.x)<uSP*.4&&vOP.y<uFB+D*.55&&zf<.5)diffuseColor.rgb=uE;
-  if(vOP.y>uFT-D*.05&&zf>.58&&abs(vOP.x)<D*.45){float f=clamp((vOP.y-uFT)/max(.1,uHH-uFT),0.,1.);diffuseColor.rgb=f<uS.x?uT[0]:f<uS.y?uT[1]:f<uS.z?uT[2]:uT[3];}
+  if(vOP.y>uFT-D*.05&&zf>.58&&abs(vOP.x)<D*.45){float f=clamp((vOP.y-uFT)/max(.1,uHH-uFT),0.,1.);${ky?`vec2 k=vec2((vOP.z-uKB.x)/(uKB.y-uKB.x),(uKB.w-vOP.y)/(uKB.w-uKB.z));if(k.x>-.01&&vOP.z>uKB.x){${ky.H===1600?'k.x=.33+.67*k.x;':''}k=clamp(k,.012,.985);diffuseColor.rgb=texture2D(uK,vec2((k.x*632.+4.+(vNO.x>0.?640.:0.))/2048.,(708.+k.y*504.)/${ky.H}.)).rgb;}`:'diffuseColor.rgb=f<uS.x?uT[0]:f<uS.y?uT[1]:f<uS.z?uT[2]:uT[3];'}}
   ${kab?`{float a=zf*uL/D,b=(vOP.y-uFB)/D,lo=${kab[2]}+(a-${kab[0]})*.10,hi=${kab[3]}+(a-${kab[0]})*${kab[4]};float w=step(${kab[0]},a)*step(a,${kab[1]})*step(lo,b)*step(b,hi);float an=atan(abs(vOP.x),D*.34-(a-${kab[0]})*D*.2),pr=abs(fract(an*2.1+.02)-.5);w*=smoothstep(.02,.035,pr);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.015,.02),w);}`:''}
-  if(uOn.z>.5&&side>.3&&abs(vOP.x)>D*.22&&abs(vOP.x)<D*.6&&zf>.16&&zf<.46){float v=(vOP.y-(uFB+D*.66))/(D*.26);if(v>0.&&v<1.){float u=(zf-.16)/.30;if(vOP.x>0.)u=1.-u;vec4 t=texture2D(uTi,vec2(u,v));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a);}}`:''}
+  if(uOn.z>.5&&side>.3&&abs(vOP.x)>D*.22&&abs(vOP.x)<D*.6&&zf>.16&&zf<.46){float v=(vOP.y-(uFB+D*${bez?bez:'.66'}))/(D*${bez?'.19':'.26'});if(v>0.&&v<1.){float u=(zf-.16)/.30;if(vOP.x>0.)u=1.-u;vec4 t=texture2D(uTi,vec2(u,v));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a);}}`:''}
   vec4 n1=texture2D(tN,vOP.zy*.05),n2=texture2D(tN,vOP.zx*.33);diffuseColor.rgb*=1.+(n1.r-.5)*.07+(n2.b-.5)*.05;
   if(vOP.y<uFB+D*.35)diffuseColor.rgb*=.93+.14*texture2D(tN,vec2(vOP.z*.02,vOP.x*.5)).g;
   // příčné spáry potahu
   float f=fwidth(vOP.z),d=abs(fract(vOP.z/2.4)-.5)*2.4;if(abs(vOP.x)<D*.6)diffuseColor.rgb*=1.-.22*clamp((.012-d)/f+.5,0.,1.)*clamp(.024/f,0.,1.);
   // okénka: tam, kde je v livreji nemá, dokreslená; v noci za nimi svítí
   float wy=(vOP.y-(uFB+D*.585))/(D*.040),wz=(fract(vOP.z/.533)-.5)*.533/.12,in1=step(.13,zf)*step(zf,.80)*step(.55,side)*step(abs(vOP.x),D*.62),q=1.-smoothstep(.75,1.15,length(vec2(wz,wy)));float far=clamp(1.5-f/.18,0.,1.);
-  ${mapped?`float band=in1*(1.-smoothstep(1.0,1.8,abs(wy)));lamp=band*(1.-smoothstep(.05,.22,dot(diffuseColor.rgb,vec3(.33))))*(1.-smoothstep(.30,.55,1.-min(diffuseColor.r,diffuseColor.b)/max(max(diffuseColor.r,diffuseColor.b),.004)));`:`q=in1*mix(.32*(1.-smoothstep(.7,1.1,abs(wy))),q,far);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.025,.03),q*.92);lamp=q;`}}`)
+  ${mapped?`float band=in1*(1.-smoothstep(1.0,1.8,abs(wy)));lamp=band*(1.-smoothstep(.05,.22,dot(diffuseColor.rgb,vec3(.33))))*(1.-smoothstep(.30,.55,1.-min(diffuseColor.r,diffuseColor.b)/max(max(diffuseColor.r,diffuseColor.b),.004)));`:bez?'':`q=in1*mix(.32*(1.-smoothstep(.7,1.1,abs(wy))),q,far);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02,.025,.03),q*.92);lamp=q;`}}`)
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.80,.52)*lamp*night*.9;')
- };const key='letadlo'+(sc?1:0)+(mapped?1:0)+(kab||'');m.customProgramCacheKey=()=>key;return m
+ };const key='letadlo'+(sc?1:0)+(mapped?1:0)+(bez||0)+(ky?ky.H:'')+(kab||'');m.customProgramCacheKey=()=>key;return m
 }
 const SKLO=new T.MeshPhysicalMaterial({color:0x0b0f13,roughness:.08,metalness:.1,clearcoat:1,clearcoatRoughness:.03})
 // okna kabiny u modelů, které je mají jen v nátěru: od nosu, do, spodní hrana, horní hrana, sklon (násobky výšky trupu)
@@ -78,10 +88,10 @@ const KAB={a332:[.165,.50,.622,.672,.22],a333:[.165,.50,.622,.672,.22],a359:[.27
 // oba motory sdílejí jednu texturu, na zrcadlové straně by znak šel pozpátku: tam se jeho obdélník převrátí (střed, půlšířka, od, do)
 const ZNAK={BTI:[.1067,.108,.150,.216],SWR:[.2286,.045,.125,.215]};function cti(m,z){if(!z)return m;const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o(s,r);const[c,h,a,b]=z.map(v=>v.toFixed(4));s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`{vec2 mu=vMapUv,gx=dFdx(mu),gy=dFdy(mu);if(gx.x*gy.y-gx.y*gy.x>0.&&abs(mu.x-${c})<${h}&&mu.y>${a}&&mu.y<${b})mu.x=2.*${c}-mu.x;diffuseColor*=textureGrad(map,mu,gx,gy);}`)};const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>k+z.join();return m}
 function materials(code,tpl,air){
- const key=code+air;if(MATS.has(key))return MATS.get(key);const tex=SKINS.has(code+'-'+air),sc=tex?null:schemeOf(air),load=u=>{const t=TX.load('/m3/'+u+'.webp');t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}
- const l=tpl.parts.map(p=>{const bb=p.geo.boundingBox||(p.geo.computeBoundingBox(),p.geo.boundingBox),D=tpl.FT-tpl.FB;if(!tex&&bb.max.z<-tpl.L*.40&&bb.min.y>tpl.FB+D*.2&&bb.max.x-bb.min.x>tpl.R*.8)return SKLO;if(code.startsWith('cs')&&!p.tw&&bb.min.z<-tpl.L*.4&&bb.max.y-bb.min.y<1)return SKLO; // A220: okna kabiny i cestujících jsou jeden šedý díl
+ const key=code+air;if(MATS.has(key))return MATS.get(key);const tex=SKINS.has(code+'-'+air),sc=tex?null:schemeOf(air);let mk;const load=u=>{const t=TX.load('/m3/'+u+'.webp');t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}
+ const l=tpl.parts.map(p=>{const bb=p.geo.boundingBox||(p.geo.computeBoundingBox(),p.geo.boundingBox),D=tpl.FT-tpl.FB;if(!tex&&bb.max.z<-tpl.L*.40&&bb.min.y>tpl.FB+D*.2&&bb.max.x-bb.min.x>tpl.R*.8)return SKLO;if(code.startsWith('cs')&&!p.tw&&bb.min.z<-tpl.L*.4&&bb.max.y-bb.min.y<1)return okna(SKLO.clone(),tpl,false); // A220: okna kabiny i cestujících jsou jeden šedý díl
   const phys=o=>new T.MeshPhysicalMaterial({roughness:.42,metalness:0,clearcoat:.9,clearcoatRoughness:.09,...o});if(p.tw&&tex){const u=p.tw===tpl.maxW?code+'-'+air:SKINS.has(code+'-'+air+'-eng')&&p.tw===1024?code+'-'+air+'-eng':null;if(u){const m=finish(phys({map:load(u),color:0xd9dadb}),tpl,null,true);return u.endsWith('-eng')?cti(m,ZNAK[air]):m}}
-  const c=new T.Color(p.tw?0xd6d7d6:p.col),h={};c.getHSL(h,T.SRGBColorSpace);if(!p.tw&&h.s>.25&&h.l>.12){c.set(0x8d9396);c.getHSL(h,T.SRGBColorSpace)}if(h.l>.7)return finish(phys({color:c}),tpl,sc,false,KAB[code]);if(h.l<.12){c.setHSL(h.h,h.s,.035);return new T.MeshStandardMaterial({color:c,roughness:.6})}return new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.75})})
+  const c=new T.Color(p.tw?0xd6d7d6:p.col),h={};c.getHSL(h,T.SRGBColorSpace);if(!p.tw&&h.s>.25&&h.l>.12){c.set(0x8d9396);c.getHSL(h,T.SRGBColorSpace)}const bez=OKNA.has(code)&&(code.startsWith('cs')?'.70':'.745'),ky=mk??=kyl(air)||0,ven=m=>bez?okna(m,tpl,true):m;if(h.l>.7)return finish(phys({color:c,side:code.startsWith('a33')?T.DoubleSide:T.FrontSide}),tpl,sc,false,KAB[code],bez,ky||null);if(h.l<.12){c.setHSL(h.h,h.s,.035);return ven(new T.MeshStandardMaterial({color:c,roughness:.6}))}return ven(new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.75}))})
  MATS.set(key,l);return l
 }
 const NAV={l:lit(0xff1c14,14,.8),r:lit(0x18ff5a,12,.8),t:lit(0xffffff,12,.8),b:lit(0xff2010,40,2),s:lit(0xffffff,30,8)},BALL=new T.SphereGeometry(.11,10,8)
