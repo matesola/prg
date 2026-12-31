@@ -117,3 +117,12 @@ Vzdálené mosty mají materiály sloučené do barev vrcholů (`Kit.fuse`), st�
 ## Nástroje
 `nova/tools`: `fetch.py` stáhne podklady ČÚZK do `ref/` (není v repu), `ground.py` maluje zem u prstu C, `fetch_op.py`, `lines.py`, `trace.py` a `ground3.py` vytahují značení (ručně přečtené nápisy jsou v `napisy.json`), `ground2.py` u Terminálu 2 (stání, estakáda, příjezd, `parkoviste.json`), `ground4.py` příjezd před Terminálem 1 (`pred1.webp`, `predt1.json`, `strechy.webp`), `around.py` připraví okolí. Dráhy: `runway_fetch.py tiles` a `mosaic`, `runway_trace.py`, pak pořadí `ground3.py`, `ground.py`, `ground2.py yard`, `runway_marks.py` (čáry a doplnění `napisy.json`), znovu `ground3.py` a nakonec `runway_base.py` (podklad `drahy.webp` 0,35 m, `pojezd.webp` 0,5 m, rozvržení `pasy.json`; výjimky k úklidu jsou v `uklid.json`). Kreslí je `src/runway.js`.
 Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&cover=0..4&vis=&dest&snih&kam=x,y,z,cx,cy,cz&stuj`.
+
+## Lidé
+
+- `nova/src/lide.js`: vykreslení. Všichni jedním voláním (BatchedMesh), kosti počítá grafická karta z textury pohybů (řádek = snímek, sloupec = osoba a kost). Tři úrovně podrobnosti: 3600, 950 a 200 trojúhelníků. Věci do rukou (tyčky, sluchátka, kufry, batohy) jsou další instance téhož.
+- `nova/src/personal.js`: režie. Každý člověk má rozvrh v čase obsluhy svého stání (`Role`), takže je s vozy ve stejném okamžiku. Navigátor, handler se špalky a kužely, vedoucí, dva bagážníci v řetězu, obsluha pásu, tankista, křídlaři a technik u vytlačování, řidiči, cestující v mostech, lidé před Terminálem 2 a na zastávce u Terminálu 1.
+- Výroba (`nova/tools/lide`): `postavy.mjs` obleče postavy (vstup je klon humanforge), `arch.py` složí jednu síť a namaluje pracovní oděv podle tvaru těla, `pohyb.py` převede nahrávky CMU na naši kostru a přidá signály ICAO, `lod.mjs` zjednoduší a zapíše `public/m4/lide.bin` (gzip) a `lide.webp`.
+- Figuríny řidičů z `technika.glb` jsou pryč, `ridic` ve voze je jen místo za volantem.
+- Souprava s klecemi zastavuje o 4,4 m dál, aby první klec stála u paty pásu. Kvůli tomu mají jiný slot vlak A (246,8) a dodávka B (126,8).
+- Naše rozhodnutí bez zdroje: kroje, počet lidí, kdo kde čeká. Navigátor je i u stání s mostem, kde ho ve skutečnosti často nahrazuje naváděcí panel.

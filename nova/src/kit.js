@@ -65,7 +65,7 @@ export const MAT={
  hvac:skin(std(0xa9aeb0,.6,.3),{dirt:.14,ribs:[{axis:'y',pitch:.16,width:.06,depth:.5,bump:.5}]}),
  membrane:skin(std(0x8c8f8f,.92),{dirt:.22}),
  white:std(0xe4e6e5,.35,.05),yellow:std(0xe0a818,.42),red:std(0xb3211c,.45),orange:std(0xd8571b,.5),rubber:std(0x17181a,.92),blue:std(0x1d4c8c,.45),green:std(0x2f7a57,.5),
- glass:glass(0x0b3a40,.74),turq:glass(0x2a8a92,.88,{cell:[3,2]}),bridgeGlass:glass(0x135053,.66,{cell:[1.6,3]}),screen:glass(0x080c0f,.8,{cell:[9,9]}),
+ glass:glass(0x0b3a40,.74),turq:glass(0x2a8a92,.88,{cell:[3,2]}),bridgeGlass:glass(0x135053,.40,{cell:[1.6,3]}),screen:glass(0x080c0f,.8,{cell:[9,9]}),
  inFloor:room(0x8d8a84,.35,.55),inWall:room(0xcfcabf,.8,.85),inCeil:room(0xb9bab6,.85,.7),seat:room(0x23292e,.5,.4),wood:room(0x8f7f6c,.6,.45),
  lamp:lit(0xfff0d6,3.4,.9),lampLow:lit(0xffdfb4,3.2,.5),sign:lit(0xf4c22c,1.6,.7),monitor:lit(0x5f9fe0,1.5,.8),flood:lit(0xffe2b8,26,.0),redLamp:lit(0xff2414,9,.6),headlamp:lit(0xfff1da,9,.2),tail:lit(0xff1a10,3,.4)
 }

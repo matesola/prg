@@ -15,6 +15,8 @@ import {buildGreen} from './green.js'
 import {park} from './technika.js'
 import {Provoz} from './provoz.js'
 import {miry,FAZE} from './obsluha.js'
+import {nacti} from './lide.js'
+import {Personal} from './personal.js'
 import {makePlane,facing} from './planes.js'
 import {buildLight,sunAt} from './light.js'
 import {Live,index,weather} from './live.js'
@@ -42,6 +44,8 @@ const [around,geo,lot,lot1,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.js
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,field.plates),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
 let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))
+// ---- lidé: dotáhnou se až po technice
+let lide=null;technika.then(()=>nacti(S)).then(D=>{lide=new Personal(D,bridges);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('lidé',e))
 // ---- režimy
 const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||'ted',WX={cover:1,vis:9999},wxOk=false,clock0=performance.now()-(+(Q.get('cas')??205))*1000,sel=null
 const planes=new Map(),add=async(key,type,air,reg)=>{if(planes.has(key))return;planes.set(key,null);try{const p=await makePlane(type,air,reg);if(!p){return}p.visible=false;p.traverse(o=>o.userData.key=key);S.add(p);planes.set(key,p)}catch(e){console.warn('model',type,e)}}
@@ -104,13 +108,17 @@ function vyska(o,x,z,dx,dz,dt){let y=0;if(!o.gnd){y=o.agl;if((o.vr||0)<300)for(l
 let stani={};const tlaky=[]
 function obsluz(c,p,s,t){const u=p.userData,r={klic:'u'+c.id,typ:c.type,L:u.L,SP:u.SP,letadlo:p};if(!c.out){stani[c.stand]={...r,cyklus:true,trvale:true,tau:t+(FAZE[c.stand]||0),kuzely:true};return}
  const[a,b]=c.out,g=c.in[1],tau=t>g-60?t-g:t+LOOP-g;if(t>b+50&&t<g-60)return;const o=stani[c.stand]={...r,cyklus:false,tau,kuzely:s.gear&&tau>14};if(t>a-75&&t<b+50){const n=u.L/2-miry(c.type,u.L).pn;o.tlak={t:t-a,T:b-a,poloha:q=>vlecna(c,q,n),konec:vlecna(c,b-a,n)}}}
-function naStani(o,p,n){const u=p.userData;stani[n]={klic:o.h,typ:o.type,L:u.L,SP:u.SP,letadlo:p,cyklus:true,trvale:!o.jel,tau:o.jel?o.still-22:performance.now()/1000%42000+(FAZE[n]||0),kuzely:o.still>14||!o.jel}}
+function naStani(o,p,n){const u=p.userData;stani[n]={klic:o.h,typ:o.type,L:u.L,SP:u.SP,letadlo:p,ziv:1,cyklus:true,trvale:!o.jel,tau:o.jel?o.still-22:performance.now()/1000%42000+(FAZE[n]||0),kuzely:o.still>14||!o.jel}}
+// kam živé letadlo teprve zajede: vysílač je o 15 vteřin napřed, takže navigátor může čekat na místě
+function pristi(o,p){const l=o.B?.[o.B.length-1];if(!l?.st||l.x==null)return;let b=o.B.length-1;while(b>0&&o.B[b-1].st)b--;const[x,z]=toScene(l.x,l.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h)),lead=o.B[b].t-(live.now()-15);if(!(lead>0)||dx*dx+dz*dz<.1)return;let n=null
+ if(dz>.7&&z>-84&&z<-46)n=Object.entries(STANDS).find(([,u])=>Math.abs(x-u)<9)?.[0];else if(dz<-.7&&z>74&&z<118)n=Object.entries(DSTANDS).find(([,u])=>Math.abs(x-u)<9)?.[0];else for(const[k,q]of Object.entries(T1STANDS)){const a=x-q.x,b=z-q.z,f=-(a*q.dx+b*q.dz);if(dx*q.dx+dz*q.dz>.7&&Math.abs(a*q.dz-b*q.dx)<9&&f>-10&&f<75){n=k;break}}
+ if(n&&!stani[n])stani[n]={klic:o.h,typ:o.type,L:p.userData.L,SP:p.userData.SP,letadlo:p,ziv:1,cyklus:true,trvale:false,tau:-22-lead,kuzely:false}}
 function world(dt,t){
  let moved=bridges.step(dt);const night=G.night.value;stani={};tlaky.length=0
  for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(c.run){if(!p)continue;const s=on?roll(c,((t-clock0)/1000)%LOOP):{};if(!s.shown){p.visible=false;p.userData.pauza=1;continue}moved=place(p,s.x,s.y,s.z,s.dx,s.dz)||moved;if(p.userData.krok)ozij(p,dt,{gnd:s.y<.05,drah:!!s.strobe,motory:1,pitch:s.pitch});else p.userData.body.rotation.x=s.pitch;p.userData.blink(t/1000,{nav:true,beacon:true,strobe:s.strobe});p.userData.shine(s.strobe?2:1,C.position,night,C.fov);continue}if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;continue}
   const s=pose(c,((t-clock0)/1000)%LOOP);if(c.gear.visible!==s.gear){c.gear.visible=s.gear;moved=true}if(!s.shown){p.visible=false;p.userData.pauza=1}else{moved=place(p,s.x,0,s.z,s.dx,s.dz)||moved;ozij(p,dt,{gnd:true,motory:s.beacon?1:0,couva:s.push!=null,vlek:s.push!=null})}dock(c.stand,p,s.dock);p.userData.blink(t/1000,{nav:night>.3||s.beacon,beacon:s.beacon,strobe:false});p.userData.shine(s.lamp?1:0,C.position,night,C.fov)
   obsluz(c,p,s,((t-clock0)/1000)%LOOP)}
- if(mode==='zivo'){const taken={};for(const o of live.step(dt)){if(!planes.has(o.h)){add(o.h,o.type,(o.f||'').slice(0,3),o.r);continue}const p=planes.get(o.h);if(!p)continue;let [x,z]=toScene(o.x,o.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h));o.st18=0;if((o.v||0)>2)o.jel=true
+ if(mode==='zivo'){const taken={};for(const o of live.step(dt)){if(!planes.has(o.h)){add(o.h,o.type,(o.f||'').slice(0,3),o.r);continue}const p=planes.get(o.h);if(!p)continue;let [x,z]=toScene(o.x,o.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h));o.st18=0;if((o.v||0)>2)o.jel=true;if(o.gnd&&(o.v||0)>=.6)pristi(o,p)
    // u nového stání se poloha srovná na osu: vysílač má krok stovek centimetrů a směr po jedenácti stupních
    if(o.gnd&&(o.v||0)<.6&&dz>.8&&z>-84&&z<-46)for(const [n,u] of Object.entries(STANDS))if(Math.abs(x-u)<9){x=u;z=NOSE-p.userData.L/2;dx=0;dz=1;o.st18=n;taken[n]=[p,o]}
    if(o.gnd&&(o.v||0)<.6&&dz<-.8&&z>74&&z<118)for(const [n,u] of Object.entries(DSTANDS))if(Math.abs(x-u)<9){x=u;z=DNOSE+p.userData.L/2;dx=0;dz=-1;o.st18=n;taken[n]=[p,o]}
@@ -120,6 +128,7 @@ function world(dt,t){
   for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
  if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:performance.now()/1000,mode==='ukazka')||moved
+ if(lide&&provoz){lide.step(dt,mode==='ukazka'?(t-clock0)/1000:performance.now()/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
  return moved
 }
 // ---- smyčka
@@ -154,4 +163,4 @@ const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want
 R.info.autoReset=false;window.__n={pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,seek:s=>{clock0=performance.now()-s*1000}}
 R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
 // letadla u prstu D se dotáhnou až po prvním snímku
-for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true
+for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true;for(let i=0;i<200&&!lide;i++)await new Promise(r=>setTimeout(r,100));window.__n.lide=lide

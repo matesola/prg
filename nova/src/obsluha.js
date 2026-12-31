@@ -82,8 +82,8 @@ export class Obsluha{
   // ---- soupravy s klecemi
   const vlak=(t0,plne,do_,cek)=>{const t=v('tahac'),l=[t,v('klec'),v('klec'),v('klec')],bT=m.kd+3.3,p=[...this.tam(g),...kor,[K,bT,5.2],[4.7,bT,3.6],[4.7,L+3.6,4.5],[K,L+3.6,5],...rok,...this.zpet(g)],c=C(p);const nB=this.tam(g).length+kor.length;c.zona=len(p,2);c.zonaK=c.L-cesta(W(...p.slice(0,p.length-2))).L
    // první klec se zastaví u paty pásu
-   const sKl=cesta(W(...p.slice(0,nB),[10.6,bT])).L,sS=sKl+1.69+.95+D.tahac.zz*0,a=new Akce(l,t0),vv=vz(c);if(cek!=null){const h=c.zona+1.5,j=jizda(c,-1.2,h,{vz:vv});a.t0=a.t=cek-j.T-12;a.jed(c,-1.2,h,{vz:vv}).do(cek);a.jed(c,h,sS,{v:2.8})}else a.jed(c,-1.2,sS,{vz:vv})
-   const od=a.t,T=Math.max(20,do_-od),stav=k=>{let ch=false;for(let i=0;i<3;i++){const h=plne?1-k*3>i?1:k*3<3-i?1:0:k*3>i+.85?1:0;ch=nakladKlece(l[i+1],h)||ch}return ch};a.stuj(T,stav);a.nabeh=()=>{for(let i=1;i<4;i++)nakladKlece(l[i],plne?1:0)};a.jed(c,sS,c.L+14,{vz:vv});const pr=cesta(W(...p.slice(0,nB+3),[K,m.kd-5])).L+13.5,j=a.k.at(-1).j;let vol=0;while(vol<j.T&&j.s(vol)<pr)vol+=.5;this.akce.push(a);return{od,do:od+T,plne,l,volno:od+T+vol,konec:a.t}}
+   const sKl=cesta(W(...p.slice(0,nB),[10.6,bT])).L,sS=sKl+7.0,a=new Akce(l,t0),vv=vz(c);if(cek!=null){const h=c.zona+1.5,j=jizda(c,-1.2,h,{vz:vv});a.t0=a.t=cek-j.T-12;a.jed(c,-1.2,h,{vz:vv}).do(cek);a.jed(c,h,sS,{v:2.8})}else a.jed(c,-1.2,sS,{vz:vv})
+   const od=a.t,T=Math.max(20,do_-od)+1.75,stav=k=>{let ch=false;for(let i=0;i<3;i++){const h=plne?1-k*3>i?1:k*3<3-i?1:0:k*3>i+.85?1:0;ch=nakladKlece(l[i+1],h)||ch}return ch};a.stuj(T,stav);a.nabeh=()=>{for(let i=1;i<4;i++)nakladKlece(l[i],plne?1:0)};a.jed(c,sS,c.L+14,{vz:vv});const pr=cesta(W(...p.slice(0,nB+3),[K,m.kd-5])).L+13.5,j=a.k.at(-1).j;let vol=0;while(vol<j.T&&j.s(vol)<pr)vol+=.5;this.akce.push(a);return{od,do:od+T,plne,l,volno:od+T+vol,konec:a.t}}
   const V1=cyk?vlak(34,false,142):vlak(0,false,58,10),V2=cyk?vlak(Math.max(196,V1.konec+1),true,312):null
   // kufry na pásu: jedou, jen když u paty stojí souprava
   if(!pv.kufrik)pv.kufrik=[0,1,2,3,4].map(()=>{const q=pv.nalozi('kufr');q.on=false;return q});this.luk={od:pasOd-4};this.kufry={pv,l:pv.kufrik,okna:[V1,V2].filter(Boolean).map(q=>[Math.max(q.od,pasOd)+2,q.do-3,q.plne]),u}
@@ -98,7 +98,7 @@ export class Obsluha{
  }
  // tau: vteřiny od zastavení letadla; obsluha se opakuje a dlouhá jízda přesahuje do dalšího kola
  cas(a,tau){tau-=a.zdr||0;if(!this.r.cyklus||tau<0)return tau;const p=this.perioda,t=tau%p;return t<a.t0&&(this.r.trvale||tau>=p)?t+p:t}
- krok(tau,kuzely=true){let ch=false;const c=this.r.cyklus;if(this.kuz[0].on!==kuzely){for(const k of this.kuz)k.ukaz(kuzely);ch=true}for(const g of this.stale)if(!g.on){g.ukaz(true);ch=true}
+ krok(tau,kuzely=true){let ch=false;const c=this.r.cyklus;const po=this.kuzOd&&!this.r.trvale;this.kuz.forEach((k,i)=>{const on=kuzely&&(!po||tau>this.kuzOd[i]);if(k.on!==on){k.ukaz(on);ch=true}});for(const g of this.stale)if(!g.on){g.ukaz(true);ch=true}
   for(const a of this.akce){const t=this.cas(a,tau),byl=a.last;if(!byl&&t>=a.t0&&t<a.t)a.nabeh?.();ch=a.krok(t)||ch}
   const lu=this.luk;if(lu){const t=c&&tau>=0?tau%this.perioda:tau,on=t>lu.od&&t<lu.do;if(on&&lu.o===undefined&&this.r.letadlo)this.P.b.parent.add(lu.o=luk(this.S,this.r.letadlo,this.m.kd,this.m.nk)||new Group());if(lu.o&&lu.o.visible!==on){lu.o.visible=on;ch=true}}
   const k=this.kufry;if(k){let t=c&&tau>=0?tau%this.perioda:tau;const o=k.okna.find(o=>t>o[0]&&t<o[1]),pv=k.pv;k.l.forEach((q,i)=>{const on=!!o&&pv.on;if(q.on!==on){q.on=on;pv.near=null}if(on){let f=((t-o[0])/11+i/5)%1;if(!o[2])f=1-f;const z=-3.0+7.2*f,u=pv.st.u||0,zz=z+2.25;q.l=[-.30,.70+.30*Math.cos(u)+zz*Math.sin(u)+.02,-2.25+zz*Math.cos(u)-.30*Math.sin(u),Math.PI/2+i*.4,-u*0];pv.dirty=true}})}

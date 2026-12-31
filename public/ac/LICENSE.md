@@ -40,3 +40,9 @@ a nápisy přemalované, Panther zkrácený na tři nápravy, světla a řidiči
 výsledek je šířen pod GNU GPL v2.
 Cobus 3000, Douglas TBL 180, klecové vozíky, trolejbus, osobní auta, dodávka, kužely a zavazadla jsou vlastní modely podle fotografií,
 fotografie samy v aplikaci nejsou.
+
+## Lidé (public/m4/lide.bin, public/m4/lide.webp)
+
+- Těla, oblečení, vlasy a textury: MakeHuman / MPFB, CC0 1.0, převzaté přes projekt humanforge (github.com/abdulrehman043/humanforge, kód MIT, data CC0). Pracovní oděvy jsou přemalované (nova/tools/lide/arch.py).
+- Chůze a postoje: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), volně k jakémukoli použití. Vznikla s podporou NSF EIA-0196217. Převod do BVH: github.com/una-dinosauria/cmu-mocap.
+- Signály navigátora, překládání zavazadel a sed řidiče jsou vlastní, signály podle ICAO Annex 2, dodatek 1.

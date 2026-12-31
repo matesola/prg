@@ -20,7 +20,7 @@ const M=new Matrix4(),D=9,TR={
  E:[[533,-734],[508,-702,40],[483,-670,60],[458,-632,60],[433,-594,60],[411,-552,60],[404,-520,50],[400,-488,40],[393,-455,40],[390.5,-425,30],[390.5,-222,22],[396,-203,14],[410,-199.5,14],[500,-199.5,16],[514,-206,18],[524,-222,20],[532,-246,26],[534.5,-275,30],[534.5,-310,40],[531,-360,40],[529,-440,60],[527,-540,60],[522.5,-620,40],[527,-680,40],[546,-734]],
  // linka 59: kolem Terminálu 1, zastávka u příletů, výjezd vedle závor
  T:[[528,-730],[503,-698,40],[478,-666,60],[453,-628,60],[428,-590,60],[402,-545,60],[389,-508,50],[379,-470,50],[370,-440,40],[355,-416,34],[345.6,-394,26],[343.4,-372,26],[343.4,-346,40],[340.6,-318,40],[340.6,-262,30],[343.8,-238,30],[343.9,-216,20],[349,-203,14],[364,-196.4,16],[500,-195.6,22],[516,-203,20],[527,-220,22],[535,-246,26],[537.3,-275,30],[537.3,-310,40],[533.8,-360,40],[531.8,-440,60],[529.8,-540,60],[525.4,-620,40],[529.8,-680,40],[549,-734]]}
-export const PLOCHA=[['A','cobus',28],['B','cobus',418.5],['A','kombi',84.5],['B','transporter',128],['A','cobus',169.5],['B','vlak',210],['A','vlak',248],['B','cobus',391],['A','transporter',340],['B','kombi',409.5]]
+export const PLOCHA=[['A','cobus',28],['B','cobus',418.5],['A','kombi',84.5],['B','transporter',126.8],['A','cobus',169.5],['B','vlak',210],['A','vlak',246.8],['B','cobus',391],['A','transporter',340],['B','kombi',409.5]]
 const o3=[0,0,0]
 class Linka{ // vůz jedoucí po trase; brzdí před tím, co má před sebou
  constructor(P,tr,voz,o){this.voz=voz;this.c=tr;this.v=0;this.s=0;this.ceka=o.po||0;Object.assign(this,{vmax:o.v,pauza:o.pauza||[20,60],zast:o.zast,a:o.a||1,slot:o.slot,W:voz[0].D.W/2,delka:o.delka||voz[0].D.L,zuby:o.zuby});this.n=0;this.r=o.seed||1;for(const v of voz)v.ukaz(false);this.start=voz[0].D.zz-voz[0].D.L*.5}
@@ -46,7 +46,7 @@ class Linka{ // vůz jedoucí po trase; brzdí před tím, co má před sebou
 class Trolejbus extends Linka{umisti(){const[a,b,c]=this.voz,L=this.c;naCestu(a,L,this.s);const zaves=(p,q)=>{const D=q.D,r=D.cepP-D.zz,hx=p.x+Math.sin(p.ry)*p.D.cepZ,hz=p.z+Math.cos(p.ry)*p.D.cepZ;L.at(q.sa=(p===a?this.s-(-p.D.cepZ+p.D.zz):p.sa-(-p.D.cepZ+p.D.zz))-r,o3);const h=Math.atan2(hx-o3[0],hz-o3[1]);q.ujel=this.s;q.poloz(hx-Math.sin(h)*D.cepP,hz-Math.cos(h)*D.cepP,h);let u=h-p.ry;u=(u+Math.PI*3)%(Math.PI*2)-Math.PI;p.nakl[0].l[3]=u/2;p.dirty=true};zaves(a,b);zaves(b,c);for(const q of [b,c])q.sviti(a.stav)}}
 const bezi=(c,x,z)=>{let b=0,bd=1e9;for(let s=0;s<c.L;s+=2){c.at(s,o3);const d=Math.hypot(o3[0]-x,o3[1]-z);if(d<bd){bd=d;b=s}}return b}
 export class Provoz{
- constructor(P,auta){this.P=P;this.Obsluha=Obsluha;this.POSUN=POSUN;this.PLOCHA=PLOCHA;this.miry=miry;this.puj=new Pujcovna(P);this.st=new Map();this.linky=[];this.duchy=[]
+ constructor(P,auta){this.P=P;this.Obsluha=Obsluha;this.STANI=STANI;this.POSUN=POSUN;this.PLOCHA=PLOCHA;this.miry=miry;this.puj=new Pujcovna(P);this.st=new Map();this.linky=[];this.duchy=[]
   const T=this.trasy=Object.fromEntries(Object.entries(TR).map(([k,p])=>[k,cesta(p,D)])),sou=(...t)=>t.map(q=>Array.isArray(q)?P.novy(q[0],q[1]):P.novy(q)),bila=[.70,.71,.71],pl=SV.svetla|SV.majak
   const L=(t,voz,o,K=Linka)=>{const l=new K(P,T[t],voz,o);l.bity=o.bity??pl;this.linky.push(l);return l}
   const kont=(v,on=true)=>{(v.kont=v.nalozi('kontejner',[0,.62,0,Math.PI/2])).on=on;return v}

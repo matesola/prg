@@ -62,10 +62,8 @@ export function autokolo(r,w,n=5){const k=new K(),L=(P,m,s=26)=>k.add(new T.Lath
  L([[R,-a],[r*.93,-a],[r,-a*.7],[r,a*.7],[r*.93,a],[R,a]],M.guma);L([[R,a],[R*.95,a*.9],[R*.93,a*.3],[0,a*.2]],M.tmkov,20);L([[R*1.01,a*1.01],[R*.93,a*1.03],[R*.92,a*.6]],M.rafek,24);L([[R*.24,a*.5],[R*.2,a*.98],[0,a]],M.rafek,12)
  for(let i=0;i<n;i++){const t=i/n*2*PI;for(const s of [-.16,.16])k.bar(M.rafek,[a*.86,Math.cos(t+s*.4)*R*.16,Math.sin(t+s*.4)*R*.16],[a*.92,Math.cos(t+s)*R*.95,Math.sin(t+s)*R*.95],.045,.085)}return k}
 export function majak(k,x,y,z,m=M.majak,r=.07,hh=.13){k.cyl(M.plast,x,y+.015,z,r*1.15,r*1.1,.03,12);k.cyl(m,x,y+.03+hh/2,z,r,r*.86,hh,12);return k}
-export function ridic(k,x,y,z){ // sedící řidič: vesta, hlava, ruce na volantu; y je výška sedáku
- k.rb(M.vesta,x,y+.30,z,.42,.54,.26,.1);k.add(new T.SphereGeometry(.105,12,9),M.kuze,k.at(x,y+.72,z+.03,0,0,0,1,1.18,1.05),null,60);k.add(new T.SphereGeometry(.112,12,8,0,2*PI,0,PI*.52),M.vlasy,k.at(x,y+.735,z+.01,-.25,0,0,1,1.12,1.08),null,60);k.cyl(M.kuze,x,y+.60,z+.01,.055,.05,.1,8)
- for(const s of [-1,1]){k.kriv(M.vesta,[[x+s*.2,y+.48,z],[x+s*.26,y+.28,z+.12],[x+s*.17,y+.28,z+.36]],.05,6,8);k.add(new T.SphereGeometry(.05,8,6),M.kuze,k.at(x+s*.16,y+.29,z+.40),null,60);k.kriv(M.plast,[[x+s*.1,y+.06,z],[x+s*.12,y+.1,z+.42],[x+s*.12,y-.32,z+.46]],.07,6,8)}
- k.add(new T.TorusGeometry(.19,.018,6,20),M.plast,k.at(x,y+.29,z+.46,-1.0,0,0));return k}
+// místa řidičů: postavu samotnou dosazuje lide.js, ve voze je jen volant
+export const RIDICI=new Map();export function ridic(k,x,y,z){RIDICI.set(k,[x,y,z]);k.add(new T.TorusGeometry(.19,.018,6,20),M.plast,k.at(x,y+.29,z+.46,-1.0,0,0));return k}
 const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)
 const uniq=a=>[...new Set(a.map(v=>+v.toFixed(4)))].sort((x,y)=>x-y)
 // podběh: černý oblouk na boku
