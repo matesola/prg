@@ -2,7 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 import {V,clamp,mix} from './kit.js'
-import {pripravRig,pripravGeo,posun,Stroj,lak,detail,sklo} from './stroj.js'
+import {pripravRig,pripravGeo,pocitejOkna,posun,Stroj,lak,detail,sklo} from './stroj.js'
 import {NATERY} from './natery.js'
 import {PL3,LIV} from './livery.js'
 import {chovani} from './chovani.js'
@@ -16,7 +16,7 @@ export const umi=(type,code)=>!!TYP[code]
 export function podoba(type,code,air){if(code[0]==='c')return{m:'bcs',neo:true,v:code==='cs100'?'100':'300',konec:''};const m=code[0]==='a'?'a320':'b738',neo=!!NEO[type];return{m,neo,v:m==='b738'?(neo?'leap':'cfm'):neo?(PW.has(air)?'pw':'leap'):IAE.has(air)?'iae':'cfm',konec:m==='b738'?(neo||SPLIT.has(air)?'split':'vlnka'):!neo&&(code==='a319'||PLOT.has(air))?'plot':'sharklet'}}
 const RIG=new Map(),GEO=new Map(),TEX=new Map(),ARCH=new Map(),DET=new Map()
 const glb=(n,l)=>mem(GEO,n+l,()=>GL.loadAsync(`/m4/${n}-${l}.glb`).then(g=>{const o={};g.scene.traverse(x=>{if(x.isMesh)o[x.name]=x.geometry});return o}))
-const geo=(n,l,code,vlastni)=>mem(GEO,[n,l,code,vlastni].join(),async()=>{const g=await glb(n,l),d=Z[code],rig=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json()));return['lak','detail','sklo'].map(k=>{const q=pripravGeo(g[k].clone(),d);if(k==='lak'&&d&&!vlastni){const P=q.attributes.position,U=q.attributes.uv,h=HT/(n[0]==='a'?1216:1600),a=rig.z0+d.a,b=rig.z1-d.b;for(let i=0;i<U.count;i++)if(U.getY(i)<h)U.setX(i,(P.getZ(i)-a)/(b-a))}return q})})
+const geo=(n,l,code,vlastni)=>mem(GEO,[n,l,code,vlastni].join(),async()=>{const g=await glb(n,l),d=Z[code],rig=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json()));return['lak','detail','sklo'].map(k=>{const q=pripravGeo(g[k].clone(),d);if(k==='sklo')pocitejOkna(q);if(k==='lak'&&d&&!vlastni){const P=q.attributes.position,U=q.attributes.uv,h=HT/(n[0]==='a'?1216:1600),a=rig.z0+d.a,b=rig.z1-d.b;for(let i=0;i<U.count;i++)if(U.getY(i)<h)U.setX(i,(P.getZ(i)-a)/(b-a))}return q})})
 const tex=u=>mem(TEX,u,()=>TX.loadAsync(u).then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}))
 // ---- arch nátěru: hotový obrázek, nebo na plátně přeskládaný na jinou délku či vybarvený v barvách aerolinky
 const REZ={'a320-EZY':2.2,a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2},ROZTEC={a320:.533,b738:.508}

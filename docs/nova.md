@@ -157,6 +157,17 @@ Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&co
 - Zastavit čas zmrazí živý provoz i Ukázku. Živá letadla po puštění skočí tam, kde právě jsou.
 - Snímek se vykreslí znovu ve vyšším rozlišení (5 Mpx na dotykovém zařízení, 8,3 Mpx jinde, při nedostatku paměti 60 %). Rámeček nese typ, imatrikulaci, let a datum; v Ukázce přizná, že let není skutečný. Nikam se neposílá, na telefonu se nabídne systémové sdílení.
 
+## Kulisy stání 18 (31. 12. 2026)
+Podle obrazového auditu, kroky K00 až K02.
+
+- **Odraz za deště** (`wet.js`): dokud se kreslí odraz, všechny materiály čtou prázdnou náhradní texturu, jinak by četly tu, do které se právě kreslí (WebGL chyba 1282). Střechy už odraz země nepočítají (`high` v `ground`), čáry a nápisy se do odrazu nekreslí. Nad 140 m odraz slábne a od 230 m se nekreslí.
+- **Nákladový prostor** (`luk` v `obsluha.js`): tvar otvoru se bere ze skutečného trupu, hloubku dopočítá shader, trup se neřeže. Kufrů uvnitř ubývá a přibývá podle toho, jestli se vykládá, nebo nakládá. Víko má barvu trupu v místě dveří. Práh se zvedne tam, kde se bok trupu ještě nestáčí pod břicho. Pás dojíždí o 0,5 až 0,9 m blíž (`VN`), jeho jízdní řád zůstal.
+- **Lak v noci** (`STLAC` ve `stroj.js` a `kit.js`): nejsvětlejší místa pod reflektory se stlačí, ve dne se nic nemění.
+- **Stíny reflektorů**: záporný `shadow.radius` je šířka polostínu v bodech mapy, mříže klecí se v něm slijí.
+- **Prst C** (`pier.js`): modul oken 3,75 m se třemi řadami a spáry plechu podle fotografií HOCHTIEF CZ z roku 2005 (vnější pohled na konec prstu, čekárna u východu C8). Poměr stran tabule 3 : 1 vychází z obou, 3,75 m je polovina rozteče sloupů v modelu, ne změřená hodnota. Dřívější modul 1,5 m neodpovídal.
+- **Vnitřek prstu C**: chodba s pojízdným pásem, modrý obklad, sedadla kolmo k oknu a vínové pulty jsou podle týchž fotografií, rozmístění bloků, úseků a sedadel je naše. Světlo řídí `mistnost` v `kit.js`: umělé podle úseků (`USEKY`), denní ubývá od oken. Za číslem 18 je zhasnuto.
+- Podoba kabin nových mostů dál čeká na fotografii hotové stavby.
+
 ## Stíny za pohybu
 - Stínová mapa se kreslí každý druhý snímek. Jakmile by se letadlo v jejím dosahu posunulo od svého stínu o víc než půl bodu na obrazovce (vůz do 70 m o víc než bod a půl), kreslí se každý (`utika` v `main.js`). Bez toho stín sledovaného letadla při přistání uskakoval o 1,2 m.
 - Střed mapy se posouvá po celých bodech (`shine` ve `film.js`) a drží se letadla i ve vzduchu. Přepínání rozsahů má rezervu, aby na hranici nepřeskakovalo.

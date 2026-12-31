@@ -17,7 +17,7 @@ function lak(map){
   #endif
   vec3 cs=color*(color*(color*.305306011+.682171111)+.012522878);vColor=uv1.x>3.5?cs*bc.rgb:cs;vSk=uv1;vSt=bc.a;vOP=position;`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vSk;varying float vSt;varying vec3 vOP;uniform sampler2D tN;uniform float night,time;float leskle=0.;bool bit(float s,float b){return mod(floor(s/b),2.)>.5;}')
-  .replace('#include <map_fragment>',`vec4 tx=texture2D(map,vMapUv);if(vMapUv.x<-.5)tx=vec4(1.);else if(tx.a<.27)discard;leskle=vMapUv.x<-.5?0.:smoothstep(.86,.62,tx.a);diffuseColor.rgb*=tx.rgb;`)
+  .replace('#include <map_fragment>',`vec4 tx=texture2D(map,vMapUv);if(vMapUv.x<-.5)tx=vec4(1.);else if(tx.a<.27)discard;leskle=vMapUv.x<-.5?0.:smoothstep(.86,.62,tx.a);diffuseColor.rgb*=tx.rgb;/* bílá technika není bělejší než lak letadla */{float b=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(1.,.80,smoothstep(.55,.92,b));}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
   {vec3 a=abs(vOP);vec4 n1=texture2D(tN,(a.x>1.?vOP.zy:vOP.xz)*.31);float sp=smoothstep(1.3,.1,vOP.y);diffuseColor.rgb*=1.+(n1.g-.5)*.10-sp*.10*(.4+n1.b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.15,.14),sp*.10*n1.g);}`)
   .replace('#include <roughnessmap_fragment>',`float k=floor(vSk.x+.5);float roughnessFactor=k==1.?.06:k==2.?.86:k==3.?.44:k==4.?.27:.36;roughnessFactor=mix(roughnessFactor,.07,leskle);`)

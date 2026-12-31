@@ -6,10 +6,12 @@ import {T1BRIDGES} from './t1.js'
 // Pevné krčky na změřených místech, na nich rotunda, teleskopický tunel, podvozek a kabina s měchem.
 // Nové mosty z roku 2026 na žádné dostupné fotce nejsou: tvar kabiny a podvozku je podle mostů, které u prstu C stály předtím.
 const OUT=-28,FLOOR=4.25
+// harmonikové těsnění mezi kabinou a trupem: hřebeny světlejší než sklady
+const MECH=new T.MeshStandardMaterial({color:0x34393d,roughness:.85})
 function shell(k,z0,z1,w,h,y,truss=2.3){ // skleněný tunel podél osy z
  const L=z1-z0,c=(z0+z1)/2
- k.box(M.steel,0,y-.14,c,w,.28,L);k.box(M.inFloor,0,y+.02,c,w-.2,.04,L);k.box(M.alu,0,y+h,c,w+.06,.16,L);k.box(M.roof,0,y+h+.10,c,w-.1,.08,L);k.box(M.lamp,0,y+h-.12,c,.12,.05,L*.92)
- for(const s of [-1,1]){const x=s*w/2;k.box(M.bridgeGlass,x,y+h*.5,c,.03,h-.5,L);k.box(M.alu,x,y+.24,c,.1,.36,L);k.box(M.alu,x,y+h-.18,c,.1,.24,L)
+ k.box(M.steel,0,y-.14,c,w,.28,L);k.box(M.inFloor,0,y+.02,c,w-.2,.04,L);k.box(M.alu,0,y+h,c,w+.06,.16,L);k.box(M.roof,0,y+h+.10,c,w-.1,.08,L);k.box(M.inCeil,0,y+h-.09,c,w-.1,.03,L-.1);k.box(M.lamp,0,y+h-.13,c,.12,.05,L*.92)
+ for(const s of [-1,1]){const x=s*w/2;k.box(M.bridgeGlass,x,y+h*.5,c,.03,h-.5,L);k.box(M.alu,x,y+.24,c,.1,.36,L);k.box(M.alu,x,y+h-.18,c,.1,.24,L);k.box(M.inWall,x-s*.06,y+.25,c,.02,.34,L-.05);k.box(M.inWall,x-s*.06,y+h-.2,c,.02,.22,L-.05)
   const n=Math.max(2,Math.round(L/truss));for(let i=0;i<=n;i++){const z=z0+L*i/n;k.box(M.steel,x+s*.05,y+h/2,z,.09,h-.2,.09);if(i<n){const e=z0+L*(i+1)/n,u=i%2;k.bar(M.steel,V(x+s*.05,y+(u?.4:h-.3),z),V(x+s*.05,y+(u?h-.3:.4),e),.055)}}}
 }
 export class Bridges{
@@ -18,7 +20,7 @@ export class Bridges{
   for(const q of STUBS){const {u}=q
    // krček: prosklená chodba s oblou stříbrnou střechou, mírně klesá od budovy
    const y=4.62,L=13.4,z=-18.7,a=.045,b=(yy,m,sx,sy,dx=0,sz=L)=>k.box(m,u+dx,yy,z,sx,sy,sz,0,-a)
-   b(y-.18,M.steel,3.5,.36);b(y+.03,M.inFloor,3.3,.05);b(y+3.42,M.alu,3.7,.2);b(y+3.56,M.roof,3.3,.12);b(y+3.66,M.roof,2.5,.1);b(y+3.28,M.lamp,.14,.05,0,L*.9)
+   b(y-.18,M.steel,3.5,.36);b(y+.03,M.inFloor,3.3,.05);b(y+3.42,M.alu,3.7,.2);b(y+3.56,M.roof,3.3,.12);b(y+3.66,M.roof,2.5,.1);b(y+3.31,M.inCeil,3.3,.03);b(y+3.27,M.lamp,.14,.05,0,L*.9)
    for(const s of [-1,1]){b(y+.45,M.panelZ,.12,.9,s*1.72);b(y+1.95,M.bridgeGlass,.04,2.1,s*1.72);b(y+3.15,M.panelZ,.12,.4,s*1.72);b(y+1.95,M.frame,.1,.07,s*1.76);for(let i=0;i<=9;i++)k.box(M.frame,u+s*1.76,y+1.95-(i/9-.5)*-L*Math.sin(a)*-1,z+(i/9-.5)*L,.1,2.15,.08)}
    k.cyl(M.galv,u,2.05,-24.3,.36,.36,4.1,24);k.box(M.steel,u,4.12,-24.3,2.6,.3,.5)
    if(q.closed){k.box(M.panel,u,6,-25.5,3.6,3.9,.14);continue}
@@ -39,9 +41,9 @@ export class Bridges{
   let k=new Kit();shell(k,1.7,1.7+L,2.55,2.75,.12);fin(k,A);k=new Kit();shell(k,-L,0,3.05,3.1,-.06);k.box(M.steel,0,-.42,-L*.42,3.4,.3,.5);fin(k,B)
   // kabina: válec, hranatá budka s okny, měch a nárazník
   k=new Kit();k.cyl(M.corr,0,1.55,0,1.95,1.95,3.3,32);k.cyl(M.alu,0,3.26,0,2.1,2.1,.16,32);k.cyl(M.steel,0,-.12,0,2.05,2.05,.3,32);fin(k,C)
-  k=new Kit();k.box(M.white,-1.5,1.5,1.2,.12,3.1,2.4);k.box(M.white,1.5,1.5,1.2,.12,3.1,2.4);k.box(M.white,0,3.1,1.2,3.1,.12,2.5);k.box(M.steel,0,-.1,1.35,3.2,.24,2.8);k.box(M.inFloor,0,.04,1.35,2.9,.04,2.7)
+  k=new Kit();k.box(M.alu,-1.5,1.5,1.2,.12,3.1,2.4);k.box(M.alu,1.5,1.5,1.2,.12,3.1,2.4);k.box(M.alu,0,3.1,1.2,3.1,.12,2.5);for(const s of[-1,1]){k.box(M.steel,s*1.57,1.5,2.36,.05,3.1,.07);k.box(M.steel,s*1.57,2.75,1.2,.04,.05,2.3)}k.box(M.steel,0,3.17,2.36,3.2,.05,.07);k.box(M.steel,0,-.1,1.35,3.2,.24,2.8);k.box(M.inFloor,0,.04,1.35,2.9,.04,2.7)
   for(const s of [-1,1]){k.box(M.screen,s*1.57,1.85,1.35,.04,1.1,1.3);k.box(M.yellow,s*1.57,.35,1.35,.03,.18,2)}k.box(M.lamp,0,2.98,1.2,1.4,.05,.3)
-  for(let i=0;i<5;i++){const z=2.42+i*.11,d=i%2?.07:0;for(const s of [-1,1])k.box(M.black,s*(1.52-d),1.55,z,.12,3.1,.12);k.box(M.black,0,3.12-d,z,3.1,.12,.12)}k.box(M.rubber,0,-.05,2.95,3.1,.22,.18);fin(k,D)
+  for(let i=0;i<7;i++){const z=2.43+i*.078,d=i%2?.10:0,m=i%2?M.black:MECH;for(const s of [-1,1])k.box(m,s*(1.54-d),1.55,z,.12,3.1-d,i%2?.05:.082);k.box(m,0,3.14-d,z,3.2-2*d,.12,i%2?.05:.082)}k.box(M.rubber,0,-.05,2.95,3.1,.22,.18);fin(k,D)
   // podvozek s pojezdem a zvedacími sloupy; servisní schody
   k=new Kit();for(const s of [-1,1]){k.box(M.steel,s*1.85,0,0,.34,1,.34)}fin(k,legs);const bogie=new T.Group();k=new Kit();k.box(M.steel,0,.95,0,4.1,.42,.6);k.box(M.steel,0,.62,0,.8,.5,1.5);k.box(M.yellow,0,.95,.31,4.1,.1,.02)
   for(const s of [-1,1]){k.cyl(M.rubber,s*.62,.55,0,.55,.55,.42,28,0,0,Math.PI/2);k.cyl(M.alu,s*.85,.55,0,.26,.26,.05,18,0,0,Math.PI/2)}fin(k,bogie)

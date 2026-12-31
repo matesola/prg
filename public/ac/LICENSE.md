@@ -29,7 +29,7 @@ Zdrojová data jsou v uvedených repozitářích, převodní skripty v `nova/too
 Úpravy: osy závěsů přepsané z animačních souborů, sloučení a zjednodušení geometrie, nátěr na jednom archu, délky A319, A321, 737-700
 a 737-900 odvozené posunem úseků trupu, motor a spodní winglet 737 MAX odvozené z 737-800, imatrikulace z předloh vymazané, u easyJetu
 odstraněné „.com“, nálepky výrobců motorů přemalované. A220-300 má trup z vlastní předlohy a křídla, podvozek, motory a ocas z A220-100,
-u Swiss je odstraněný nápis CSeries, u ostatních jsou červené rámečky východů přebarvené na šedo.
+u Swiss je odstraněný nápis CSeries a jméno SWISS přepsané čistým písmem na stejném místě (`nova/tools/letadla/swiss_napis.py`), u ostatních jsou červené rámečky východů přebarvené na šedo.
 Nátěry AEE, AFR, CSA, EIN, EZY, FIN, IBE, TAP, VLG a WZZ jsou přenesené z textur v public/m3 (stejná licence).
 Condor, Air Arabia, Eurowings, ASL Airlines a další bez předlohy mají jen barvy a jméno obyčejným písmem, bez loga.
 

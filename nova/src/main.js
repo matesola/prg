@@ -46,7 +46,7 @@ const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
 const [around,geo,lot,lot1,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));lot.auta.push(...lot1.auta);lot.stromy.push(...lot1.stromy);const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
-const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,field.plates),sky=precipitation(S);size();addEventListener('resize',size)
+const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,[...field.plates,...marks]),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
 let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))
 // ---- lidé: dotáhnou se až po technice
@@ -171,7 +171,7 @@ function draw(dt,t){
  {const a=foto?.on?-foto.posun:ui.lift(),b=lift;lift=still||Math.abs(a-lift)<.6?a:lift+(a-lift)*(1-Math.exp(-dt*7));if(lift!==b||lift&&C.view?.fullHeight!==H||lift&&C.view.fullWidth!==W){if(lift)C.setViewOffset(W,H,0,lift,W,H);else C.clearViewOffset()}}
  }
  const d=C.position.distanceTo(orbit.target)*(vede?Math.tan(C.fov*Math.PI/360)/Math.tan(base()*Math.PI/360):1);if(L.shade({x:orbit.target.x,y:orbit.target.y,z:orbit.target.z,d}))0;else if(moved&&(tick++%2===0||utika()))R.shadowMap.needsUpdate=true;if(R.shadowMap.needsUpdate){for(const[,p]of planes)if(p?.visible)(p.userData.stin||(p.userData.stin=V())).copy(p.position);if(provoz&&C.position.y<40)for(const v of provoz.P.vozy)if(v.on){v.sx=v.x;v.sz=v.z}}
- if(G.wet.value>.01){sky.hide(true);mirror.render(C,canvas.width,canvas.height);sky.hide(false)}else WET.on.value=0
+ if(G.wet.value>.01){sky.hide(true);mirror.render(C,canvas.width,canvas.height,clamp((230-C.position.y)/90));sky.hide(false)}else mirror.render(C,0,0,0)
  // zem končí ve třech kilometrech, kopce na obloze proto klesají s výškou kamery tak, aby seděly na její hraně
  {const[e,n]=toMap(C.position.x,C.position.z),[e1,n1]=toMap(orbit.target.x,orbit.target.z),l=Math.hypot(e1-e,n1-n)||1,a=(e1-e)/l,b=(n1-n)/l,far=Math.max(300,Math.min(a>0?(3000-e)/a:a<0?(-3000-e)/a:1e9,b>0?(2400-n)/b:b<0?(-3000-n)/b:1e9)),h=C.position.y;lab.set({dip:Math.min(.5,h/Math.hypot(h,far)+(h>25?.004:0))})}
  if(ui.open!=='album')lab.render()

@@ -2,11 +2,19 @@ import * as T from 'three'
 import {G} from './kit.js'
 // Mokrá plocha: scéna zrcadlená podle země do poloviční textury, kterou si zem rozmaže svisle jako asfalt za deště. Za sucha se nic z toho nekreslí.
 export const WET={tM:{value:null},mirror:{value:new T.Matrix4()},on:{value:0}}
+// Při kreslení odrazu nesmí nic číst texturu, do které se právě kreslí. Vypnout příspěvek nestačí, sampler zůstává navázaný,
+// proto se na tu chvíli podstrčí prázdná. Z odrazu se vynechává jen to, co leží v rovině země.
+const NIC=new T.DataTexture(new Uint8Array(4),1,1);NIC.needsUpdate=true
 export class Mirror{
- constructor(R,S,grounds){this.R=R;this.S=S;this.grounds=grounds;this.t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:0});WET.tM.value=this.t.texture;this.c=new T.PerspectiveCamera();this.c.matrixAutoUpdate=false}
- render(C,w,h){const {R,S,c}=this;const W=Math.max(8,w>>1),H=Math.max(8,h>>1);if(this.t.width!==W||this.t.height!==H)this.t.setSize(W,H)
+ constructor(R,S,plane){this.R=R;this.S=S;this.plane=plane;this.t=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:0});WET.tM.value=NIC;this.c=new T.PerspectiveCamera();this.c.matrixAutoUpdate=false;this.b=new T.Color()}
+ // k: síla odrazu; z velké výšky je na zemi vidět jen obloha, odraz se plynule ztratí a nekreslí se
+ render(C,w,h,k=1){if(k<=.01){WET.on.value=0;WET.tM.value=NIC;return}const {R,S,c}=this;const W=Math.max(8,w>>1),H=Math.max(8,h>>1);if(this.t.width!==W||this.t.height!==H)this.t.setSize(W,H)
   C.updateMatrixWorld();const m=C.matrixWorld.clone().premultiply(new T.Matrix4().makeScale(1,-1,1)).multiply(new T.Matrix4().makeScale(1,-1,1));c.matrixWorld.copy(m);c.matrixWorldInverse.copy(m).invert();c.matrix.copy(m);c.matrixWorldAutoUpdate=false;c.projectionMatrix.copy(C.projectionMatrix);c.projectionMatrixInverse.copy(C.projectionMatrixInverse)
-  WET.mirror.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);for(const g of this.grounds)g.visible=false;const a=R.getClearAlpha(),k=R.getClearColor(new T.Color());R.setClearColor(0,0);R.setRenderTarget(this.t);R.clear();R.render(S,c);R.setRenderTarget(null);R.setClearColor(k,a);for(const g of this.grounds)g.visible=true;WET.on.value=1}
+  WET.mirror.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
+  const cil=R.getRenderTarget(),a=R.getClearAlpha(),bg=R.getClearColor(this.b).clone(),vid=this.plane.map(g=>g.visible);let ok=false
+  WET.on.value=0;WET.tM.value=NIC;for(const g of this.plane)g.visible=false
+  try{R.setClearColor(0,0);R.setRenderTarget(this.t);R.clear();R.render(S,c);ok=true}
+  finally{R.setRenderTarget(cil);R.setClearColor(bg,a);this.plane.forEach((g,i)=>g.visible=vid[i]);if(ok){WET.tM.value=this.t.texture;WET.on.value=k}}}
 }
 // Kapky a vločky v krabici kolem kamery
 export function precipitation(S){

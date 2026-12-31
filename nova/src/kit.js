@@ -20,37 +20,44 @@ export const G={noise:{value:null},wet:{value:0},night:{value:0},season:{value:0
 // Povrch: špína, stékance a žebra nebo spáry v souřadnicích součásti, takže drží i na pohyblivém mostu.
 export function skin(m,{dirt=.12,streak=.08,rough=.12,ribs=[],scale=1}={}){
  const old=m.onBeforeCompile
- m.onBeforeCompile=(s,r)=>{old?.call(m,s,r);s.uniforms.tN=G.noise
+ m.onBeforeCompile=(s,r)=>{old?.call(m,s,r);s.uniforms.tN=G.noise;s.uniforms.noc=G.night
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;')
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;uniform sampler2D tN;uniform mat3 normalMatrix;float gR=.5;vec3 bend=vec3(0.);')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;uniform sampler2D tN;uniform float noc;uniform mat3 normalMatrix;float gR=.5;vec3 bend=vec3(0.);')
   .replace('#include <color_fragment>',`#include <color_fragment>
   {vec3 oa=abs(vON);vec2 q=(oa.y>max(oa.x,oa.z)?vO.xz:oa.x>oa.z?vO.zy:vO.xy)*${scale.toFixed(3)};
   vec4 n1=texture2D(tN,q*.043),n2=texture2D(tN,q*.51+.37);gR=n1.g*.5+n2.b*.5;
   float g=(n1.r-.5)*1.3+(n1.b-.5)*.5+(n2.b-.5)*.5;if(oa.y<.6)g+=${(streak/Math.max(dirt,.01)).toFixed(3)}*(texture2D(tN,vec2(q.x*.83,q.y*.031)).b-.5)*2.;
   diffuseColor.rgb*=1.+${dirt.toFixed(3)}*g;
-  ${ribs.map(({axis,pitch,width=.05,depth=.4,at=0,bump=.6})=>`{float p=vO.${axis}-${at.toFixed(3)},c=${pitch.toFixed(3)},d=(fract(p/c+.5)-.5)*c,f=max(fwidth(p),1e-4),k=clamp((${(width/2).toFixed(4)}-abs(d))/f+.5,0.,1.)*clamp(${width.toFixed(4)}/f,0.,1.);k=mix(${(width/pitch).toFixed(4)},k,clamp(c/f*.35-.35,0.,1.));
+  ${ribs.map(({axis,pitch,width=.05,depth=.4,at=0,bump=.6})=>`{float p=vO.${axis}-(${at.toFixed(3)}),c=${pitch.toFixed(3)},d=(fract(p/c+.5)-.5)*c,f=max(fwidth(p),1e-4),k=clamp((${(width/2).toFixed(4)}-abs(d))/f+.5,0.,1.)*clamp(${width.toFixed(4)}/f,0.,1.);k=mix(${(width/pitch).toFixed(4)},k,clamp(c/f*.35-.35,0.,1.));
   diffuseColor.rgb*=1.-${depth.toFixed(3)}*k;bend.${axis}+=${bump.toFixed(3)}*k*sign(d);}`).join('\n')}}`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gR-.5)*${rough.toFixed(3)},.03,1.);`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+normalMatrix*bend);')
+  // plech těsně pod reflektorem se v noci nesmí přepálit
+  .replace('#include <opaque_fragment>','{float l=dot(outgoingLight,vec3(.3,.6,.1)),k=max(l-.42,0.);outgoingLight*=mix(1.,(min(l,.42)+k/(1.+2.1*k))/max(l,.001),noc);}\n#include <opaque_fragment>')
  }
  const key='skin'+JSON.stringify([dirt,streak,rough,ribs,scale])+(old?old.key||'':'');m.customProgramCacheKey=()=>key;return m
 }
 const std=(color,roughness,metalness=0,o={})=>new T.MeshStandardMaterial({color,roughness,metalness,...o})
 // Sklo: tón skla podle úhlu, každá tabule nakloněná o vlas jinak, aby se nebe v pásu lámalo
-export function glass(color,base=.42,{cell=[1.5,1.3],shine=1.5}={}){
+// uvnitr: výraz GLSL, který pozná líc obrácený do budovy; tudy se kouká ven, sklo tam jen lehce tónuje a skoro nezrcadlí
+export function glass(color,base=.42,{cell=[1.5,1.3],shine=1.5,vlna=.020,posun=0,uvnitr='',celne=0}={}){
  const m=new T.MeshStandardMaterial({color,roughness:.05,metalness:0,transparent:true,premultipliedAlpha:true,depthWrite:false})
  m.onBeforeCompile=s=>{
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-  {vec2 q=floor(vec2(abs(vON.x)>abs(vON.z)?vO.z:vO.x,vO.y)/vec2(${cell.map(c=>c.toFixed(2))}));vec2 h=fract(sin(vec2(dot(q,vec2(12.98,78.23)),dot(q,vec2(39.34,11.13))))*43758.5)-.5;normal=normalize(normal+vec3(h*.020,0.));}`)
-  .replace('#include <opaque_fragment>',`float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),5.);float a=mix(${base.toFixed(3)},1.,fr);
-  gl_FragColor=vec4((totalDiffuse+totalEmissiveRadiance)*a+totalSpecular*${shine.toFixed(2)},a);`).replace('#include <premultiplied_alpha_fragment>','')
- };m.customProgramCacheKey=()=>'glass'+base+cell+shine;return m
+  {vec2 q=floor(vec2((abs(vON.x)>abs(vON.z)?vO.z:vO.x)-(${posun.toFixed(2)}),vO.y)/vec2(${cell.map(c=>c.toFixed(2))}));vec2 h=fract(sin(vec2(dot(q,vec2(12.98,78.23)),dot(q,vec2(39.34,11.13))))*43758.5)-.5;normal=normalize(normal+vec3(h*${vlna.toFixed(4)},0.));}`)
+  .replace('#include <opaque_fragment>',`float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),5.);float a=mix(${base.toFixed(3)},1.,fr),z=${celne?`mix(${celne.toFixed(2)},${shine.toFixed(2)},smoothstep(0.,.5,fr))`:shine.toFixed(2)};
+  ${uvnitr?`if(${uvnitr}){a=.16+.5*fr;z=.35;}`:''}gl_FragColor=vec4((totalDiffuse+totalEmissiveRadiance)*a+totalSpecular*z,a);`).replace('#include <premultiplied_alpha_fragment>','')
+ };m.customProgramCacheKey=()=>'glass'+[base,cell,shine,vlna,posun,uvnitr,celne].join();return m
 }
 export const lit=(color,power,day=.35)=>{const m=new T.MeshBasicMaterial({color});m.userData={base:new T.Color(color),power,day};LIT.push(m);return m}
 export const LIT=[],INSIDE=[]
 export const room=(color,rough,glow)=>{const m=std(color,rough,0,{envMapIntensity:.14});m.emissive=new T.Color(color).multiply(new T.Color(1,.80,.56));m.userData.glow=glow;INSIDE.push(m);return m}
+// Místnost, která ví, kde se svítí: svit(p) je hladina umělého světla v místě p, den(p) kolik denního světla tam od oken dojde.
+export const mistnost=(color,rough,{svit,den,klic,strop=1})=>{const m=std(color,rough,0,{envMapIntensity:.5});m.onBeforeCompile=s=>{s.uniforms.night=G.night;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;')
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vO,vON;uniform float night;\nfloat svit(vec3 p){${svit}}\nfloat den(vec3 p){${den}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.85,.64)*svit(vO)*(vON.y<-.5?${strop.toFixed(2)}:1.)*mix(.13,1.55,night);`).replace('#include <aomap_fragment>','{float d=den(vO);reflectedLight.indirectDiffuse*=d;reflectedLight.indirectSpecular*=d;}')};m.customProgramCacheKey=()=>'mistnost'+klic+strop;return m}
 export const MAT={
  roof:skin(std(0xb9bfc3,.42,.55),{dirt:.10,streak:.10,ribs:[{axis:'x',pitch:.6,width:.07,depth:.30,bump:.5},{axis:'x',pitch:12,width:.12,depth:.35,bump:.2}]}),
  roofEnd:skin(std(0xb9bfc3,.42,.55),{dirt:.10,ribs:[{axis:'z',pitch:.6,width:.07,depth:.30,bump:.5}]}),
@@ -90,3 +97,5 @@ export class Kit{
   if(one){const P=C.flatMap(([,l])=>l.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q})),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o)}
   const solo=new Set(one?C.map(([m])=>m):[]);for(const [mat,l] of this.map){const g=mergeGeometries(l,false);g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial&&!solo.has(mat);o.receiveShadow=receive&&!mat.isMeshBasicMaterial;if(mat.transparent)o.renderOrder=4;parent.add(o)}this.map.clear();return parent}
 }
+// tunely mostů jsou v noci uvnitř rozsvícené, sklo z toho má slabý teplý závoj
+MAT.bridgeGlass.emissive=new T.Color(1,.80,.54);MAT.bridgeGlass.userData.glow=.075;INSIDE.push(MAT.bridgeGlass)

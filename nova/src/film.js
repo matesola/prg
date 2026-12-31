@@ -17,7 +17,7 @@ export function daylight(sun,{glow=1,taps=12,search=6,tone=[1.25,.72,.26]}={}){
 float getShadow(sampler2D m,vec2 size,float strength,float bias,float radius,vec4 at){
  vec3 c=at.xyz/at.w;c.z+=bias;
  if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
- if(radius<=0.){vec2 t=1.4/size;return mix(1.,(step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+t*vec2(.5,.9))))+step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+t*vec2(-.9,.5))))+step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+t*vec2(-.5,-.9))))+step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+t*vec2(.9,-.5)))))*.25,strength);}
+ if(radius<=0.){float q=0.,a=6.2831*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),r=-radius/size.x;for(int i=0;i<7;i++){float k=float(i)+.5,g=a+k*2.39996;q+=step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+r*sqrt(k*.142857)*vec2(cos(g),sin(g)))));}return mix(1.,q*.142857,strength);}
  float n=6.2831*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))),sum=0.,far=0.,hit=0.,r1=clamp(radius*.18,.002,.02);
  for(int i=0;i<${search};i++){float k=float(i)+.5,g=n+k*2.39996;float d=unpackRGBAToDepth(texture2D(m,c.xy+r1*sqrt(k/${f(search)})*vec2(cos(g),sin(g))));if(d<c.z){far+=c.z-d;hit+=1.;}}
  if(hit<.5)return 1.;

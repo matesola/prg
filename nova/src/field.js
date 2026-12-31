@@ -7,11 +7,11 @@ import {V,Kit,MAT as M,G,skin,toScene,toMap,rnd,reseed,lit} from './kit.js'
 // vysoké stožáry: paty odečtené z ortofota (0 až 3 u nových stání prstu C podle fotek po přestavbě); kontrola nova/tools/check.py
 export const MASTS=[[8,-29.5],[92.5,-29.5],[128,-29.5],[198.5,-29.5],[2.5,39.6],[79.8,38.8],[133.3,39.1],[336,71.2],[425.4,71],[521.4,67.4],[202.6,-160.1],[-102,-276.3],[-101.8,-183.1],[-88.7,-35.8],[-97.8,126.1],[-127.8,227.9],[62.1,230.3],[-4.3,-327.3],[26.1,-269.2],[85.4,-269.7],[149,-272.1],[79.8,-328.3],[148.6,-328.3],[119.8,-626.3],[177.2,-593.6],[225.3,-567.1],[148.1,-549.3],[207.7,-514.9]],POLES=[[37.8,34.5],[166.4,34],[512,61.5]]
 export const POOLS=MASTS.map(m=>V(m[0],m[1],1));const pools={value:POOLS},NEAR=[-40,216,-150,106],PD=[216,536,46,160],PR=[304,541,-200,-60],PT=[300,470,-470,-200],MID=[-120,560,-420,330],ZAP=[-520,-120,-700,330],SEV=[-120,560,-700,-420],OPS=[-520,560,-700,330],FAR=[-3000,-3000,3000,2400]
-export function ground(map,{near=false,far=false,raised=false,street=false,line=false,wild=false,roof=false}={}){
+export function ground(map,{near=false,far=false,raised=false,street=false,line=false,wild=false,roof=false,high=roof}={}){// high: plocha ve výšce, odraz počítaný pro zem na ni nepatří
  const m=new T.MeshStandardMaterial({map,roughness:.88,metalness:0});if(near)m.envMapIntensity=.9
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,wet:G.wet,night:G.night,season:G.season,pools,...WET})
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;'+(line?'attribute vec2 nn;attribute vec3 ss;varying vec4 rib;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;'+(line?`{float d=length((modelViewMatrix*vec4(position,1.)).xyz),px=d*2./(projectionMatrix[1][1]*900.),hw=ss.y+ss.z,h=max(hw,.55*px);transformed.xz+=nn*(h+px);rib=vec4(ss.x*(h+px),h,ss.y/hw*h,min(1.,hw/h));}`:''))
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;uniform sampler2D tN;uniform float wet,night,season;uniform sampler2D tM;uniform mat4 mirror;uniform float on;uniform vec3 pools['+MASTS.length+'];'+(line?'varying vec4 rib;':'')+'float gR=.5,puddle=0.,gG=0.;vec2 gN=vec2(0.);')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;uniform sampler2D tN;uniform float wet,night,season;uniform sampler2D tM;uniform mat4 mirror;uniform float on;uniform vec3 pools['+MASTS.length+'];'+(line?'varying vec4 rib;':'')+'float gR=.5,puddle=0.,gG=0.,asf=0.;vec2 gN=vec2(0.);')
   .replace('#include <color_fragment>',`#include <color_fragment>
   ${line?'{float s=abs(rib.x),f=max(fwidth(rib.x),.002),o=1.-smoothstep(rib.y-f*.5,rib.y+f*.5,s),i=1.-smoothstep(rib.z-f*.5,rib.z+f*.5,s);vec3 lem=vec3(.022);diffuseColor.rgb=mix(lem,diffuseColor.rgb,i);diffuseColor.a*=o*rib.w*mix(.55,.95,i)*(.80+.28*texture2D(tN,at*.9).b);if(diffuseColor.a<.01)discard;}':''}
   {vec4 a=texture2D(tN,at*.011),b=texture2D(tN,at*.16+.3),c=texture2D(tN,at*1.7);gR=b.g;
@@ -23,21 +23,21 @@ export function ground(map,{near=false,far=false,raised=false,street=false,line=
    vec3 dry=vec3(1.22,1.05,.62)*l*.8*(.8+.5*b.r);diffuseColor.rgb=mix(pow(diffuseColor.rgb,vec3(1.25))*vec3(1.02,1.,.95)*.68,mix(lush,dry,season*.72),veg);green=veg;}
   ${near?`diffuseColor.rgb*=1.+(c.a-.5)*.16+(c.b-.5)*.12+(b.b-.5)*.09;gN=vec2(texture2D(tN,at*1.7+vec2(.004,0.)).b-c.b,texture2D(tN,at*1.7+vec2(0.,.004)).b-c.b);`:'diffuseColor.rgb*=1.+(b.r-.5)*.14+(c.a-.5)*.14+(c.b-.5)*.10;'}
   ${far?'diffuseColor.rgb*=.92+.16*a.r;':''}
-  puddle=wet*smoothstep(.46,.74,a.g*.5+b.r*.5+.06*wet)*(1.-green);diffuseColor.rgb*=mix(1.,.56,wet*(1.-green*.5))*mix(1.,.72,puddle);}`)
-  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+(gR-.5)*.14,.42,wet*.8);roughnessFactor=mix(roughnessFactor,.12,puddle);')
+  puddle=wet*smoothstep(.46,.74,a.g*.5+b.r*.5+.06*wet)*(1.-green)${line?'*.55':''};asf=${line?'.35':'1.-smoothstep(.05,.17,l)'};diffuseColor.rgb*=mix(1.,${line?'.74':'mix(.60,.50,asf)'},wet*(1.-green*.5))*mix(1.,${line?'.9':'.72'},puddle);}`)
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+(gR-.5)*.14,mix(.50,.34,asf),wet*.8);roughnessFactor=mix(roughnessFactor,.12,puddle);')
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gN.x,0.,gN.y,0.)).xyz*${near?'.8':'0.'}*(1.-puddle));`)
   // v noci: světlo stožárů mimo dosah skutečných reflektorů a teplý pruh pod prstem
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   if(night>.01){float e=0.;${raised?`{vec2 d=vec2((fract((at.x-330.)/22.+.5)-.5)*22.,at.y+85.5);e+=1.1/(1.+dot(d,d)/70.)/(1.+dot(d,d)/900.)+.9*smoothstep(-80.,-62.,at.y)*step(at.x,478.);}`:street?`{vec2 L[${LAND.length}];${LAND.map((l,i)=>`L[${i}]=vec2(${l[0].toFixed(1)},${l[1].toFixed(1)});`).join('')}for(int i=0;i<${LAND.length};i++){vec2 d=at-L[i];e+=.75/(1.+dot(d,d)/70.)/(1.+dot(d,d)/900.);}e+=.35*smoothstep(-101.,-97.,at.y)*step(at.x,520.);}`:`for(int i=0;i<${MASTS.length};i++){vec2 d=at-pools[i].xy;e+=pools[i].z/(1.+dot(d,d)/520.)/(1.+dot(d,d)/2600.);}`}
   vec2 b=vec2(max(abs(at.x-102.)-108.,0.),min(abs(at.y+9.),abs(at.y-20.)));float strip=exp(-dot(b,b)/22.)*.9;
   totalEmissiveRadiance+=diffuseColor.rgb*night*(vec3(1.,.86,.68)*e*.8+vec3(1.,.78,.5)*strip*.55);}`)
-  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`if(on>.5&&wet>.01&&${raised?0:1}==1){
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',raised||high?'#include <opaque_fragment>':`if(on>.01&&wet>.01){
    vec4 q=mirror*vec4(at.x,0.,at.y,1.);vec2 u=q.xy/q.w*.5+.5;float dist=length(vViewPosition),sp=mix(.055,.010,puddle)*clamp(26./dist,.25,1.);vec4 r=vec4(0.);float w=0.,j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
    for(int i=0;i<9;i++){float t=(float(i)-4.+j)/4.;float g=exp(-t*t*1.6);vec4 c=texture2D(tM,u+vec2(gN.x,gN.y)*mix(.05,.012,puddle)+vec2(t*sp*.10*fract(float(i)*.618),t*sp));r+=vec4(min(c.rgb,vec3(2.6)),c.a)*g;w+=g;}r/=w;
-   float cs=saturate(dot(vec3(0.,1.,0.),(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz)),fr=.03+.97*pow(1.-cs,5.);fr*=mix(.55,1.,puddle)*wet*(1.-gG);
+   r*=on;float cs=saturate(dot(vec3(0.,1.,0.),(vec4(normalize(vViewPosition),0.)*viewMatrix).xyz)),fr=.03+.97*pow(1.-cs,5.);fr*=mix(mix(.42,.72,asf),1.,puddle)*wet*(1.-gG);
    outgoingLight=totalDiffuse+totalEmissiveRadiance+mix(totalSpecular*mix(.55,.8,puddle),vec3(0.),r.a)+r.rgb*min(fr*1.5,.85);}
   #include <opaque_fragment>`)
- };m.customProgramCacheKey=()=>'zem'+near+far+raised+street+line+wild+roof;return m
+ };m.customProgramCacheKey=()=>'zem'+near+far+raised+street+line+wild+roof+high;return m
 }
 function sheet(outer,hole,uv,mat,y=0){const s=new T.Shape(outer.map(p=>new T.Vector2(p[0],-p[1])));for(const h of hole?(Array.isArray(hole[0][0])?hole:[hole]):[])s.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],-p[1]))));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){const q=uv(p.getX(i),p.getZ(i));t.setXY(i,q[0],q[1])}const o=new T.Mesh(g,mat);o.position.y=y;o.receiveShadow=true;return o}
 // ČÚZK vrátil výřez o 0,7 % širší, viz nova/tools/frame.py
@@ -53,7 +53,7 @@ export function buildField(scene,load,max){
  const land=new T.MeshStandardMaterial({color:0x5a5f42,roughness:1})
  land.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,season:G.season});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;').replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;uniform sampler2D tN;uniform float season;').replace('#include <color_fragment>','#include <color_fragment>\n{vec2 c=floor(at/vec2(420.,260.)+.6*texture2D(tN,at*.00007).r);float h=fract(sin(dot(c,vec2(12.98,78.2)))*4375.5);diffuseColor.rgb=mix(mix(vec3(.10,.14,.05),vec3(.24,.21,.11),h),vec3(.16,.13,.08),season*step(.35,h))*(.8+.5*texture2D(tN,at*.0009).g);}')};land.customProgramCacheKey=()=>'kraj'
  const plates=[n,sheet([[MID[0],-420],[300,-420],[300,-200],[304,-200],[304,-60],[541,-60],[541,-200],[470,-200],[470,-420],[MID[1],-420],[MID[1],MID[3]],[MID[0],MID[3]]],[[-40,-150],[216,-150],[216,46],[536,46],[536,160],[216,160],[216,106],[-40,106]],midUV,midM),sheet(rect(PT),null,(x,z)=>[(x-PT[0])/170,1-(z-PT[2])/270],predM),sheet(rect(PD),null,(x,z)=>[(x-PD[0])/320,1-(z-PD[2])/114],ground(tex('/nova/t/prstd.webp',12),{near:true})),sheet(rect(PR),null,(x,z)=>[(x-PR[0])/237,1-(z-PR[2])/140],ground(tex('/nova/t/prijezd.webp',10),{near:true,street:true})),box(ZAP,'/nova/t/zapad.webp'),box(SEV,'/nova/t/sever.webp',[[SEV[0],SEV[2]],[SEV[1],SEV[2]],[SEV[1],-420],[470,-420],[470,-470],[300,-470],[300,-420],[SEV[0],-420]]),sheet(corners,rect(OPS),farUV,farM),sheet(rim,corners,()=>[0,0],land)];scene.add(...plates)
- return{plates,pred1,roofM,deck:tex('/nova/t/most.webp',12),midM,farM,midUV,farUV}
+ return{plates,pred1,roofM,deck:tex('/nova/t/most.webp',12),midM:ground(mid,{near:true,wild:true,high:true}),farM:ground(far,{far:true,wild:true,high:true}),midUV,farUV}
 }
 export function buildMasts(scene){
  const k=new Kit(),heads=[];
