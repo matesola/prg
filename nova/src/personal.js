@@ -1,3 +1,4 @@
+import {teren} from './teren.js'
 import {Color} from 'three'
 import {V,clamp} from './kit.js'
 import {svet,STANI} from './obsluha.js'
@@ -69,8 +70,8 @@ export class Personal{
   for(const v of chci){let c=this.ridici.find(c=>c.voz===v);if(!c){c=this.ridici.find(c=>!c.voz);if(!c){const i=this.ridici.length;c=this.D.novy(['bunda','vesta','tricko','bunda'][i%4],{r:los(900+i)});this.ridici.push(c)}c.voz=v}const[x,y,z]=v.D.ridic,cs=Math.cos(v.ry),sn=Math.sin(v.ry);c.vys=.94;c.poloz(v.x+cs*x+sn*(z-.08),v.z-sn*x+cs*(z-.08),v.ry,v.y+y-.40).ukaz(true).hraj('sedi',t+c.fz*7)}}
  // před terminály: odlety Terminálu 2 na estakádě a zastávka trolejbusu u Terminálu 1
  predhalim(){const r=los(4242),l=[],D=this.D;
-  for(let i=0;i<13;i++){const c=D.cestujici(200+i),u=332+i*11.2+r()*4;const ceka=i%3!==1;l.push({c,ceka,x:u,z:ceka?-65.4-r()*2.4:-62.4-(i%2)*1.1,ry:r()*TAU,y:DECK+.09,v:.9+r()*.4,d:22+r()*20,f:r()*99,k:['ceka','ceka2','telefon','stoj'][r()*4|0]})}
-  for(let i=0;i<9;i++){const c=D.cestujici(300+i);l.push({c,ceka:i<7,x:334.7+r()*1.6,z:-291+i*2.1+r(),ry:Math.PI/2+(r()-.5)*1.6,y:.13,v:1.1,d:34,f:r()*99,k:['ceka','ceka2','telefon','stoj'][r()*4|0],osa:1})}return l}
+  for(let i=0;i<13;i++){const c=D.cestujici(200+i),u=332+i*11.2+r()*4;const ceka=i%3!==1;l.push({c,ceka,x:u,z:ceka?-65.4-r()*2.4:-62.4-(i%2)*1.1,ry:r()*TAU,y:DECK+.09+teren(u,-65),v:.9+r()*.4,d:22+r()*20,f:r()*99,k:['ceka','ceka2','telefon','stoj'][r()*4|0]})}
+  for(let i=0;i<9;i++){const c=D.cestujici(300+i);l.push({c,ceka:i<7,x:334.7+r()*1.6,z:-291+i*2.1+r(),ry:Math.PI/2+(r()-.5)*1.6,y:.13+teren(335.5,-291+i*2.1),v:1.1,d:34,f:r()*99,k:['ceka','ceka2','telefon','stoj'][r()*4|0],osa:1})}return l}
  // naživo jde technik se sluchátky vedle příďového kola, dokud tahač tlačí
  zivytlak(dt,tl,videt){const M=this.zt||(this.zt=new Map());for(const[k,c]of M)if(!tl.some(q=>q.klic===k)){this.D.zrus(c);M.delete(k)}for(const q of tl){let c=M.get(q.klic);if(!c){if(this.D.plno())continue;c=this.D.novy('vesta',{r:los(q.klic.length*77+5)});c.dej('sluch');c.s=0;c.vv=0;M.set(q.klic,c)}const x=q.x-Math.cos(q.ry)*3.1,z=q.z+Math.sin(q.ry)*3.1;if(!videt(x,z)){c.ukaz(false);continue}if(c.on&&dt>0){const d=Math.min(.6,Math.hypot(x-c.x,z-c.z));c.s+=d;c.vv+=(d/dt-c.vv)*Math.min(1,dt*3)}c.poloz(x,z,c.vv>.3?q.ry+Math.PI:q.ry+Math.PI/2).ukaz(true).hraj(c.vv>.3?'chuze2':'pult',c.vv>.3?c.s/KROK.chuze2:c.s+performance.now()/1000)}}
  step(dt,t,provoz,stani,C,fov,H,tlaky=[]){const D=this.D,k=H/(2*Math.tan(fov*Math.PI/360)),videt=(x,z)=>1.8*k/Math.max(1,Math.hypot(x-C.x,C.y,z-C.z))>8.5

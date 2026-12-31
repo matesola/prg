@@ -87,8 +87,9 @@ export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap);R.shadow
 export function stinidlo(kit,parent){const P=[...kit.map.values()].flat().map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q}),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);kit.map.clear()}
 export function zblizka(kit,parent,[x,y,z],dal){const l=new T.LOD(),g=new T.Group();kit.build(g,{cast:false});l.position.set(x,y,z);g.position.set(-x,-y,-z);l.addLevel(g,0);l.addLevel(new T.Object3D(),dal);parent.add(l)}
 export class Kit{
- constructor(){this.map=new Map()}
- add(mat,g,m){g=g.index?g.toNonIndexed():g.clone();if(m)g.applyMatrix4(m);for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(mat.map&&k==='uv'))g.deleteAttribute(k);if(!this.map.has(mat))this.map.set(mat,[]);this.map.get(mat).push(g);return this}
+ // zem: o kolik se díl zvedne nad letištní plochu; číslo, nebo funkce (u, w), která ho ohne podle terénu
+ constructor(){this.map=new Map();this.zem=0}
+ add(mat,g,m){g=g.index?g.toNonIndexed():g.clone();if(m)g.applyMatrix4(m);if(this.zem){const p=g.attributes.position,z=this.zem;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+(z.call?z(p.getX(i),p.getZ(i)):z))}for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(mat.map&&k==='uv'))g.deleteAttribute(k);if(!this.map.has(mat))this.map.set(mat,[]);this.map.get(mat).push(g);return this}
  box(mat,x,y,z,sx,sy,sz,ry,rx,rz){return this.add(mat,BOX,at(x,y,z,sx,sy,sz,ry,rx,rz))}
  cyl(mat,x,y,z,r0,r1,h,n=20,ry=0,rx=0,rz=0,open=false){const k=[r1/r0,n,open].join();if(!CYL.has(k))CYL.set(k,new T.CylinderGeometry(r1/r0,1,1,n,1,open));return this.add(mat,CYL.get(k),at(x,y,z,r0,h,r0,ry,rx,rz))}
  soft(mat,x,y,z,sx,sy,sz,r=.08,ry,rx,rz){const k=[sx,sy,sz,r].join();if(!RND.has(k))RND.set(k,new RoundedBoxGeometry(sx,sy,sz,2,r));return this.add(mat,RND.get(k),at(x,y,z,1,1,1,ry,rx,rz))}

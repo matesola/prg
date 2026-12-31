@@ -32,6 +32,7 @@ import {podPrstem,priblizeni,uz} from './blizko.js'
 import {buildRezie} from './rezie.js'
 import {Fotomod} from './fotomod.js'
 import {Zvuk} from './zvuk.js'
+import {teren,MESTO} from './teren.js'
 import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna} from './demo.js'
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas=$('canvas'),fail=t=>{$('#stav').textContent=t;document.body.classList.add('chyba')}
@@ -47,7 +48,7 @@ function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHei
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
-const [around,geo,lot,lot1,lot2,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/predt2.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));for(const l of [lot1,lot2]){lot.auta.push(...l.auta);lot.stromy.push(...l.stromy)}const hotel=buildHotel(S),dum=buildParkdum(S,field.roofM);lot.auta.patra=[...hotel.auta,...dum.auta];const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
+const [around,geo,lot,lot1,lot2,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/predt2.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));for(const l of [lot1,lot2]){lot.auta.push(...l.auta);lot.stromy.push(...l.stromy)}const MS=new T.Group();MS.position.y=MESTO;S.add(MS);const hotel=buildHotel(MS),dum=buildParkdum(MS,field.roofM);lot.auta.patra=[...hotel.auta,...dum.auta].map(([x,y,...z])=>[x,y+MESTO,...z]);const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,[...field.plates,...marks]),sky=precipitation(S);size();addEventListener('resize',size)
 // ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
 let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))
@@ -60,7 +61,7 @@ const CAST=[...FIRST],cast=async c=>{await add('u'+c.id,c.type,c.air);const p=pl
 for(const c of FIRST)await cast(c)
 function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0),cas:vlastni}[light],s=sunAt(d||+now()),real=light==='ted';mesic=new Date(d||+now()).getUTCMonth();G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
 // ---- pohledy
-const views={letadlo:()=>W<H?[[90,3,-100],[112,7,-62]]:[[92,3.2,-96],[124,5,-50]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,25,-318],[285,8,-286]]:[[370,17,-206],[262,10.5,-318]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
+const views={letadlo:()=>W<H?[[90,3,-100],[112,7,-62]]:[[92,3.2,-96],[124,5,-50]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,30,-318],[285,13,-286]]:[[370,22.2,-206],[262,14.5,-318]],terminal:()=>W<H?[[640,46.8,-131],[404,17.8,-87]]:[[548,27.8,-138],[404,11.8,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
 // na výšku kamera couvne, ať se do záběru vejde totéž co na šířku
 const wide=([p,t])=>W<H?[p.map((v,i)=>t[i]+(v-t[i])*1.28),t]:[p,t]
 let lift=0,fly=null,follow=null,touched=0,drift=0;function go(name,cut){follow=null;odkud=null;const [p,t]=(Array.isArray(name)?wide(name):views[name]()).map(q=>V(...q));if(cut||still){C.position.copy(p);orbit.target.copy(t);fly=null}else fly={t:0,p0:C.position.clone(),t0:orbit.target.clone(),p,q:t,d:mix(2.2,4.2,clamp(C.position.distanceTo(p)/900))}}
@@ -101,7 +102,7 @@ const rezie=buildRezie({C,S,R,planes,orbit,fov,base,still,sun:()=>L.state.dir,tr
 async function tower(b=!rezie.on){if(b===rezie.on)return;if(b){foto.prepni(false);sel=null;show();ui.close();go.stop();if(!chosen&&mode==='ukazka'&&zivne())setMode('zivo');ui.tower(true);if(await rezie.start()===false&&rezie.on)ui.say('Displej si hlídá telefon sám, může zhasnout')}else{rezie.stop();ui.tower(false)}}
 // ---- zvuk: zapíná se tlačítkem nebo klávesou M, po každém otevření stránky je vypnutý
 const mistaStani=()=>mistaStani.l||(provoz?mistaStani.l=Object.values(provoz.STANI).map(s=>svet(s,0,15)):[[86,-60]]),zvuk=new Zvuk({C,planes,stani:mistaStani,mesic:()=>mesic,slunce:()=>Math.asin(L.state.dir.y)*57.3,prsi:()=>light==='ted'&&!!(WX.rain||WX.snow),ztlum:()=>zmrazeno!=null?0:ui.open==='album'?.25:1,vozy:()=>provoz?provoz.P.vozy:[],
- pas:p=>{let b=null,bd=80;if(provoz)for(const[,o]of provoz.st){const k=o.kufry;if(!k||!k.okna.some(q=>o.tau%420>q[0]&&o.tau%420<q[1]))continue;const d=Math.hypot(k.pv.x-p.x,k.pv.z-p.z);if(d<bd){bd=d;b=k.pv}}return b},haly:()=>[[404,8,-62],[262,9,-318]]})
+ pas:p=>{let b=null,bd=80;if(provoz)for(const[,o]of provoz.st){const k=o.kufry;if(!k||!k.okna.some(q=>o.tau%420>q[0]&&o.tau%420<q[1]))continue;const d=Math.hypot(k.pv.x-p.x,k.pv.z-p.z);if(d<bd){bd=d;b=k.pv}}return b},haly:()=>[[404,10.8,-62],[262,14,-318]]})
 const zvukBt=$('#zvuk'),zvukem=async()=>{const b=await zvuk.prepni();zvukBt.setAttribute('aria-pressed',b);zvukBt.setAttribute('aria-label',b?'Vypnout zvuk':'Zapnout zvuk')};zvukBt.onclick=zvukem;addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest?.('input,dialog[open]'))zvukem()})
 // ---- foto mód
 let zmrazeno=null;const cas=t=>zmrazeno??t
@@ -156,7 +157,7 @@ function world(dt,t){
  return moved
 }
 // ---- smyčka
-let last=performance.now(),tick=0;const floor=()=>{if(C.position.y<1.25)C.position.y=1.25}
+let last=performance.now(),tick=0;const floor=()=>{const y=teren(C.position.x,C.position.z)+1.25;if(C.position.y<y)C.position.y=y}
 function frame(t){requestAnimationFrame(frame);if(document.hidden)return;if(rezie.calm&&t-last<30)return;/* klidný záběr stačí třicetkrát za vteřinu, telefon se tolik nehřeje */const dt=Math.min(.1,(t-last)/1000);last=t;draw(dt,t)}
 // Stíny se kreslí každý druhý snímek. Když by se letadlo nebo vůz od svého stínu vzdálil o víc než půl bodu na obrazovce, kreslí se každý.
 const utika=()=>{const p=C.position,m=H/2/Math.tan(C.fov*Math.PI/360);for(const[,q]of planes){const s=q?.visible&&q.userData.stin,c=L.state.c,r=L.state.half+60;if(s&&c&&Math.abs(s.x-c.x)<r&&Math.abs(s.z-c.z)<r&&s.distanceTo(q.position)*m>.5*s.distanceTo(p))return true}if(p.y<40&&provoz)for(const v of provoz.P.vozy){if(!v.on||v.parkuje||v.sx==null)continue;const d=Math.hypot(v.x-p.x,p.y,v.z-p.z);if(d<70&&Math.hypot(v.x-v.sx,v.z-v.sz)*m>1.5*d)return true}return false}
@@ -168,7 +169,7 @@ function draw(dt,t){
  if(fly){fly.t=Math.min(1,fly.t+dt/fly.d);const k=ease(fly.t),a=fly.p0.clone().sub(fly.t0),b=fly.p.clone().sub(fly.q),r=mix(a.length(),b.length(),k);orbit.target.lerpVectors(fly.t0,fly.q,k);C.position.copy(a.normalize().lerp(b.normalize(),k).normalize().multiplyScalar(r).add(orbit.target));if(fly.t>=1){if(fly.keep){follow=fly.keep;fly=null;if(ui.open==='let')show()}else fly=null}}
  else if(follow){const p=planes.get(follow);if(!p?.visible||sel!==follow){follow=null;show()}else{const g=p.position.clone().add(V(0,3.4,0)).sub(orbit.target);orbit.target.add(g);C.position.add(g)}}
  else if(!still&&!Q.has('stuj')&&!rezie.on&&!foto?.on&&t-touched>9000){drift+=dt;const a=Math.sin(drift*.11)*.011*dt;C.position.sub(orbit.target).applyAxisAngle(V(0,1,0),a).add(orbit.target)}
- orbit.target.y=clamp(orbit.target.y,0,4000);orbit.update();floor();C.lookAt(orbit.target)
+ orbit.target.y=clamp(orbit.target.y,teren(orbit.target.x,orbit.target.z),4000);orbit.update();floor();C.lookAt(orbit.target)
  // otevřený panel na telefonu zakrývá půl obrazu, střed záběru se proto zvedne nad něj
  {const a=foto?.on?-foto.posun:ui.lift(),b=lift;lift=still||Math.abs(a-lift)<.6?a:lift+(a-lift)*(1-Math.exp(-dt*7));if(lift!==b||lift&&C.view?.fullHeight!==H||lift&&C.view.fullWidth!==W){if(lift)C.setViewOffset(W,H,0,lift,W,H);else C.clearViewOffset()}}
  }

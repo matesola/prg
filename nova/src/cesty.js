@@ -1,9 +1,13 @@
 import {clamp} from './kit.js'
+import {teren} from './teren.js'
 // Cesty pro vozy: lomená čára se zaoblenými rohy, rychlost podle oblouků, poloha vozu podle zadní a přední nápravy.
 export function cesta(P,r0=7){ // P: [x,z,r?,y?]
  const X=[],Z=[],Y=[],R=[],put=(x,z,y,r)=>{const n=X.length;if(n&&Math.hypot(x-X[n-1],z-Z[n-1])<.02)return;/* R[i]: poloměr úseku, který v bodě i končí */X.push(x);Z.push(z);Y.push(y);R.push(r)}
  const l=P.length;for(let i=0;i<l;i++){const[x,z,r=r0,y=0]=P[i];if(!i||i===l-1){put(x,z,y,1e3);continue}const a=P[i-1],b=P[i+1],ux=a[0]-x,uz=a[1]-z,vx=b[0]-x,vz=b[1]-z,lu=Math.hypot(ux,uz),lv=Math.hypot(vx,vz),c=clamp((ux*vx+uz*vz)/(lu*lv),-1,1),th=Math.acos(c);if(th>3.1){put(x,z,y,1e3);continue}
   let d=r/Math.tan(th/2);const m=Math.min(lu*(i===1?.98:.5),lv*(i===l-2?.98:.5));if(d>m)d=m;const rr=d*Math.tan(th/2),s=[x+ux/lu*d,z+uz/lu*d],e=[x+vx/lv*d,z+vz/lv*d],bx=ux/lu+vx/lv,bz=uz/lu+vz/lv,bl=Math.hypot(bx,bz),h=Math.hypot(rr,d),cx=x+bx/bl*h,cz=z+bz/bl*h,a0=Math.atan2(s[1]-cz,s[0]-cx);let da=Math.atan2(e[1]-cz,e[0]-cx)-a0;da=(da+Math.PI*3)%(Math.PI*2)-Math.PI;const n=Math.max(2,Math.ceil(Math.abs(da)*rr/.6));for(let j=0;j<=n;j++)put(cx+Math.cos(a0+da*j/n)*rr,cz+Math.sin(a0+da*j/n)*rr,y,j?rr:1e3)}
+ // výška terénu: rovné úseky se rozdělí po osmi metrech, ať vůz kopíruje svah
+ for(let i=X.length-1;i>0;i--){const D=Math.hypot(X[i]-X[i-1],Z[i]-Z[i-1]),m=Math.ceil(D/8);if(m<2||!Array.from({length:m+1},(_,j)=>j/m).some(t=>teren(X[i-1]+(X[i]-X[i-1])*t,Z[i-1]+(Z[i]-Z[i-1])*t)>0))continue;for(let j=m-1;j>0;j--){const t=j/m;X.splice(i,0,X[i-1]+(X[i+m-1-j]-X[i-1])*t);Z.splice(i,0,Z[i-1]+(Z[i+m-1-j]-Z[i-1])*t);Y.splice(i,0,Y[i-1]+(Y[i+m-1-j]-Y[i-1])*t);R.splice(i,0,R[i+m-1-j])}}
+ for(let i=0;i<X.length;i++)Y[i]+=teren(X[i],Z[i])
  const n=X.length,S=[0];for(let i=1;i<n;i++)S.push(S[i-1]+Math.hypot(X[i]-X[i-1],Z[i]-Z[i-1]));const L=S[n-1];let k=0
  // bod na cestě; za konci pokračuje rovně
  const at=(s,o)=>{let i;if(s<=0)i=0;else if(s>=L)i=n-2;else{if(s<S[k]||k>n-2)k=0;while(k<n-2&&S[k+1]<s)k++;i=k}const t=(s-S[i])/(S[i+1]-S[i]);o[0]=X[i]+(X[i+1]-X[i])*t;o[1]=Z[i]+(Z[i+1]-Z[i])*t;o[2]=Y[i]+(Y[i+1]-Y[i])*clamp(t);return o}

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {V,Kit,G,MAT as M,reseed,rnd,mix,PRO_STIN} from './kit.js'
+import {teren} from './teren.js'
 // Stromy na příjezdu: kmen, větve a koruna z trsů listí. Od listopadu do března místo listí větvičky.
 function sheet(winter){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');reseed(winter?17:23)
  if(winter){q.strokeStyle='#8d7f70';q.lineCap='round';const br=(x,y,a,l,w)=>{if(l<7)return;const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;q.lineWidth=w;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+Math.cos(a+.25)*l*.5,y+Math.sin(a+.25)*l*.5,X,Y);q.stroke();for(let i=0;i<3;i++)br(mix(x,X,.45+.27*i),mix(y,Y,.45+.27*i),a+rnd(-.85,.85),l*rnd(.5,.72),w*.66)};for(let i=0;i<5;i++)br(128,250,-Math.PI/2+(i-2)*.36+rnd(-.1,.1),rnd(66,92),4.6)}
@@ -15,7 +16,7 @@ export function buildGreen(scene,list){
  const k=new Kit();k.cyl(bark,0,.2,0,.022,.014,.42,8);reseed(8);for(let i=0;i<9;i++){const a=i*.7+rnd(-.2,.2),y=.28+i*.028;k.bar(bark,V(0,y,0),V(Math.cos(a)*rnd(.16,.27),y+rnd(.18,.36),Math.sin(a)*rnd(.16,.27)),.011)}k.bar(bark,V(0,.38,0),V(.01,.86,.01),.012);const tmp=k.build(new T.Group()).children[0]
  // stromy po políčkách 90 m: co není v záběru nebo v dosahu stínu, se nekreslí
  const col=new T.Color(),pole=new Map(),kde=[],pol=[];for(let i=0;i<n;i++){const c=Math.floor(list[i*3]/90)+','+Math.floor(list[i*3+1]/90);if(!pole.has(c))pole.set(c,[]);pole.get(c).push(i)}
- const mat=[];for(let i=0;i<n;i++){const h=list[i*3+2],r=h*rnd(.85,1.15);mat.push(new T.Matrix4().compose(V(list[i*3],0,list[i*3+1]),q.setFromAxisAngle(V(0,1,0),rnd(0,6.28)),V(r,h,r)))}
+ const mat=[];for(let i=0;i<n;i++){const h=list[i*3+2],r=h*rnd(.85,1.15);mat.push(new T.Matrix4().compose(V(list[i*3],teren(list[i*3],list[i*3+1])-.05,list[i*3+1]),q.setFromAxisAngle(V(0,1,0),rnd(0,6.28)),V(r,h,r)))}
  for(const l of pole.values()){const A=new T.InstancedMesh(crown,leaf,l.length),B=new T.InstancedMesh(tmp.geometry,bark,l.length);l.forEach((i,j)=>{A.setMatrixAt(j,mat[i]);B.setMatrixAt(j,mat[i]);kde[i]=[A,j]});const D=new T.InstancedMesh(ridka,leaf,l.length);D.instanceMatrix=A.instanceMatrix;for(const o of [A,D,B]){o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();g.add(o)}D.visible=false;pol.push({A,D,s:A.boundingSphere,dal:false})}scene.add(g)
  PRO_STIN.push(z=>{for(const o of pol){o.D.visible=z||o.dal;o.A.visible=!z&&!o.dal}})
  const obarvi=w=>{leaf.map=maps[w>.5?1:0];reseed(9);for(let i=0;i<n;i++){w>.5?col.setRGB(.55+.2*rnd(),.52+.15*rnd(),.48+.1*rnd()):col.setRGB(.15+.10*rnd(),.23+.10*rnd(),.085+.04*rnd());const [A,j]=kde[i];A.setColorAt(j,col);A.instanceColor.needsUpdate=true}for(const o of pol)o.D.instanceColor=o.A.instanceColor}

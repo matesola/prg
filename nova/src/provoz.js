@@ -5,6 +5,7 @@ import {Obsluha,Pujcovna,Akce,STANI,POSUN,svet,miry,SEVER,JIH} from './obsluha.j
 import {SV,Vec} from './technika.js'
 import {najezd} from './front.js'
 import {DECK} from './terminal.js'
+import {teren} from './teren.js'
 // Všechno, co jezdí po zemi: obsluha u letadel, vytlačování, autobusy a vozy po ploše, auta a trolejbus na veřejných silnicích, parkoviště a odstavená technika.
 // Skutečné polohy těchhle vozů nikdo nevysílá. Je to naše režie podle běžných postupů, stejná v živém provozu i v ukázce.
 const BARVY=[[.62,.63,.63],[.62,.63,.63],[.035,.038,.042],[.03,.032,.036],[.22,.23,.24],[.33,.34,.35],[.30,.02,.02],[.02,.06,.22],[.05,.09,.13],[.12,.13,.13]]
@@ -43,7 +44,7 @@ class Linka{ // vůz jedoucí po trase; brzdí před tím, co má před sebou
  umisti(){souprava(this.voz,this.c,this.s)}
 }
 // kloubový trolejbus: první díl vede, další dva visí v kloubech a jejich nápravy jdou po stejné stopě
-class Trolejbus extends Linka{umisti(){const[a,b,c]=this.voz,L=this.c;naCestu(a,L,this.s);const zaves=(p,q)=>{const D=q.D,r=D.cepP-D.zz,hx=p.x+Math.sin(p.ry)*p.D.cepZ,hz=p.z+Math.cos(p.ry)*p.D.cepZ;L.at(q.sa=(p===a?this.s-(-p.D.cepZ+p.D.zz):p.sa-(-p.D.cepZ+p.D.zz))-r,o3);const h=Math.atan2(hx-o3[0],hz-o3[1]);q.ujel=this.s;q.poloz(hx-Math.sin(h)*D.cepP,hz-Math.cos(h)*D.cepP,h);let u=h-p.ry;u=(u+Math.PI*3)%(Math.PI*2)-Math.PI;p.nakl[0].l[3]=u/2;p.dirty=true};zaves(a,b);zaves(b,c);for(const q of [b,c])q.sviti(a.stav)}}
+class Trolejbus extends Linka{umisti(){const[a,b,c]=this.voz,L=this.c;naCestu(a,L,this.s);const zaves=(p,q)=>{const D=q.D,r=D.cepP-D.zz,hx=p.x+Math.sin(p.ry)*p.D.cepZ,hz=p.z+Math.cos(p.ry)*p.D.cepZ;L.at(q.sa=(p===a?this.s-(-p.D.cepZ+p.D.zz):p.sa-(-p.D.cepZ+p.D.zz))-r,o3);const h=Math.atan2(hx-o3[0],hz-o3[1]);q.ujel=this.s;/* do kopce: díl visí v kloubu ve výšce předního dílu a vzadu stojí na silnici */const hy=p.y-Math.tan(p.sk||0)*p.D.cepZ,k=(hy-o3[2])/r;q.poloz(hx-Math.sin(h)*D.cepP,hz-Math.cos(h)*D.cepP,h,hy-k*D.cepP,-Math.atan(k));let u=h-p.ry;u=(u+Math.PI*3)%(Math.PI*2)-Math.PI;p.nakl[0].l[3]=u/2;p.dirty=true};zaves(a,b);zaves(b,c);for(const q of [b,c])q.sviti(a.stav)}}
 const bezi=(c,x,z)=>{let b=0,bd=1e9;for(let s=0;s<c.L;s+=2){c.at(s,o3);const d=Math.hypot(o3[0]-x,o3[1]-z);if(d<bd){bd=d;b=s}}return b}
 export class Provoz{
  constructor(P,auta){this.P=P;this.Obsluha=Obsluha;this.STANI=STANI;this.POSUN=POSUN;this.PLOCHA=PLOCHA;this.miry=miry;this.puj=new Pujcovna(P);this.st=new Map();this.linky=[];this.duchy=[]
@@ -63,9 +64,9 @@ export class Provoz{
   for(const n in STANI){const S=STANI[n],[x,z]=svet(S,4.6,-1.4);put('agregat',x,z,Math.atan2(S.f[0],S.f[1])+2.75)}
   this.sluz=st.length
   // parkoviště: zblízka celý vůz s koly, dál jeden díl
-  this.auta=auta;const n=auta.length/4,b=P.b;this.park=[];for(let i=0;i<n;i++){const k=auta[i*4+3],typ=k%13===4?'dodavka':k%3===1?'kombi':'auto',v={x:auta[i*4],z:auta[i*4+1],ry:auta[i*4+2],typ,barva:BARVY[k%BARVY.length],y:0};this.park.push(v)}
+  this.auta=auta;const n=auta.length/4,b=P.b;this.park=[];for(let i=0;i<n;i++){const k=auta[i*4+3],typ=k%13===4?'dodavka':k%3===1?'kombi':'auto',v={x:auta[i*4],z:auta[i*4+1],ry:auta[i*4+2],typ,barva:BARVY[k%BARVY.length],y:teren(auta[i*4],auta[i*4+1])};this.park.push(v)}
   for(const[x,y,z,r,k,nx,nz]of auta.patra||[])this.park.push({x,y,z,ry:r,typ:k%3===1?'kombi':'auto',barva:BARVY[k%BARVY.length],nx,nz,patro:true,vid:true})
-  for(const[x,z,r,c]of[[413,-95.6,2.64,0],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,7],[451.8,-95.6,2.64,6],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,7],[456,-75.8,.5,2],[468,-75.8,.5,6]])this.park.push({x,z,ry:r,typ:c===5?'kombi':'auto',barva:BARVY[c],y:6.24,taxi:c===1})
+  for(const[x,z,r,c]of[[413,-95.6,2.64,0],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,7],[451.8,-95.6,2.64,6],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,7],[456,-75.8,.5,2],[468,-75.8,.5,6]])this.park.push({x,z,ry:r,typ:c===5?'kombi':'auto',barva:BARVY[c],y:6.24+teren(x,z),taxi:c===1})
   for(const v of this.park){v.i=P.inst(P.V[v.typ].dal);P.b.setColorAt(v.i,new Vector4(...v.barva,0));const c=Math.cos(v.ry),s=Math.sin(v.ry);P.b.setMatrixAt(v.i,M.set(c,0,s,v.x,0,1,0,v.y,-s,0,c,v.z,0,0,0,1));P.b.setVisibleAt(v.i,true);v.tx=null;if(v.taxi)(v.tx=new Vec(P,'taxi')).poloz(v.x,v.z,v.ry,v.y).ukaz(true)}
   this.blizko={};this.byl=[1e9,0,0]
   // auta v patrech stojí ve stínu stropu, vlastní stín by jen stál čas

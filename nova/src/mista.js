@@ -1,13 +1,13 @@
 // Cedule ve scéně a krátké příběhy k nim. Zdroje faktů jsou v docs/nova.md. Poloha u, výška, w v metrech; v = odkud se dívat (šířka, výška obrazu).
 export const MISTA=[
  {id:'C',n:'Prst C',r:'2006',at:[100,15,-9],v:'prst',t:'Otevřel společně s Terminálem 2 v roce 2006. Nástupní mosty tu po dvaceti letech mění za nové. Stání 17 až 20 už je mají, v modelu taky.'},
- {id:'T2',n:'Terminál 2',r:'2006',at:[420,25,-34],v:'terminal',t:'Otevřel 17. ledna 2006 a první den jím prošlo 3 445 lidí. Rekord je ze 14. září 2025: 42 571 cestujících za jediný den.'},
- {id:'VĚŽ',n:'Řídicí věž',r:'1998',at:[330,55,-117],v:[[450,30,-194],[330,29,-117]],t:'Skleněný plášť má z let 1997 až 1998. V plánech letiště už je nástupkyně, vysoká 80 metrů.'},
+ {id:'T2',n:'Terminál 2',r:'2006',at:[420,28,-34],v:'terminal',t:'Otevřel 17. ledna 2006 a první den jím prošlo 3 445 lidí. Rekord je ze 14. září 2025: 42 571 cestujících za jediný den.'},
+ {id:'VĚŽ',n:'Řídicí věž',r:'1998',at:[330,58,-117],v:[[450,33,-194],[330,32,-117]],t:'Skleněný plášť má z let 1997 až 1998. V plánech letiště už je nástupkyně, vysoká 80 metrů.'},
  {id:'D',n:'Prst D',r:'2006',at:[400,16,56],v:[[300,26,196],[400,5,78]],t:'Stání 26 až 31. V naší nahrávce provozu z 30. listopadu 2026 tu stála Lufthansa, airBaltic i Norwegian.'},
- {id:'T1',n:'Stará odbavovací hala',r:'1968',at:[307,18,-285],v:'t1',t:'Otevřela 15. června 1968, navrhli ji Karel Filsak a Karel Bubeníček. O dva měsíce později tu místo dovolenkářů přistávala letadla okupantů.'},
- {id:'BONBON',n:'Budova Panorama',r:'2025',at:[264,34,-274],v:[[372,34,-196],[264,14,-274]],t:'Říkalo se jí Bonbon. Od října 2025 má nový prosklený plášť a s ním i nové jméno, Panorama.'},
+ {id:'T1',n:'Stará odbavovací hala',r:'1968',at:[307,20,-285],v:'t1',t:'Otevřela 15. června 1968, navrhli ji Karel Filsak a Karel Bubeníček. O dva měsíce později tu místo dovolenkářů přistávala letadla okupantů.'},
+ {id:'BONBON',n:'Budova Panorama',r:'2025',at:[264,37.6,-274],v:[[372,37,-196],[264,17,-274]],t:'Říkalo se jí Bonbon. Od října 2025 má nový prosklený plášť a s ním i nové jméno, Panorama.'},
  {id:'B',n:'Prst B',r:'1996',at:[70,19,-298],v:[[196,36,-172],[96,4,-300]],t:'Od roku 2002 je delší a má prosklené mosty. Jeden z nich letiště upravilo kvůli Airbusu A380, největšímu dopravnímu letadlu světa, na lince z Dubaje.'},
- {id:'A',n:'Prst A a hala s vlnou',r:'1997',at:[250,24,-480],v:[[374,21,-440],[262,12,-452]],t:'Nový komplex začal sloužit v červnu 1997 a zvládl odbavit 4,8 milionu cestujících ročně. Střecha haly je opravdu takhle zvlněná.'},
+ {id:'A',n:'Prst A a hala s vlnou',r:'1997',at:[250,26,-480],v:[[396,46,-446],[222,8,-478]],t:'Nový komplex začal sloužit v červnu 1997 a zvládl odbavit 4,8 milionu cestujících ročně. Střecha haly je opravdu takhle zvlněná.'},
  {id:'24',n:'Hlavní dráha 06/24',r:'1963',run:1,at:'24',v:'draha',t:'Má 3 715 metrů a slouží od roku 1963. Ve směru 24 je vybavená tak, že na ni letadla dosednou i v husté mlze.'},
  {id:'30',n:'Vedlejší dráha 12/30',r:'',run:1,at:'30',v:'30',t:'Má 3 250 metrů. Od 30. března do 14. srpna 2026 zvládla celý provoz sama, hlavní dráha byla kvůli stavbě zavřená.'},
  {id:'007',far:420,n:'Miami v Ruzyni',r:'2006',at:[-70,4,-70],v:[[-10,16,-150],[-60,3,-60]],t:'V bondovce Casino Royale hraje Ruzyně letiště v Miami. Kde přesně stála kamera, nevíme, cedule je tu pro radost. Honička na ploše se točila v Anglii.'}]

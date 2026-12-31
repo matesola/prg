@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {LAND} from './field.js'
+import {teren,PRED2} from './teren.js'
 import {V,Kit,MAT as M,reseed,rnd,clamp,mix,skin,glass,room} from './kit.js'
 // Terminál 2, spojovací hala, prst D, estakáda a řídicí věž.
 // Výšky a hrany: DMP ČÚZK. Střechy, světlíky, estakáda: ortofoto. Fasády, konzoly, žaluzie a věž: fotografie z Wikimedia Commons (seznam v docs/nova.md).
-export const D={u0:238.2,u1:476,w0:23.6,w1:47,h:14.4},DSTANDS={26:284.3,27:330.1,28:375.8,29:421.4,30:467.1,31:512.6},DROOT=[240.7,288,335.7,380.7,425.7,470.7],DNOSE=76.6,DECK=6.2
+export const D={u0:238.2,u1:476,w0:23.6,w1:47,h:14.4},DSTANDS={26:284.3,27:330.1,28:375.8,29:421.4,30:467.1,31:512.6},DROOT=[240.7,288,335.7,380.7,425.7,470.7],DNOSE=76.6,DECK=6.2,VEZ=3.3 // DECK: estakáda nad příjezdem, VEZ: pata řídicí věže nad letištní plochou
 const std=(c,r,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o})
 export const TM={
  roof:skin(std(0xb4babd,.44,.5),{dirt:.12,streak:0,ribs:[{axis:'x',pitch:.46,width:.06,depth:.26,bump:.4}]}),flat:skin(std(0xc6c5c0,.86),{dirt:.24}),under:skin(std(0x596065,.7,.2),{dirt:.06,ribs:[{axis:'x',pitch:.3,width:.1,depth:.35,bump:.6}]}),
@@ -21,7 +22,7 @@ export function band(k,ax,at,s,a,b,y0,y1,g){let y=y0;for(const [lo,hi,rows=2,dx=
 export const flat=(k,a,b,c,d,h,edge=.5)=>{k.box(TM.flat,(a+b)/2,h-.1,(c+d)/2,b-a,.2,d-c);if(edge)for(const [x,z,l,w] of [[(a+b)/2,c+.12,b-a,.24],[(a+b)/2,d-.12,b-a,.24],[a+.12,(c+d)/2,.24,d-c],[b-.12,(c+d)/2,.24,d-c]])k.box(M.alu,x,h+edge/2-.05,z,l,edge,w)}
 export function rooms(i,a,b,c,d,y,h,{lamps=6,rows=[.25,.75],back=null}={}){i.box(M.inFloor,(a+b)/2,y,(c+d)/2,b-a,.12,d-c);i.box(M.inCeil,(a+b)/2,y+h,(c+d)/2,b-a,.1,d-c);if(back!=null)i.box(M.inWall,(a+b)/2,y+h/2,back,b-a,h,.2);for(let u=a+lamps/2;u<b;u+=lamps)for(const r of rows)i.box(M.lamp,u,y+h-.12,mix(c,d,r),lamps*.42,.05,.18)}
 // hala: naměřený řez střechou
-const PROF=[[-73,17.9],[-70,19],[-66,20.3],[-62,21.4],[-58,22.4],[-54,23.3],[-50,24.1],[-46,24.8],[-42,25.35],[-38,25.75],[-34,26.05],[-30,26.25],[-25,26.4],[-20,26.32],[-15,26.1],[-10,25.7],[-5,25.1],[0,24.3],[2,23.9]]
+const PROF=[[-73,17.7],[-70,18.77],[-66,20],[-62,21.07],[-58,22.02],[-54,22.86],[-50,23.59],[-46,24.22],[-42,24.69],[-38,25.06],[-34,25.31],[-30,25.5],[-25,25.54],[-20,25.35],[-15,25],[-10,24.5],[-5,23.85],[0,23.1],[2,22.75]]
 const roofAt=w=>{for(let i=1;i<PROF.length;i++)if(w<=PROF[i][0]){const a=PROF[i-1],b=PROF[i];return mix(a[1],b[1],(w-a[0])/(b[0]-a[0]))}return PROF[PROF.length-1][1]}
 const HU=[308.7,475.7],FRONT=-60.2,BACK=1.8
 function strip(u0,u1,off,w0=-73,w1=2,n=36,flip){const P=[],I=[];for(let i=0;i<=n;i++){const w=mix(w0,w1,i/n),y=roofAt(w)+off;P.push(u0,y,w,u1,y,w)}for(let i=0;i<n;i++){const a=i*2;flip?I.push(a,a+1,a+2,a+1,a+3,a+2):I.push(a,a+2,a+1,a+1,a+2,a+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
@@ -44,8 +45,8 @@ function hall(k,i){
   for(let y=y0;y<25.3;y+=1.62){let a=null;for(let w=FRONT;w<=BACK+.6;w+=.5){const ok=roofAt(Math.min(w,BACK))-1>y&&w<=BACK;if(ok&&a==null)a=w;if(!ok&&a!=null){k.box(M.frame,u+s*.04,y,(a+w)/2,.13,.08,w-a);a=null}}}
   if(s>0){ // žaluziový štít před sklem na jihovýchodě
    for(let j=0;j<15;j++)k.box(TM.louvre,u+1.5,8.6+j*.62,-28,.42,.06,43,0,0,.5);for(let w=-49;w<=-7;w+=3.88){k.bar(TM.louvre,V(u+1.25,8.2,w),V(u+1.25,Math.min(roofAt(w)-1.3,20),w),.16);k.bar(TM.louvre,V(u+1.25,18,w),V(u+.1,19.6,w-.9),.08);k.bar(TM.louvre,V(u+1.25,18,w),V(u+.1,19.6,w+.9),.08);k.bar(TM.louvre,V(u+1.25,9,w),V(u+.1,9,w),.08)}
-   wall(k,'z',u,1,FRONT,BACK,4.4,y0);curtain(k,'z',u,1,FRONT,BACK,.4,4.4,1.94,2);wall(k,'z',u,1,FRONT,BACK,0,.4)}}
- curtain(k,'x',BACK,1,HU[0]+.4,HU[1]-.4,19.7,23.1,3.73,2,TM.hall);wall(k,'x',BACK,1,HU[0],HU[1],19,19.7);wall(k,'x',BACK,1,HU[0],HU[1],23.1,23.7)
+   wall(k,'z',u,1,FRONT,BACK,4.4,y0);curtain(k,'z',u,1,FRONT,BACK,.4,4.4,1.94,2);wall(k,'z',u,1,FRONT,BACK,-PRED2,.4)}}
+ curtain(k,'x',BACK,1,HU[0]+.4,HU[1]-.4,17.9,21.6,3.73,2,TM.hall);wall(k,'x',BACK,1,HU[0],HU[1],17,17.9);wall(k,'x',BACK,1,HU[0],HU[1],21.6,22.5)
  // vnitřek: odbavovací pulty, stromové sloupy, příhradové vazníky, světla
  const uc=(HU[0]+HU[1])/2,l=HU[1]-HU[0]-.6;i.box(M.inFloor,uc,DECK+.02,(FRONT+BACK)/2,l,.14,BACK-FRONT-.4);i.box(M.inWall,uc,14.6,BACK-.6,l,9.8,.2)
  i.box(M.inWall,uc,DECK+2.3,-6,l-8,4.6,10);for(let u=HU[0]+10;u<HU[1]-8;u+=9){i.box([M.wood,M.sign,M.monitor,M.wood][Math.round(u/9)%4],u,DECK+3.5,-11.1,6.5,.9,.12);i.box(M.lampLow,u,DECK+1.5,-11.06,6.2,2.2,.05)}
@@ -54,6 +55,7 @@ function hall(k,i){
  for(let j=0;j<9;j++){const u=322+j*17.6;i.box(M.inWall,u,DECK+.55,-36,2.2,1.05,21);i.box(M.seat,u,DECK+1.1,-36,2.4,.06,21.2);for(const s of [-1,1])i.box(M.steel,u+s*2.1,DECK+.35,-36,1.1,.5,21);i.box(M.inWall,u,DECK+3.1,-36,1,.5,21);for(let w=-45.5;w<-26;w+=2.2)for(const s of [-1,1])i.box(M.monitor,u+s*.56,DECK+3.1,w,.06,.42,1.5)}
  for(const c of [HU[0]+3,...cuts.map(c=>c+DP/2)])if(c<HU[1]-1)for(let w=-55;w<0;w+=9)i.box(M.lamp,c,roofAt(w)-.95,w,1.1,.06,1.1)
 }
+const STR=20.3 // střecha mezi halou a prstem D
 function prstD(k,i){
  const {u0,u1,w0,w1,h}=D,s0=4.2,B=[[5.5,8.6,2],[10,12.9,2]];band(k,'x',w1,1,u0,u1,s0,h,B);band(k,'z',u0,-1,w0,w1,s0,h,B);band(k,'z',u1,1,w0,w1,0,h,[[.5,3.4,2],...B]);flat(k,u0,u1,w0,w1,h,.45)
  k.box(M.soffit,(u0+u1)/2,s0+.05,(w0+w1)/2,u1-u0-.4,.14,w1-w0-.4);k.box(M.alu,(u0+u1)/2,s0,w1,u1-u0,.1,.3)
@@ -65,8 +67,8 @@ function prstD(k,i){
  // střešní drobnosti podle ortofota
  for(const u of [361,379,391,440,463])k.box(M.hvac,u,h+.6,w0+8.5,1.8,1.2,1.8);for(const u of [421,433.5,453])k.box(M.hvac,u,h+.6,w0+4.4,1.8,1.2,1.8);for(const u of [306,345,401])k.box(M.alu,u,h+.12,(w0+w1)/2,.6,.24,w1-w0-1)
  // příčka mezi prstem D a halou, na ní řada vzduchotechnik
- const m=[262,u1,BACK,w0,19.2];flat(k,309,u1,BACK,w0,19.2,.4);band(k,'x',w0,1,262,u1,h,19.2,[[15.7,17.4,1,3]]);band(k,'z',u1,1,BACK,w0,0,19.2,[[.5,3.4,2],[5.5,8.6,2],[10,12.9,2],[15.7,17.4,1]]);rooms(i,263,u1-.4,w0-8,w0-.3,14.7,4,{lamps:6,rows:[.6],back:w0-8});void m
- for(const [a,b] of [[317,329],[333,345.5],[354.3,362],[373,381],[395.3,408],[410,423],[425.4,433],[435.2,447],[454.3,462]]){k.box(M.hvac,(a+b)/2,20.7,16.5,b-a-.4,3,11);for(let j=a+1.4;j<b-.6;j+=2.6)k.box(M.dark,j,20.9,22.03,1.9,2,.06);k.box(M.galv,a+2.2,20.6,8,1.5,1.4,6.4);k.box(M.galv,b-2.2,20.6,7.2,1.5,1.4,7.6);k.box(M.galv,(a+b)/2,21.4,5,b-a-1,1.2,1.4)}
+ const m=[262,u1,BACK,w0,STR];flat(k,309,u1,BACK,w0,STR,.4);band(k,'x',w0,1,262,u1,h,STR,[[15.7,17.4,1,3]]);band(k,'z',u1,1,BACK,w0,0,STR,[[.5,3.4,2],[5.5,8.6,2],[10,12.9,2],[15.7,17.4,1]]);rooms(i,263,u1-.4,w0-8,w0-.3,14.7,4,{lamps:6,rows:[.6],back:w0-8});void m
+ for(const [a,b] of [[317,329],[333,345.5],[354.3,362],[373,381],[395.3,408],[410,423],[425.4,433],[435.2,447],[454.3,462]]){k.box(M.hvac,(a+b)/2,STR+1.5,16.5,b-a-.4,3,11);for(let j=a+1.4;j<b-.6;j+=2.6)k.box(M.dark,j,STR+1.7,22.03,1.9,2,.06);k.box(M.galv,a+2.2,STR+1.4,8,1.5,1.4,6.4);k.box(M.galv,b-2.2,STR+1.4,7.2,1.5,1.4,7.6);k.box(M.galv,(a+b)/2,STR+2.2,5,b-a-1,1.2,1.4)}
 }
 // spojovací hala u prstu C: polovina oblouku, velké prosklené čelo k ploše
 const AU=[213.6,239.8],AW=[-25.7,25],ARC=[[213.6,14.6],[214.6,16.7],[216,17.7],[218,18.4],[220,18.95],[222.5,19.5],[225,19.95],[227.5,20.3],[230,20.6],[233,20.85],[236,21],[239.8,21]]
@@ -88,13 +90,13 @@ function joint(k,i){
 // ploché střechy mezi prstem C, halou a Terminálem 1
 function middle(k,i){
  const slope=(a,b,c,d,ha,hb,m=TM.flat)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([a,ha,c,a,ha,d,b,hb,c,b,hb,c,a,ha,d,b,hb,d],3));g.computeVertexNormals();k.add(m,g)}
- slope(214.5,308.8,-59,-25.6,15.8,12.3);band(k,'z',214.5,-1,-59,-25.7,0,16,[[.5,3.4,2],[5.5,8.6,2],[10.4,13,2]]);k.box(M.alu,214.6,16.05,-42.3,.3,.4,33.4);rooms(i,215,226,-58.6,-26,4.9,4.1,{rows:[.2,.4,.6,.8],lamps:5});rooms(i,215,226,-58.6,-26,9.7,4.2,{rows:[.2,.4,.6,.8],lamps:5});i.box(M.inWall,226,9,-42,.2,9,32)
- flat(k,239.8,262,-25.7,23.6,15,.2);wall(k,'z',262,-1,-25.7,23.6,15,19.2);flat(k,262,309,-25.7,23.6,19.2,.4);wall(k,'x',-25.7,-1,262,309,13,19.2)
+ slope(214.5,308.8,-59,-25.6,15.8,15.8);band(k,'z',214.5,-1,-59,-25.7,0,16,[[.5,3.4,2],[5.5,8.6,2],[10.4,13,2]]);k.box(M.alu,214.6,16.05,-42.3,.3,.4,33.4);rooms(i,215,226,-58.6,-26,4.9,4.1,{rows:[.2,.4,.6,.8],lamps:5});rooms(i,215,226,-58.6,-26,9.7,4.2,{rows:[.2,.4,.6,.8],lamps:5});i.box(M.inWall,226,9,-42,.2,9,32)
+ flat(k,239.8,262,-25.7,23.6,15.7,.2);wall(k,'z',262,-1,-25.7,23.6,15.7,STR);flat(k,262,309,-25.7,23.6,STR,.4);wall(k,'x',-25.7,-1,262,309,15.6,STR)
  const pent=(a,b,c,d,y,h,m)=>{for(const [ax,at,s,p,q] of [['x',c,-1,a,b],['x',d,1,a,b],['z',a,-1,c,d],['z',b,1,c,d]])wall(k,ax,at,s,p,q,y,h,.2);flat(k,a,b,c,d,h,.3);void m}
- pent(250,269,-54,-36.5,12.5,18);pent(274,284.4,-16.5,-.7,19,23.7);pent(249.5,262.5,-119,-100,10,16.2);k.box(M.hvac,238.5,16.7,-46,14,2.6,9);k.box(M.hvac,271.5,21,9,11,3.4,13);k.box(M.hvac,250.5,16.6,.4,12.6,3.2,12);k.box(M.galv,269,20.4,-.8,7,1.4,6);k.box(M.hvac,273,14.2,-102,9,3,8);k.box(M.hvac,236,13.8,-110,5,1.6,6);k.box(M.hvac,285,13.6,-29.5,13,2,3.2)
+ pent(250,269,-54,-36.5,15.5,19.8);pent(274,284.4,-16.5,-.7,STR-.2,STR+4.5);pent(249.5,262.5,-119,-100,15,17.4);k.box(M.hvac,238.5,17,-46,14,2.6,9);k.box(M.hvac,271.5,STR+1.6,9,11,3.4,13);k.box(M.hvac,250.5,17.2,.4,12.6,3.2,12);k.box(M.galv,269,STR+.6,-.8,7,1.4,6);k.box(M.hvac,273,17.2,-102,9,3,8);k.box(M.hvac,236,15.9,-110,5,1.6,6);k.box(M.hvac,285,16.7,-29.5,13,2,3.2)
  // klenutá střecha se světlíky
- {const n=12,C=[-73,-59],P=(t)=>[mix(C[0],C[1],t),Math.sin(t*Math.PI)*1.5],seg=(a,b,o,m)=>{const Q=[],I=[];for(let j=0;j<=n;j++){const [w,y]=P(j/n);for(const u of [a,b])Q.push(u,mix(15.2,13.4,(u-226)/74)+y+o,w)}for(let j=0;j<n;j++){const p=j*2;I.push(p,p+2,p+1,p+1,p+2,p+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(Q,3));g.setIndex(I);g.computeVertexNormals();k.add(m,g)};let a=226;for(let j=0;j<=6;j++){const c=j<6?233+j*12:301.2;seg(a,c-1.2,0,M.roofEnd);if(j<6)seg(c-1.2,c+1.2,-.1,TM.sky);a=c+1.2}for(const [u,s] of [[226,-1],[300,1]]){const sh=new T.Shape();sh.moveTo(73,9);sh.lineTo(73,mix(15.2,13.4,(u-226)/74));for(let j=0;j<=n;j++){const [w,y]=P(j/n);sh.lineTo(-w,mix(15.2,13.4,(u-226)/74)+y)}sh.lineTo(59,9);const g=new T.ShapeGeometry(sh);g.rotateY(Math.PI/2);if(s<0)g.index.array.reverse();k.add(M.panelZ,g,new T.Matrix4().makeTranslation(u,0,0))}}
- slope(226,300,-96,-73,13.6,10.8);band(k,'z',226,-1,-96,-59,9.6,13.7,[[10.4,12.6,1]]);band(k,'z',300,1,-96,-59,0,10.9,[[.5,3.6,2],[5.6,8.8,2]]);rooms(i,288,299.6,-96,-59.4,4.9,4.2,{rows:[.15,.4,.65,.9],lamps:5});flat(k,214.5,226,-109,-59,9.6,.5);band(k,'z',214.5,-1,-109,-59,0,9.6,[[.5,3.4,2],[5.5,8.4,2]]);rooms(i,215,225.6,-108.6,-59.4,4.7,4,{rows:[.1,.3,.5,.7,.9],lamps:5});for(let w=-106;w<-62;w+=3.2){k.box(TM.truss,217.3,11.6,w,5.4,.1,.1);k.box(TM.truss,214.8,10.6,w,.1,2,.1)}
+ {const KL=15.3,n=12,C=[-73,-59],P=(t)=>[mix(C[0],C[1],t),Math.sin(t*Math.PI)*1.5],seg=(a,b,o,m)=>{const Q=[],I=[];for(let j=0;j<=n;j++){const [w,y]=P(j/n);for(const u of [a,b])Q.push(u,KL+y+o,w)}for(let j=0;j<n;j++){const p=j*2;I.push(p,p+2,p+1,p+1,p+2,p+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(Q,3));g.setIndex(I);g.computeVertexNormals();k.add(m,g)};let a=226;for(let j=0;j<=6;j++){const c=j<6?233+j*12:301.2;seg(a,c-1.2,0,M.roofEnd);if(j<6)seg(c-1.2,c+1.2,-.1,TM.sky);a=c+1.2}for(const [u,s] of [[226,-1],[300,1]]){const sh=new T.Shape();sh.moveTo(73,9);sh.lineTo(73,KL);for(let j=0;j<=n;j++){const [w,y]=P(j/n);sh.lineTo(-w,KL+y)}sh.lineTo(59,9);const g=new T.ShapeGeometry(sh);g.rotateY(Math.PI/2);if(s<0)g.index.array.reverse();k.add(M.panelZ,g,new T.Matrix4().makeTranslation(u,0,0))}}
+ slope(226,300,-96,-73,14.7,14.7);wall(k,'x',-73,-1,226,300,14.6,15.34);wall(k,'x',-59,-1,226,300,15.2,15.84);band(k,'z',226,-1,-96,-59,9.6,14.8,[[10.8,13.4,1]]);band(k,'z',300,1,-96,-59,0,14.8,[[PRED2+.5,PRED2+3.6,2],[PRED2+5.6,PRED2+8.8,2]]);band(k,'x',-59,-1,300,308.8,0,15.8,[[PRED2+.5,PRED2+3.6,2],[PRED2+5.6,PRED2+8.8,2]]);rooms(i,288,299.6,-96,-59.4,4.9+PRED2,4.2,{rows:[.15,.4,.65,.9],lamps:5});flat(k,214.5,226,-109,-59,9.6,.5);band(k,'z',214.5,-1,-109,-59,0,9.6,[[.5,3.4,2],[5.5,8.4,2]]);rooms(i,215,225.6,-108.6,-59.4,4.7,4,{rows:[.1,.3,.5,.7,.9],lamps:5});for(let w=-106;w<-62;w+=3.2){k.box(TM.truss,217.3,11.6,w,5.4,.1,.1);k.box(TM.truss,214.8,10.6,w,.1,2,.1)}
 }
 // mosty prstu D: dvojitá chodba v ocelové příhradě, do pravého úhlu, na konci schodišťová věž
 function trestles(k){
@@ -108,13 +110,14 @@ function trestles(k){
 }
 function viaduct(scene,k,ground,tex){
  const N=u=>u<480?-101.3:u<520?mix(-101.3,-98.3,(u-480)/40):-98.3,Sx=[[312,-60.3],[476,-60.3],[478,-72],[488,-73.5],[497,-78.5],[505,-82.6],[516,-85.6],[530,-87.1],[604,-87]],S=u=>{for(let i=1;i<Sx.length;i++)if(u<=Sx[i][0]){const a=Sx[i-1],b=Sx[i];return mix(a[1],b[1],(u-a[0])/(b[0]-a[0]))}return -87},H=u=>{const t=clamp((u-518)/80);return DECK*(1-t*t*(3-2*t)*.35-t*.65)+.03}
- const us=[];for(let u=312;u<=600;u+=u>470?2:8)us.push(u);us.push(476,478);us.sort((a,b)=>a-b);const P=[],U=[],I=[];us.forEach(u=>{for(const w of [N(u),S(u)]){P.push(u,H(u),w);U.push((u-312)/292,1-(w+101.6)/41.6)}});for(let i=0;i<us.length-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new T.Mesh(g,ground(tex,{near:true,raised:true}));o.receiveShadow=o.castShadow=true;scene.add(o)
+ const us=[];for(let u=312;u<=600;u+=u>470?2:8)us.push(u);us.push(476,478);us.sort((a,b)=>a-b);const P=[],U=[],I=[];us.forEach(u=>{for(const w of [N(u),S(u)]){P.push(u,H(u)+teren(u,w),w);U.push((u-312)/292,1-(w+101.6)/41.6)}});for(let i=0;i<us.length-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new T.Mesh(g,ground(tex,{near:true,raised:true}));o.receiveShadow=o.castShadow=true;scene.add(o)
  for(let i=0;i<us.length-1;i++){const a=us[i],b=us[i+1];if(b-a<.1)continue;const y=(H(a)+H(b))/2;if(y>1.2){const c=(N(a)+S(a))/2,w=S(a)-N(a);k.box(TM.deck,(a+b)/2,y-.7,c,b-a+.02,1.1,w-3);k.box(TM.deck,(a+b)/2,y-.35,c,b-a+.02,.5,w-.2)}for(const [f,s] of [[N,-1],[S,1]]){if(s>0&&b<=478)continue;/* mezera, kudy se na estakádu najíždí od severu */const a0=s<0&&a===376?382.3:a,p=V(a0,H(a0)+.25,f(a0)),q=V(b,H(b)+.25,f(b));k.bar(TM.deck,p,q,.3,1.5);k.bar(TM.navy,p.clone().setY(H(a0)+1.25),q.clone().setY(H(b)+1.25),.09)}}
  for(let u=320;u<552;u+=15)for(const w of [N(u)+5,-82.5,...(u<476?[-66]:[])]){const h=H(u)-1.2;if(h<1||w>S(u)-2)continue;k.cyl(TM.column,u,h/2,w,.62,.62,h,24)}
  for(let u=318;u<476;u+=7.5)for(const w of [-93,-76])k.box(M.lampLow,u,H(u)-1.3,w,1.3,.05,.2)
  // spojka k prstu B a krytá lávka
- k.box(TM.deckZ,381,DECK-.55,-261,10.4,1.1,320);for(const u of [375.8,382.2])k.box(TM.deckZ,u,DECK+.4,-261,.3,1,320);k.box(TM.flat,384.2,DECK+.05,-261,3.8,.08,320);for(let w=-416;w<-104;w+=18)k.cyl(TM.column,380.5,2.5,w,.7,.7,5,20)
- k.box(TM.canopy,384.2,DECK+3,-237.7,4.4,.05,263.4,0,0,.05);for(let w=-368.6;w<-107;w+=4.8){k.bar(TM.navy,V(386.3,DECK,w),V(386.1,DECK+2.9,w),.16,.3);k.bar(TM.navy,V(386.1,DECK+2.95,w),V(382,DECK+3.15,w),.14,.26)}for(const u of [382,386.4])k.box(TM.navy,u,DECK+(u<384?3.1:2.9),-237.7,.1,.14,263.4);k.box(TM.navy,386.4,DECK+1.1,-263,.06,.06,314)
+ /* dlouhé kusy po deseti metrech, ať sledují příjezd, který k Terminálu 2 mírně klesá */const pas=(m,x,y,w0,w1,sx,sy,rz=0)=>{for(let a=w0;a<w1-.01;){const b=a<-222?Math.min(-222,w1):Math.min(a+10,w1);k.box(m,x,y,(a+b)/2,sx,sy,b-a,0,0,rz);a=b}}
+ pas(TM.deckZ,381,DECK-.55,-421,-101,10.4,1.1);for(const u of [375.8,382.2])pas(TM.deckZ,u,DECK+.4,-421,-101,.3,1);pas(TM.flat,384.2,DECK+.05,-421,-101,3.8,.08);for(let w=-416;w<-104;w+=18)k.cyl(TM.column,380.5,2.5,w,.7,.7,5,20)
+ pas(TM.canopy,384.2,DECK+3,-369.4,-106,4.4,.05,.05);for(let w=-368.6;w<-107;w+=4.8){k.bar(TM.navy,V(386.3,DECK,w),V(386.1,DECK+2.9,w),.16,.3);k.bar(TM.navy,V(386.1,DECK+2.95,w),V(382,DECK+3.15,w),.14,.26)}for(const u of [382,386.4])pas(TM.navy,u,DECK+(u<384?3.1:2.9),-369.4,-106,.1,.14);pas(TM.navy,386.4,DECK+1.1,-420,-106,.06,.06)
  // dvouramenné lampy na estakádě a tříramenné na příjezdu
  const lamp=(x,y,z,h,arms)=>{k.cyl(M.galv,x,y+h/2,z,.11,.07,h,10);for(const a of arms){const dx=Math.sin(a),dz=Math.cos(a);k.bar(M.galv,V(x,y+h-.5,z),V(x+dx*1.1,y+h+.35,z+dz*1.1),.06);k.soft(M.dark,x+dx*1.45,y+h+.38,z+dz*1.45,.3,.14,.75,.05,a);k.box(M.lampLow,x+dx*1.45,y+h+.29,z+dz*1.45,.22,.03,.55,a)}}
  for(let u=330;u<520;u+=22)lamp(u,H(u),u<390?-86:-85.3,8,[0,Math.PI]);for(const [x,z] of LAND)lamp(x,0,z,10.5,[0,2.1,4.2])
@@ -140,9 +143,10 @@ function tower(k,i){
 }
 function letters(scene,lit){
  const make=(t,w,h,px,col)=>{const c=document.createElement('canvas');c.width=2048;c.height=Math.round(2048*h/w);const q=c.getContext('2d');q.fillStyle=col;q.font=`700 ${px}px "Helvetica Neue",Helvetica,Arial,sans-serif`;q.textAlign='center';q.textBaseline='middle';const s=Math.min(1,2000/q.measureText(t).width);q.setTransform(s,0,0,s,1024,c.height/2);q.fillText(t,0,4);const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;const m=lit(0xffffff,1.5,.95);m.map=x;m.transparent=true;m.depthWrite=false;const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.renderOrder=6;return o}
- const a=make('VÁCLAV HAVEL AIRPORT PRAGUE',38,1.7,86,'#fff');a.rotation.y=Math.PI;a.position.set(400,9.6,-60.75);scene.add(a)
+ const a=make('VÁCLAV HAVEL AIRPORT PRAGUE',38,1.7,86,'#fff');a.rotation.y=Math.PI;a.position.set(400,9.6+PRED2,-60.75);scene.add(a)
 }
 export function buildTerminal(scene,{ground,tex,lit}){
  TM.tw=glass(0x5f7785,.66,{cell:[1.42,1.61],shine:1.7});TM.tp=skin(std(0x74868f,.2,.3),{dirt:.05});TM.blind=std(0xaab4b5,.8);TM.navyLight=std(0x3d5d80,.45,.2)
- const g=new T.Group(),k=new Kit(),i=new Kit();hall(k,i);prstD(k,i);joint(k,i);middle(k,i);trestles(k);viaduct(scene,k,ground,tex);tower(k,i);k.build(g,{stin:true});i.build(g,{cast:false});scene.add(g);letters(scene,lit);return g
+ const g=new T.Group(),k=new Kit(),i=new Kit(),na=(z,f)=>{k.zem=i.zem=z;f();k.zem=i.zem=0}
+ na(PRED2,()=>hall(k,i));prstD(k,i);joint(k,i);middle(k,i);trestles(k);na(teren,()=>viaduct(scene,k,ground,tex));na(VEZ,()=>{tower(k,i);k.box(M.concrete,331,-.4,-122.4,31.6,1.6,27.6)});k.build(g,{stin:true});i.build(g,{cast:false});scene.add(g);letters(scene,lit);return g
 }

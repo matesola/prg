@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {V,Kit,MAT as M,mix} from './kit.js'
 import {TM,DECK} from './terminal.js'
+import {teren} from './teren.js'
 // Před Terminálem 1: vozovka estakády s nájezdem od severu, lávky a stříška hotelu. Trasa a výška nájezdu jsou z DMP, © ČÚZK.
 const RAMP=[[-101,379,DECK],[-409,379,DECK],[-420,379.6,6],[-430,381,5.5],[-440,382.3,4.9],[-450,383.6,4.2],[-460,385.1,3.4],[-470,386.7,2.55],[-480,388.3,1.75],[-490,390.3,1],[-500,392.8,.42],[-511,396,.03]]
 export const najezd=w=>{for(let i=1;i<RAMP.length;i++)if(w>=RAMP[i][0]){const a=RAMP[i-1],b=RAMP[i],t=(w-a[0])/(b[0]-a[0]);return[mix(a[1],b[1],t),mix(a[2],b[2],t)]}return RAMP[RAMP.length-1].slice(1)}
@@ -8,7 +9,7 @@ const at=najezd
 function deck(scene,k,ground,tex){
  const HW=3.15,P=[],U=[],I=[],ws=[];for(let w=-101;w>-511;w-=5)ws.push(w);ws.push(-511)
  // vzor vozovky leží v textuře pod garážemi: u 440 až 446,3, w −466 až −406, opakuje se po 60 m
- for(let i=0;i<ws.length-1;i++){const n=P.length/3,v=-466+((ws[i]+1001)%60+60)%60,V1=v-(ws[i]-ws[i+1]),s=V1<-466.01?60:0;for(const [w,t] of [[ws[i],v+s],[ws[i+1],V1+s]]){const [u,y]=at(w);for(const e of [-1,1]){P.push(u+e*HW,y+.05,w);U.push((443-300+e*HW)/170,1-(t+470)/270)}}I.push(n,n+1,n+2,n+1,n+3,n+2)}
+ for(let i=0;i<ws.length-1;i++){const n=P.length/3,v=-466+((ws[i]+1001)%60+60)%60,V1=v-(ws[i]-ws[i+1]),s=V1<-466.01?60:0;for(const [w,t] of [[ws[i],v+s],[ws[i+1],V1+s]]){const [u,y]=at(w);for(const e of [-1,1]){P.push(u+e*HW,y+.05+teren(u+e*HW,w),w);U.push((443-300+e*HW)/170,1-(t+470)/270)}}I.push(n,n+1,n+2,n+1,n+3,n+2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){for(let i=0;i<I.length;i+=3)[I[i],I[i+1]]=[I[i+1],I[i]];g.setIndex(I);g.computeVertexNormals()}
  const o=new T.Mesh(g,ground(tex,{near:true,raised:true}));o.receiveShadow=true;scene.add(o)
  for(let i=0;i<ws.length-1;i++){const [w,z]=[ws[i],ws[i+1]];if(z>-420)continue;const [u,y]=at(w),[x,q]=at(z),m=(y+q)/2
@@ -16,7 +17,7 @@ function deck(scene,k,ground,tex){
   if(m>=3.2){k.bar(TM.deckZ,V(x,q-.5,z),V(u,y-.5,w),HW*2,.9);if(i%3===0)k.cyl(TM.column,u,(y-1)/2,w,.7,.7,y-1,20)}}
 }
 export function buildFront(scene,{ground,tex}){
- const k=new Kit(),g=new T.Group();deck(scene,k,ground,tex)
+ const k=new Kit(),g=new T.Group();k.zem=teren;deck(scene,k,ground,tex)
  const glazed=(x0,x1,z0,z1,y)=>{ // krytá lávka napříč: podlaha, modré rámy, zelené sklo střechy
   const L=x1-x0,c=(x0+x1)/2,m=(z0+z1)/2,w=z1-z0;k.box(TM.deck,c,y-.3,m,L,.55,w);k.box(TM.canopy,c,y+3,m,L,.05,w+.3);for(const z of [z0,z1]){k.box(TM.navy,c,y+1.1,z,L,.06,.06);k.box(TM.navy,c,y+2.92,z,L,.12,.1);k.box(M.bridgeGlass,c,y+.6,z,L,.95,.03)}for(let x=x0+.3;x<=x1;x+=2.4){for(const z of [z0,z1])k.box(TM.navy,x,y+1.45,z,.1,2.9,.1);k.box(TM.navy,x,y+2.95,m,.1,.14,w)}k.box(M.lampLow,c,y+2.8,m,L*.9,.04,.14)}
  glazed(386.3,400,-369.4,-365.8,DECK);glazed(386.3,403.4,-249.8,-245.6,DECK);k.cyl(TM.column,395.6,2.8,-247.7,.45,.45,5.6,18)

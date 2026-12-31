@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {V,clamp} from './kit.js'
 import {run,off} from './runway.js'
+import {VEZ} from './terminal.js'
 // Tower Mode: režie nad tím, co se na letišti opravdu děje. Kamera nic nepřidává, jen si vybírá, na co se dívat.
 // Přistání: spotter u dráhy s dlouhým sklem, pak doprovod po pojezdovkách až na stání. Když je klid, projíždí letištěm.
-const LEN=[3711,3241],TD=380,EYE=V(330.6,43.7,-124.4),deg=180/Math.PI,rad=Math.PI/180
+const LEN=[3711,3241],TD=380,EYE=V(330.6,43.7+VEZ,-124.4),deg=180/Math.PI,rad=Math.PI/180
 const AX=[0,1].map(n=>{const a=run(n,0),b=run(n,1),c=run(n,0,1);return{u:b[0]-a[0],w:b[1]-a[1],nu:c[0]-a[0],nw:c[1]-a[1]}})
 // Výšková mapa letiště: jednou se vykreslí shora a pak se z ní levně pozná, jestli kameře něco nestojí ve výhledu.
 const X0=-420,Z0=-780,S0=1140,N=570

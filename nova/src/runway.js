@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {G,toScene} from './kit.js'
 import {ground} from './field.js'
+import {teren} from './teren.js'
 // Dráhy 06/24 a 12/30: osy z ortofota. a běží po dráze od prahu 24 (12), b kolmo; příletový směr 24 a 12 je tedy +a.
 export const AXIS=[[90,-1270.6,Math.atan2(3201.7,-1871.5)],[-1054.9,591.9,Math.atan2(115.6,3238.2)]]
 export const run=(n,a,b=0)=>{const [u,w,t]=AXIS[n],c=Math.cos(t),s=Math.sin(t);return[u+a*c-b*s,w+a*s+b*c]},off=(n,x,z)=>{const [u,w,t]=AXIS[n],c=Math.cos(t),s=Math.sin(t);return[(x-u)*c+(z-w)*s,(z-w)*c-(x-u)*s]}
@@ -16,7 +17,7 @@ export function buildRunways(scene,load,max,P){
 const WHITE=[1,.93,.80],RED=[1,.10,.05],GREEN=[.10,1,.42],YEL=[1,.66,.12],BLUE=[.12,.3,1]
 const LEN=[3710,3241]
 export function buildLights(scene,geo,lines){
- const P=[],C=[],S=[],D=[],K=[];const put=(u,w,h,c,s,d=[0,0],k=0)=>{P.push(u,h,w);C.push(...c);S.push(s);D.push(...d);K.push(k)}
+ const P=[],C=[],S=[],D=[],K=[];const put=(u,w,h,c,s,d=[0,0],k=0)=>{P.push(u,h+teren(u,w),w);C.push(...c);S.push(s);D.push(...d);K.push(k)}
  const R=(n,a,b,h,c,s,to=0,k=0)=>{const [u,w]=run(n,a,b),t=AXIS[n][2];put(u,w,h,c,s,[Math.cos(t)*to,Math.sin(t)*to],k)}   // to: ke které straně svítí (+1 ve směru +a)
  // x = vzdálenost od prahu ve směru přistání; e = +1 pro 24 a 12, −1 pro 06 a 30
  const at=(n,e,x)=>e>0?3+x:LEN[n]-3-x

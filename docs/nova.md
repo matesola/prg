@@ -24,7 +24,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - příjezd a parkoviště: rozvržení pruhů, ostrůvků, stromů a řad podle ortofota, plocha je přemalovaná načisto (ortofoto má zapečené stíny a auta)
 - fasády Terminálu 2 a věže: fotografie z Wikimedia Commons, jen jako předloha, na stránce ani v repu nejsou
 
-- prst A, prst B, odletová hala, stará hala a budova Panorama: půdorysy z ortofota, výšky z DMP. Výška stěn nad střechami prstů (asi 4,5 m) vychází z délky stínů a sedí s DMP na konci prstu B. Terén je v modelu rovný, ve skutečnosti je u Terminálu 1 na straně silnice o 4 až 5 m výš, proto má střecha staré haly v modelu spád
+- prst A, prst B, odletová hala, stará hala a budova Panorama: půdorysy z ortofota, výšky z DMP. Výška stěn nad střechami prstů (asi 4,5 m) vychází z délky stínů a sedí s DMP na konci prstu B. Od 31. 12. 2026 jsou výšky střech skutečné nad letištní plochou, viz Terén na straně města
 - stání 9 až 16 u prstu B a 3 až 7 a 1B u prstu A: osy, rotundy a odstavené mosty z ortofota. Zaparkované letadlo na nich v nahrávce z 30. 11. 2026 nebylo, osy tedy provozem ověřené nejsou
 - nápis PRAHA na východní římse: poloha dopočítaná z fotografie z roku 2008 přes zaměření kamery. Budova Panorama: fotografie zhotovitelů po rekonstrukci (předání konec října 2025)
 
@@ -41,7 +41,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - vzhled čtyř nových mostů a betonových schodišť: fotku hotových jsme nenašli, tvar je podle mostů před přestavbou
 - vnitřek čekáren, technika a její rozestavění, kaluže, rozsvícená okna
 - podvozky letadel: modely FlightGear/FR24 jsou bez nich, rozvory jsou přibližné podle typu
-- terén je rovný, ve skutečnosti stoupá zhruba o metr k Terminálu 2
+- letištní plocha a dráhy jsou rovné (y = 0). Ve skutečnosti plocha od Terminálu 1 k prstu D stoupá o 2 až 4 m, strana města má terén podle výškového modelu
 - strana C2 (stání 22 až 24) nese staré značení, staveniště od října 2026 nemodelujeme
 - imatrikulace na trupu patří textuře
 - Terminál 2: vnitřek haly a prstu D, rozsvícená okna věže
@@ -180,6 +180,19 @@ Podle obrazového auditu, kroky K00 až K02.
 - Zvuk ke kameře letí 340 m/s, s dálkou ztrácí výšky, letadla mají Dopplerův posun.
 - Zastavený čas ve foto módu zvuk umlčí, otevřená sbírka ho ztlumí.
 - Nahrávky a licence: `public/ac/LICENSE.md`, střih `nova/tools/zvuk/strih.py`. Motory a vozy jsou nahrané jinde než v Praze.
+
+## Terén na straně města (31. 12. 2026)
+
+Příjezd před Terminálem 1 leží podle DMR 5G (© ČÚZK) 5,2 m nad letištní plochou, před Terminálem 2 zhruba 2,8 m. Schod je schovaný pod budovami, na sever od Terminálu 1 a na východ od prstu D je vidět jako travnatý svah.
+
+- `nova/tools/teren.py` → `nova/src/teren_data.js`: mřížka po 4 m (u 276 až 980, w −960 až 340), je součástí skriptu, nic se nestahuje. Od výšky terénu se odečítá výška plochy, ke které místo přiléhá, nerovnosti do půl metru se srovnají a na okrajích se terén vytratí do roviny. Vyžaduje `nova/tools/ref` (mimo repo).
+- `teren.js`: `teren(u,w)` vrací výšku nad plochou, mimo mřížku nulu. `naTeren` zvedne plochý plech a zahustí ho tam, kde se zem láme (odchylka do 5 cm), `naDily` ho rozdělí po 240 m, `naZem` hledá průsečík paprsku se zemí.
+- Kdo se terénem řídí: všechny plechy země a značení, stromy, okolní domy (pata podle nejnižšího rohu), zaparkovaná auta, trasy (`cesty.js`, výška bodu na trase se přičítá k terénu), lidé před terminály, svítící body lamp, kamera a dvojí klepnutí. `Kit.zem` zvedne díly o číslo, nebo je ohne podle funkce (estakáda, lávky). Hotel a parkovací dům C stojí ve skupině posunuté o `MESTO`.
+- Terminál 1 a spojka mají vodorovné střechy ve skutečných výškách: stará hala 15,9 m nad plochou, Panorama 30,2 m, odletová hala 20,5 m, spojka 15 až 16 m. Dřív měly spád, který nahrazoval chybějící schod v terénu. Odletová hala Terminálu 2 má nový profil střechy z DMP.
+- Kloubový trolejbus jezdí po svahu, díly drží v kloubech.
+- Odrazy za deště počítají zem v její výšce. Zrcadlo je pořád jedno, pro rovinu y = 0, takže vysoko nad zvednutou zemí je odraz posunutý; u paty sedí.
+
+Zjednodušení: zahloubený dvůr před spojkou (u 308 až 345, w −205 až −85) je srovnaný s příjezdem, řídicí věž proto stojí na nízkém soklu. Louka mezi prstem D a dráhou 04/22 se k dráze plynule srovná s plochou. Dál než zhruba 600 m od Terminálu 1 je kraj rovný.
 
 ## Kulisy před Terminálem 1: hotel a parkovací dům C (31. 12. 2026)
 
