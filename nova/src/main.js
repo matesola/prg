@@ -36,7 +36,9 @@ import {Fotomod} from './fotomod.js'
 import {Zvuk} from './zvuk.js'
 import {teren,MESTO} from './teren.js'
 import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna} from './demo.js'
-const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+// ?mereni: skrytá stránka na změření telefonu (public/nova/mereni.js), běží v ní vždycky ukázka
+const mer={};{const q=new URLSearchParams(location.search);if(q.has('mereni')){q.set('stuj','');q.set('mod','ukazka')}mer.Q=q}
+const $=s=>document.querySelector(s),Q=mer.Q,still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas=$('canvas'),fail=t=>{$('#stav').textContent=t;document.body.classList.add('chyba')}
 let R;try{R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}catch{fail('Prohlížeč nepustil WebGL, model se nemá kde nakreslit.')}
 shadows(R);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace
@@ -160,7 +162,7 @@ function world(dt,t){
 }
 // ---- smyčka
 let last=performance.now(),tick=0;const floor=()=>{const y=teren(C.position.x,C.position.z)+1.25;if(C.position.y<y)C.position.y=y}
-function frame(t){requestAnimationFrame(frame);if(document.hidden)return;if(rezie.calm&&t-last<30)return;/* klidný záběr stačí třicetkrát za vteřinu, telefon se tolik nehřeje */const dt=Math.min(.1,(t-last)/1000);last=t;draw(dt,t)}
+function frame(t){requestAnimationFrame(frame);if(document.hidden||mer.stop)return;if(rezie.calm&&t-last<30)return;/* klidný záběr stačí třicetkrát za vteřinu, telefon se tolik nehřeje */const dt=Math.min(.1,(t-last)/1000);last=t;if(mer.po){mer.pred?.(t);const a=performance.now();draw(dt,t);mer.po(t,performance.now()-a)}else draw(dt,t)}
 // Stíny se kreslí každý druhý snímek. Když by se letadlo nebo vůz od svého stínu vzdálil o víc než půl bodu na obrazovce, kreslí se každý.
 const utika=()=>{const p=C.position,m=H/2/Math.tan(C.fov*Math.PI/360);for(const[,q]of planes){const s=q?.visible&&q.userData.stin,c=L.state.c,r=L.state.half+60;if(s&&c&&Math.abs(s.x-c.x)<r&&Math.abs(s.z-c.z)<r&&s.distanceTo(q.position)*m>.5*s.distanceTo(p))return true}if(p.y<40&&provoz)for(const v of provoz.P.vozy){if(!v.on||v.parkuje||v.sx==null)continue;const d=Math.hypot(v.x-p.x,p.y,v.z-p.z);if(d<70&&Math.hypot(v.x-v.sx,v.z-v.sz)*m>1.5*d)return true}return false}
 function draw(dt,t){
@@ -190,7 +192,7 @@ go('letadlo',true);if(Q.has('kam')){const a=Q.get('kam').split(',').map(Number);
 lightNow();setMode(Q.get('mod')||'zivo');live.step(.01)
 if(!chosen){const quiet=()=>[...live.ac.values()].filter(o=>{const b=o.B[o.B.length-1];if(!b||!b.gnd)return false;const [x,z]=toScene(b.x,b.y);return x>-30&&x<235&&z>-130&&z<-30||x>225&&x<540&&z>60&&z<135}).length===0;if(quiet())setMode('ukazka')}
 const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want)continue;const c=CAST.find(c=>c.stand&&String(c.stand)===String(b.s)),p=c&&planes.get('u'+c.id);if(p&&c.home){const s=pose(c,((performance.now()-clock0)/1000)%LOOP);if(s.dock&&s.shown){place(p,s.x,0,s.z,s.dx,s.dz);dock(c.stand,p,true);b.k=b.want;bridges.pose(b)}}}};settle()
-R.info.autoReset=false;window.__n={pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,foto,zvuk,seek:s=>{clock0=performance.now()-s*1000}}
-R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
+R.info.autoReset=false;window.__n={mer,pocasi:w=>{WX=w;lightNow()},pod:(x,y)=>podPrstem({S,C,planes,vozy:()=>[]},x,y),kMistu,cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,foto,zvuk,seek:s=>{clock0=performance.now()-s*1000}}
+R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');mer.prvni=performance.now();requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
 // letadla u prstu D se dotáhnou až po prvním snímku
-for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true;for(let i=0;i<200&&!lide;i++)await new Promise(r=>setTimeout(r,100));window.__n.lide=lide
+for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true;for(let i=0;i<200&&!lide;i++)await new Promise(r=>setTimeout(r,100));window.__n.lide=lide;mer.vse=performance.now();if(Q.has('mereni')){const u='/nova/mereni.js';import(u).then(m=>m.default(window.__n))}

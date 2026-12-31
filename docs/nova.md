@@ -222,3 +222,12 @@ Zátěž: domy vrhají stín zjednodušenou hmotou (`stinidlo`), zábradlí a t�
 - `ground7.py` zapisuje do `okoli.json` změřené výšky malých domů v téhle oblasti (jen `h`).
 
 Zátěž: přímý pohled za Aviatickou stojí asi o 80 % víc než předtím, kdy tam byly krabice, pořád je ale levnější než pohled na celé letiště. Jinde +2 až +12 % (softwarové vykreslování, ne telefon). Textury v paměti +40 MB.
+
+## Měření na telefonu (K07)
+
+Adresa `/?mereni`, skript `public/nova/mereni.js` (nebalí se, načte se jen s tímhle parametrem). Trvá asi čtyři minuty, nic nikam neposílá.
+
+- **Plynulost**: pět scén po 20 s běžného chodu po zahřátí 25 s, na konci první scéna znovu kvůli zpomalení teplem. `95 % ms` je doba, do které se vejde 95 % snímků, `sekne` podíl snímků delších než 1,7násobek mediánu, `kval.` stupeň kvality, na který si `film.js` sám ubral (2 plná, 1 bez stínění v koutech, 0 i bez záře).
+- **Cena**: snímky se kreslí bez čekání na displej v plné kvalitě, po každém se čeká na grafiku (`readPixels`). Stíny se v ceně překreslují pokaždé, v běžném chodu ob snímek.
+- **Co stojí co**: jednotlivé věci se střídavě vypínají a zapínají, uvedený je medián rozdílu a rozptyl.
+- `?mereni=.05` je zkrácená zkouška, `mp=` mění rozlišení.

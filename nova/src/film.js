@@ -208,10 +208,12 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  let primed=false
  const foto={coc:0,foc:40,pocet:28,ev:0,set mono(v){lab.mono.value=v},set kino(v){lab.kino.value=v}}
  // Slow machines give up the contact shade first and the soft edges of the picture last.
- let slow=0,seen=0,last=0
- function watch(now){const d=now-last;last=now;if(d>400||d<=0)return;seen++;slow+=d;if(seen>=50){const m=slow/seen;seen=slow=0;if(m>30&&tier>0){tier--;samples=tier?4:2;free();w=0}}}
+ let slow=0,seen=0,last=0,zamek=false
+ function watch(now){const d=now-last;last=now;if(zamek||d>400||d<=0)return;seen++;slow+=d;if(seen>=50){const m=slow/seen;seen=slow=0;if(m>30&&tier>0){tier--;samples=tier?4:2;free();w=0}}}
  return {
-  set,air,lab,bloom,foto,sun:S,get tier(){return tier},
+  set,air,lab,bloom,foto,sun:S,get tier(){return tier},get vzorky(){return samples},
+  // jen pro měření: pevná kvalita bez samočinného ubírání
+  pevne(t,s=t>0?4:2){zamek=t!=null;slow=seen=0;if(zamek){tier=t;samples=s;w=0}},
   repaint(k){if(k===undefined)for(const t of sheets)if(t)t.needsUpdate=true;else if(sheets[k])sheets[k].needsUpdate=true},
   cut(){primed=false},
   render({still=false,light=1,open=0}={}){

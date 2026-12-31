@@ -1,0 +1,52 @@
+// Měření na skutečném telefonu, otevře se adresou /?mereni. Nic nikam neposílá, výsledek zůstane na displeji a jde zkopírovat.
+// 1. plynulost: jak dlouho trvá snímek při běžném chodu, 2. cena: kolik by trval bez čekání na displej, 3. co z toho stojí jednotlivé věci.
+const spi=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),
+ med=(a,q=.5)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(s.length*q))]},c1=x=>x.toFixed(1).replace('.',',')
+const POHLEDY={stani:[91.987,5.886,-96.018,124,5,-50],vse:[760,330,-760,150,0,-40],avi:[655,105,30,665,5,-330]}
+const SCENY=[{n:'Noc u stání 18',m:'Noc',k:'stani',s:'noc'},{n:'Déšť u stání 18',m:'Déšť',k:'stani',s:'dest'},{n:'Celé letiště',m:'Letiště',k:'vse',s:'rano'},{n:'Za Aviatickou',m:'Aviatická',k:'avi',s:'rano'},{n:'Přelet nad letištěm',m:'Přelet',k:'stani',kam:'vse',s:'rano'}]
+const zapamatuj=t=>{try{t?sessionStorage.setItem('mereni',t):sessionStorage.removeItem('mereni')}catch{}},minule=()=>{try{return sessionStorage.getItem('mereni')}catch{return null}}
+export default function mereni(n){
+ const{mer,R,C,orbit,lab,S}=n,rychle=+(mer.Q.get('mereni')||1),T=x=>x*1000*rychle,spadlo=minule(),gl=R.getContext(),bod=new Uint8Array(4);let preruseno=false,ztrata=false
+ zapamatuj('')
+ R.domElement.addEventListener('webglcontextlost',()=>{ztrata=true})
+ const st=document.createElement('style');st.textContent=`
+ .m{position:fixed;z-index:50;inset:0;display:grid;place-items:end center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));touch-action:none}
+ .m section{width:min(100%,560px);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--pan);border-radius:18px;padding:18px 18px 16px;-webkit-user-select:text;user-select:text;touch-action:pan-y}
+ .m h2{margin:0 0 6px;font-size:21px;font-weight:800;line-height:1.15;letter-spacing:-.01em}.m p{margin:0 0 12px;color:#fffc;font-size:16px;line-height:1.4}.m .p{height:4px;border-radius:2px;background:#fff2;overflow:hidden;margin-top:10px}.m .p i{display:block;height:100%;background:var(--yel);transform-origin:0 50%;transform:scaleX(0);transition:transform .3s linear}
+ .m button{width:100%;min-height:52px;border-radius:12px;background:var(--yel);color:var(--ink);font-weight:800;font-size:17px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+ .m table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.25;font-variant-numeric:tabular-nums;margin:0 0 10px}.m th{font-weight:600;color:var(--mut);font-size:12.5px;text-align:right;padding:2px 0 4px;vertical-align:bottom}.m th:first-child,.m td:first-child{text-align:left}.m td{text-align:right;padding:3px 0;border-top:1px solid #ffffff17}.m td:first-child{padding-right:10px}.m .kon{position:sticky;bottom:-16px;margin:0 -18px -16px;padding:10px 18px 16px;background:linear-gradient(#14171c00,#14171c 14px)}.m .d{font-size:12.5px;color:var(--mut);margin:0 0 10px;line-height:1.35}
+ .merim header,.merim #dok,.merim #zvuk{display:none}`;document.head.append(st);document.body.classList.add('merim')
+ const m=document.createElement('div');m.className='m';m.innerHTML='<section aria-live="polite"></section>';document.body.append(m);const box=m.firstChild
+ const ukaz=k=>{const[x,y,z,a,b,c]=POHLEDY[k];C.position.set(x,y,z);orbit.target.set(a,b,c)}
+ const svetlo=s=>{const Q=mer.Q;if(s==='dest'){Q.set('alt','12');Q.set('az','150');n.setLight('ted');n.pocasi({cover:4,vis:6000,rain:true,snow:false,wind:6})}else{Q.delete('alt');Q.delete('az');n.setLight(s)}}
+ const nastav=(k,s)=>{n.go('letadlo',true);ukaz(k);svetlo(s);n.seek(205)}
+ // běžný chod: rozestupy snímků a čas, který spolkne procesor
+ async function chod(s,vt){nastav(s.k,s.s);await spi(T(1.5));const D=[],J=[];let min=0,t0=0;mer.pred=s.kam&&(t=>{if(!t0)t0=t;const e=Math.min(1,(t-t0)/T(vt)),q=e*e*(3-2*e),a=POHLEDY[s.k],b=POHLEDY[s.kam],v=a.map((x,i)=>x+(b[i]-x)*q);C.position.set(v[0],v[1],v[2]);orbit.target.set(v[3],v[4],v[5])});mer.po=(t,ms)=>{if(min){D.push(t-min);J.push(ms)}min=t};await spi(T(vt));mer.po=()=>{};mer.pred=null
+  const c=D.reduce((a,b)=>a+b,0)||1,l=D.length||1;return{fps:1000*D.length/c,med:med(D),p95:med(D,.95),dlouhe:D.filter(d=>d>med(D)*1.7).length/l,js:med(J),tier:lab.tier}}
+ // cena snímku: kreslí se bez čekání na displej a po každém snímku se počká, až grafika dokončí práci
+ const zk=rychle<1,davka=(k=8)=>{if(zk)k=1;const t=performance.now();for(let i=0;i<k;i++){R.shadowMap.needsUpdate=true;n.draw(.016,performance.now());gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,bod)}return(performance.now()-t)/k}
+ async function cena(kol=3){const l=[];if(zk)kol=1;for(let i=0;i<kol;i++){l.push(davka());await raf()}return med(l)}
+ async function rozdil(vyp,zap,kol=5){const a=[],b=[];if(zk)kol=1;/* první přepnutí stojí jednorázovou práci navíc, proto jedno nanečisto */vyp();davka(2);zap();davka(2);for(let i=0;i<kol;i++){a.push(davka(6));await raf();vyp();davka(2);b.push(davka(6));zap();davka(2);await raf()}const r=a.map((x,i)=>x-b[i]);return[med(r),(med(r,.8)-med(r,.2))/2]}
+ // skrývá se přes vrstvy: viditelnost si scéna každý snímek přepisuje sama
+ const skup=j=>{const o=[];S.traverse(x=>{if(x.name===j)x.traverse(y=>{if(y.isMesh)o.push(y)})});return[()=>o.forEach(x=>{x._v=x.layers.mask;x.layers.set(31)}),()=>o.forEach(x=>{x.layers.mask=x._v})]}
+ async function bez(){let hlid=null;const zamkni=async()=>{try{hlid=await navigator.wakeLock?.request('screen')}catch{}};await zamkni()
+  addEventListener('visibilitychange',()=>{if(document.hidden)preruseno=true;else zamkni()})
+  box.innerHTML='<h2></h2><p style="margin:0"></p><div class="p"><i></i></div>';const[h,p,b]=[box.children[0],box.children[1],box.querySelector('i')],kroku=SCENY.length*2+4;let i=0
+  const krok=(t,d='')=>{h.textContent=t;p.textContent=d;b.style.transform=`scaleX(${(++i/kroku).toFixed(3)})`;zapamatuj(t)},V={sceny:[],ceny:[]}
+  mer.stop=true;krok('Zjišťuju displej','Telefon nech ležet a nesahej na něj.');{const D=[];let z=await raf();for(let j=0;j<Math.round(80*rychle)+10;j++){const t=await raf();D.push(t-z);z=t}V.hz=1000/med(D)}mer.stop=false;mer.po=()=>{}
+  krok('Zahřívám','Měří se až teplý telefon, studený by lhal.');nastav('vse','rano');await spi(T(25))
+  for(const s of SCENY){krok(s.n,'Plynulost při běžném chodu.');const r=await chod(s,20);krok(s.n,'Kolik snímek opravdu stojí.');mer.stop=true;const byl=lab.tier;lab.pevne(2);nastav(s.kam||s.k,s.s);davka(4);r.cena=await cena();lab.pevne(null);mer.stop=false;V.sceny.push({n:s.m,...r});if(ztrata)break}
+  krok('Co z toho stojí co','Vypínám a zapínám jednotlivé věci.');mer.stop=true;lab.pevne(2);nastav('vse','rano');davka(6);V.zaklad=await cena(5)
+  const zkus=async(j,...a)=>V.ceny.push([j,await rozdil(...a)]);{const z=R.shadowMap,f=z.render;await zkus('Překreslení stínů',()=>{z.render=()=>{}},()=>{z.render=f})}await zkus('Stínění v koutech',()=>lab.pevne(1),()=>lab.pevne(2));await zkus('Vyhlazení hran 4× proti 2×',()=>lab.pevne(2,2),()=>lab.pevne(2,4));{const e=lab.bloom,f=e.render;await zkus('Záře světel',()=>{e.render=()=>{}},()=>{e.render=f})}
+  for(const[j,k]of[['Domy za Aviatickou','zaAviatickou'],['Stromy','stromy'],['Vozy a zaparkovaná auta','vozy'],['Lidé','lide']])await zkus(j,...skup(k))
+  {const r=R.getPixelRatio();await zkus('Rozlišení o třetinu nižší',()=>R.setPixelRatio(r*.82),()=>R.setPixelRatio(r))}lab.pevne(null);mer.stop=false
+  krok('Ještě jednou první scéna','Ukáže, jestli telefon teplem zpomaluje.');V.znovu=await chod(SCENY[0],20);mer.stop=true;zapamatuj('');hlid?.release?.();hotovo(V)}
+ async function hotovo(V){const u=navigator.userAgent,ver=(u.match(/OS ([\d_]+)/)?.[1]||'').replace(/_/g,'.'),saf=u.match(/Version\/([\d.]+)/)?.[1]||'',i=gl.getExtension('WEBGL_debug_renderer_info'),gpu=i?gl.getParameter(i.UNMASKED_RENDERER_WEBGL):'',plocha=matchMedia('(display-mode:standalone)').matches,zd=performance.getEntriesByType('resource'),mb=zd.reduce((a,r)=>a+(r.encodedBodySize||0),0)/1e6;let verze='';try{verze=((await fetch('/nova/nova.js',{method:'HEAD'})).headers.get('etag')||'').replace(/\W/g,'').slice(-7)}catch{}
+  const zar=[`Displej ${innerWidth} × ${innerHeight}, ${devicePixelRatio}×, kreslí se ${R.domElement.width} × ${R.domElement.height}, ${Math.round(V.hz)} Hz`,[ver&&'iOS '+ver,saf&&'Safari '+saf,gpu,plocha?'z plochy':'v prohlížeči'].filter(Boolean).join(', '),`První obraz ${c1(mer.prvni/1000)} s, vše ${c1(mer.vse/1000)} s, ${c1(mb)} MB, ${R.info.memory.textures} textur, ${R.info.programs?.length||0} programů${verze?', verze '+verze:''}`,preruseno&&'Pozor: měření bylo přerušené, displej na chvíli zhasl.',ztrata&&'Pozor: grafika během měření spadla.',spadlo&&'Předchozí pokus spadl v kroku: '+spadlo].filter(Boolean)
+  const rd=s=>[s.n,Math.round(s.fps)+'',c1(s.p95),Math.round(s.dlouhe*100)+' %',c1(s.js),s.cena?c1(s.cena):'',s.tier+''],hl=['Scéna','sn/s','95 % ms','sekne','JS ms','cena ms','kval.'],ra=[...V.sceny.map(rd),rd({...V.znovu,n:'Noc znovu'})]
+  const text=['MALÁ RUZYNĚ, MĚŘENÍ '+new Date().toLocaleString('cs-CZ'),...zar,'',hl.join(' | '),...ra.map(r=>r.join(' | ')),'',`Cena jednotlivých věcí, celé letiště ve dne (celý snímek ${c1(V.zaklad)} ms):`,...V.ceny.map(([j,[x,e]])=>`${j}: ${c1(x)} ± ${c1(e)} ms`)].join('\n');mer.vysledek=text;mer.V=V
+  const tr=(r,t='td')=>'<tr>'+r.map(x=>`<${t}>${x}</${t}>`).join('')+'</tr>';box.innerHTML=`<h2>Hotovo</h2><div class="d">${zar.join('<br>')}</div><table>${tr(hl,'th')}${ra.map(r=>tr(r)).join('')}</table><table>${tr(['Co stojí snímek celého letiště',c1(V.zaklad)+' ms'],'th')}${V.ceny.map(([j,[x,e]])=>tr([j,c1(x)+' ± '+c1(e)])).join('')}</table><div class="kon"><button>Zkopírovat výsledek</button></div>`
+  const bt=box.querySelector('button');bt.onclick=async()=>{try{await navigator.clipboard.writeText(text);bt.textContent='Zkopírováno, vlož ho do chatu'}catch{bt.textContent='Kopírovat nejde, pošli snímek obrazovky'}}}
+ box.innerHTML=`<h2>Měření telefonu</h2><p>Trvá asi ${rychle<1?'chvilku':'čtyři minuty'}. Vypni úsporný režim, telefon polož a nesahej na něj. Nic se nikam neposílá, na konci výsledek zkopíruješ.</p>${spadlo?`<p>Minule to spadlo v kroku „${spadlo}“. I to je výsledek, napiš mi ho.</p>`:''}<button>Spustit měření</button>`
+ box.querySelector('button').onclick=()=>bez().catch(e=>{box.innerHTML='<h2>Měření se zaseklo</h2><p></p>';box.querySelector('p').textContent=e.message+'. Pošli mi snímek téhle obrazovky.'})
+}

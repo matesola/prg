@@ -40,7 +40,7 @@ export class Park{
   const l=[];g.scene.traverse(o=>{if(o.isMesh)l.push(o)});let nv=0,ni=0;for(const o of l){nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
   const b=this.b=new T.BatchedMesh(max,nv,ni,lak(tex));b.sortObjects=false;b.castShadow=b.receiveShadow=true;b.frustumCulled=false;b.raycast=()=>{}
   for(const o of l){const s=o.geometry,d=new T.BufferGeometry();for(const a of['position','normal','uv','color','uv1'])d.setAttribute(a,s.attributes[a]);d.setIndex(s.index);d.computeBoundingSphere();d.computeBoundingBox();this.id[jmeno(o)]=b.addGeometry(d)}
-  scene.add(b);this.vozy=[];this.veci=[];this.hra=0
+  b.name='vozy';scene.add(b);this.vozy=[];this.veci=[];this.hra=0
   // světlo reflektorů na zemi, jen za tmy
   const n=48,gz=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),z=this.z=new T.InstancedMesh(gz,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{night:G.night},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float night;void main(){float d=clamp(1.-u.y,0.,1.);float w=mix(.12,.5,d),x=abs(u.x-.5);float a=smoothstep(w,w*.25,x)*smoothstep(0.,.06,d)*pow(1.-d,1.6);gl_FragColor=vec4(vec3(1.,.90,.72)*a*.62*night,1.);}'}),n);z.count=0;z.frustumCulled=false;z.raycast=()=>{};z.renderOrder=3;scene.add(z)
  }
