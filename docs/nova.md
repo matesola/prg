@@ -142,6 +142,13 @@ Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&co
 - `mapka.js`: mapa míst se živými letadly a výsečí kamery, sever nahoře.
 - `slunce.js`: čas se volí tažením po skutečném oblouku slunce pro dnešek, 21. 6. nebo 21. 12. Mimo „Teď“ je vždy jasno.
 
+## Karta dole a sbírka
+- Karta jde stáhnout tahem dolů (nebo ťuknutím na úchyt): zastrčí se za dok, kouká jen hlavička s živou výškou a rychlostí a letadlo se sleduje dál. Ťuknutí nebo tah nahoru ji vrátí, další tah dolů ji zavře. Na telefonu se po Sledovat zastrčí sama.
+- Sbírka (`nova/src/album.js`, `public/nova/sbirka.css`) jsou desky s kapsami: telefon jeden list 2 × 3, iPad a počítač rozevřené desky 3 × 3, naležato 2 × 1. List se obrací tažením, šipkami nebo klávesami.
+- Celá karta (údaje, prostřední snímek a 11 úhlů) je v IndexedDB `ruzyne`, seznam zůstává v localStorage `spot1` kvůli staré verzi. Průhlednost je druhý JPEG pás, protože Safari neumí zapsat WebP. Jedna karta má zhruba 200 kB.
+- Zápis bez snímků (starší verze) se dofotí z modelu mimo scénu (`dofot` v `main.js`), karta pak nese „foceno dodatečně“.
+- Když je sbírka otevřená, scéna se nevykresluje.
+
 ## Foto mód
 `nova/src/fotomod.js`, tlačítko Foto v doku nebo klávesa F. Hledáček dálkoměru: světelný rámeček ukazuje výřez, okolí zůstává vidět.
 

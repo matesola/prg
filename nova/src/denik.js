@@ -11,5 +11,10 @@ export function spot(o,name,al){const d=read(),k=o.r||o.h,l=Object.values(d),n=D
 const FOTKY='karty1',cti=()=>{try{const d=JSON.parse(localStorage.getItem(FOTKY)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return{}}}
 export const fotky=cti
 export function fotka(o,f,c){const d=cti(),k=o.r||o.h;delete d[k];d[k]={f,c};for(const x of Object.keys(d).slice(0,-80))delete d[x];for(let i=0;i<4;i++)try{localStorage.setItem(FOTKY,JSON.stringify(d));return}catch{for(const x of Object.keys(d).slice(0,12))delete d[x]}}
-export const clear=()=>{try{localStorage.removeItem(FOTKY)}catch{}return write({})}
+// celé holo karty (údaje, prostřední snímek a pásy s jedenácti úhly) jsou v IndexedDB, do localStorage by se nevešly
+let DB=null;const db=()=>DB||(DB=new Promise((r,j)=>{const q=indexedDB.open('ruzyne',1);q.onupgradeneeded=()=>q.result.createObjectStore('karty');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}).catch(e=>{DB=null;throw e})),
+ pozadavek=async(m,f)=>{const d=await db();return new Promise((r,j)=>{const t=d.transaction('karty',m),q=f(t.objectStore('karty'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)})}
+export const karta=k=>pozadavek('readonly',s=>s.get(k)).catch(()=>null)
+export const ulozKartu=async(k,o)=>{const x=await karta(k)||{};return pozadavek('readwrite',s=>s.put({...x,...o},k)).catch(e=>console.warn('sbírka',e))}
+export const clear=()=>{try{localStorage.removeItem(FOTKY)}catch{}pozadavek('readwrite',s=>s.clear()).catch(()=>{});return write({})}
 export const text=()=>['Sbírka letadel, Malá Ruzyně',...all().map(e=>[new Date(e.last||0).toLocaleDateString('cs-CZ'),e.f,e.d||e.t,e.r,e.al,(e.n||1)>1?e.n+'×':''].filter(Boolean).join(', '))].join('\n')

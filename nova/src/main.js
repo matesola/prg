@@ -22,7 +22,7 @@ import {buildLight,sunAt} from './light.js'
 import {Live,index,weather} from './live.js'
 import {Mirror,WET,precipitation} from './wet.js'
 import {buildUI} from './ui.js'
-import {Fotograf} from './foto.js'
+import {Fotograf,UHLU} from './foto.js'
 import {plan} from './karta.js'
 import {okna,protoc} from './tabule.js'
 import {MISTA} from './mista.js'
@@ -89,7 +89,10 @@ function hodinky(h,x,b){const p=x.padStart(5,'0');h.innerHTML=okna(p,5);h.setAtt
 function setMode(m){mode=m;sel=null;show();for(const [k,p] of planes)if(p)p.visible=false;for(const b of bridges.list)if(b.s)bridges.aim(b.s,null);R.shadowMap.needsUpdate=true;hud()}
 const setLight=(n,d,p)=>{light=n;if(d){vlastni=d;popis=p}lightNow()}
 const fotograf=new Fotograf(R,S,L,lab);
-const ui=buildUI({geo:()=>geo,kde:()=>C.position,cil:()=>orbit.target,polohy:()=>{const l=[];for(const[k,p]of planes)if(p?.visible){const f=V(0,0,-1).applyQuaternion(p.quaternion);l.push({x:p.position.x,z:p.position.z,dx:f.x*50,dz:f.z*50,tu:k===sel})}return l},miry:k=>{const u=planes.get(k)?.userData;return u&&[u.L,u.SP]},plan:()=>plan(geo),foto:(k,done)=>{const p=k&&planes.get(k);if(p)fotograf.fot(p,done);else fotograf.zrus()},sel:()=>sel,pick:k=>{sel=k;if(!k)follow=null},go:n=>{touched=performance.now();go(n)},live:()=>[...live.ac.values()].filter(o=>!o.hidden),ok:()=>live.ok,cast:()=>CAST,mode:()=>mode,light:()=>light,setLight,setMode:m=>{chosen=true;setMode(m)},has:k=>!!planes.get(k),follow:k=>{touched=performance.now();if(planes.get(k)?.visible)chase(k);else{sel=null;go('letiste')}},toggleFollow:()=>{if(follow===sel||fly?.keep===sel){follow=null;fly=null}else chase(sel);show()},refresh:()=>show(),far:()=>live.far,tower:()=>tower(),konec:()=>tower(false),fotit:()=>foto.prepni(true),cas:()=>$('#cas').textContent})
+// dodatečná fotka pro sbírku: model stojí stranou ve vrstvě, kterou vidí jen fotograf
+async function dofot(typ,linka,reg){const p=await makePlane(typ,linka,reg);if(!p)return null;p.position.set(3400,0,3400);const u=p.userData;for(let i=0;i<30;i++)u.krok?.(.1,{y:0,hd:0,gnd:true,v:0,vr:0,couva:false,drah:false,stoji:200,motory:0,pitch:0},p.position,34,1600);p.traverse(o=>{o.layers.set(1)});p.visible=true;S.add(p);const l=[];let n=0
+ await new Promise(r=>{const c=document.createElement.bind(document);fotograf.fot(p,(i,d)=>{const k=c('canvas');k.width=d.width;k.height=d.height;k.getContext('2d').putImageData(d,0,0);l[i]=k;if(++n>=UHLU)r()});const h=setInterval(()=>{if(n>=UHLU||fotograf.fronta?.p!==p){clearInterval(h);setTimeout(r,120)}},300)});S.remove(p);return n?l:null}
+const ui=buildUI({geo:()=>geo,kde:()=>C.position,cil:()=>orbit.target,polohy:()=>{const l=[];for(const[k,p]of planes)if(p?.visible){const f=V(0,0,-1).applyQuaternion(p.quaternion);l.push({x:p.position.x,z:p.position.z,dx:f.x*50,dz:f.z*50,tu:k===sel})}return l},miry:k=>{const u=planes.get(k)?.userData;return u&&[u.L,u.SP]},plan:()=>plan(geo),foto:(k,done)=>{const p=k&&planes.get(k);if(p)fotograf.fot(p,done);else fotograf.zrus()},sel:()=>sel,pick:k=>{sel=k;if(!k)follow=null},go:n=>{touched=performance.now();go(n)},live:()=>[...live.ac.values()].filter(o=>!o.hidden),ok:()=>live.ok,cast:()=>CAST,mode:()=>mode,light:()=>light,setLight,setMode:m=>{chosen=true;setMode(m)},has:k=>!!planes.get(k),follow:k=>{touched=performance.now();if(planes.get(k)?.visible)chase(k);else{sel=null;go('letiste')}},toggleFollow:()=>{if(follow===sel||fly?.keep===sel){follow=null;fly=null}else chase(sel);show()},refresh:()=>show(),far:()=>live.far,sleduje:()=>follow===sel||fly?.keep===sel,dofot,tower:()=>tower(),konec:()=>tower(false),fotit:()=>foto.prepni(true),cas:()=>$('#cas').textContent})
 const rezie=buildRezie({C,S,R,planes,orbit,fov,base,still,sun:()=>L.state.dir,trend:k=>{const o=live.ac.get(k);return o?live.trend(o):null},vr:k=>live.ac.get(k)?.vr||0,stand:k=>k[0]==='u'?(c=>c?.gear?.visible?c.stand:0)(CAST.find(q=>'u'+q.id===k)):live.ac.get(k)?.st18||0,places:()=>MISTA.filter(m=>m.id!=='007').map(m=>({...m,v:typeof m.v==='string'?views[m.v==='30'?'draha30':m.v]():wide(m.v)})).concat({n:'Celé letiště',v:views.letiste()}),cap:o=>ui.cap(o,o.k&&CAST.find(q=>'u'+q.id===o.k),o.k&&live.ac.get(o.k)),fade:b=>document.body.classList.toggle('strih',b)})
 // Tower Mode: dá přednost skutečnému provozu; do ukázky sám nepřepne, a když v ní běží a naživo se něco pohne, vrátí se k živému
 async function tower(b=!rezie.on){if(b===rezie.on)return;if(b){foto.prepni(false);sel=null;show();ui.close();go.stop();if(!chosen&&mode==='ukazka'&&zivne())setMode('zivo');ui.tower(true);if(await rezie.start()===false&&rezie.on)ui.say('Displej si hlídá telefon sám, může zhasnout')}else{rezie.stop();ui.tower(false)}}
@@ -164,7 +167,7 @@ function draw(dt,t){
  if(G.wet.value>.01){sky.hide(true);mirror.render(C,canvas.width,canvas.height);sky.hide(false)}else WET.on.value=0
  // zem končí ve třech kilometrech, kopce na obloze proto klesají s výškou kamery tak, aby seděly na její hraně
  {const[e,n]=toMap(C.position.x,C.position.z),[e1,n1]=toMap(orbit.target.x,orbit.target.z),l=Math.hypot(e1-e,n1-n)||1,a=(e1-e)/l,b=(n1-n)/l,far=Math.max(300,Math.min(a>0?(3000-e)/a:a<0?(-3000-e)/a:1e9,b>0?(2400-n)/b:b<0?(-3000-n)/b:1e9)),h=C.position.y;lab.set({dip:Math.min(.5,h/Math.hypot(h,far)+(h>25?.004:0))})}
- lab.render()
+ if(ui.open!=='album')lab.render()
  if(fotograf.fronta)fotograf.krok()
  ui.step(C,W,H,planes)
 }
