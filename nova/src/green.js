@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {V,Kit,G,MAT as M,reseed,rnd,mix} from './kit.js'
-import {gear} from './gear.js'
 // Stromy na příjezdu: kmen, větve a koruna z trsů listí. Od listopadu do března místo listí větvičky.
 function sheet(winter){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');reseed(winter?17:23)
  if(winter){q.strokeStyle='#8d7f70';q.lineCap='round';const br=(x,y,a,l,w)=>{if(l<7)return;const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;q.lineWidth=w;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+Math.cos(a+.25)*l*.5,y+Math.sin(a+.25)*l*.5,X,Y);q.stroke();for(let i=0;i<3;i++)br(mix(x,X,.45+.27*i),mix(y,Y,.45+.27*i),a+rnd(-.85,.85),l*rnd(.5,.72),w*.66)};for(let i=0;i<5;i++)br(128,250,-Math.PI/2+(i-2)*.36+rnd(-.1,.1),rnd(66,92),4.6)}
@@ -15,12 +14,4 @@ export function buildGreen(scene,list){
  const A=new T.InstancedMesh(crown,leaf,n),B=new T.InstancedMesh(tmp.geometry,bark,n),col=new T.Color();for(let i=0;i<n;i++){const h=list[i*3+2],r=h*rnd(.85,1.15);m.compose(V(list[i*3],0,list[i*3+1]),q.setFromAxisAngle(V(0,1,0),rnd(0,6.28)),V(r,h,r));A.setMatrixAt(i,m);B.setMatrixAt(i,m)}
  for(const o of [A,B]){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;g.add(o)}scene.add(g)
  return w=>{leaf.map=maps[w>.5?1:0];reseed(9);for(let i=0;i<n;i++){w>.5?col.setRGB(.55+.2*rnd(),.52+.15*rnd(),.48+.1*rnd()):col.setRGB(.15+.10*rnd(),.23+.10*rnd(),.085+.04*rnd());A.setColorAt(i,col)}A.instanceColor.needsUpdate=true}
-}
-// parkoviště: dvě stě instancí; kus do 45 m od kamery je celý, zbytek lehký
-export function buildCars(scene,list){
- const n=list.length/4,MAX=36,off=new T.MeshStandardMaterial({color:0xb9c0c4,roughness:.18,metalness:.3}),offR=new T.MeshStandardMaterial({color:0x7a1210,roughness:.3}),paint=new T.MeshPhysicalMaterial({roughness:.38,metalness:.25,clearcoat:.8,clearcoatRoughness:.1}),S=[[.62,.63,.63],[.62,.63,.63],[.035,.038,.042],[.03,.032,.036],[.22,.23,.24],[.33,.34,.35],[.30,.02,.02],[.02,.06,.22],[.05,.09,.13],[.12,.13,.13]],q=new T.Quaternion(),at=[],col=[]
- for(let i=0;i<n;i++){const k=list[i*4+3];at.push(new T.Matrix4().compose(V(list[i*4],0,list[i*4+1]),q.setFromAxisAngle(V(0,1,0),list[i*4+2]),V(1,.94+.14*((k%97)/97),1)));col.push(new T.Color(...S[k%S.length]))}
- const set=(src,max)=>{const l=[];src.traverse(o=>{if(!o.isMesh)return;const p=o.material===M.white,I=new T.InstancedMesh(o.geometry,p?paint:o.material===M.headlamp?off:o.material===M.tail?offR:o.material,max);if(p)I.setColorAt(0,col[0]);I.castShadow=p;I.receiveShadow=true;I.frustumCulled=false;scene.add(I);l.push([I,p])});return ids=>{for(const [I,p] of l){ids.forEach((i,j)=>{I.setMatrixAt(j,at[i]);if(p)I.setColorAt(j,col[i])});I.count=ids.length;I.instanceMatrix.needsUpdate=true;if(p)I.instanceColor.needsUpdate=true}}}
- const near=set(gear('car',1),MAX),far=set(gear('carLite'),n),was=V(1e6,0,0)
- return c=>{if(was.distanceToSquared(c)<9)return;was.copy(c);const d=[];for(let i=0;i<n;i++)d.push([Math.hypot(list[i*4]-c.x,c.y,list[i*4+1]-c.z),i]);d.sort((a,b)=>a[0]-b[0]);const k=d.filter((x,i)=>i<MAX&&x[0]<45).length;near(d.slice(0,k).map(x=>x[1]));far(d.slice(k).map(x=>x[1]))}
 }

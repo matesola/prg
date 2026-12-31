@@ -30,3 +30,13 @@ a 737-900 odvozené posunem úseků trupu, motor a spodní winglet 737 MAX odvoz
 odstraněné „.com“, nálepky výrobců motorů přemalované.
 Nátěry AEE, AFR, CSA, EIN, EZY, FIN, IBE, TAP, VLG a WZZ jsou přenesené z textur v public/m3 (stejná licence).
 Condor, Air Arabia, Eurowings, ASL Airlines a další bez předlohy mají jen barvy a jméno obyčejným písmem, bez loga.
+
+## Pozemní technika (nová verze, public/m4/technika.*)
+Cisterna, catering, odmrazovač, sypač s pluhem, tahač Schopf, pásový nakladač, vozíkový tahač, plošinka s kontejnerem, agregát, Transporter,
+Panther, schody a nakladač kontejnerů jsou převedené z modelů FlightGear, licence GNU GPL v2:
+https://github.com/FGMEMBERS-TERRAGIT/terragit (Models/Airport, Models/Transport).
+Úpravy: rozdělení na díly s osami, sloučení a zjednodušení geometrie, jeden společný atlas, přebarvení podle fotek z Ruzyně, cizí loga
+a nápisy přemalované, Panther zkrácený na tři nápravy, světla a řidiči dodělaní. Převodní skripty jsou v `nova/tools/technika`,
+výsledek je šířen pod GNU GPL v2.
+Cobus 3000, Douglas TBL 180, klecové vozíky, trolejbus, osobní auta, dodávka, kužely a zavazadla jsou vlastní modely podle fotografií,
+fotografie samy v aplikaci nejsou.

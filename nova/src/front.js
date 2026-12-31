@@ -3,7 +3,8 @@ import {V,Kit,MAT as M,mix} from './kit.js'
 import {TM,DECK} from './terminal.js'
 // Před Terminálem 1: vozovka estakády s nájezdem od severu, lávky a stříška hotelu. Trasa a výška nájezdu jsou z DMP, © ČÚZK.
 const RAMP=[[-101,379,DECK],[-409,379,DECK],[-420,379.6,6],[-430,381,5.5],[-440,382.3,4.9],[-450,383.6,4.2],[-460,385.1,3.4],[-470,386.7,2.55],[-480,388.3,1.75],[-490,390.3,1],[-500,392.8,.42],[-511,396,.03]]
-const at=w=>{for(let i=1;i<RAMP.length;i++)if(w>=RAMP[i][0]){const a=RAMP[i-1],b=RAMP[i],t=(w-a[0])/(b[0]-a[0]);return[mix(a[1],b[1],t),mix(a[2],b[2],t)]}return RAMP[RAMP.length-1].slice(1)}
+export const najezd=w=>{for(let i=1;i<RAMP.length;i++)if(w>=RAMP[i][0]){const a=RAMP[i-1],b=RAMP[i],t=(w-a[0])/(b[0]-a[0]);return[mix(a[1],b[1],t),mix(a[2],b[2],t)]}return RAMP[RAMP.length-1].slice(1)}
+const at=najezd
 function deck(scene,k,ground,tex){
  const HW=3.15,P=[],U=[],I=[],ws=[];for(let w=-101;w>-511;w-=5)ws.push(w);ws.push(-511)
  // vzor vozovky leží v textuře pod garážemi: u 440 až 446,3, w −466 až −406, opakuje se po 60 m

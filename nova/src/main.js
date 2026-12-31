@@ -11,8 +11,10 @@ import {buildAround} from './around.js'
 import {buildTerminal,DSTANDS,DNOSE} from './terminal.js'
 import {buildT1,T1STANDS,FA,FB} from './t1.js'
 import {buildMarks} from './marks.js'
-import {buildGreen,buildCars} from './green.js'
-import {gear,service,put,bake} from './gear.js'
+import {buildGreen} from './green.js'
+import {park} from './technika.js'
+import {Provoz} from './provoz.js'
+import {miry,FAZE} from './obsluha.js'
 import {makePlane,facing} from './planes.js'
 import {buildLight,sunAt} from './light.js'
 import {Live,index,weather} from './live.js'
@@ -20,7 +22,7 @@ import {Mirror,WET,precipitation} from './wet.js'
 import {buildUI} from './ui.js'
 import {MISTA} from './mista.js'
 import {buildRezie} from './rezie.js'
-import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose} from './demo.js'
+import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna} from './demo.js'
 const $=s=>document.querySelector(s),Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas=$('canvas'),fail=t=>{$('#stav').textContent=t;document.body.classList.add('chyba')}
 let R;try{R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}catch{fail('Prohlížeč nepustil WebGL, model se nemá kde nakreslit.')}
@@ -35,19 +37,18 @@ function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHei
 const points=[]
 // ---- stavba
 const load=u=>new T.TextureLoader(mgr).load(u),mgr=new T.LoadingManager();mgr.onProgress=(u,n,m)=>{const e=$('#nacitam i');if(e)e.style.transform=`scaleX(${(.04+.9*n/Math.max(m,18)).toFixed(3)})`};const field=buildField(S,load,R.capabilities.getMaxAnisotropy());buildPier(S);buildTerminal(S,{ground,tex:field.deck,lit});buildFront(S,{ground,tex:field.pred1});const t1=buildT1(S,{lit}),bridges=new Bridges(S,0,new Map([[FA,t1.gA],[FB,t1.gB]])),heads=buildMasts(S);buildSmall(S)
-const [around,geo,lot,lot1,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));lot.auta.push(...lot1.auta);lot.stromy.push(...lot1.stromy);const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy()),cars=buildCars(S,lot.auta);points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
+const [around,geo,lot,lot1,cary,drahy,pasy]=await Promise.all(['/nova/t/okoli.json','/geo.json','/nova/t/parkoviste.json','/nova/t/predt1.json','/nova/t/cary.json','/nova/t/drahy.json','/nova/t/pasy.json'].map(u=>fetch(u).then(r=>r.json())));lot.auta.push(...lot1.auta);lot.stromy.push(...lot1.stromy);const extra=buildAround(S,around,field),greens=buildGreen(S,lot.stromy),strips=buildRunways(S,load,R.capabilities.getMaxAnisotropy(),pasy),lines=cary.c.concat(drahy.c),marks=buildMarks(S,{...cary,c:lines},load,R.capabilities.getMaxAnisotropy());points.push(buildLights(S,geo,lines));runwayPaths(geo);field.plates.push(...strips);index(geo)
 const L=buildLight(S,R,lab,heads);points.push(L.halo);const mirror=new Mirror(R,S,field.plates),sky=precipitation(S);size();addEventListener('resize',size)
-// ---- stojící technika mimo stání, stejná v obou režimech
-const yard=new T.Group();for(const [t,x,z,r,o] of [['bus',-27,-36,.05],['dolly',57,-30.5,1.57,0],['dolly',60.6,-30.5,1.57,0],['dolly',64.2,-30.6,1.55,2],['belt',50,-30.2,1.57],['gpu',99,-30.8,1.5],['car',156,-16.5,1.57],['van',174,-30.6,-1.6],['push',2,-31.5,1.57],['fuel',204,-62,0],['cater',204,-78,.02],['tug',150,-30.4,1.6],['dolly',-14,-76,.1,1],['dolly',-14,-80,.04,1],['dolly',-14.2,-84,0,1]])yard.add(put(gear(t,o),x,z,r));for(const [t,x,z,r,o] of [['fuel',441.5,103,Math.PI],['bus',324,52.6,1.57],['van',303,73.6,2.9],['tug',404,71,.6],['dolly',405.6,74,.6,1],['dolly',407.6,77,.6,1],['belt',362,70.6,1.9],['push',342.5,71,1.5],['car',532,70,.2],['cater',234,66,1.6],['dolly',226,72,1.5,0],['dolly',226,75,1.5,0],['dolly',231,72.4,1.5,2],['dolly',231,75.6,1.5,0],['gpu',397,70.5,.3],['push',488,71,1.4]])yard.add(put(gear(t,o),x,z,r));for(const [x,z,r,c] of [[413,-95.6,2.64,1],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,4],[451.8,-95.6,2.64,3],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,4],[456,-75.8,.5,2],[468,-75.8,.5,3],[355,-91.8,2.64,1],[425,-80.4,-1.57,2],[372,-81.4,-1.57,1],[560,-90.6,-1.57,3],[379,-140,0,1]]){const q=put(gear('car',c),x,z,r);q.position.y=x>518?3.4:6.24;yard.add(q)}S.add(bake(yard))
+// ---- pozemní technika a silnice, stejné v obou režimech; dotáhne se hned po prvním snímku
+let provoz=null;const technika=park(S,3400).then(P=>{provoz=new Provoz(P,lot.auta);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('technika',e))
 // ---- režimy
-const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||'ted',WX={cover:1,vis:9999},wxOk=false,clock0=performance.now()-(+Q.get('cas')||0)*1000,sel=null
+const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||'ted',WX={cover:1,vis:9999},wxOk=false,clock0=performance.now()-(+(Q.get('cas')??205))*1000,sel=null
 const planes=new Map(),add=async(key,type,air,reg)=>{if(planes.has(key))return;planes.set(key,null);try{const p=await makePlane(type,air,reg);if(!p){return}p.visible=false;p.traverse(o=>o.userData.key=key);S.add(p);planes.set(key,p)}catch(e){console.warn('model',type,e)}}
-const CAST=[...FIRST],cast=async c=>{await add('u'+c.id,c.type,c.air);const p=planes.get('u'+c.id);if(!p)return;ready(c,p.userData.L);const q=c.t1&&T1STANDS[c.stand],d=q||c.stand>25;c.gear=service(d?0:STANDS[c.stand],d?0:NOSE,p.userData.L,p.userData.SP,c.seed);if(q){c.gear.position.set(q.x,0,q.z);c.gear.rotation.y=Math.atan2(q.dx,q.dz)}else if(d){c.gear.position.set(DSTANDS[c.stand],0,DNOSE);c.gear.rotation.y=Math.PI}c.gear.visible=false;S.add(c.gear);if(c.out){c.tug=gear('push');S.add(c.tug)}}
+const CAST=[...FIRST],cast=async c=>{await add('u'+c.id,c.type,c.air);const p=planes.get('u'+c.id);if(!p)return;ready(c,p.userData.L);c.gear={visible:false}}
 for(const c of FIRST)await cast(c)
-const bus=gear('bus'),train=new T.Group();[['tug',0,0],['dolly',-3.6,2],['dolly',-7.2,2],['dolly',-10.8,1]].forEach(([t,z,o])=>train.add(put(gear(t,o),0,z)));S.add(bus,train)
 function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0)}[light],s=sunAt(d||+now()),real=light==='ted';G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
 // ---- pohledy
-const views={letadlo:()=>W<H?[[163,3.4,-126],[113,7.5,-56]]:[[150,3.0,-94],[106,5.6,-46]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,25,-318],[285,8,-286]]:[[370,17,-206],[262,10.5,-318]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
+const views={letadlo:()=>W<H?[[90,3,-100],[112,7,-62]]:[[92,3.2,-96],[124,5,-50]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,25,-318],[285,8,-286]]:[[370,17,-206],[262,10.5,-318]],terminal:()=>W<H?[[640,44,-131],[404,15,-87]]:[[548,25,-138],[404,9,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
 // na výšku kamera couvne, ať se do záběru vejde totéž co na šířku
 const wide=([p,t])=>W<H?[p.map((v,i)=>t[i]+(v-t[i])*1.28),t]:[p,t]
 let lift=0,fly=null,follow=null,touched=0,drift=0;function go(name,cut){follow=null;const [p,t]=(Array.isArray(name)?wide(name):views[name]()).map(q=>V(...q));if(cut||still){C.position.copy(p);orbit.target.copy(t);fly=null}else fly={t:0,p0:C.position.clone(),t0:orbit.target.clone(),p,q:t,d:mix(2.2,4.2,clamp(C.position.distanceTo(p)/900))}}
@@ -89,26 +90,33 @@ function vyska(o,x,z,dx,dz,dt){let y=0;if(!o.gnd){y=o.agl;if((o.vr||0)<300)for(l
  // po odlepení letadlo neklesá, i když tlakový údaj na chvíli couvne
  if(!o.gnd&&(o.vr||0)>400&&o.vys!=null&&o.vys<200)y=Math.max(y,o.vys)
  o.vys=o.vys==null||Math.abs(o.vys-y)>250?y:o.vys+(y-o.vys)*(1-Math.exp(-dt/.7));return o.gnd&&o.vys<.15?0:o.vys}
+// co se má dít u kterého stání: letadlo, vteřiny od zastavení a případné vytlačování
+let stani={};const tlaky=[]
+function obsluz(c,p,s,t){const u=p.userData,r={klic:'u'+c.id,typ:c.type,L:u.L,SP:u.SP,letadlo:p};if(!c.out){stani[c.stand]={...r,cyklus:true,trvale:true,tau:t+(FAZE[c.stand]||0),kuzely:true};return}
+ const[a,b]=c.out,g=c.in[1],tau=t>g-60?t-g:t+LOOP-g;if(t>b+50&&t<g-60)return;const o=stani[c.stand]={...r,cyklus:false,tau,kuzely:s.gear&&tau>14};if(t>a-75&&t<b+50){const n=u.L/2-miry(c.type,u.L).pn;o.tlak={t:t-a,T:b-a,poloha:q=>vlecna(c,q,n),konec:vlecna(c,b-a,n)}}}
+function naStani(o,p,n){const u=p.userData;stani[n]={klic:o.h,typ:o.type,L:u.L,SP:u.SP,letadlo:p,cyklus:true,trvale:!o.jel,tau:o.jel?o.still-22:performance.now()/1000%42000+(FAZE[n]||0),kuzely:o.still>14||!o.jel}}
 function world(dt,t){
- let moved=bridges.step(dt);const night=G.night.value
- for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(c.run){if(!p)continue;const s=on?roll(c,((t-clock0)/1000)%LOOP):{};if(!s.shown){p.visible=false;p.userData.pauza=1;continue}moved=place(p,s.x,s.y,s.z,s.dx,s.dz)||moved;if(p.userData.krok)ozij(p,dt,{gnd:s.y<.05,drah:!!s.strobe,motory:1,pitch:s.pitch});else p.userData.body.rotation.x=s.pitch;p.userData.blink(t/1000,{nav:true,beacon:true,strobe:s.strobe});p.userData.shine(s.strobe?2:1,C.position,night,C.fov);continue}if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;if(c.tug)c.tug.visible=false;continue}
+ let moved=bridges.step(dt);const night=G.night.value;stani={};tlaky.length=0
+ for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(c.run){if(!p)continue;const s=on?roll(c,((t-clock0)/1000)%LOOP):{};if(!s.shown){p.visible=false;p.userData.pauza=1;continue}moved=place(p,s.x,s.y,s.z,s.dx,s.dz)||moved;if(p.userData.krok)ozij(p,dt,{gnd:s.y<.05,drah:!!s.strobe,motory:1,pitch:s.pitch});else p.userData.body.rotation.x=s.pitch;p.userData.blink(t/1000,{nav:true,beacon:true,strobe:s.strobe});p.userData.shine(s.strobe?2:1,C.position,night,C.fov);continue}if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;continue}
   const s=pose(c,((t-clock0)/1000)%LOOP);if(c.gear.visible!==s.gear){c.gear.visible=s.gear;moved=true}if(!s.shown){p.visible=false;p.userData.pauza=1}else{moved=place(p,s.x,0,s.z,s.dx,s.dz)||moved;ozij(p,dt,{gnd:true,motory:s.beacon?1:0,couva:s.push!=null,vlek:s.push!=null})}dock(c.stand,p,s.dock);p.userData.blink(t/1000,{nav:night>.3||s.beacon,beacon:s.beacon,strobe:false});p.userData.shine(s.lamp?1:0,C.position,night,C.fov)
-  if(c.tug){c.tug.visible=s.push!=null;if(s.push!=null){const d=p.userData.L*.5+1.2;put(c.tug,s.x+s.dx*d,s.z+s.dz*d,Math.atan2(-s.dx,-s.dz))}}}
- bus.visible=train.visible=mode==='ukazka';if(mode==='ukazka'){const q=((t-clock0)/1000)%95,x=mix(-90,212,clamp(q/42)),b=((t-clock0)/1000+40)%130;put(bus,x,-21.4,Math.PI/2);bus.visible=q<42;put(train,mix(205,-60,clamp(b/55)),-16.6,-Math.PI/2);train.visible=b<55;moved=moved||bus.visible||train.visible}
- if(mode==='zivo'){const taken={};for(const o of live.step(dt)){if(!planes.has(o.h)){add(o.h,o.type,(o.f||'').slice(0,3),o.r);continue}const p=planes.get(o.h);if(!p)continue;let [x,z]=toScene(o.x,o.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h));o.st18=0
+  obsluz(c,p,s,((t-clock0)/1000)%LOOP)}
+ if(mode==='zivo'){const taken={};for(const o of live.step(dt)){if(!planes.has(o.h)){add(o.h,o.type,(o.f||'').slice(0,3),o.r);continue}const p=planes.get(o.h);if(!p)continue;let [x,z]=toScene(o.x,o.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h));o.st18=0;if((o.v||0)>2)o.jel=true
    // u nového stání se poloha srovná na osu: vysílač má krok stovek centimetrů a směr po jedenácti stupních
    if(o.gnd&&(o.v||0)<.6&&dz>.8&&z>-84&&z<-46)for(const [n,u] of Object.entries(STANDS))if(Math.abs(x-u)<9){x=u;z=NOSE-p.userData.L/2;dx=0;dz=1;o.st18=n;taken[n]=[p,o]}
    if(o.gnd&&(o.v||0)<.6&&dz<-.8&&z>74&&z<118)for(const [n,u] of Object.entries(DSTANDS))if(Math.abs(x-u)<9){x=u;z=DNOSE+p.userData.L/2;dx=0;dz=-1;o.st18=n;taken[n]=[p,o]}
    if(o.gnd&&(o.v||0)<.6&&!o.st18)for(const [n,q] of Object.entries(T1STANDS)){const a=x-q.x,b=z-q.z,s=a*q.dz-b*q.dx,f=-(a*q.dx+b*q.dz);if(dx*q.dx+dz*q.dz>.8&&Math.abs(s)<9&&f>-10&&f<75){x=q.x-q.dx*p.userData.L/2;z=q.z-q.dz*p.userData.L/2;dx=q.dx;dz=q.dz;o.st18=n;taken[n]=[p,o];break}}
+   if(o.back&&o.gnd){const u=p.userData,n=u.L/2-miry(o.type,u.L).pn;tlaky.push({klic:o.h,x:x+dx*n,z:z+dz*n,ry:Math.atan2(dx,dz),velky:u.SP>45})}
    moved=place(p,x,vyska(o,x,z,dx,dz,dt),z,dx,dz)||moved;{const h=p.position.y,c=o.gnd||h<.15?0:o.vr<-60&&h<1500?(h<12?.085:.042):clamp((o.vr||0)/9000,-.03,.21),q=p.userData;q.naklon=q.naklon==null?c:q.naklon+(c-q.naklon)*(1-Math.exp(-dt/1.5));if(q.krok)ozij(p,dt,{ziv:1,gnd:o.gnd,v:o.v||0,vr:o.vr||0,drah:!!o.rw,stoji:o.still||0,couva:!!o.back,vlek:!!o.back,pitch:q.naklon});else q.body.rotation.x=q.naklon}p.userData.blink(t/1000+parseInt(o.h,16)%7,{nav:night>.3||!o.gnd,beacon:o.v>.5||!o.gnd,strobe:!o.gnd||o.rw});p.userData.shine(!o.gnd||o.rw&&o.v>1?2:o.v>1&&!o.back?1:0,C.position,night,C.fov)}
+  for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
+ if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:performance.now()/1000,mode==='ukazka')||moved
  return moved
 }
 // ---- smyčka
 let last=performance.now(),tick=0;const floor=()=>{if(C.position.y<1.25)C.position.y=1.25}
 function frame(t){requestAnimationFrame(frame);if(document.hidden)return;if(rezie.calm&&t-last<30)return;/* klidný záběr stačí třicetkrát za vteřinu, telefon se tolik nehřeje */const dt=Math.min(.1,(t-last)/1000);last=t;draw(dt,t)}
 function draw(dt,t){
- G.time.value+=dt;const moved=world(dt,t);cars(C.position);
+ G.time.value+=dt;const moved=world(dt,t);
  const vede=rezie.step(dt);if(!vede&&C.fov!==base())fov(Math.abs(C.fov-base())<.05||still?base():C.fov+(base()-C.fov)*(1-Math.exp(-dt*5)))
  if(vede){if(C.view)C.clearViewOffset();lift=0}else{
  if(fly?.keep){const p=planes.get(fly.keep);if(p?.visible){const g=p.position.clone().add(V(0,3.4,0)).sub(fly.q);fly.q.add(g);fly.p.add(g)}}
@@ -136,4 +144,4 @@ const settle=()=>{if(mode==='ukazka')for(const b of bridges.list){if(b.k||b.want
 R.info.autoReset=false;window.__n={cost(){R.info.reset();R.shadowMap.needsUpdate=true;draw(.016,performance.now());return JSON.stringify([R.info.render.calls,R.info.render.triangles])},mk:makePlane,S,C,orbit,R,lab,L,live,bridges,planes,draw,setLight,setMode,go,ui,chase,T,CAST,rezie,tower,seek:s=>{clock0=performance.now()-s*1000}}
 R.shadowMap.needsUpdate=true;draw(.016,performance.now());document.body.classList.add('hotovo');requestAnimationFrame(frame);if(!Q.has('stuj'))setTimeout(()=>Q.has('tower')?tower(true):ui.welcome(),1500)
 // letadla u prstu D se dotáhnou až po prvním snímku
-for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;window.__n.plno=true
+for(const c of CASTD){await cast(c);CAST.push(c)}for(const c of CASTT){await cast(c);CAST.push(c)}for(const c of CASTR){await add('u'+c.id,c.type,c.air);CAST.push(c)}settle();R.shadowMap.needsUpdate=true;await technika;window.__n.provoz=provoz;window.__n.plno=true

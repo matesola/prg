@@ -42,7 +42,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - terén je rovný, ve skutečnosti stoupá zhruba o metr k Terminálu 2
 - strana C2 (stání 22 až 24) nese staré značení, staveniště od října 2026 nemodelujeme
 - imatrikulace na trupu patří textuře
-- Terminál 2: vnitřek haly a prstu D, rozsvícená okna věže, technika na stáních 26 až 31
+- Terminál 2: vnitřek haly a prstu D, rozsvícená okna věže
 - zaparkovaná auta (tvar bez značky, barvy a obsazenost míst), výška a tvar stromů; počet a poloha stromů vychází z ortofota
 - výška stožárů (25 m, dva nižší) je odhad podle délky stínu; stožáry západně od u = −125 chybí
 - ukazatele stání 17 až 20 u trasy J jsou posunuté k novým osám podle vzoru ostatních, snímek je starší než přestavba; stav uzavřených úseků (žluté kříže, zábrany) odpovídá datu snímku
@@ -81,6 +81,17 @@ Rodiny A320 (A319, A320, A321, ceo i neo) a 737 (700, 800, 900, MAX) mají kosti
 - A319, A321, 737-700 a 737-900 vznikají posunem úseků trupu, texturu na jejich délku přeskládá plátno v `letadlo.js`. A321 proto nemá vlastní dveře 2 a 3.
 - Ostatní typy zůstávají z FR24: podvozek je zjednodušený, ale zatahuje se, E-Jety, A220, 787 a A330 mají běžící větráky.
 - Výroba: `vyroba.py <a320|b738> <motor>`, `glb.mjs`, `pec.py <a320|b738>`, `ven.py` v `nova/tools/letadla` (předlohy naklonovat do `/tmp/fg/a320` a `/tmp/fg/yv`).
+
+## Pozemní technika
+Kreslí ji `src/technika.js` jedním voláním (BatchedMesh): tělo, kola a pohyblivé díly každého vozu na vlastních osách. `src/cesty.js` jsou trasy se zaoblenými rohy a jízda po dvou nápravách (zadek nadjíždí, vozíky jdou za ojí), `src/obsluha.js` program u letadla, `src/provoz.js` cesty po ploše, veřejné silnice, vytlačování, parkoviště a odstavené vozy.
+
+- **Podle fotek z Ruzyně:** Cobus 3000, tahač Douglas TBL 180 číslo 1208 (příď letadla drží v kolébce, kabina je od letadla), klecové vozíky, trolejbus Škoda-Solaris 24 m linky 59, žlutooranžové dodávky, červený Panther, bílé tahače a pásy. Zdroje: Wikimedia Commons (Exkurze Ruzyně, OK-LEF a OK-XGD při vytlačování), prg.aero, czechairlineshandling.com, auto.cz, novinky.cz, smlouvy.gov.cz.
+- **Modely:** cisterna, catering, odmrazovač, sypač s pluhem, tahač F160, pás, vozíkový tahač, plošinka s kontejnerem, agregát, Transporter, Panther, schody a nakladač jsou převedené z FlightGearu (GPL v2), zbytek je vlastní (`nova/tools/technika/vozy.mjs`).
+- **Víme, že nesedí:** SCHOPF je F160, letiště má podle smlouvy i menší F70. Transporter je T4, na fotkách je T5. Délka TBL 180 (7,6 m) je odhad z fotky. Typ odmrazovače v Praze nemáme doložený. Catering a cisterny jsou bílé bez nápisu, protože nátěr pražských firem nemáme.
+- **Naše režie, i naživo:** vozy polohu nevysílají. Kdo kdy přijede, kudy jede a kde stojí, je podle běžných postupů, celé odbavení je zhuštěné do sedmi minut a u stojícího letadla se opakuje. Jízdní řád linky 59 ani jízdy autobusů nejsou skutečné. Podle letadla se naživo řídí jen to, že stojí (technika přijede), couvá (tlačí ho tahač) nebo odjelo (technika zmizí).
+- Zadní nákladový prostor se otevře výřezem sejmutým z trupu (`luk` v `obsluha.js`), předloha ho otevřít neumí.
+- Aby se vozy nepotkaly: `faze.py` a `sloty.py` najdou posuny programů a odjezdy průjezdných vozů, `srazky.py 0 840 .15` projede dvě smyčky a hlásí vůz ve voze nebo v letadle, `sloupy.py` vůz ve sloupu nebo ve zdi (vrata hlásí taky, ta jsou v pořádku). Naživo stojí letadla jinak než v Ukázce, tam průjezdný vůz před překážkou zastaví.
+- Výroba: `predlohy.py`, `napisy.py`, `sestav.mjs` v `nova/tools/technika` (předloha `FGMEMBERS-TERRAGIT/terragit` do `/tmp/gse/tg`).
 
 ## Deník pozorování
 `src/denik.js`, klíč `spot1` v localStorage, stejný tvar jako stará verze. Zapsat jde jen živé letadlo, Ukázka ne. Totéž letadlo se znovu počítá až po šesti hodinách.

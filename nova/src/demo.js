@@ -29,3 +29,7 @@ export function pose(c,t){
  if(t<g){const k=(t-f)/(g-f),[x,z,dx,dz]=on(c.pIn,1-Math.pow(1-clamp(k),1.55));return{...s,x,z,dx,dz,dock:false,gear:false,beacon:true,lamp:k<.8,v:8*(1-k)}}
  s.beacon=t<g+3;s.dock=t>g+4;s.gear=t>g+7;return s
 }
+
+// příďový podvozek při vytlačování: kde je a kam míří tahač, který ho drží; ry je směr od letadla
+const pnos=(c,k,r)=>{const[x,z,dx,dz]=on(c.pPush,k);return[x-dx*r,z-dz*r]}
+export function vlecna(c,t,r){const T=c.out[1]-c.out[0],k=trap(t/T),a=pnos(c,Math.max(0,k-.004),r),b=pnos(c,Math.min(1,k+.004),r),n=pnos(c,k,r);return[n[0],n[1],Math.atan2(a[0]-b[0],a[1]-b[1])]}

@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+JS='''()=>{const n=__n,T=n.T,P=n.provoz.P;window.requestAnimationFrame=()=>0;n.lab.render=()=>{};n.seek(0);const z=performance.now();const U=new Map();
+for(let t=0;t<420;t+=.4){n.draw(.4,z+t*1000);for(const v of P.vozy)if(v.on&&!v.parkuje){const k=[v.typ,Math.round(v.x/1.6),Math.round(v.z/1.6),Math.round(v.ry*4)].join();if(!U.has(k))U.set(k,[v.typ,v.x,v.y,v.z,v.ry,v.D.L,v.D.W,v.D.H,t])}}
+const M=[];n.S.updateMatrixWorld(true);n.S.traverse(o=>{if(!o.isMesh||o.isBatchedMesh||o.isInstancedMesh)return;for(let q=o;q;q=q.parent)if([...n.planes.values()].includes(q))return;const g=o.geometry;if(!g.index&&!g.attributes.position)return;M.push(o)});
+// trojuhelniky do mrizky 4 m
+const G=new Map(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),TR=[];for(const o of M){const p=o.geometry.attributes.position,I=o.geometry.index,N=I?I.count:p.count;for(let i=0;i<N;i+=3){const g=j=>I?I.getX(i+j):i+j;a.fromBufferAttribute(p,g(0)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(p,g(1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(p,g(2)).applyMatrix4(o.matrixWorld);const y0=Math.min(a.y,b.y,c.y),y1=Math.max(a.y,b.y,c.y);if(y1<.35||y0>9)continue;const x0=Math.min(a.x,b.x,c.x),x1=Math.max(a.x,b.x,c.x),z0=Math.min(a.z,b.z,c.z),z1=Math.max(a.z,b.z,c.z);if(x1<-60||x0>620||(x1-x0)*(z1-z0)>40000)continue;const k=TR.length/9;TR.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);for(let x=Math.floor(x0/4);x<=Math.floor(x1/4);x++)for(let zz=Math.floor(z0/4);zz<=Math.floor(z1/4);zz++){const q=x*10000+zz;let l=G.get(q);if(!l)G.set(q,l=[]);l.push(k)}}}
+const F=new Float32Array(TR),ray=new T.Ray(),h=new T.Vector3(),out={};for(const [ty,x,y,zz,ry,L,W,H,t] of U.values()){const s=Math.sin(ry),co=Math.cos(ry),K=new Set();for(let d=-L/2;d<=L/2+2;d+=2)for(const e of [-W/2,W/2]){const l=G.get(Math.floor((x+s*Math.min(d,L/2)+co*e)/4)*10000+Math.floor((zz+co*Math.min(d,L/2)-s*e)/4));if(l)for(const k of l)K.add(k)}
+ if(!K.size)continue;for(const hh of [.8,2.2,3.3])if(hh<H-.1)for(const e of [-.88,0,.88]){ray.origin.set(x-s*L*.47+co*e*W/2,y+hh,zz-co*L*.47-s*e*W/2);ray.direction.set(s,0,co);for(const k of K){a.set(F[k*9],F[k*9+1],F[k*9+2]);b.set(F[k*9+3],F[k*9+4],F[k*9+5]);c.set(F[k*9+6],F[k*9+7],F[k*9+8]);if(ray.intersectTriangle(a,b,c,false,h)&&h.distanceTo(ray.origin)<L*.94){const q=ty+' '+Math.round(h.x/2)*2+','+Math.round(h.z/2)*2;(out[q]=out[q]||[0,t.toFixed(0),h.y.toFixed(1)])[0]++;break}}}}
+return [U.size,F.length/9,out]}'''
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.on('pageerror',lambda e:print('ERR',str(e)[:600]))
+    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/nova/index.html?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
+    u,f,o=pg.evaluate(JS);print(u,f)
+    for k,v in sorted(o.items(),key=lambda q:q[0].split(' ')[1]):print(k,v)
+    b.close()
