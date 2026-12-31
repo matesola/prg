@@ -48,3 +48,17 @@ fotografie samy v aplikaci nejsou.
 - Těla, oblečení, vlasy a textury: MakeHuman / MPFB, CC0 1.0, převzaté přes projekt humanforge (github.com/abdulrehman043/humanforge, kód MIT, data CC0). Pracovní oděvy jsou přemalované (nova/tools/lide/arch.py).
 - Chůze a postoje: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), volně k jakémukoli použití. Vznikla s podporou NSF EIA-0196217. Převod do BVH: github.com/una-dinosauria/cmu-mocap.
 - Signály navigátora, překládání zavazadel a sed řidiče jsou vlastní, signály podle ICAO Annex 2, dodatek 1.
+
+## Zvuky (public/zvuk)
+
+Terénní nahrávky z mapy radio aporee, stažené z archive.org. Úpravy: výřezy, smyčky, vyrovnání hlasitosti, převod na mono nebo menší datový tok (`nova/tools/zvuk/strih.py`).
+
+- plocha.mp3: odbavovací plocha, letiště Porto, maciej janasik, volné dílo, https://archive.org/details/aporee_20036_23331
+- svist.mp3: letištní plocha, Poznań Ławica, maciej janasik, volné dílo, https://archive.org/details/aporee_64532_74475
+- tah.mp3, start1.mp3: konec dráhy, letiště Mnichov, Jan Krtička, volné dílo, https://archive.org/details/aporee_70347_82011
+- prelet1.mp3, prelet2.mp3: pod sestupovou rovinou dráhy 12R, Minneapolis, Matt Todd, volné dílo, https://archive.org/details/aporee_57444_65740
+- motor.mp3: autobus, Poznań Górczyn, maciej janasik, volné dílo, https://archive.org/details/aporee_19056_22101
+- pas.mp3: zavazadla na pásu, Letiště Praha, 3. 5. 2023, Piotrek Zyla, volné dílo, https://archive.org/details/aporee_63549_73140
+- hlaseni1.mp3, hlaseni2.mp3: hlášení odletů, Letiště Praha, 3. 5. 2023, Piotrek Zyla, volné dílo, https://archive.org/details/aporee_63549_73139
+- skrivan.mp3: skřivani v Praze, Miloš Vojtěchovský, volné dílo, https://archive.org/details/aporee_53813_61519
+- pipa.mp3: couvající traktor z nahrávky „chiffchaff and tractor“, Malton, Velká Británie, david m, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), vystřižené tři tóny a filtr, https://archive.org/details/aporee_52541_60038

@@ -45,7 +45,10 @@ float getShadow(sampler2D m,vec2 size,float strength,float bias,float radius,vec
  return S
 }
 // A directional light set up for those shadows: half is half the width of the lit patch in metres.
+// Střed se posouvá po celých bodech stínové mapy, okraje stínů proto při posunu nepoblikávají.
+const sx=new T.Vector3(),sy=new T.Vector3(),NAHORU=new T.Vector3(0,1,0)
 export function shine(light,S,half,{size=2048,far=60,bias=-.0004,normal=.02,at=new T.Vector3(),soft=1}={}){
+ sx.crossVectors(NAHORU,S).normalize();sy.crossVectors(S,sx).normalize();{const b=2*half/size,x=at.dot(sx),y=at.dot(sy);at=at.clone().addScaledVector(sx,Math.round(x/b)*b-x).addScaledVector(sy,Math.round(y/b)*b-y)}
  light.position.copy(S).multiplyScalar(far*.55).add(at);light.target.position.copy(at);light.castShadow=true
  light.shadow.mapSize.set(size,size);Object.assign(light.shadow.camera,{left:-half,right:half,top:half,bottom:-half,near:.1,far});light.shadow.camera.updateProjectionMatrix()
  light.shadow.bias=bias;light.shadow.normalBias=normal;light.shadow.radius=soft*.016*far/half

@@ -45,7 +45,8 @@ export function buildLight(scene,renderer,lab,mastHeads){
    lab.bloom.strength=mix(.17,.34,n);api.shade(null,true)
   },
   // stínová mapa sleduje místo, kam se kouká
-  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<95,half=near?72:d<330?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);if(f.x<-90||f.x>620||f.z<-230||f.z>240)c.set(f.x,0,f.z);move(d>330?'A':f.z<-470||f.x<250&&f.z<-410?'Q':f.x>280&&f.z<-200?'F':f.z<-215?'P':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,0,f.z);state.d=focus?focus.d:state.d;state.c=c
+  // U hranice dvou rozsahů se drží ten poslední, jinak by při sledování letadla přeskakovala ostrost.
+  shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<(state.half===72?104:95),half=near?72:d<(state.half===175?350:330)?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);if(f.x<-90||f.x>620||f.z<-230||f.z>240)c.set(f.x,0,f.z);if(near)c.y=Math.max(0,(f.y||0)-8);/* letadlo ve vzduchu a jeho stín na zemi leží na stejném paprsku */move(d>330?'A':f.z<-470||f.x<250&&f.z<-410?'Q':f.x>280&&f.z<-200?'F':f.z<-215?'P':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C');if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,f.y||0,f.z);state.d=focus?focus.d:state.d;state.c=c
    shine(sun,state.dir,half,{size:4096,far:760,bias:-.0006,normal:near?.11:.22,at:c,soft:.26});sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;return true}
  };return api
 }

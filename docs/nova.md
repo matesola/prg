@@ -132,7 +132,7 @@ Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&co
 
 - `nova/src/foto.js` vyfotí model letadla v jeho nátěru a v aktuálním světle z 21 úhlů (vrstva 1, jeden úhel za snímek, 640 × 430), v noci si přisvítí. `nova/src/karta.js` úhly střídá podle náklonu jako lentikulární obrázek. Fólie je maska z plánu drah (`geo.json`), barva karty je z tabulky aerolinek ztmavená kvůli čitelnosti.
 - Náklon: prst, myš, na telefonu gyroskop. iPhone ho pustí jen po klepnutí na „Naklánět telefonem“.
-- Odkaz: `flightradar24.com/{volací znak}`, bez něj `flightradar24.com/data/aircraft/{imatrikulace}` (ověřeno 31. 12. 2026). Ukázkové lety odkaz nemají.
+- Odkaz: let ve vzduchu nebo v pohybu vede na `flightradar24.com/{volací znak}`, ten umí otevřít aplikace. Stojící letadlo a karta ve sbírce vedou na `flightradar24.com/data/aircraft/{imatrikulace}`. Tu stránku má jen web, aplikace ale na iPhonu přebírá všechny odkazy na doménu a hned je vrací do prohlížeče, proto se otevírá skriptem (`data-web` v `karta.js`). Ukázkové lety odkaz nemají.
 - Deník se jmenuje Sbírka. Záznamy zůstávají pod klíčem `spot1`, obrázky karet jsou zvlášť pod `karty1` (posledních 80).
 
 ## Ovládání
@@ -157,3 +157,15 @@ Adresa bere pro zkoušky `?mod=zivo|ukazka&svetlo=ted|rano|vecer|noc&alt=&az=&co
 - Zastavit čas zmrazí živý provoz i Ukázku. Živá letadla po puštění skočí tam, kde právě jsou.
 - Snímek se vykreslí znovu ve vyšším rozlišení (5 Mpx na dotykovém zařízení, 8,3 Mpx jinde, při nedostatku paměti 60 %). Rámeček nese typ, imatrikulaci, let a datum; v Ukázce přizná, že let není skutečný. Nikam se neposílá, na telefonu se nabídne systémové sdílení.
 
+## Stíny za pohybu
+- Stínová mapa se kreslí každý druhý snímek. Jakmile by se letadlo v jejím dosahu posunulo od svého stínu o víc než půl bodu na obrazovce (vůz do 70 m o víc než bod a půl), kreslí se každý (`utika` v `main.js`). Bez toho stín sledovaného letadla při přistání uskakoval o 1,2 m.
+- Střed mapy se posouvá po celých bodech (`shine` ve `film.js`) a drží se letadla i ve vzduchu. Přepínání rozsahů má rezervu, aby na hranici nepřeskakovalo.
+
+## Zvuk
+`nova/src/zvuk.js`, tlačítko vpravo nahoře nebo klávesa M. Po otevření stránky je vždy vypnutý, soubory (2,1 MB) se stahují až po zapnutí.
+
+- Smyčky: svist podle otáček a hukot podle tahu z `chovani.js` u čtyř nejhlasitějších letadel, motor u tří nejbližších vozů, které jely v posledních 14 s, pípání při couvání, pás u trupu, ruch plochy, skřivani od března do července ve dne bez deště.
+- Celé nahrávky: přelet při přistání a vzlet. Spouští se tak, aby jejich vrchol sedl na okamžik, kdy letadlo míjí kameru; rychlost přehrávání se podle skutečného pohybu dolaďuje o 14 až 16 %. Hlášení z haly hraje do 170 m od terminálu zhruba jednou za minutu a půl.
+- Zvuk ke kameře letí 340 m/s, s dálkou ztrácí výšky, letadla mají Dopplerův posun.
+- Zastavený čas ve foto módu zvuk umlčí, otevřená sbírka ho ztlumí.
+- Nahrávky a licence: `public/ac/LICENSE.md`, střih `nova/tools/zvuk/strih.py`. Motory a vozy jsou nahrané jinde než v Praze.

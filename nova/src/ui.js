@@ -77,8 +77,8 @@ export function buildUI(w){
    else{d.nazev=kind(o);d.pod=routes.get(o.f)===null&&wait.length?'Hledám trasu letu':'Trasu letu neznáme'}
    const ms=(o.vr||0)*.00508;d.cisla=[...(let_?[['Výška',num(Math.round((o.vys??o.agl)/10)*10)+' m'],['Rychlost',num((o.gs||0)*1.852)+' km/h'],['Stoupání',(Math.abs(ms)<.3?'0':(ms>0?'+':'\u2212')+Math.abs(ms).toFixed(1).replace('.',','))+' m/s']]:[['Stav',phase(o,r)],...(o.v>1?[['Rychlost',num(o.v*3.6)+' km/h']]:[]),...(o.st18&&phase(o,r)!=='Stání '+o.st18?[['Stání',o.st18]]:[])]),...(d.dal?[['Do cíle',d.dal+' km']]:[]),['Typ',r?kind(o):o.type||'?'],['Imatrikulace',o.r||'neznámá']].slice(0,6)
    d.mini=let_?`${num(Math.round((o.vys??o.agl)/10)*10)} m, ${num((o.gs||0)*1.852)} km/h`:phase(o,r)+(o.v>1?`, ${num(o.v*3.6)} km/h`:'')
-   d.pata=`Vyfoceno v ${vyf}${dn?`, ve sbírce ${dn.n>1?dn.n+'×':'poprvé'}`:''}`;const f=o.f&&(let_||r)?'https://www.flightradar24.com/'+encodeURIComponent(o.f):o.r?'https://www.flightradar24.com/data/aircraft/'+encodeURIComponent(o.r.toLowerCase()):''
-   d.akce=[sled,dn?.fresh?{a:'sbirka',t:'Ve sbírce'}:{a:'zapsat',t:'Do sbírky'},...(f?[{href:f,t:'Flightradar24'}]:[])]}
+   d.pata=`Vyfoceno v ${vyf}${dn?`, ve sbírce ${dn.n>1?dn.n+'×':'poprvé'}`:''}`;/* let, který právě vysílá, umí otevřít aplikace; stránku stroje má jen web */const zivy=o.f&&(let_||o.v>1),f=zivy?'https://www.flightradar24.com/'+encodeURIComponent(o.f):o.r?'https://www.flightradar24.com/data/aircraft/'+encodeURIComponent(o.r.toLowerCase()):''
+   d.akce=[sled,dn?.fresh?{a:'sbirka',t:'Ve sbírce'}:{a:'zapsat',t:'Do sbírky'},...(f?[{href:f,web:!zivy,t:'Flightradar24'}]:[])]}
   d.akce.push({a:'zavrit',t:'×',c:'kr'});if(K.umiNaklon)d.akce.push({a:'naklon',t:'Naklánět telefonem',c:'sir'})
   if(open!=='let'){close(false);panel.hidden=true;open='let'}K.ukaz(d);for(const b of document.querySelectorAll('[data-panel]'))b.setAttribute('aria-expanded',b.dataset.panel==='letadla');jed()}
  // ---- povely
