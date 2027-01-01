@@ -143,3 +143,13 @@ Změněno 1. 1. 2027 na zadání ROZHRANÍ. Dřív jezdily dvě nezávislé sady
 - `runway.js` už žádná letadla neřídí, jen dráhu a světla.
 - **Tahač na stání 19** je u letadla o 9 s dřív (`ck` v `provoz.js`), jinak se u A320 potkal s odjíždějícím pásem na kufry. `srazky.py 0 1260 .25` normálně i v mrazu (`snih&cover=4`, bez `svetlo`, to mráz vypne): 0 střetů.
 - Otevřený seznam Letadla se v Ukázce obnoví, když se některému letadlu změní stav.
+
+## Nátěry podle letového řádu (2. 1. 2027)
+Porovnání s tabulí letiště (přílety 2. až 31. 1. 2027, typ letadla z detailu letu). Kreslí `malba.py` a `malba_si.py`, výsledek popisují `nova/src/natery_mal.js` a `natery_mal_si.js`. Zkušební snímky: `python3 nova/tools/letadla/plac.py ven.png A21N-THY B789-NOS ...`.
+
+- **Přesměrované kódy** (`LALIAS`): TVF na Transavii, NOZ a NSZ na Norwegian (NAX), RYS na Ryanair. A220 Smartwings létá v barvách ČSA.
+- **Přenesené z našich 737 (FlightGear, GPL v2):** Turkish, Pegasus, Jet2, KLM a kýl Transavie a Egyptairu na A320 a A321. Kýl Air Serbia na E190 je z ATR 72.
+- **Vlastní kresba podle fotek na Wikimedia Commons:** SKY express (SX-TEC, SX-WEB), AJet (TC-LUR), Air Arabia (A6-ANR), Electra (LZ-EAH), Israir (4X-ABI), TUS (5B-DDO), HelloJets (YR-BMQ, A320 YR-HAB je celý bílý), Arkia (4X-AGK), Air Cairo (SU-BUQ), KM Malta (9H-NEH), Jazeera (9K-CBB), Volotea (EC-OEI), AZAL (4K-AZ141), Bulgaria Air (LZ-FBB), Brussels (OO-SBE), Eurowings (D-AEWS), SCAT (UP-B3727), Bluebird, Icelandair, Neos (EI-NEW), Starlux (B-58501), VietJet (VN-A810).
+- **Co v nich schválně chybí:** znaky na kýlech vlastních kreseb. Písma jsou jen podobná. Zvláštní nátěry jednotlivých letadel neřešíme.
+- **777F:** vysílá stejný kód jako 777-200LR (B77L), proto se B77L bere jako nákladní kromě dopravců v `OSOBNI77L`. Bez okének, jen přední dveře, poloha velkých vrat je odhad. Central Airlines (HLF): B-227H a B-227W jsou skutečně bílé s nápisem.
+- **Bez nátěru:** dopravce PAP (Z9 z Kišiněva), fotku jsme nenašli.

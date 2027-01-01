@@ -4,11 +4,13 @@ import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 import {V,clamp,mix} from './kit.js'
 import {pripravRig,pripravGeo,pocitejOkna,posun,Stroj,lak,detail,sklo} from './stroj.js'
 import {NATERY} from './natery.js'
+import {NATMAL} from './natery_mal.js'
 import {NATEJ} from './natery_ej.js'
 import {PL3,LIV} from './livery.js'
 import {chovani} from './chovani.js'
 import {dalka,sdileny} from './dalka.js'
 import {SI,siroke} from './siroka.js'
+Object.assign(NATERY,NATMAL) // vlastní malované nátěry, čtvrtý údaj je barva motorů
 // Rodiny A320 a 737 z FlightGearu (GPL v2): délka podle typu, motor a konec křídla podle typu a aerolinky, nátěr, imatrikulace, pohyb.
 const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/')),TX=new T.TextureLoader(),W=2048,HT=704,mem=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)}
 const A={p:[-9.6,-6.1],z:[4.85,9.8]},B={p:[-11,-7],z:[4.5,9]},Z={a319:{...A,a:1.6,b:2.13},a321:{...A,a:-4.27,b:-2.67},b737:{...B,a:3.05,b:2.79},b739:{...B,a:-1.37,b:-1.27}}
@@ -22,8 +24,8 @@ const glb=(n,l)=>mem(GEO,n+l,()=>GL.loadAsync(`/m4/${n}-${l}.glb`).then(g=>{cons
 const geo=(n,l,code,vlastni)=>mem(GEO,[n,l,code,vlastni].join(),async()=>{const g=await glb(n,l),d=Z[code],rig=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json()));return['lak','detail','sklo'].map(k=>{const q=pripravGeo(g[k].clone(),d);if(k==='sklo')pocitejOkna(q,n[0]==='e'?.17:.07);if(k==='lak'&&d&&!vlastni){const P=q.attributes.position,U=q.attributes.uv,h=HT/(n[0]==='a'?1216:1600),a=rig.z0+d.a,b=rig.z1-d.b;for(let i=0;i<U.count;i++)if(U.getY(i)<h)U.setX(i,(P.getZ(i)-a)/(b-a))}return q})})
 const tex=u=>mem(TEX,u,()=>TX.loadAsync(u).then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}))
 // ---- arch nátěru: hotový obrázek, nebo na plátně přeskládaný na jinou délku či vybarvený v barvách aerolinky
-const REZ={'a320-EZY':[2.2,-9.4,7.25]/* nápis je na každém boku jinde: levý střih, pravý před nápisem a za ním */,a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2},ROZTEC={a320:.533,b738:.508}
-const PAS={'a320-WZZ':96,'a320-BAW':168,'a320-SAS':118,'a320-QTR':172} // výška spodního pásu, který se stříhá zvlášť: nesmí vést nápisem
+const REZ={'a320-EZY':[2.2,-9.4,7.25]/* nápis je na každém boku jinde: levý střih, pravý před nápisem a za ním */,a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2,'a320-THY':0,'a320-PGT':.15,'a320-EXS':-5.2},ROZTEC={a320:.533,b738:.508}
+const PAS={'a320-WZZ':96,'a320-BAW':168,'a320-SAS':118,'a320-QTR':172,'a320-PGT':112,'a320-THY':140,'a320-EXS':62,'a320-AIZ':150,'a320-TKJ':150} // výška spodního pásu, který se stříhá zvlášť: nesmí vést nápisem
 function preskladej(c,img,m,rig,d,rez,rezD,v){
  const H=img.height,z0=rig.z0,z1=rig.z1,n0=z0+d.a,n1=z1-d.b,s=z=>(z-z0)/(z1-z0)*W,t=z=>(z-n0)/(n1-n0)*W,P=ROZTEC[m]*4
  const kus=(a,b,o,y,h)=>{if(b-a>.001)c.drawImage(img,s(a),y,s(b)-s(a),h,t(a+o),y,t(b+o)-t(a+o)+.6,h)}
@@ -53,19 +55,20 @@ const archEJ=(v,air)=>mem(ARCH,'ej'+v+air,async()=>{const z=[v,EJ2[v],v==='175'?
  if(sc.wl||sc.w||sc.e){c.globalCompositeOperation='multiply';c.fillStyle=sc.wl||sc.w||sc.e;c.fillRect(0,1216,1024,256);c.globalCompositeOperation='source-over'}
  const o=new T.CanvasTexture(k2);o.flipY=false;o.colorSpace=T.SRGBColorSpace;o.anisotropy=12;return{map:o,reg:[n[0],n[1]],barva:n[2],vl:false,sc}})
 // A220: trup, kýl a kryty motorů na jednom archu; kdo nemá vlastní nátěr, dostane kýl ze svého A320 nebo 737 a jméno na čistý trup
-const arch220=(code,air)=>mem(ARCH,code+air,async()=>{const v=code==='cs100'?'100':'300',vl=air==='SWR'||air==='BTI'&&v==='300',reg=NAHRADA.bcs,barva='#23262c',t=await tex(`/m4/l/bcs-${v}-${vl?air:'cisty'}.webp`);if(vl)return{map:t,reg,barva,vl:true,sc:null}
+// A220 Smartwings létají v barvách Českých aerolinií (OK-FYC a další)
+const arch220=(code,air)=>mem(ARCH,code+air,async()=>{if(air==='TVS')air='CSA';const v=code==='cs100'?'100':'300',vl=air==='SWR'||air==='BTI'&&v==='300',reg=NAHRADA.bcs,barva='#23262c',t=await tex(`/m4/l/bcs-${v}-${vl?air:'cisty'}.webp`);if(vl)return{map:t,reg,barva,vl:true,sc:null}
  const sc=schema(air),k=document.createElement('canvas');k.width=W;k.height=1216;const c=k.getContext('2d');c.drawImage(t.image,0,0);await kylJmeno(c,air,sc,345)
  const o=new T.CanvasTexture(k);o.flipY=false;o.colorSpace=T.SRGBColorSpace;o.anisotropy=12;return{map:o,reg,barva,vl:false,sc}})
 const arch=(m,code,air,rig)=>m==='bcs'?arch220(code,air):m==='ej'?archEJ(code.slice(1).toUpperCase(),air):mem(ARCH,code+air,async()=>{
  const kl=m+'-'+air,ma=kl in NATERY,d=Z[code],vl=code==='a319'&&air==='TAP',n=NATERY[kl]||0,sc=ma?null:schema(air);let reg=n?[n[0],n[1]]:NAHRADA[m],barva=n?n[2]:air==='TOM'?'#ffffff':sc?.pruhy?'#333333':'#23262c'
- if(ma&&(!d||vl))return{map:await tex(`/m4/l/${kl}.webp`),reg,barva,vl,sc}
+ if(ma&&(!d||vl))return{map:await tex(`/m4/l/${kl}.webp`),reg,barva,vl,sc:n[3]?{e:n[3]}:sc}
  const t=await tex(`/m4/l/${ma?kl:m+'-cisty'}.webp`),img=t.image,H=img.height,k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d')
  if(d){const f=preskladej(c,img,m,rig,d,REZ[kl]??REZ[m],kl==='a320-WZZ'?-4.8:(d.p[0]+d.p[1])/2+.6,PAS[kl]);reg=reg.map(f)}else c.drawImage(img,0,0);if(sc)vybarvi(c,H,sc)
- const o=new T.CanvasTexture(k);o.flipY=false;o.colorSpace=T.SRGBColorSpace;o.anisotropy=12;return{map:o,reg,barva,vl,sc}})
+ const o=new T.CanvasTexture(k);o.flipY=false;o.colorSpace=T.SRGBColorSpace;o.anisotropy=12;return{map:o,reg,barva,vl,sc:n[3]?{e:n[3]}:sc}})
 // skutečná imatrikulace z vysílače, napsaná tam, kde ji linka má
 function znacka(text,r,barva){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*(r[3]-r[1])/(r[2]-r[0]));const q=c.getContext('2d');q.fillStyle=barva;q.textAlign='center';q.textBaseline='middle';let f=c.height*1.32;const F=()=>q.font=`700 ${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;F();const w=q.measureText(text).width;q.translate(256,c.height*.54);q.scale(Math.min(1.25,506/w),1);q.fillText(text,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 export async function hrdina(type,code,air,reg){
- if(SI[code])return siroke(code,air,reg,{mem,RIG,GEO,GEO2,DET,ARCH,glb,tex,schema,znacka})
+ if(SI[code])return siroke(code,air,reg,{mem,RIG,GEO,GEO2,DET,ARCH,glb,tex,schema,znacka},type)
  const f=podoba(type,code,air),n=f.m+'-'+f.v,base=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json())),d=Z[code],a=await arch(f.m,code,air,base),rig=pripravRig(base,d),vl=!!a.vl
  const [g1,dt]=await Promise.all([geo(n,1,code,vl),tex(`/m4/${f.m==='b738'?'b738-cfm':f.m==='bcs'||f.m==='ej'?f.m:n}.webp`)]),sc=a.sc,barvy={gondola:sc?.e,winglet:sc?.wl||sc?.w}
  const c=f.m==='bcs',ej=f.m==='ej',H=f.m==='b738'?1600:ej?1472:1216,okna=ej?[1.02,1.60,base.okna[0]-.3,base.okna[1]+.3]:c?[.34,.92,f.v==='100'?-13.2:-13,f.v==='100'?8.4:10]:f.m==='a320'?[.05,'DLH SWR AUA SAS QTR BAW'.includes(air)&&air?1.02:1.42,-13.2+(d?.a||0),10.4-(d?.b||0)]:[.95,1.75,-14.6+(d?.a||0),12.2-(d?.b||0)],r4=r=>new T.Vector4(r[0]/W,r[1]/H,(r[2]-r[0])/W,(r[3]-r[1])/H)
