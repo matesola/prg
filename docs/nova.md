@@ -51,7 +51,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - mimo namalovanou plochu (u 304 až 541, w −200 až −60) je na příjezdu dál jen rozmazané ortofoto
 
 ## Provoz
-- `Živě`: jen letadla z `/api/traffic`, zpoždění 15 s, jádro převzaté z `public/app.js`. Most přijíždí po 25 s stání, to je odhad.
+- `Živě`: jen letadla z `/api/traffic`, zpoždění 30 s, pohyb počítá `nova/src/pilot.js` (viz letadla.md). Most přijíždí po 25 s stání, to je odhad.
 - `Ukázka`: smyčka 7 minut v `nova/src/demo.js`, na stránce vždy označená. Otevře se sama, když u prstu C nikdo nevysílá.
 
 ## Tvář a ovládání
@@ -72,7 +72,7 @@ Dvojí klepnutí (`src/blizko.js`) přiletí k místu pod prstem na 38 % vzdále
 - Tažení předá kameru člověku na 15 vteřin, klepnutí jen ukáže tlačítka.
 - Rozjezd od dojezdu rozliší hlášená rychlost z vysílače, ne rychlost dopočtená z polohy.
 
-Výška letiště 1 234 ft a prahů (06 1 202,1; 24 1 157,5; 12 1 160,1; 30 1 231,9 ft): AIP ČR, LKPR AD 2.2 a 2.12 (ověřeno 30. 12. 2026). Model je rovný a tlakový výškoměr u země chybuje, proto se živé letadlo na finále drží u roviny 3° a po odlepení se výška počítá od země.
+Výška letiště 1 234 ft a prahů (06 1 202,1; 24 1 157,5; 12 1 160,1; 30 1 231,9 ft): AIP ČR, LKPR AD 2.2 a 2.12 (ověřeno 30. 12. 2026). Model je rovný a tlakový výškoměr u země chybuje, proto se živé letadlo na finále drží u roviny 3° a po odlepení se výška počítá od země (`src/pilot.js`, popis v letadla.md).
 
 Přistávací a pojezdová světla svítí podle zvyklosti (pod 3 000 m a na dráze, při pojíždění jen přední), vysílač jejich stav nehlásí.
 

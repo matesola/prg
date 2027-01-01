@@ -47,7 +47,7 @@ Zelená je skutečné, šedomodrá odhad, žlutá naše režie. Platí v hlavič
 ## Živě a ukázka
 - Počet letadel v úvodu je stejné číslo jako v hlavičce (`live.count`) a mění se s ním.
 - Nad ukázkou se nikdy nepíše nic, co zní jako živý provoz. Když nad Prahou zrovna někdo vysílá, úvod to řekne a nabídne „Pustit živě“.
-- „Ukaž mi letadlo“ naživo počká na první letadlo (data jsou o 15 vteřin pozadu, modely se stahují). Dřív v té chvíli samo přepnulo do ukázky.
+- „Ukaž mi letadlo“ naživo počká na první letadlo (data jsou o půl minuty pozadu, modely se stahují). Dřív v té chvíli samo přepnulo do ukázky.
 
 ## Cedule ve scéně
 - Jedno místo má jedno jméno: ve scéně, na mapce i v seznamu (`ced` a `id` v `mista.js`).

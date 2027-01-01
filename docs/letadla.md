@@ -52,6 +52,22 @@ U A380 se rozvor a rozchod měří jinak: model průměruje všechny čtyři hla
 
 **Nátěry:** na vlastní délce mají nátěr z předlohy: TUI, LOT, KLM, British Airways, Lufthansa, Turkish, Virgin, American, Air Canada (787), Etihad a EVA (787-10), Korean, Delta, Asiana, China Eastern, Qatar, China Airlines, Air China, Air Transat, Hainan, Egyptair, Turkish (A330), Qatar, China Airlines, Delta, Finnair, Air France, Turkish, Singapore (A350), Emirates a Lufthansa (A380), Emirates, KLM, British Airways, Air France (777). Ostatní kombinace jsou přenesené z jiné délky nebo typu (`siroke_prenos.py`), třeba Korean na 787 a 777, Qatar na 787, Etihad na 787-9, Hainan na 787-9. Korean má starší nátěr s taegukem na kýlu. VietJet a Starlux mají jen barvy a jméno bez loga.
 
+## Pohyb živých letadel (leden 2027)
+Hlášení z vysílače říkají jen **kde a kdy** letadlo bylo. **Jak** se mezi tím pohybuje, počítá `nova/src/pilot.js`. Dřív se poloha mezi hlášeními dopočítávala přímo z nich, takže letadlo trhalo, skákalo a klouzalo bokem.
+
+1. **Cesta.** Na zemi vede po síti os pojezdových drah (`public/geo.json`) a po ose dráhy, mezi hlášeními se hledá nejpravděpodobnější trasa. Kde čára chybí (vytlačení, najetí na dráhu), vede vyrovnaná křivka. Ve vzduchu je to hladká křivka, na finále a těsně po vzletu osa dráhy. U stání končí přesně na jeho ose (`live.stani` v `main.js`).
+2. **Průběh.** Kdy je letadlo ve kterém místě cesty, určuje kubický splajn, který sedí na polohy i rychlosti a má co nejmenší trhnutí. Do zatáček se zpomaluje.
+3. **Výška, příď a náklon.** Sestup 3°, podrovnání od 14 m, dosednutí asi 0,6 m/s, položení přídě za čtyři vteřiny; při vzletu rotace asi tři vteřiny před odlepením a plynulý přechod do stoupání. Náklon odpovídá rychlosti a poloměru zatáčky. Výška v posledních kilometrech před dráhou a prvních vteřinách po vzletu je naše, dál platí hlášená.
+4. **Navázání.** S každým hlášením vznikne nový plán. Rozdíl proti tomu, co je vidět, se rozpustí polynomem, který drží polohu, rychlost i zrychlení. Čím větší rozdíl, tím déle to trvá.
+
+Obraz běží **30 vteřin** pozadu (`ZPOZDENI` v `live.js`, dřív 15), aby plán věděl, kde letadlo dosedne a kam odbočí.
+
+**Co hlášení umí za vylomeniny:** při rozjezdu a dojezdu nad 80 uzlů tvrdí vysílač, že letí (pozná se podle výšky, která se nemění; ta je zároveň chyba tlakoměru). Směr i rychlost bývají starší než poloha. Poloha na zemi chodí po 2 až 50 vteřinách. Zdroj adsb.fi občas odmítne dotaz (429) a celá scéna je 20 až 50 vteřin bez dat: pojíždějící letadlo pak jede dál po čarách a zpomalí, rozjíždějící se letadlo dokončí vzlet, a až data přijdou, plynule se srovná.
+
+**Zkouška:** `python3 nova/tools/pohyb/nahraj.py zaznam.jsonl 60`, pak `sh nova/tools/pohyb/zkouska.sh zaznam.jsonl 20 1001`. Na půlhodinové nahrávce z 1. 1. 2027 (18 letadel, 6 přistání, 10 vzletů): žádný skok, střední odchylka od hlášení 0,5 až 3,5 m, zrychlení při rozjezdu kolem 2,5 m/s², po výpadku dat nejvýš 5.
+
+**Pro ostatní moduly:** živé letadlo má `o.z` (výška kol), `o.pitch`, `o.ba` (náklon, rad), `o.v`, `o.vr`, `o.gs`, `o.alt`, `o.gnd`, `o.rw`, `o.back`, `o.still`; `live.cil(o)` řekne, kam letadlo dojede a za jak dlouho; `live.trend(o)` zrychlení. `o.B` jsou surová hlášení, na kreslení se nehodí.
+
 ## Smysl pohybů
 Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoilery 0 až 1 nahoru. Platí vlevo i vpravo. U 737 bylo pravé křídlo a pravá výškovka do ledna 2027 opačně (pravá klapka jela nahoru), opravuje to `zrcadli()` ve `stavba.py`.
 
