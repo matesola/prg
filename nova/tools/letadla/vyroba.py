@@ -64,12 +64,13 @@ def slozit(model,var):
             a=np.linspace(0,2*np.pi,41);c=np.array([s*-5.16,-1.2,-4.66]);r1,r2=.27,.775;mm=(lambda P,s:max8(P,s,'disk')) if var=='leap' else (lambda P,s:P);e=lambda r,q:c+np.stack([r*np.cos(q),r*np.sin(q),0*q+(r-r1)*.02],-1);P=np.concatenate([np.stack([e(r1,a[:-1]),e(r2,a[1:]),e(r2,a[:-1])],1),np.stack([e(r1,a[:-1]),e(r1,a[1:]),e(r2,a[1:])],1)]);P=mm(P,-1 if n=='L' else 1);q=len(P);full=n+':disk';miss.discard(full);names.append((full,R.ob[full],q))
             for k,v in(('P',P),('N',np.tile([0,0,-1.],(q,3,1))),('U',np.zeros((q,3,2))),('b',np.full(q,R.ob[full])),('k',np.full(q,7)),('C',np.ones((q,3))),('t',np.array(['-']*q,dtype=object))):out[k].append(v)
     T={a:np.concatenate(v) for a,v in out.items()};T['name']=np.concatenate([np.array([n]*c,dtype=object) for n,_,c in names])
+    R.plast=T['P'][[n in('fuselage','Fuselage','lhngdoor','rhngdoor') or n.startswith(('NLGForewardDoor','NLGAftDoor')) and not n.endswith('Inner') for n in T['name'].astype(str)]]   # plášť i s dvířky podvozku: bez nich je v přídi díra a osa by v ní uskočila nahoru
     if miss:print('chybí díly',sorted(miss)[:30])
     return R,T
 # ---- co patří na arch nátěru
 LIV=lambda model,n:(n in('Fuselage','Rudder','GPUServiceDoor','AvionicsVentDoor','ApuFlap','OutflowValveDoor1','OutflowValveDoor2','Cargo1','Cargo2','Cargo3') or n.startswith(('Door','NLGForewardDoor','NLGAftDoor','MLGGearDoor','Antenna')) and not n.endswith('Inner')) if model=='a320' else n in('fuselage','rudder','vstab','cargodoorF','cargodoorR','lhfairing','lhngdoor','rhngdoor','L:lhfairing','R:lhfairing') or n.startswith(('door','Eexit'))
 def rozvin(model,R,T):
-    zs,pr=profil(R.fus);z0,z1=zs[0],zs[-1];nm=T['name'];u8=np.array([LIV(model,a) for a in np.unique(nm)]);sel=np.isin(nm,np.unique(nm)[u8]);P,N=T['P'],T['N'];C=P.mean(1);n=N.mean(1)
+    zs,pr=profil(R.plast);z0,z1=zs[0],zs[-1];nm=T['name'];u8=np.array([LIV(model,a) for a in np.unique(nm)]);sel=np.isin(nm,np.unique(nm)[u8]);P,N=T['P'],T['N'];C=P.mean(1);n=N.mean(1)
     yf=2.35 if model=='a320' else 2.75;zf=9.5 if model=='a320' else 6.;fin=sel&(P[:,:,1].min(1)>yf-.55)&(C[:,1]>yf)&(C[:,2]>zf)&(abs(C[:,0])<.55)|np.isin(nm,['Rudder','rudder','vstab'])
     U=np.zeros((len(P),3,2));yc=np.interp(P[:,:,2],zs,pr[:,0]);an=np.arctan2(P[:,:,0],P[:,:,1]-yc)/(2*np.pi)+.5   # 0 = spodek zleva, .5 = hřbet
     c=an.mean(1);sp=an.max(1)-an.min(1)>.5;an=np.where((sp[:,None])&(an<.5)&(np.median(an,1)>.5)[:,None],an+1,an);an=np.where((sp[:,None])&(an>.5)&(np.median(an,1)<=.5)[:,None],an-1,an)

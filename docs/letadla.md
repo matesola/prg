@@ -106,6 +106,13 @@ Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoiler
 - Hrají tři nejhlasitější letadla. Nic se nestahuje (dřív asi 2,8 MB).
 - **Vzor a zkouška:** `nova/tools/zvuk/letadla/zkouska.js` vykreslí zvuk do souboru přes skutečné `chovani.js`. Spektrum po oktávách a v čase je srovnané se skutečnými přelety (Minneapolis a Taoyuan, archive.org `aporee_55938_68200`, `aporee_37365_42790`, `aporee_37614_43061`). Rozdíl v pásmech 250 Hz až 4 kHz je při nejbližším průletu zhruba do 7 dB. Poslechem to ověřit umí jen člověk.
 
+## Rodina A320 a 737: rozvinutí trupu (oprava 1. 1. 2027)
+Výroba jedním příkazem: `nova/tools/letadla/a320.sh`.
+
+- **Co bylo špatně:** osa trupu se počítala jen z pláště. Ten má v přídi díru na podvozek, osa v ní uskočila o 2,6 m nahoru a bok kolem předních dveří se na archu zmáčkl. Proto byl roztrhaný znak British Airways a chyběli jeřábi na Lufthanse. Teď se počítá i s dvířky podvozku (`R.plast` ve `vyroba.py`).
+- **Střih na A319 a A321** (`preskladej` v `letadlo.js`) nesmí vést nápisem: `PAS` je výška spodního pásu podle dopravce, `REZ` místo střihu. easyJet má nápis na každém boku jinde, proto má tři čísla (levý bok, pravý před nápisem, pravý za ním).
+- **Neutrální trup** je medián nátěrů, z nichž většina má logo Star Alliance. Maže ho `bezhvezdy` v `nater.py`.
+
 ## Dash 8-400 (leden 2027)
 Předloha: FGMEMBERS/Q400 (FlightGear, GPL v2), v `/tmp/wb/Q400`. Staví se jako ATR (`siroke.py DH4`, nátěry `siroke_pec/pq400.py`).
 

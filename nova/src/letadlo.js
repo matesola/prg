@@ -22,12 +22,13 @@ const glb=(n,l)=>mem(GEO,n+l,()=>GL.loadAsync(`/m4/${n}-${l}.glb`).then(g=>{cons
 const geo=(n,l,code,vlastni)=>mem(GEO,[n,l,code,vlastni].join(),async()=>{const g=await glb(n,l),d=Z[code],rig=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json()));return['lak','detail','sklo'].map(k=>{const q=pripravGeo(g[k].clone(),d);if(k==='sklo')pocitejOkna(q,n[0]==='e'?.17:.07);if(k==='lak'&&d&&!vlastni){const P=q.attributes.position,U=q.attributes.uv,h=HT/(n[0]==='a'?1216:1600),a=rig.z0+d.a,b=rig.z1-d.b;for(let i=0;i<U.count;i++)if(U.getY(i)<h)U.setX(i,(P.getZ(i)-a)/(b-a))}return q})})
 const tex=u=>mem(TEX,u,()=>TX.loadAsync(u).then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}))
 // ---- arch nátěru: hotový obrázek, nebo na plátně přeskládaný na jinou délku či vybarvený v barvách aerolinky
-const REZ={'a320-EZY':2.2,a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2},ROZTEC={a320:.533,b738:.508}
-function preskladej(c,img,m,rig,d,rez,rezD){
+const REZ={'a320-EZY':[2.2,-9.4,7.25]/* nápis je na každém boku jinde: levý střih, pravý před nápisem a za ním */,a320:-1.3,b738:0,'b738-TRA':4.8,'b738-THY':3,'a320-WZZ':-1.2,'a320-QTR':1.7,'a320-FIN':-1.2},ROZTEC={a320:.533,b738:.508}
+const PAS={'a320-WZZ':96,'a320-BAW':168,'a320-SAS':118,'a320-QTR':172} // výška spodního pásu, který se stříhá zvlášť: nesmí vést nápisem
+function preskladej(c,img,m,rig,d,rez,rezD,v){
  const H=img.height,z0=rig.z0,z1=rig.z1,n0=z0+d.a,n1=z1-d.b,s=z=>(z-z0)/(z1-z0)*W,t=z=>(z-n0)/(n1-n0)*W,P=ROZTEC[m]*4
  const kus=(a,b,o,y,h)=>{if(b-a>.001)c.drawImage(img,s(a),y,s(b)-s(a),h,t(a+o),y,t(b+o)-t(a+o)+.6,h)}
  const pas=(y,h,cuts)=>{let a=z0,o=d.a;for(const [z,k] of cuts){kus(a,z,o,y,h);if(k>0){a=z+k;o-=k}else{let L=-k,x=z;while(L>.01){const l=Math.min(P,L);kus(z,z+l,o+(x-z),y,h);x+=l;L-=l}a=z;o-=k}}kus(a,z1,o,y,h)}
- const v=rezD===-4.8?96:m==='a320'?180:150;pas(v,HT-2*v,[[rez,d.a+d.b]]);for(const y of[0,HT-v])pas(y,v,[[rezD,d.a],[6.2,d.b]]);c.drawImage(img,0,HT,W,H-HT,0,HT,W,H-HT)
+ v??=m==='a320'?180:150;if(Array.isArray(rez)){pas(v,HT/2-v,[[rez[0],d.a+d.b]]);pas(HT/2,HT/2-v,[[rez[1],d.a],[rez[2],d.b]])}else pas(v,HT-2*v,[[rez,d.a+d.b]]);for(const y of[0,HT-v])pas(y,v,[[rezD,d.a],[6.2,d.b]]);c.drawImage(img,0,HT,W,H-HT,0,HT,W,H-HT)
  return r=>{const z=x=>z0+x/W*(z1-z0);return[t(z(r[0])-d.b),r[1],t(z(r[2])-d.b),r[3]]}}
 const schema=a=>{if(PL3[a])return PL3[a];const l=LIV[a];return l?{t:[l[0],l[1]],s:[.66],n:l[2],c:l[0]}:{t:['#c9d0d6']}}
 function vybarvi(c,H,sc){ // čistý trup: pruhy na kýlu, barva břicha, jméno bez loga
@@ -59,7 +60,7 @@ const arch=(m,code,air,rig)=>m==='bcs'?arch220(code,air):m==='ej'?archEJ(code.sl
  const kl=m+'-'+air,ma=kl in NATERY,d=Z[code],vl=code==='a319'&&air==='TAP',n=NATERY[kl]||0,sc=ma?null:schema(air);let reg=n?[n[0],n[1]]:NAHRADA[m],barva=n?n[2]:air==='TOM'?'#ffffff':sc?.pruhy?'#333333':'#23262c'
  if(ma&&(!d||vl))return{map:await tex(`/m4/l/${kl}.webp`),reg,barva,vl,sc}
  const t=await tex(`/m4/l/${ma?kl:m+'-cisty'}.webp`),img=t.image,H=img.height,k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d')
- if(d){const f=preskladej(c,img,m,rig,d,REZ[kl]??REZ[m],kl==='a320-WZZ'?-4.8:(d.p[0]+d.p[1])/2+.6);reg=reg.map(f)}else c.drawImage(img,0,0);if(sc)vybarvi(c,H,sc)
+ if(d){const f=preskladej(c,img,m,rig,d,REZ[kl]??REZ[m],kl==='a320-WZZ'?-4.8:(d.p[0]+d.p[1])/2+.6,PAS[kl]);reg=reg.map(f)}else c.drawImage(img,0,0);if(sc)vybarvi(c,H,sc)
  const o=new T.CanvasTexture(k);o.flipY=false;o.colorSpace=T.SRGBColorSpace;o.anisotropy=12;return{map:o,reg,barva,vl,sc}})
 // skutečná imatrikulace z vysílače, napsaná tam, kde ji linka má
 function znacka(text,r,barva){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*(r[3]-r[1])/(r[2]-r[0]));const q=c.getContext('2d');q.fillStyle=barva;q.textAlign='center';q.textBaseline='middle';let f=c.height*1.32;const F=()=>q.font=`700 ${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;F();const w=q.measureText(text).width;q.translate(256,c.height*.54);q.scale(Math.min(1.25,506/w),1);q.fillText(text,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}

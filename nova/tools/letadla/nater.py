@@ -36,16 +36,23 @@ def stary(typ,webp,tip=None,okna=False,bile=False):               # nátěr v ro
     if t.any():
         x0,y0,x1,y1=1280,HT,W,V.H;c=np.array(tip or (235,236,238));d[y0:y1,x0:x1,:3]=c;d[y0:y1,x0:x1,3]=255
     d=hotovo(d);N=cisty('a320');lum=N[:HT].mean(2);xz=(np.arange(W)+.5)/W*37.606-18.803;sed=N[:HT].max(2)-N[:HT].min(2)<34;okna=(lum<(120 if okna else -1))&sed;kab=(lum<150)&sed&(xz<-15.2)[None,:]
-    # přední dveře zkreslí průmět na zakřivené přídi: tenké linky pryč a dveře z modelu; na spodku zádi pryč šmouhy
+    # předloha má přední dveře jinde a v jiném tvaru: její obrys a uříznutý znak před nimi pryč, dveře z modelu
     from scipy import ndimage as nd
-    A=slice(172,314);q=d[:HT,A].copy();q=np.stack([nd.median_filter(q[...,c],size=(75,61),mode='nearest') for c in range(3)],-1);l=N[:HT,A].mean(2,keepdims=True);z=nd.median_filter(l[...,0],size=25)[...,None];f=np.clip(l/np.maximum(z,1),.25,1.05);f[[*range(0,95),*range(609,HT)]]=1;d[:HT,A]=np.clip(q*f,0,255).astype(np.uint8)
+    for A,g_ in((slice(214,302),27),(slice(158,214),27 if typ=='a319' else 61)):
+        for ys in(slice(140,346),slice(358,564)):q=d[ys,A.start-30:A.stop].copy();d[ys,A]=np.stack([nd.median_filter(q[...,c],size=g_,mode='nearest') for c in range(3)],-1)[:,30:]
+    A=slice(214,314);l=N[:HT,A].mean(2,keepdims=True);f=np.clip(l/np.maximum(nd.median_filter(l[...,0],size=25)[...,None],1),.25,1.05);f[[*range(0,140),*range(564,HT)]]=1;d[:HT,A]=np.clip(d[:HT,A]*f,0,255).astype(np.uint8)
     for ys,o in((slice(0,104),106),(slice(600,HT),597)):d[ys,1765:]=d[o,1765:][None]
     for ys,o in((slice(0,82),84),(slice(622,HT),620)):d[ys,:166]=d[o,:166][None]
     for m in(okna&(xz>-13.2)[None,:]&(xz<10.3)[None,:],kab):d[:HT][m]=N[:HT][m]
     return d
+def bezhvezdy(q):                            # většina předloh má u předních dveří logo Star Alliance, na neutrální trup nepatří
+    for a,b in((208,252),(448,492)):q[a:b,198:241]=np.median(q[a:b,198:241].reshape(-1,3),0)
 def cisty(m):                                # čistý trup bez aerolinky: medián nátěrů
     f=OUT+m+'-cisty.png'
-    if not os.path.exists(f):Image.fromarray(puvodni(m,OUT+'neutral.png' if m=='a320' else FG+'yv/Models/Liveries-800/blnk.png')).save(f)
+    if not os.path.exists(f):
+        q=puvodni(m,OUT+'neutral.png' if m=='a320' else FG+'yv/Models/Liveries-800/blnk.png')
+        if m=='a320':bezhvezdy(q)
+        Image.fromarray(q).save(f)
     return np.asarray(Image.open(f).convert('RGB'))
 def delka(img,typ):                         # nátěr z A320 na A319 nebo A321: čisté úseky s okénky se vynechají nebo zopakují
     g,i=geo('a320');z0,z1=i['z0'],i['z1'];a,b=PRU[typ][2:];n0,n1=z0+a,z1-b;zt=n0+(np.arange(W)+.5)/W*(n1-n0);zs=np.array(zt);pit=.533
