@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {vyzdi,zdivo,sklo} from './zdivo.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 // Osy scény: x = u po délce prstu C od severozápadu k Terminálu 2, z = w kolmo (stání 17 až 20 mají záporné z), y nahoru. Vše v metrech.
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -35,6 +36,7 @@ export function skin(m,{dirt=.12,streak=.08,rough=.12,ribs=[],scale=1}={}){
   // plech těsně pod reflektorem se v noci nesmí přepálit
   .replace('#include <opaque_fragment>','{float l=dot(outgoingLight,vec3(.3,.6,.1)),k=max(l-.42,0.);outgoingLight*=mix(1.,(min(l,.42)+k/(1.+2.1*k))/max(l,.001),noc);}\n#include <opaque_fragment>')
  }
+ if(old===T.Material.prototype.onBeforeCompile)m.userData.kuze={dirt,streak,rough,ribs,scale,f:m.onBeforeCompile}
  const key='skin'+JSON.stringify([dirt,streak,rough,ribs,scale])+(old?old.key||'':'');m.customProgramCacheKey=()=>key;return m
 }
 const std=(color,roughness,metalness=0,o={})=>new T.MeshStandardMaterial({color,roughness,metalness,...o})
@@ -49,7 +51,7 @@ export function glass(color,base=.42,{cell=[1.5,1.3],shine=1.5,vlna=.020,posun=0
   {vec2 q=floor(vec2((abs(vON.x)>abs(vON.z)?vO.z:vO.x)-(${posun.toFixed(2)}),vO.y)/vec2(${cell.map(c=>c.toFixed(2))}));vec2 h=fract(sin(vec2(dot(q,vec2(12.98,78.23)),dot(q,vec2(39.34,11.13))))*43758.5)-.5;normal=normalize(normal+vec3(h*${vlna.toFixed(4)},0.));}`)
   .replace('#include <opaque_fragment>',`float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),5.);float a=mix(${base.toFixed(3)},1.,fr),z=${celne?`mix(${celne.toFixed(2)},${shine.toFixed(2)},smoothstep(0.,.5,fr))`:shine.toFixed(2)};
   ${uvnitr?`if(${uvnitr}){a=.16+.5*fr;z=.35;}`:''}gl_FragColor=vec4((totalDiffuse+totalEmissiveRadiance)*a+totalSpecular*z,a);`).replace('#include <premultiplied_alpha_fragment>','')
- };m.customProgramCacheKey=()=>'glass'+[base,cell,shine,vlna,posun,uvnitr,celne].join();return m
+ };if(!posun&&!uvnitr&&!celne)m.userData.sklo={base,cell,shine,vlna,f:m.onBeforeCompile};m.customProgramCacheKey=()=>'glass'+[base,cell,shine,vlna,posun,uvnitr,celne].join();return m
 }
 export const lit=(color,power,day=.35)=>{const m=new T.MeshBasicMaterial({color});m.userData={base:new T.Color(color),power,day};LIT.push(m);return m}
 export const LIT=[],INSIDE=[]
@@ -80,9 +82,9 @@ const BOX=new T.BoxGeometry(1,1,1).toNonIndexed(),CYL=new Map(),RND=new Map(),m4
 const at=(x,y,z,sx,sy,sz,ry=0,rx=0,rz=0)=>m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),s3.set(sx,sy,sz))
 // co se zapíná a vypíná jen kolem kreslení stínů (auta v patrech garáží)
 export const PRO_STIN=[]
-const FUSED=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22})
 const SHADE=new T.MeshBasicMaterial(),SHADES=[]
 export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap);R.shadowMap.render=(...a)=>{const kresli=R.shadowMap.enabled&&(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate);if(!kresli)return f(...a);for(const o of SHADES)o.visible=true;for(const q of PRO_STIN)q(true);f(...a);for(const o of SHADES)o.visible=false;for(const q of PRO_STIN)q(false)}}
+export const stinitko=(o,parent)=>{o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);return o}
 // zjednodušené stínítko: hrubá hmota, která jen vrhá stín, a drobnosti kreslené jen zblízka
 export function stinidlo(kit,parent){const P=[...kit.map.values()].flat().map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q}),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);kit.map.clear()}
 export function zblizka(kit,parent,[x,y,z],dal){const l=new T.LOD(),g=new T.Group();kit.build(g,{cast:false});l.position.set(x,y,z);g.position.set(-x,-y,-z);l.addLevel(g,0);l.addLevel(new T.Object3D(),dal);parent.add(l)}
@@ -96,8 +98,11 @@ export class Kit{
  bar(mat,a,b,t=.1,t2=t){const d=V().subVectors(b,a),L=d.length();m4.compose(V().addVectors(a,b).multiplyScalar(.5),q4.setFromUnitVectors(V(0,0,1),d.divideScalar(L)),s3.set(t,t2,L));return this.add(mat,BOX,m4)}
  // bok vytažený do šířky: pts = [z, y] obrysu vozidla, zkosené hrany
  profile(mat,pts,width,bevel=.06,x=0,y=0,z=0,ry=0){const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeGeometry(s,{depth:width-bevel*2,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,steps:1,curveSegments:8});g.translate(0,0,-(width-bevel*2)/2);g.rotateY(-Math.PI/2);return this.add(mat,g,at(x,y,z,1,1,1,ry))}
- fuse(){const c=new T.Color(),all=[];for(const [m,l] of [...this.map])if(m.isMeshStandardMaterial&&!m.transparent&&!m.map){for(const g of l){c.copy(m.color);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));all.push(g)}this.map.delete(m)}if(all.length)this.map.set(FUSED,all);return this}
+ // pro věci, které se hýbou nebo opakují: [zdivo, sklo] jako holé tvary
+ tvary(){return vyzdi(this.map)}
  build(parent,{cast=true,receive=true,stin=false}={}){
+  // všechno neprůhledné v jednom kreslení, zvlášť zůstanou jen skla, fotky a zvláštní povrchy
+  const[zd,sk]=vyzdi(this.map);if(zd){const o=new T.Mesh(zd,zdivo(G));o.castShadow=cast;o.receiveShadow=receive;parent.add(o)}if(sk){const o=new T.Mesh(sk,sklo(G));o.receiveShadow=receive;o.renderOrder=4;parent.add(o)}
   // stín se kreslí jedním voláním za celou skupinu, ne zvlášť za každý materiál
   const C=stin?[...this.map].filter(([m])=>!m.transparent&&!m.isMeshBasicMaterial&&m.side!==T.DoubleSide):[],one=C.length>1
   if(one){const P=C.flatMap(([,l])=>l.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q})),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o)}

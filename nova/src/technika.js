@@ -15,6 +15,9 @@ function lak(map){
   #ifdef USE_BATCHING_COLOR
   {int j=int(getIndirectIndex(gl_DrawID)),z=textureSize(batchingColorTexture,0).x;bc=texelFetch(batchingColorTexture,ivec2(j%z,j/z),0);}
   #endif
+  #ifdef USE_INSTANCING_COLOR
+  bc=vec4(instanceColor,0.);
+  #endif
   vec3 cs=color*(color*(color*.305306011+.682171111)+.012522878);vColor=uv1.x>3.5?cs*bc.rgb:cs;vSk=uv1;vSt=bc.a;vOP=position;`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vSk;varying float vSt;varying vec3 vOP;uniform sampler2D tN;uniform float night,time;float leskle=0.;bool bit(float s,float b){return mod(floor(s/b),2.)>.5;}')
   .replace('#include <map_fragment>',`vec4 tx=texture2D(map,vMapUv);if(vMapUv.x<-.5)tx=vec4(1.);else if(tx.a<.27)discard;leskle=vMapUv.x<-.5?0.:smoothstep(.86,.62,tx.a);diffuseColor.rgb*=tx.rgb;/* bílá technika není bělejší než lak letadla */{float b=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(1.,.80,smoothstep(.55,.92,b));}`)
@@ -36,10 +39,10 @@ function lak(map){
 }
 export class Park{
  constructor(scene,g,tex,max=1500){
-  tex.colorSpace=T.SRGBColorSpace;tex.flipY=false;tex.anisotropy=6;this.V=g.scene.userData.vozy||g.userData.vozy;this.id={}
+  tex.colorSpace=T.SRGBColorSpace;tex.flipY=false;tex.anisotropy=6;this.V=g.scene.userData.vozy||g.userData.vozy;this.id={};this.tvar={}
   const l=[];g.scene.traverse(o=>{if(o.isMesh)l.push(o)});let nv=0,ni=0;for(const o of l){nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
   const b=this.b=new T.BatchedMesh(max,nv,ni,lak(tex));b.sortObjects=false;b.castShadow=b.receiveShadow=true;b.frustumCulled=false;b.raycast=()=>{}
-  for(const o of l){const s=o.geometry,d=new T.BufferGeometry();for(const a of['position','normal','uv','color','uv1'])d.setAttribute(a,s.attributes[a]);d.setIndex(s.index);d.computeBoundingSphere();d.computeBoundingBox();this.id[jmeno(o)]=b.addGeometry(d)}
+  for(const o of l){const s=o.geometry,d=new T.BufferGeometry();for(const a of['position','normal','uv','color','uv1'])d.setAttribute(a,s.attributes[a]);d.setIndex(s.index);d.computeBoundingSphere();d.computeBoundingBox();this.tvar[jmeno(o)]=d;this.id[jmeno(o)]=b.addGeometry(d)}
   b.name='vozy';scene.add(b);this.vozy=[];this.veci=[];this.hra=0
   // světlo reflektorů na zemi, jen za tmy
   const n=48,gz=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),z=this.z=new T.InstancedMesh(gz,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{night:G.night},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float night;void main(){float d=clamp(1.-u.y,0.,1.);float w=mix(.12,.5,d),x=abs(u.x-.5);float a=smoothstep(w,w*.25,x)*smoothstep(0.,.06,d)*pow(1.-d,1.6);gl_FragColor=vec4(vec3(1.,.90,.72)*a*.62*night,1.);}'}),n);z.count=0;z.frustumCulled=false;z.raycast=()=>{};z.renderOrder=3;scene.add(z)
@@ -61,6 +64,7 @@ export class Vuz{
  barvi(){const s=this.stav+this.faze;if(s===this._s)return;this._s=s;col.set(...this.barva,s);for(const i of this.vse)this.P.b.setColorAt(i,col);for(const n of this.nakl)this.P.b.setColorAt(n.i,col)}
  sviti(bity){if(bity!==this.stav){this.stav=bity;this.barvi()}}
  ukaz(b){if(b===this.on)return;this.on=b;this.near=null;if(!b){for(const i of this.vse)this.P.b.setVisibleAt(i,false);for(const n of this.nakl)this.P.b.setVisibleAt(n.i,false)}this.dirty=true}
+ stin(b){const B=this.P.b,l=this.near;B.setVisibleAt(this.t,b&&!l);B.setVisibleAt(this.d,b&&!!l);for(const i of this.k)B.setVisibleAt(i,b&&!l);for(const o of this.o)B.setVisibleAt(o[0],b);for(const n of this.nakl)B.setVisibleAt(n.i,b&&n.on)}
  uroven(l){if(l!==this.near){this.near=l;const b=this.P.b;b.setVisibleAt(this.t,!l);b.setVisibleAt(this.d,!!l);for(const i of this.k)b.setVisibleAt(i,!l);for(const [i,,a,c] of this.o){b.setVisibleAt(i,true);b.setGeometryIdAt(i,l?c:a)}if(this.oj){b.setVisibleAt(this.oj[0],true);b.setGeometryIdAt(this.oj[0],this.oj[l?2:1])}this.dirty=true}
   for(const n of this.nakl){this.P.b.setVisibleAt(n.i,n.on);this.P.b.setGeometryIdAt(n.i,l&&n.b!=null?n.b:n.a)}if(this.dirty)this.zapis()}
  poloz(x,z,ry,y=0,sk=0){if(this.on&&Math.abs(x-this.x)+Math.abs(z-this.z)+Math.abs(ry-this.ry)+Math.abs(y-this.y)<1e-4)return false;this.x=x;this.z=z;this.ry=ry;this.y=y;this.sk=sk;this.dirty=true;return true}
@@ -82,4 +86,4 @@ function dil(v,n,c=[0,0,0]){const s=v.st,h=s.h||0;switch(n){
  case'nuzA':case'nuzB':case'nuzC':case'nuzD':{const zad=n<'nuzC',h=zad?s.h||0:s.hm||0,[z0,z1,y]=zad?[-4.0,.7,.33]:[1.35,4.0,1.18],a=Math.asin(clamp(h/(z1-z0),0,.95)),A=n==='nuzA'||n==='nuzC';return mat(L,0,y,A?z0:z1,A?-a:a)}
  case'vlek':case'vlekkola':{const a=s.lom||0;mat(L,0,0,1.2,0,a);return L.multiply(R.makeTranslation(c[0],c[1],c[2]-1.2))}
  }return L.identity()}
-export async function park(scene,max){const gl=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'));const [g,t]=await Promise.all([gl.loadAsync('/m4/technika.glb'),new T.TextureLoader().loadAsync('/m4/technika.webp')]);return new Park(scene,g,t,max)}
+export async function park(scene,max){const gl=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'));const [g,t,J]=await Promise.all([gl.loadAsync('/m4/technika.glb'),new T.TextureLoader().loadAsync('/m4/technika.webp'),fetch('/m4/mini.json').then(r=>r.json())]);const P=new Park(scene,g,t,max);P.mini=J;return P}

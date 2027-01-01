@@ -1,5 +1,6 @@
 import {Matrix4,Vector4} from 'three'
 import {clamp,mix,PRO_STIN} from './kit.js'
+import {Zaparkovana} from './zaparkovana.js'
 import {cesta,naCestu,souprava} from './cesty.js'
 import {Obsluha,Pujcovna,Akce,STANI,POSUN,svet,miry,SEVER,JIH} from './obsluha.js'
 import {SV,Vec} from './technika.js'
@@ -68,17 +69,18 @@ export class Provoz{
   this.auta=auta;const n=auta.length/4,b=P.b;this.park=[];for(let i=0;i<n;i++){const k=auta[i*4+3],typ=k%13===4?'dodavka':k%3===1?'kombi':'auto',v={x:auta[i*4],z:auta[i*4+1],ry:auta[i*4+2],typ,barva:BARVY[k%BARVY.length],y:teren(auta[i*4],auta[i*4+1])};this.park.push(v)}
   for(const[x,y,z,r,k,nx,nz]of auta.patra||[])this.park.push({x,y,z,ry:r,typ:k%3===1?'kombi':'auto',barva:BARVY[k%BARVY.length],nx,nz,patro:true,vid:true})
   for(const[x,z,r,c]of[[413,-95.6,2.64,0],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,7],[451.8,-95.6,2.64,6],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,7],[456,-75.8,.5,2],[468,-75.8,.5,6]])this.park.push({x,z,ry:r,typ:c===5?'kombi':'auto',barva:BARVY[c],y:6.24+teren(x,z),taxi:c===1})
-  for(const v of this.park){v.i=P.inst(P.V[v.typ].dal);P.b.setColorAt(v.i,new Vector4(...v.barva,0));const c=Math.cos(v.ry),s=Math.sin(v.ry);P.b.setMatrixAt(v.i,M.set(c,0,s,v.x,0,1,0,v.y,-s,0,c,v.z,0,0,0,1));P.b.setVisibleAt(v.i,true);v.tx=null;if(v.taxi)(v.tx=new Vec(P,'taxi')).poloz(v.x,v.z,v.ry,v.y).ukaz(true)}
+  for(const v of this.park){v.tx=null;if(v.taxi)(v.tx=new Vec(P,'taxi')).poloz(v.x,v.z,v.ry,v.y).ukaz(true)}
+  this.stojici=new Zaparkovana(P.b.parent,P,this.park,P.mini)
   this.blizko={};this.byl=[1e9,0,0]
-  // auta v patrech stojí ve stínu stropu, vlastní stín by jen stál čas
-  const patro=this.park.filter(v=>v.patro);PRO_STIN.push(z=>{for(const v of patro)if(v.vid&&v.nx!==undefined&&!v.blizky)b.setVisibleAt(v.i,!z)})
+  // podrobná auta zblízka stín nevrhají, dělá to za ně hrubý tvar ze zaparkovana.js
+  PRO_STIN.push(z=>{for(const v of this.park)if(v.blizky)v.blizky.stin(!z)})
  }
  parkoviste(C,k){if(Math.hypot(C.x-this.byl[0],C.y-this.byl[1],C.z-this.byl[2])<4)return;this.byl=[C.x,C.y,C.z];const l=[];for(const v of this.park){const d=Math.hypot(v.x-C.x,v.y-C.y,v.z-C.z);
   // auta v patrech garáží se kreslí jen z té strany, kterou je do patra vidět, a jen dokud mají na obrazovce pár bodů
-  if(v.patro){const o=k*4.4/d>12&&(v.nx===undefined?C.y>v.y+1:(C.x-v.x)*v.nx+(C.z-v.z)*v.nz>1);if(o!==v.vid){v.vid=o;if(!v.blizky)this.P.b.setVisibleAt(v.i,o)}if(!o)continue}
+  if(v.patro){const o=k*4.4/d>12&&(v.nx===undefined?C.y>v.y+1:(C.x-v.x)*v.nx+(C.z-v.z)*v.nz>1);if(o!==v.vid){v.vid=o;this.stojici.zmena=(this.stojici.zmena||0)+1}if(!o)continue}
   if(k*4.4/d>(v.blizky?84:96))l.push([d,v])}l.sort((a,b)=>a[0]-b[0]);const chci=new Set(l.slice(0,44).map(q=>q[1]))
-  for(const v of this.park)if(v.blizky&&!chci.has(v)){v.blizky.ukaz(false);this.blizko[v.typ].push(v.blizky);v.blizky=null;this.P.b.setVisibleAt(v.i,v.vid!==false)}
-  for(const v of chci)if(!v.blizky){const z=this.blizko[v.typ]||(this.blizko[v.typ]=[]),q=z.pop()||this.P.novy(v.typ);q.parkuje=true;q.barva=v.barva;q._s=null;q.barvi();q.poloz(v.x,v.z,v.ry,v.y);q.dirty=true;q.ukaz(true);v.blizky=q;this.P.b.setVisibleAt(v.i,false)}}
+  for(const v of this.park)if(v.blizky&&!chci.has(v)){v.blizky.ukaz(false);this.blizko[v.typ].push(v.blizky);v.blizky=null;this.stojici.zmena=(this.stojici.zmena||0)+1}
+  for(const v of chci)if(!v.blizky){const z=this.blizko[v.typ]||(this.blizko[v.typ]=[]),q=z.pop()||this.P.novy(v.typ);q.parkuje=true;q.barva=v.barva;q._s=null;q.barvi();q.poloz(v.x,v.z,v.ry,v.y);q.dirty=true;q.ukaz(true);v.blizky=q;this.stojici.zmena=(this.stojici.zmena||0)+1}}
  // stani: {číslo: {typ,L,SP,tau,cyklus,kuzely}}; tlaky: [{klic,x,z,ry,velky}] místo a směr příďového podvozku
  step(dt,stani,tlaky,C,fov,H,night,stin,hod,ukazka){let ch=false
   for(const [n,o] of this.st)if(!stani[n]||stani[n].klic!==o.klic){o.pryc();this.st.delete(n);ch=true}
