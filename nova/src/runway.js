@@ -15,7 +15,7 @@ export function buildRunways(scene,load,max,P){
 }
 // ---- světla: rozestupy, barvy a délky podle letecké příručky ČR, LKPR AD 2.14 (platnost podzim 2026). Směrová světla svítí jen do svého směru.
 const WHITE=[1,.93,.80],RED=[1,.10,.05],GREEN=[.10,1,.42],YEL=[1,.66,.12],BLUE=[.12,.3,1]
-const LEN=[3710,3241]
+const LEN=[3709,3240] // konce betonu na ortofotu v jednotkách modelu; jednotka je podél 06/24 1,0026 m a podél 12/30 1,0036 m (viz docs/nova.md, K06)
 // [vzdálenost po dráze, osa nejbližší skříně]
 export const papi=(n,e)=>n?e>0?[375,-38]:[2755,37.5]:e>0?[402,-36.5]:[3233,39]
 // přibližovací řady světel: [dráha, poloha, šířka], stojany pod nimi staví vybava.js

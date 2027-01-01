@@ -350,3 +350,28 @@ Terminál 1, Terminál 2, věž a estakádu jsme porovnali s panoramaty Mapy.com
 - Vstupy Terminálu 1 pod chodníkem (žluté pruhy nad vstupy): z ulice je zakrývá chodník.
 - Prst D zblízka a průčelí prstů A a B k ploše: panoramata tam nejsou.
 - Pozor pro příští měření: `Lok.orto` a `Lok.vys` v pomocném skriptu si pamatují výřez podle jména, pro nový výřez je potřeba nové jméno.
+
+## K06: proporce a dráhy (1. 1. 2027)
+### Měření
+Konce betonu obou drah jsme odečetli z ortofota ČÚZK (jaro 2026) v osách drah a vzdálenost mezi nimi přepočítali na elipsoid WGS 84. Srovnání s mapou VFR-AD-LKPR-ADC-1 z 1. 10. 2026:
+
+| Dráha | Beton v modelu (jednotky) | Totéž na elipsoidu | Mapa | Rozdíl |
+|---|---:|---:|---:|---:|
+| 06/24 | 3 708,6 | 3 718,2 m | 3 715 m | +3,2 m |
+| 12/30 | 3 239,5 | 3 251,0 m | 3 250 m | +1,0 m |
+
+Šířka mezi postranními čarami vychází na 44 až 45 m. Konce drah tedy sedí na jednotky metrů, což je na hranici toho, co se dá z ortofota odečíst.
+
+### Proč to vypadalo jako pět a devět metrů
+Jednotka modelu není přesně metr. Celá aplikace převádí zeměpisné souřadnice konstantami `KX = 111320·cos 50,1008°` a `KY = 110540` (`public/app.js`, `nova/tools/geo.py`). Skutečné hodnoty na 50,1° s. š. jsou 71 546 m a 111 231 m na stupeň, takže jednotka je ve směru východ–západ 1,0020 m a ve směru sever–jih 1,0063 m. Podél 06/24 to dělá 1,0026 m, podél 12/30 1,0036 m. Čísla 3 710 a 3 241 v `runway.js` byla v těchto jednotkách, proto vypadala kratší než mapa.
+
+Důsledek: letadla jsou v přesných metrech, letiště je o 0,2 až 0,6 % menší. U A320 to dělá 8 až 24 cm na délku trupu, okem nepoznatelné. Konstanty neměníme: posunuly by všechny ručně zaměřené souřadnice i polohu živého provozu.
+
+### Změna
+`LEN` v `runway.js` je teď [3709, 3240], tedy přesně konce betonu. Světla prahu a konce dráhy 06 a 30 se posunula o jeden metr dovnitř, na 06 stála dva metry za betonem. Směrovost světel ani PAPI se neměnily.
+
+### Stav v čase
+Beze změny, popsáno výš: ortofoto je z jara 2026 z výluky 06/24 (úseky B, C, J a L dostavěné podle os OpenStreetMap), strana C2 se stáními 22 až 24 nese starší značení, staveniště od října 2026 nemodelujeme.
+
+### Mimo kulisy
+Délka A220-300 (38,17 m v modelu proti 38,70 m podle Airbusu) patří k letadlům, tady se neřešila.
