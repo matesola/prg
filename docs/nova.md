@@ -413,3 +413,12 @@ Deska `cargo.webp` (u 300 až 760, w −1336 až −756, 20 cm na bod) nahrazuje
 ## Zapečená letecká mapa do dálky (1. 1. 2027)
 Za krajinou `far.webp` (6 × 5,4 km, 2 m na bod) dřív začínala jednobarevná země. Teď ji do 10 km na každou stranu pokrývá `dalka.webp`: Ortofoto ČR (© ČÚZK, CC BY 4.0), 20 × 20 km, 12,5 m na bod, barvy srovnané s `far.webp`. Je to jen plochý obraz na zemi, žádné domy ani stromy; 3D dál končí na vizuálním perimetru 900 m. Za 10 km pokračuje jednobarevný kruh do 15 km, ten už je v oparu. Výška terénu je za hranicí výškového modelu nulová.
 Podklad se stahuje jedním dotazem (pomocný skript v sezení, ne v repu): čtverec u, w −10 000 až 10 000 v osách scény.
+
+## Okolí Hangáru F a pás severně od plochy u prstu A (1. 1. 2027)
+Dvě nové desky země, obě vyříznuté z desky okolí (`kolem.webp`, 75 cm na bod). Díra v desce okolí je teď jeden obrys `KOD` (provozní plochy + `SAO` + `HFO`), desky se jí dotýkají jen přes 2 cm mezeru u nákladní zóny.
+- `hf.webp` (u 760 až 1230, w −836 až −320, 25 cm na bod, `ground10.py hf`): ulice a parkoviště severozápadně od hangáru, silnice podél plotu, dvůr hasičské stanice a pruh u jižní stěny hangáru jsou malované (hrany z OpenStreetMap, dvůr a pruh obkreslené ze snímku, čáry stání přenesené ze snímku). Sklad zábran, vozíků a materiálu na starém betonu východně od plochy hangáru je vyčištěný: barva betonu se bere z čistých míst uvnitř a rozlije se přes věci a stíny, spáry tam proto nejsou. Velké louky mezi pojezdovými drahami, pojezdové dráhy a staveniště na severu zůstávají snímek, jen ostřejší. Trávník se stromy u jižní stěny hangáru je pod korunami odhad.
+- Hasičská auta ze snímku zmizela (patří do Života), na dvoře zůstaly čáry stání. `hf.json` nese 19 aut na parkovištích, místa před vraty hasičů a u kontejnerů se vynechávají (`bez_car`).
+- `hangar.webp` už do snímku nepřechází (kolem leží `hf`), pruh betonu na východě a pás severně od nové plochy jsou vyčištěné stejně, takže zmizely konce vyfocených letadel.
+- `sa.webp` (u −120 až 300, w −1000 až −700, 30 cm na bod, `ground10.py sa`): nic se nemaluje, je to jen snímek 12,5 cm místo 75 cm. Plocha u prstu A (`sever.webp`) měla letadla vymazaná už dřív, rozmazaný byl pás pojezdových drah a trávy nad ní.
+- Podklady: `fetch_hf.py`, `fetch_osm_hf.py`, `fetch_sa.py`. Cena: 0,49 MB ke stažení, asi 21 MB paměti grafiky, dvě kreslení navíc.
+- Zbývá: drobné bílé útržky na parkovišti severně od ulice (auta přečtená jako čáry), vyfocený stan a auta v trávě jihovýchodně od hasičů, střechy domů z okolí berou dál rozmazaný snímek.
