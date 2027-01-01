@@ -88,7 +88,7 @@ def tvar():
     d.kv('zlab',(0,1.765,6.55),(.42,.05,2.9),t='lak',col=(.10,.11,.13))
     return d
 CREM,STR,CER=(240,236,220),(176,179,181),(150,22,30)
-def nater():
+def nater(zn='OK-LDC'):                            # zn prázdná: stroj z řádu bez doložené imatrikulace
     a=M.Arch(TR_,CREM);S,Y=a.S,a.Y;hr=a.hr;d=a.dej
     # dělení krémové a kovu: od přídě pod červeným polem, dál těsně pod pruhem a k ocasu stoupá
     spod=lambda s:np.interp(s,[0,.69,2.4,4.2,6.0,7.3,8.6,9.8,11.2,12,31.8,33.5,35.5,38],[-.25,-.27,-.37,-.60,-.95,-1.02,-.93,-.66,-.13,-.02,.00,.14,.30,.55])
@@ -120,15 +120,15 @@ def nater():
     for q in((2.69,0),(4.6,1)):a.kcara((29,q[0]),(39,q[0]),.84)
     a.kcara((32.9,2.95),(37.1,7.3),.84);a.kcara((29.0,1.95),(29,2.1),.8);a.kcara((32.28,3.14),(36.2,7.16),.86)
     for s0,s1,y0,y1 in((35.06,37.66,2.74,7.12),):a.kcara((s0,y0),(s1,y1),.45,.03);a.kcara((s0,y0),(36.7,y0),.5,.025);a.kcara((s1,y1),(38.5,y1),.5,.025)
-    a.kdej(hr(a.KY-7.24),(74,76,82),.1,.5);a.vlajka(34.15,4.12,1.02,.68);a.ktext('OK-LDC',M.pis('roboto-flex',700),34.45,3.30,.40,(38,40,44),sirka=1.55)
+    a.kdej(hr(a.KY-7.24),(74,76,82),.1,.5);a.vlajka(34.15,4.12,1.02,.68);zn and a.ktext(zn,M.pis('roboto-flex',700),34.45,3.30,.40,(38,40,44),sirka=1.55)
     a.gond();a.gdej(1+0*a.GQ,(182,185,187),.85,.32)
     for q in(.05,.17,.33,.52,.70,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001),(120,122,124))
     a.gdej(np.clip((a.GQ-.86)/.14,0,1)*.6,(112,104,96),.7,.45)
     # dvířka příďového podvozku s posledními písmeny značky
     r=(slice(HT+HK,H),slice(0,800));a.dej(np.ones((HG,800)),(186,188,188),.5,.4,r)
-    for i,x in enumerate((0,400)):
-        m,cp,pad=M.napis('LDC',M.pis('roboto-flex',700));im=Image.fromarray(m).resize((int(m.shape[1]*33/cp),int(m.shape[0]*33/cp)),Image.LANCZOS);im=im if i==0 else im.transpose(Image.FLIP_LEFT_RIGHT);q=np.asarray(im).astype(np.float32)/255;x0=x+150;y0=HT+HK+10;a.dej(q,(36,38,42),0,.45,(slice(y0,y0+q.shape[0]),slice(x0,x0+q.shape[1])))
-    a.uloz(OUT+'l68-tu104-CSA');return a
+    for i,x in enumerate((0,400) if zn else ()):
+        m,cp,pad=M.napis(zn[-3:],M.pis('roboto-flex',700));im=Image.fromarray(m).resize((int(m.shape[1]*33/cp),int(m.shape[0]*33/cp)),Image.LANCZOS);im=im if i==0 else im.transpose(Image.FLIP_LEFT_RIGHT);q=np.asarray(im).astype(np.float32)/255;x0=x+150;y0=HT+HK+10;a.dej(q,(36,38,42),0,.45,(slice(y0,y0+q.shape[0]),slice(x0,x0+q.shape[1])))
+    a.uloz(OUT+'l68-tu104-CSA'+('' if zn else '0'));return a
 def aeroflot():
     # Aeroflot Tu-104A CCCP-42463 ARN Jul 1966.png (Commons). Kulatý znak Tu na přídi a okřídlený znak u dveří nejsou, imatrikulace zůstává prázdná.
     MD,TM=(120,168,166),(44,58,84);a=M.Arch(TR_,(238,238,234));S,Y=a.S,a.Y;hr,d=a.hr,a.dej;sp=lambda s:np.interp(s,[25.6,26.6],[0,-.30]);F_=M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf')
@@ -166,4 +166,4 @@ if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];
     d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
-    if 'nater' in a:nater();aeroflot();print('nátěr')
+    if 'nater' in a:nater();nater('');aeroflot();print('nátěr')

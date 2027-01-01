@@ -5,15 +5,18 @@
 // KULISY staví místo. ŽIVOT (Zivot68), LETADLA a ROZHRANÍ se připojují tady, na označených místech.
 import {postav} from './kulisy68.js'
 import * as misto from './misto.js'
+import {Letadla68} from './letadla.js'
 export {misto}
 export async function start(D){
  const kulisy=postav(D);D.S.add(kulisy.group)
- const E={group:kulisy.group,misto,pohledy:misto.POHLEDY,fov:misto.POHLEDY.f1.fov,vychozi:misto.VYCHOZI,
+ const letadla=new Letadla68(D,kulisy.group)
+ const E={group:kulisy.group,letadla,misto,pohledy:misto.POHLEDY,fov:misto.POHLEDY.f1.fov,vychozi:misto.VYCHOZI,
   // počasí prvního vstupu: 2. 5. 1968 odpoledne, ČHMÚ hlásí ve 14 h 12 °C a vítr 250° 6 m/s, 5,5 h slunce za den. Oblačnost je režijní volba.
   pocasi:{cover:2,vis:25000,temp:12,wind:6,smer:250,n:'polojasno'},
   // ŽIVOT: sem přijde new Zivot68({scene:D.S,D,stani:misto.STANI,zabrana:misto.zabrana(),...}) a jeho krok
-  krok(dt,t){return false},
+  // LETADLA: kdo stojí na ploše, řídí okamžik epochy E.cas a řád
+  krok(dt,t){return letadla.krok(dt,E.cas)},
   pred(C,h){},
-  pryc(){kulisy.pryc()}}
+  pryc(){letadla.pryc();kulisy.pryc()}}
  return E
 }

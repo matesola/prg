@@ -3,7 +3,12 @@ import * as T from 'three'
 import {surroundings} from '../../src/film.js'
 import {mood} from '../../src/light.js'
 import {G} from '../../src/kit.js'
-import {letadlo68,LETADLA68} from '../../src/ruzyne1968/letadla.js'
+import {letadlo68,LETADLA68,napoj} from '../../src/ruzyne1968/letadla.js'
+import * as kit from '../../src/kit.js'
+import * as stroj from '../../src/stroj.js'
+import * as chovani from '../../src/chovani.js'
+import * as planes from '../../src/planes.js'
+napoj({kit,stroj,chovani,planes})
 const q=new URLSearchParams(location.search),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.append(R.domElement)
 const S=new T.Scene(),C=new T.PerspectiveCamera(34,innerWidth/innerHeight,.5,3000);{const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d'),i=k.createImageData(256,256);for(let p=0;p<i.data.length;p++)i.data[p]=Math.random()*255;k.putImageData(i,0,0);const o=document.createElement('canvas');o.width=o.height=256;const w=o.getContext('2d');w.filter='blur(2px)';w.drawImage(c,0,0);const t=new T.CanvasTexture(o);t.wrapS=t.wrapT=T.RepeatWrapping;G.noise.value=t}
 window.N={async go(z){while(S.children.length)S.remove(S.children[0]);const noc=+(z.noc||0);G.night.value=noc;const sun=new T.DirectionalLight(noc?0x8fa4c8:0xfff1dc,noc?.25:z.slunce??2.6);const sd=new T.Vector3(...(z.sun||[-.55,.75,.45])).normalize();sun.position.copy(sd).multiplyScalar(120);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:400});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;S.add(sun,sun.target)
