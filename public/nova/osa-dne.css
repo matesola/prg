@@ -1,0 +1,38 @@
+/* Ovládání podle lanovka.app: osa dne, pod ní pět tlačítek, foťák vpravo nahoře. Porcelán na teplé tmavé, barvu nese obloha a aerolinky. */
+:root{--ink:#1d1a1a;--yel:#f4ecd8;--pap:#f7f2e6;--mut:#b3aba2;--pan:#231f20eb;--plocha:#231f20f0;--hrana:0 0 0 1px #ffffff1c inset,0 14px 34px #0006;--dno:#0000004d}
+#dok{display:grid;gap:8px;width:min(440px,calc(100vw - 20px));padding:0;background:none;box-shadow:none}
+.lista{display:flex;border-radius:var(--r3);background:var(--plocha);box-shadow:var(--hrana);padding:4px}
+#dok .lista button{flex:1;min-width:0;padding:8px 2px 5px}#dok .lista button[aria-expanded=true]{color:var(--ink);background:var(--yel)}
+.pas{position:relative;display:grid}.pas b{position:absolute;left:0;right:0;top:0;font-size:13px;font-weight:800;line-height:25px;text-align:center}
+#den{position:relative;display:flex;align-items:center;gap:14px;height:68px;padding:0 20px 0 10px;border-radius:var(--r3);background:var(--plocha);box-shadow:var(--hrana);transition:opacity var(--c2),transform var(--c3) var(--ease),visibility 0s}
+#dok .od-kdy,#dok .od-skryj{position:absolute;top:-27px;display:flex;align-items:center;gap:7px;height:27px;min-height:0;min-width:0;padding:3px 12px 0;border-radius:12px 12px 0 0;background:var(--plocha);color:var(--pap);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#dok .od-kdy{left:22px}#dok .od-skryj{right:22px;width:54px;justify-content:center;padding:0}#dok .od-kdy::before,#dok .od-skryj::before{content:"";position:absolute;inset:-16px -8px 0}
+#dok .od-kdy svg,#dok .od-skryj svg{width:15px;height:15px;stroke-width:2.2}#dok .od-skryj svg{transform:rotate(180deg)}
+#dok .od-hraj{flex:none;display:grid;place-items:center;width:46px;min-width:46px;min-height:46px;padding:0;border-radius:50%;background:var(--yel);color:var(--ink)}#dok .od-hraj svg{width:24px;height:24px;fill:currentColor;stroke-width:1.6}#dok .od-hraj.hraje svg{stroke-width:3.4}
+.od-osa{position:relative;flex:1;height:58px;touch-action:none;cursor:ew-resize;border-radius:8px}
+.od-cis span{position:absolute;top:7px;transform:translateX(-50%);font-size:14px;font-weight:700;line-height:1.2;color:#ffffffc7;font-variant-numeric:tabular-nums}
+.od-pas{position:absolute;left:0;right:0;top:36px;height:8px;border-radius:4px;box-shadow:0 0 0 1px #ffffff2b}
+.od-uz{position:absolute;top:33px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffb25e;border:3px solid #2b2526;box-sizing:border-box}
+#dok .od-osa svg{position:absolute;top:24px;width:32px;height:32px;margin-left:-16px;fill:#fff;stroke:#231f20;stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.bez-osy #dok{gap:0}.bez-osy #den{height:0;padding:0;box-shadow:none;background:none}.bez-osy #den>:not(.od-skryj){display:none!important}.bez-osy #dok .od-skryj svg{transform:none}
+.s-panelem #den{opacity:0;visibility:hidden;pointer-events:none}
+header{padding:11px 15px 9px}header>.cedule{display:none}
+#fotit,#zvuk{border-radius:50%;width:50px;height:50px}#fotit{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:grid;place-items:center;padding:0;background:var(--pan);opacity:0;transition:transform var(--c1) var(--ven),opacity var(--c4)}.hotovo #fotit{opacity:1}#fotit svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#zvuk{top:calc(68px + env(safe-area-inset-top))}
+.klid #fotit,.vez #fotit,.foto #fotit,.vyhlidka #fotit,.chyba #fotit{opacity:0;pointer-events:none}@media(max-width:759px){.s-kartou #fotit{opacity:0;pointer-events:none}}
+#zprava{bottom:calc(196px + var(--b))}.bez-osy #zprava{bottom:calc(122px + var(--b))}
+/* cedule ve scéně: porcelánové štítky, dráhy zůstávají červené */
+#znacky .cedule{border-radius:999px;padding:.42em .62em .28em}.cedule.tady{background:#231f20;color:var(--yel)}
+.mapka{background:#1b1817}.mapka .pl{fill:#2c2826}.mapka .poj{stroke:#f4ecd84d}.mapka .dr{stroke:#6d6660}.mapka .te{fill:#a39a90}.mapka .le .tu{fill:#e1251b}.mapka .vysec{fill:#f4ecd82e;stroke:#f4ecd8}
+#hod .fl i:nth-child(3){background:none;color:var(--pap)}
+/* tabule: kód v barvě aerolinky, zbytek porcelánové lístky */
+.fl i{background:linear-gradient(#f8f1e0 0 48%,#a89f8d 48% 52%,#ebe2cd 52%);color:#1d1a1a}.fl i.z{background:linear-gradient(#d8cfba 0 50%,#f8f1e0 50%)}
+.fl.k i{background:linear-gradient(#ffffff26 0 48%,#0007 48% 52%,#0000 52%),var(--al,#3a3433);color:#fff}
+.fl i:empty{background:linear-gradient(#ffffff17 0 48%,#0005 48% 52%,#ffffff0f 52%)}.fl.v i{color:#1d1a1a}
+.a-desky{background:linear-gradient(100deg,#7d1414,#a81b1b 14%,#9a1818 60%,#7a1313)}.desky .cedule{color:var(--ink)}
+@media(min-width:760px) and (min-height:481px){.s-panelem #den{opacity:1;visibility:visible;pointer-events:auto}}
+@media(min-width:760px) and (max-width:1319px) and (min-height:481px){#panel:not([data-co=uvod]){bottom:calc(12px + var(--b));max-height:calc(100vh - 116px - var(--b) - env(safe-area-inset-top))}.s-leve #dok{left:auto;right:16px;transform:none}}
+@media(max-width:759px) and (min-height:481px){#panel{bottom:calc(86px + var(--b))}#panel[data-co=svetlo]{bottom:calc(192px + var(--b))}#panel[data-co=mista]{max-height:min(calc(100dvh - 190px - env(safe-area-inset-top) - var(--b)),640px)}}
+@media(max-height:480px){#dok{width:min(400px,calc(100vw - 24px));gap:6px}#den{height:54px;gap:12px;padding:0 18px 0 8px}#dok #den svg{display:block}#dok .od-hraj{width:38px;min-width:38px;min-height:38px;padding:0}#dok #den .od-hraj svg{margin:auto}.od-osa{height:52px}.od-cis span{top:4px}.od-pas{top:32px}.od-uz{top:29px}#dok .od-osa svg{top:20px}#dok .od-kdy,#dok .od-skryj{min-height:0}#dok .lista button{min-height:36px;padding:4px 2px 2px;align-content:center}#dok .lista .pas{display:none}#panel{width:min(440px,calc(100vw - 436px - env(safe-area-inset-left) - env(safe-area-inset-right)))!important}.s-kartou #fotit,.s-kartou:not(.s-dole) #zvuk{opacity:0;pointer-events:none}}
+body:has(#panel[data-co=uvod]:not([hidden])) #den{opacity:0!important;visibility:hidden!important;pointer-events:none}
+@media(min-width:760px) and (min-height:481px){#panel[data-co=uvod]{bottom:calc(92px + var(--b))}}

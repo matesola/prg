@@ -1,6 +1,6 @@
 # Design aplikace
 
-Jazyk vychází z letištních cedulí: žlutá je směr, černá se žlutým rámem místo, kde právě jsi, červená dráha. Písmo Overpass. Každý prvek musí mít důvod, jinak jde pryč. Ovládání nikdy nepřebije scénu. Laťka je lanovka.app.
+Jazyk od 1. 1. 2027: porcelán na teplé tmavé (`--yel` je dnes porcelánová `#f4ecd8`), barvu nese obloha a aerolinky. Světlá cedule je směr, tmavá místo, kde právě jsi, červená dráha. Tmavě modré, žluté a krabičce PRG se vyhýbáme kvůli koluje.pl a map.flights. Písmo Overpass. Každý prvek musí mít důvod, jinak jde pryč. Ovládání nikdy nepřebije scénu. Laťka je lanovka.app.
 
 ## Audit 1. 1. 2027
 22 stavů, 390 × 844 a 1369 × 885 (rozložený iPhone Duo), 12:20 a 21:30, živá data z nahrávky 30. 11. 2026. Emulace v Chromiu se softwarovým vykreslováním: platí pro rozložení a texty, ne pro rychlost a ne pro skutečné výřezy displeje rozloženého telefonu.
@@ -24,10 +24,10 @@ Proměnné jsou nahoře ve stylech `public/index.html`, `sbirka.css` si je bere 
 - Plochy: `--plocha` s `--hrana` (panel, dok), `--pan` (štítek nad scénou), `--tl` (tlačítko na panelu), `--dno` (zahloubení).
 - Pohyb: `--c1` stisk, `--c2` drobnost, `--c3` panel, `--c4` scéna, křivky `--ven` a `--ease`.
 - Ikony: čára 1,8 v poli 24, i křížek.
-- Vlastní míry mají jen předměty: holo karta, desky sbírky, překlápěcí tabule, hledáček, světla v doku.
+- Vlastní míry mají jen předměty: holo karta, desky sbírky, překlápěcí tabule, hledáček, osa dne.
 
 ## Barva tečky
-Zelená je skutečné, šedomodrá odhad, žlutá naše režie. Platí v hlavičce i v dialogu. Dialog má nahoře tři věty a pod nimi rozkliky: kdo přidává odstavec, přidá nové `<details>`.
+Zelená je skutečné, šedomodrá odhad, oranžová (`--rez`) naše režie. Platí v hlavičce i v dialogu. Dialog má nahoře tři věty a pod nimi rozkliky: kdo přidává odstavec, přidá nové `<details>`.
 
 ## Načítání a chyba
 `#nacitam` v `index.html`, hlásí ji `window.__chyba(druh)` v malém skriptu před modelem, takže funguje, i když se model vůbec nestáhne. Druhy: `webgl`, `sit`, `grafika` (telefon aplikaci na pozadí sebral grafiku a do dvou vteřin ji nevrátil), `jine`. Pozadí `pozadi.jpg` (10 kB) se stahuje jen při chybě.
@@ -38,9 +38,9 @@ Zelená je skutečné, šedomodrá odhad, žlutá naše režie. Platí v hlavič
 - Expozice se neměří z prázdného záběru. Dřív z něj vyšla bílá karta.
 
 ## Rozložení
-- **Dok** stojí vždy dole uprostřed.
+- **Dok** (osa dne a pod ní pět tlačítek) stojí vždy dole uprostřed, na telefonu naležato vpravo. Foťák a zvuk jsou vpravo nahoře.
 - **Úvod** stojí uprostřed nad dokem a je stejně široký jako on, na všech displejích na výšku i na širokých. Záběr se nad něj zvedne.
-- **Panel a karta** stojí od 760 bodů vlevo: okraj 12 bodů, panel 400, karta 372. Od 1320 bodů mají společnou spodní hranu s dokem, pod 1320 stojí panel nad ním.
+- **Panel a karta** stojí od 760 bodů vlevo: okraj 12 bodů, panel 400, karta 372. Spodní hranu mají společnou s dokem, pod 1320 bodů dok uhne doprava. Na telefonu na výšku stojí panel nad tlačítky a osa se schová, kromě panelu Světlo.
 - **Střed záběru** se při otevřeném panelu posune doprostřed volného místa vedle něj (`misto` a `bok` v `ui.js`, `setViewOffset` v `main.js`). Platí i pro sledované letadlo.
 - Nízký displej na šířku (do 480 bodů): panel vlevo, dok vpravo, mezi nimi 12 bodů.
 
@@ -54,3 +54,8 @@ Zelená je skutečné, šedomodrá odhad, žlutá naše režie. Platí v hlavič
 - Pořadí `pri`: 1 terminály, věž a dráhy (do 1500 m, dráhy do 3600 m), 2 prsty a vyhlídky (do 620 m), 3 Panorama a 007 (do 400 m). Nejvýš tři na telefonu, pět na širokém displeji, místo, kde právě jsi, se ukáže vždy.
 - Vyhlídka má na ceduli oko.
 - Cedule svítí jen bez panelu, nebo s Místy. U karty letadla, Světla, Letadel a úvodu zmizí.
+
+## Osa dne
+Vzor je osa let z lanovka.app (`nova/src/osaDne.js`, `public/nova/osa-dne.css`). Letadlo stojí v čase, který je ve scéně, tažením se posune světlo, přehrání projede 24 hodin za 36 vteřin a skončí v přítomnosti. Barvy pruhu se počítají z výšky slunce (`nebeDne`), body jsou východ a západ (`vychody`). Levé ouško říká Teď nebo období a čas a otevře volbu Teď, Dnes, Léto, Zima. Pravé osu sklopí, prohlížeč si to pamatuje.
+
+Zavržené 1. 1. 2027: kruhové kolečko voleb dole (`fce482f`). Zabíralo pětinu displeje a nahrazovalo to, co lidé hledají nejčastěji.
