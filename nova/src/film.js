@@ -227,12 +227,18 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   if(m>21.5){dobre=0;if(pokus){/* přidání se nepovedlo */pokus=0;cekej=Math.min(cekej*3,600);return jdi(Math.min(stupen+1,STUPNE.length-1),now)}
    if(min_&&m>min_*.93)marne++;else marne=0;if(marne>1){marne=0;min_=0;const t=now+pauza;pauza=Math.min(pauza*3,18e5);jdi(Math.max(0,stupen-2),now);klidDo=t;return}if(stupen<STUPNE.length-1){min_=m;jdi(stupen+1,now)}return}
   min_=0;marne=0;if(pokus&&(pokus+=m*.06)>6)pokus=0;if(m<17.8&&stupen>0&&!pokus){dobre+=m*.06;if(dobre>cekej){dobre=0;pokus=.001;jdi(stupen-1,now)}}else dobre=0}
+ let zbyva=[];const vyber=l=>({traverse:f=>l.forEach(f),traverseVisible(){}})
  const api={
   pred:null,meritko:STUPNE[stupen][1],velikost:null,hlidej:false,set,air,lab,bloom,foto,sun:S,get tier(){return tier},get vzorky(){return samples},
   // jen pro měření: pevná kvalita bez samočinného ubírání
   pevne(t,s=t>0?4:2){zamek=t!=null;okno=[];if(zamek){tier=t;samples=s;w=0;if(api.meritko!==1){api.meritko=1;api.velikost?.()}}else jdi(stupen,performance.now())},get stupen(){return stupen},
   // programy pro grafiku se začnou překládat všechny najednou a na pozadí; při prvním kreslení by se na každý čekalo zvlášť
-  priprav(){renderer.getDrawingBufferSize(size);fit(size.x,size.y);const st=new T.Scene();for(const m of[shade,blur,shafts,print,...bloom.latky])st.add(new T.Mesh(quad.geometry,m));renderer.setRenderTarget(main);const a=[renderer.compileAsync(scene,camera),renderer.compileAsync(st,flat)];renderer.setRenderTarget(null);return Promise.all(a)},
+  priprav(){renderer.getDrawingBufferSize(size);fit(size.x,size.y);const st=new T.Scene();for(const m of[shade,blur,shafts,print,...bloom.latky])st.add(new T.Mesh(quad.geometry,m));
+   // napřed jen to, co stojí do 330 m od prstu C; hotel, parkovací dům nebo Aviatická počkají, až bude první obraz venku (dopriprav)
+   const u=[],ost=[],q=new T.Vector3();scene.updateMatrixWorld();scene.traverse(o=>{if(!o.material)return;const g=o.geometry;if(!g||o.isSprite||o.isSkinnedMesh||o.isInstancedMesh||o.frustumCulled===false)return u.push(o);if(!g.boundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;q.copy(b.center).applyMatrix4(o.matrixWorld);(Math.hypot(q.x-100,q.z+90)-b.radius*o.matrixWorld.getMaxScaleOnAxis()>330?ost:u).push(o)})
+   const M=new Set(u.map(o=>o.material));zbyva=ost.filter(o=>!M.has(o.material)&&M.add(o.material));renderer.setRenderTarget(main);const a=[renderer.compileAsync(vyber(u),camera,scene),renderer.compileAsync(st,flat)];renderer.setRenderTarget(null);return Promise.all(a)},
+  // zbytek po pěti, ať to na obraze není znát
+  dopriprav(){if(!zbyva.length)return;const t=renderer.getRenderTarget();renderer.setRenderTarget(main);renderer.compile(vyber(zbyva.splice(0,5)),camera,scene);renderer.setRenderTarget(t);setTimeout(()=>api.dopriprav(),250)},
   repaint(k){if(k===undefined)for(const t of sheets)if(t)t.needsUpdate=true;else if(sheets[k])sheets[k].needsUpdate=true},
   render({still=false,light=1}={}){
    if(!still)watch(performance.now())

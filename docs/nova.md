@@ -257,10 +257,27 @@ Naměřeno na rozloženém iPhonu Duo (1902 × 1230 bodů, Safari 27.4): 13 až 
 - `zdivo.js`: všechny neprůhledné povrchy staveb a obyčejná skla mají jeden materiál, vlastnosti povrchu (barva, lesk, špína, spáry, svit) jsou v tabulce a vrchol zná své číslo. Počítá se stejně jako `skin()` a `glass()` v `kit.js`; změna tam se musí udělat i ve `zdivo.js`.
 - Mosty: každý prst dvě kreslení, poloha dílů je v textuře (paleta).
 - `davka.js`: vozy a lidé se kreslí po druzích instancemi, zvlášť pro obraz a zvlášť pro stíny (jen do dosahu stínové mapy).
-- `zaparkovana.js`: zaparkovaná auta jako instance; pod 40 bodů na obraze hrubý tvar (110 trojúhelníků, `public/m4/mini.json`, vyrábí `nova/tools/technika/mini`), stín vrhá vždycky hrubý tvar.
+- `zaparkovana.js`: zaparkovaná auta jako instance; pod 40 bodů na obraze hrubý tvar (`public/m4/dalka.bin`, viz druhé kolo), stín vrhá vždycky hrubý tvar.
 - Stromy čtyři kreslení místo desítek, zem se už nedělí na díly.
 - Obloha se počítá jen tam, kde ji nic nezakrývá, a hory jen u obzoru. Světlo, které na bod nedopadá, se nepočítá. Kdo je celý ve stínu, nehledá jeho okraj.
 - Stíny: zblízka každý druhý snímek, ze střední výšky každý čtvrtý, z výšky každý dvanáctý, a hned, když by se vůz nebo letadlo od svého stínu vzdálil o víc než bod či dva. Letadla do nich jdou hrubším tvarem, hloubka mapy se po nakreslení zahodí.
 - Kvalita se řídí mediánem 60 snímků až po načtení, má pět stupňů (stínění v koutech a záře, záře, bez nich, rozlišení 85 %, 72 %) a umí se vrátit nahoru. Poslední stupeň si telefon pamatuje týden (`localStorage.kvalita`).
 
 Vzhled se porovnával bod po bodu proti předchozí verzi v 17 záběrech: liší se jen to, co se hýbe, obrysy stínů zaparkovaných aut a drobnosti na vzdálených autech a stromech.
+
+### Druhé kolo
+
+Po prvním kole iPhone naměřil 35 až 57 snímků za vteřinu, snímek celého letiště 51 ms. Nejdražší zbyla záře (10 ms), stavby (10 ms), stíny (8 ms), stromy, vozy a stínění v koutech (po 6 ms). První obraz naskočil až za 10,5 s.
+
+- Záře se počítá ve čtvrtinovém rozlišení, rozmazání stínění v koutech v polovičním a přes celý obraz jde jediný průchod (`print`). Dřív jich bylo několik. Záře proto zůstává zapnutá na všech stupních kvality. Průchody `develop` a `mix` běží už jen ve fotorežimu kvůli hloubce ostrosti.
+- Stavby (`spoj` v `zdivo.js`): sousední trojúhelníky sdílejí vrcholy a velká stavba je rozdělená na kusy do 48 tisíc vrcholů. Části tenčí než 16 cm leží na konci indexu: pod 0,6 bodu na obraze (na telefonu zhruba od 540 m) se nekreslí a do stínů z výšky nejdou vůbec. Stejně zmizí z dálky sedačky a drobné kovy v čekárně prstu C (`userData.drobne`).
+- `public/m4/dalka.bin`: nejhrubší tvary 22 druhů vozů (120 trojúhelníků, do stínu 36) a 8 letadel (2 až 4 tisíce). Vyrábí je `nova/tools/dalka/export.py` a `dalka.mjs`, soubor nese jen seznamy trojúhelníků nad vrcholy středních tvarů. **Po každé změně `technika.glb` nebo `*-1.glb` se musí vyrobit znovu**; když počet vrcholů nesedí, použije se střední tvar.
+- Start: programy pro okolí prstu C se překládají předem a souběžně, zatímco se čeká na počasí a provoz. Zbytek (hotel, parkovací dům, Aviatická) až po prvním obraze, po pěti. `/?mereni` nově vypisuje, kdy který krok startu skončil.
+
+| pohled z `/?mereni` | trojúhelníky po prvním kole (obraz + stíny) | teď |
+|---|---|---|
+| noc u stání 18 | 481 + 1088 tisíc | 382 + 948 tisíc |
+| celé letiště | 951 + 742 tisíc | 681 + 460 tisíc |
+| za Aviatickou | 418 + 554 tisíc | 307 + 334 tisíc |
+
+Kreslení přibylo o 10 až 20 %, protože velké stavby jsou na kusy. Vzhled porovnán bod po bodu v 11 záběrech na plné kvalitě: liší se jen to, co se hýbe, hrany vzdálených fasád a obrysy stínů vozů.
