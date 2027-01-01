@@ -480,3 +480,9 @@ Podle měření v 18:18 (celé letiště na nejnižším stupni 30,9 ms: země a
 
 ## Květen 1968: kostra epochy a stará Ruzyně (1. 1. 2027)
 Vstup `?rok=1968` a `__n.epocha('1968' | 'dnes')`, vlastní balík `public/nova/r68.js` bez druhé kopie three.js, dnešní scéna se jen schovává. Půdorys Jihu z ortofotomapy 1966 (shoda s dnešní mapou do 1,3 m), zem jako kresba, obě výpravny s věží, zábrana, pět stání, kamera podle fotografie F1. Podrobnosti, prameny a míra jistoty: `docs/1968-kulisy.md`. Materiál země má novou volbu `kresba` (zeleň jen podle jasně zelené barvy), dnešních desek se netýká.
+
+
+## Počasí 4 a 5: přízemní mlha a blesky (2. 1. 2027)
+- **Přízemní mlha:** při dohlednosti pod 1 500 m bez srážek je hustota mlhy záporná (`light.js`, `state.nizka`) a `film.js` počítá cestu paprsku vrstvou, která řídne s výškou (měřítko 14 m, čtvrtina hustoty zůstává i nahoře). U země je o 45 % hustší než dřív, věž, střechy a ocasy letadel vyčnívají. S deštěm nebo sněhem zůstává mlha stejnoměrná. Kdo čte `scene.fog.density`, bere absolutní hodnotu.
+- **Blesky:** při bouřce (`raw` obsahuje TS) `L.boure(dt, klid)` jednou za 5 až 18 s rozsvítí oblaka ve směru výboje (`MRAK.bl`, obloha) a krátce přisvětlí zem. Nejvýš tři záblesky na výboj. Při omezeném pohybu v systému se neblýská vůbec. Pro hrom je v `L.state.hrom` čas, směr a odhad vzdálenosti výboje (zvuk patří vláknu ŽIVOT).
+- Platí pro dnešek i pro rok 1968. Cena: pár operací navíc ve výpočtu mlhy jen při mlze, záblesk jedno přičtení v obloze.

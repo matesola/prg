@@ -44,7 +44,7 @@ export function buildLight(scene,renderer,lab,mastHeads){
    sun.visible=m.power>.05;sun.color.setRGB(...m.sun);sun.intensity=m.power;hemi.color.setRGB(...m.high);hemi.intensity=mix(.35,.62,clamp((alt-6)/14))*(1-n*.6)
    if(n>.15){hemi.color.setRGB(1,.80,.56);hemi.groundColor.setRGB(.9,.74,.55);hemi.intensity=.10*n}else hemi.groundColor.setRGB(.42,.40,.36)
    for(const s of spots){s.visible=n>.05;s.intensity=n*(s.position.y<21?620:1750)}
-   const f=scene.fog;f.color.setRGB(...m.low).multiplyScalar(.96);const vis=wx.vis??9999;f.density=vis>=9000?mix(.00011,.00016,m.veil):1.9/Math.max(vis,120);halo.material.uniforms.haze.value=clamp(.12+m.fog*1.1+(wx.rain?.4:0))
+   const f=scene.fog;f.color.setRGB(...m.low).multiplyScalar(.96);const vis=wx.vis??9999;f.density=vis>=9000?mix(.00011,.00016,m.veil):1.9/Math.max(vis,120);/* mlha bez srážek je přízemní: záporná hustota přepne výpočet ve film.js */state.nizka=vis<1500&&!wx.rain&&!wx.snow;if(state.nizka)f.density*=-1.45;/* u země hustší, nahoře řidší než stejnoměrná mlha */state.boure=/TS/.test(wx.raw||'');halo.material.uniforms.haze.value=clamp(.12+m.fog*1.1+(wx.rain?.4:0))
    for(const m of INSIDE)m.emissiveIntensity=m.userData.glow*mix(.05,2.6,n);scene.environmentIntensity=mix(.66,1,Math.max(n,m.veil*.8));for(const l of LIT){const u=l.userData;l.color.copy(u.base).multiplyScalar(mix(u.day,u.power,n))}
    const key=[alt.toFixed(0),Math.round(az/4),wx.cover,wx.vis,n.toFixed(2)].join();if(key!==state.key){state.key=key;state.env?.dispose();const g=m.low.map(v=>v*.42),lamp=n*.22;state.env=surroundings(renderer,state.dir,{low:vec(m.low.map(v=>v+lamp*.10)),high:vec(m.high),flare:vec(m.flare),ground:V(g[0]+lamp*.9,g[1]+lamp*.72,g[2]+lamp*.5),band:new T.Color(m.low[0]*.30+lamp*.25,m.low[1]*.31+lamp*.2,m.low[2]*.31+lamp*.14),height:.05,ragged:.35,sunPower:m.power>.3?m.power*5:0,strips:n>.4?.9*n:0});scene.environment=state.env}
    lab.bloom.strength=mix(.17,.34,n);api.shade(null,true)
@@ -53,5 +53,10 @@ export function buildLight(scene,renderer,lab,mastHeads){
   // U hranice dvou rozsahů se drží ten poslední, jinak by při sledování letadla přeskakovala ostrost.
   shade(focus,force){const f=focus||state.at||V(100,0,-40),d=focus?focus.d:state.d||200,near=d<(state.half===72?104:95),half=near?72:d<(state.half===175?350:330)?175:290,c=V(clamp(f.x,-20,520),0,clamp(f.z,-140,120));if(!near)c.set(d<330?clamp(f.x,100,400):250,0,d<330?clamp(f.z,-60,40):-10);if(f.x<-90||f.x>620||f.z<-230||f.z>240)c.set(f.x,0,f.z);if(near)c.y=Math.max(0,(f.y||0)-8);/* letadlo ve vzduchu a jeho stín na zemi leží na stejném paprsku */move(d>330?'A':f.z<-470||f.x<250&&f.z<-410?'Q':f.x>280&&f.z<-200?'F':f.z<-215?'P':f.z<-78&&f.x>290?'L':f.x>225&&f.z>10?'D':f.x>300?'L':'C',f.x,f.z);if(!force&&state.half===half&&state.at&&c.distanceTo(state.c||V(1e6))<half*.18)return false;state.half=half;state.at=V(f.x,f.y||0,f.z);state.d=focus?focus.d:state.d;state.c=c
    shine(sun,state.dir,half,{size:4096,far:760,bias:-.0006,normal:near?.11:.22,at:c,soft:.26});sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;return true}
- };return api
+ };
+ // ---- blesky v bouřce: záblesk v oblacích (MRAK.bl čte obloha) a krátké přisvětlení země. Nejvýš tři záblesky na jeden výboj, výboje nejméně 5 s od sebe.
+ // Hrom patří zvuku: state.hrom = {t: performance.now() výboje, a: směr v radiánech, dal: vzdálenost v km (odhad pro zpoždění)}.
+ const B={za:4,od:9,p:[],z:0};api.boure=(dt,klid)=>{let s=0;if(state.boure&&!klid){B.za-=dt;if(B.za<0){B.za=5+Math.random()*13;B.od=0;B.p=[0,.11+Math.random()*.08,.27+Math.random()*.12].slice(0,1+(Math.random()*3|0));const a=Math.random()*6.283;MRAK.bl.y=Math.cos(a);MRAK.bl.z=Math.sin(a);state.hrom={t:performance.now(),a,dal:1+Math.random()*7}}B.od+=dt;for(const p of B.p)if(B.od>=p)s+=Math.exp(-(B.od-p)/.075);s=Math.min(1,s)}
+  if(s<.004&&B.z<.004)return 0;if(B.z<.004)B.h=[hemi.intensity,hemi.color.clone()];MRAK.bl.x=s;hemi.intensity=B.h[0]+s*.9;hemi.color.copy(B.h[1]).lerp(new T.Color(.78,.85,1),s*.7);B.z=s;if(s<.004){hemi.intensity=B.h[0];hemi.color.copy(B.h[1]);MRAK.bl.x=0}return s}
+ return api
 }

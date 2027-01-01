@@ -34,7 +34,10 @@ float getShadow(sampler2D m,vec2 size,float strength,float bias,float radius,vec
  C.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec3 vHaze;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear,fogFar;\n#endif\n#endif'
  C.fog_fragment=`#ifdef USE_FOG
  #ifdef FOG_EXP2
- float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
+ float fD=abs(fogDensity);
+ // přízemní mlha (záporná hustota z light.js): řídne s výškou, věž a ocasy letadel z ní vyčnívají. Počítá se celá cesta paprsku vrstvou.
+ if(fogDensity<0.){float yc=max(cameraPosition.y,0.),yf=max(dot(viewMatrix[1].xyz,vHaze)+cameraPosition.y,0.),dy=yf-yc,e0=exp(-yc/14.),e1=exp(-yf/14.);fD*=.24+.76*clamp(abs(dy)<.5?e0:14.*(e0-e1)/dy,0.,1.);}
+ float fogFactor=1.-exp(-fD*fD*vFogDepth*vFogDepth);
  #else
  float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);
  #endif
@@ -146,7 +149,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  }`,{...U,projection:{value:camera.projectionMatrix}})
  const blur=pass(`varying vec2 uvv;uniform sampler2D tAO;uniform vec2 apx;void main(){vec2 s=texture2D(tAO,uvv).rg;float a=0.,w=1e-4;for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){vec2 t=texture2D(tAO,uvv+vec2(x,y)*apx).rg;float k=1./(.02+abs(t.g-s.g)/s.g*18.);a+=t.r*k;w+=k;}gl_FragColor=vec4(a/w,s.g,0.,1.);}`,val({tAO:null,apx:new T.Vector2()}))
  // The sky: painted layers if the diorama has them, otherwise air, sun and cloud worked out for every direction.
- const mkS=new T.Vector4();/* mraky pro oblohu: na nejnižším stupni jen nízká vrstva */const heaven=pass(`varying vec2 uvv;uniform sampler2D tSky,tFlock;uniform float painted,flying,span,ridges,summit,dip,clouds,starry,time,plain,gain,disk;uniform vec3 low,high,flare,sunD,ground,hill,peak;uniform mat4 unproject,world;${NOISE}${MRAK_GLSL}
+ const mkS=new T.Vector4();/* mraky pro oblohu: na nejnižším stupni jen nízká vrstva */const heaven=pass(`varying vec2 uvv;uniform sampler2D tSky,tFlock;uniform float painted,flying,span,ridges,summit,dip,clouds,starry,time,plain,gain,disk;uniform vec3 low,high,flare,sunD,ground,hill,peak;uniform vec4 bl;uniform mat4 unproject,world;${NOISE}${MRAK_GLSL}
  vec3 heavens(){
   if(painted>.5){vec3 s=texture2D(tSky,uvv).rgb;vec4 b=texture2D(tFlock,uvv);s=mix(s,b.rgb,b.a);float l=max(s.r,max(s.g,s.b));return s*gain*(1.+2.6*smoothstep(.86,1.,l)*disk);}
   if(plain>.5)return low;
@@ -157,7 +160,8 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
     vec3 sv=mix(low*1.12+flare*(.30+.9*pow(s,6.)),low*1.04,deka),st=mix(low*.82,low*mix(.84,.64,mk.w),deka);
     if(mk.z>.01){vec2 r=vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6);float f=texture2D(mt,r*vec2(.028,.15)+vec2(mp.z*.0004,0.)).b,w=texture2D(mt,r*vec2(.021,.034)+.37).b;c=mix(c,sv,smoothstep(.4,1.,f)*smoothstep(1.-mk.z,1.4-mk.z,w)*.72*od);}
     if(mk.y>.01){vec2 b=p*.19+vec2(mp.z*.0008,0.);b+=(texture2D(mt,p*.11+.3).rb-.5)*.05;float f=texture2D(mt,b).g*.8+texture2D(mt,b*3.1).r*.2,w=texture2D(mt,p*.034+.61).r,a=smoothstep(.36,.72,f+.25*smoothstep(.7,1.,mk.y))*smoothstep(1.-mk.y,1.25-mk.y,w);c=mix(c,mix(st,sv,.4+.6*smoothstep(.4,.95,f)),a*.88*od);}
-    if(mk.x>.01){float n=mrN(p),m2=mrN(p+sl),dk=smoothstep(.7,.95,mk.x),l=mix(.86+(n-m2)*1.25-(n-1.+mk.x)*.75,.42+(n-.5)*.5+(n-m2)*.3,dk);c=mix(c,mix(st,sv,clamp(l,0.,1.)),mrA(n)*od);}}
+    if(mk.x>.01){float n=mrN(p),m2=mrN(p+sl),dk=smoothstep(.7,.95,mk.x),l=mix(.86+(n-m2)*1.25-(n-1.+mk.x)*.75,.42+(n-.5)*.5+(n-m2)*.3,dk);c=mix(c,mix(st,sv,clamp(l,0.,1.)),mrA(n)*od);
+     /* blesk: oblak se rozsvítí zevnitř, nejvíc ve směru výboje */if(bl.x>.001)c+=bl.x*vec3(.72,.80,1.)*(.26+2.6*pow(max(dot(normalize(v.xz+1e-4),bl.yz),0.),4.))*mrA(n)*od*(.45+.8*n);}}
    if(starry>0.){vec2 q=vec2(atan(v.x,v.z)*170.,asin(clamp(v.y,-1.,1.))*170.),i=floor(q);float k=hh(i);vec2 o=fract(q)-.5-.35*(vec2(hh(i+7.),hh(i+13.))-.5);c+=vec3(.9,.95,1.)*step(.985,k)*smoothstep(.16,.02,length(o))*starry*smoothstep(.04,.3,v.y)*(.4+1.4*fract(k*917.));}
   c=mix(ground,c,smoothstep(-.02,.004,v.y));
   if(ridges>0.&&v.y<-.02){vec2 a=normalize(v.xz);vec3 air=low+flare*(pow(s,4.)*.34);float lit=.62+.62*max(0.,dot(vec3(-a.x,0.,-a.y),sunD));c=mix(mix(hill*max(lit,.18)*(1.+flare*.9*max(lit-.7,0.)),air,.2),air,.55);}/* pod obzorem je vidět jen výplň hor, čtyři vrstvy šumu se tam nepočítají */
@@ -174,7 +178,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   if(flying>0.){float y=(uvv.y-1.+span)/span;if(y>0.){vec4 b=texture2D(tFlock,vec2(uvv.x,y));c=mix(c,b.rgb*gain,b.a*flying);}}
   return c;
  }
- void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,mt:MRAK.tex,mk:mkS,mp:MRAK.mp,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
+ void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,mt:MRAK.tex,mk:mkS,mp:MRAK.mp,bl:MRAK.bl,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
  // obloha jako poslední neprůhledný díl scény na zadní rovině: počítá se jen v bodech, které nic nezakrylo
  const nebe=new T.Mesh(quad.geometry,new T.ShaderMaterial({vertexShader:'varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:heaven.fragmentShader,uniforms:heaven.uniforms,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false}));nebe.frustumCulled=false;nebe.renderOrder=1e5;nebe.visible=false;nebe.raycast=()=>{};nebe.name='obloha';nebe.userData.stale=1;scene.add(nebe)
  // jen pro foto mód: obraz se stíněním v koutech, než se rozostří podle hloubky

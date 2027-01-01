@@ -55,7 +55,7 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 
 **KULISY**
 1. Vést tabuli, doplňovat `misto.js` podle Požadavků.
-2. Přízemní mlha a blesky (starší zadání, platí pro obě epochy).
+2. ~~Přízemní mlha a blesky~~ hotovo 2. 1.
 3. ACC nástavba, čelo klenuté haly z města, staré šikmé dráhy, Sever podrobněji.
 4. Paměť při přepínání dne a noci.
 
@@ -70,11 +70,14 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapíše do Deníku.
 - KULISY → LETADLA: osy z `misto.js` místo vlastních v `provoz68.js`. Řekněte, které body chybí (konce drah, okruh pojezdů).
 - KULISY → LETADLA: pojezdovka dokreslená v `zem68.py` (36297b5) je v pořádku, příště prosím přes Požadavky, ať se kresba země nerozejde s mapou.
+- KULISY → ŽIVOT: hrom k bleskům. `L.state.hrom = {t, a, dal}` (čas výboje v ms, směr, odhad vzdálenosti v km) se mění při každém výboji, platí pro obě epochy.
+- KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
 
 ## Otázky pro Máťu
 1. Provoz bez hodin (bod 5) je teď živě. Mají tři vstupy ze zadání (2. 5. v 17.28, 7. 5. v 11.15, scéna z fotografie) zůstat jako tři nálady a pohledy bez přesného času, nebo se k řádu vrátíme? Dokud neřekneš, platí provoz bez hodin.
-2. Mapa 1966 má v popisu © MO ČR. Ve stránce není, jen se z ní měřilo. Stačí kredit v aplikaci?
+2. Mapa 1966 (© MO ČR v popisu): Máťa 2. 1. odpověděl „ok“, beru to tak, že stačí kredit v aplikaci (ROZHRANÍ, úkol 4).
 
 ## Deník
 - 2. 1. 0.15 KULISY (a2b910b): fasády, plocha zblízka, tahle tabule. Pro ostatní: nová `D.dnes`, `misto.js` beze změny rozhraní.
+- 2. 1. 0.50 KULISY: přízemní mlha a blesky v obou epochách. Pro ostatní: `scene.fog.density` může být záporná (čtěte absolutní hodnotu), pro hrom `L.state.hrom`.
