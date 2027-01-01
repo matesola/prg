@@ -4,11 +4,9 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 import LISTY from './data/letadla68.json'
-import RAD from './data/pohyby.json'
-import UDALOST from './data/udalost.json'
-import * as Rad from './rad.js'
 import {nastavKontakt} from './kontakty.js'
-import {STANI,POHLEDY} from './misto.js'
+import {POHLEDY,bod} from './misto.js'
+import * as Pr from './provoz68.js'
 // dnešní moduly se nesmí přibalit podruhé, přijdou ze stránky: napoj(D.dnes) se volá jednou před prvním letadlem
 let V,G,clamp,pripravRig,pripravGeo,pocitejOkna,Stroj,lak,detail,sklo,chovani,pohyblive
 export function napoj(d){({V,G,clamp}=d.kit);({pripravRig,pripravGeo,pocitejOkna,Stroj,lak,detail,sklo}=d.stroj);({chovani}=d.chovani);({pohyblive}=d.planes)}
@@ -31,7 +29,9 @@ export const LETADLA68={
 }
 export const vyrobniList=id=>LISTY[id]||null
 const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/')),TX=new T.TextureLoader(),P=new Map(),mem=(k,f)=>{if(!P.has(k))P.set(k,f().catch(e=>{P.delete(k);throw e}));return P.get(k)},B='/m68/'
-const tex=(u,barva=true)=>mem(u,()=>TX.loadAsync(B+u+'.webp').then(t=>{t.flipY=false;if(barva)t.colorSpace=T.SRGBColorSpace;t.anisotropy=barva?12:4;return t}))
+// na telefonu mají nátěry poloviční hranu, tedy čtvrtinu paměti
+const MALY=Math.min(screen.width,screen.height)<700,pul=i=>{const c=document.createElement('canvas');c.width=i.width>>1;c.height=i.height>>1;const k=c.getContext('2d');k.imageSmoothingQuality='high';k.drawImage(i,0,0,c.width,c.height);return c}
+const tex=(u,barva=true)=>mem(u,()=>TX.loadAsync(B+u+'.webp').then(t=>{t.flipY=false;if(MALY&&barva)t.image=pul(t.image);if(barva)t.colorSpace=T.SRGBColorSpace;t.anisotropy=barva?12:4;return t}))
 const glb=u=>mem(u,()=>GL.loadAsync(B+u+'.glb').then(g=>{const o={};g.scene.traverse(x=>{if(x.isMesh)o[x.name]=x.geometry});return o}))
 const geo=(id,l,J)=>mem(id+l+'g',async()=>{const g=await glb(id+'-'+l);return['lak','detail','sklo','vrtule'].filter(k=>g[k]).map(k=>{const q=pripravGeo(g[k].clone());q.boundingSphere.radius=J.L*.6;if(k==='sklo')pocitejOkna(q,.14);return q})})
 // povrch se čte z vlastní mapy: zelená drsnost, modrá kovovost (leštěný plech spodku a křídel proti laku)
@@ -55,20 +55,31 @@ export async function letadlo68(klic){const z=typeof klic==='string'?LETADLA68[k
 const JMENO={'SE-210':'Caravelle'}
 // místa pro pozemní obsluhu, změřená na modelech (tvar, jaký čeká nastavKontakt v kontakty.js): a od osy doprava, b od přídě, metry
 export function kontakty68(){const o={};for(const id in LISTY){const l=LISTY[id];if(l.kontakt)o[JMENO[l.kontakt.typ]||l.kontakt.typ]=l.kontakt}return o}
-// ---- řád → model. Chybějící typ nebo společnost vrátí null: stroj zůstane jen na tabuli, jiným typem se nenahrazuje.
-const TYP={Caravelle:'SE-210','Tu-104':'Tu-104A'}
-export function klicPro(typ,spolecnost,znacka){const t=(TYP[typ]||typ)+'|'+spolecnost;return znacka&&LETADLA68[t+'|'+znacka]?t+'|'+znacka:LETADLA68[t]?t:null}
-// ---- kdo stojí na ploše v okamžiku epochy. Záběr F1 má svoji doloženou dvojici, jinak rozhoduje řád (rad.js) a volná stání (misto.js).
-// Zatím jen stání: přistání, pojíždění a vzlety přijdou, až v epoše poběží čas.
-const F1=[['SE-210|Air France|F-BHRN','A1'],['Tu-104A|ČSA|OK-LDC','B1']],SPAN=t=>{const k=kontakty68();return(k[t]||k[t+'A'])?.S||0}
+// ---- motory pro zvuk_letadel.js: proudové motory bez obtokového větráku, hlasité a bez bzukotu lopatek, a turbovrtule AI-20. Hlasitosti jsou odhad podle sluchu a tahu.
+const pr=(n,B,ot,vel,db,pocet,to=.35)=>({n,B,f:ot/60,vel,g:10**(db/20),bz:.12,to,pocet}),vrt=(n,ot,lop,db,pocet,vel=.8)=>({n,vrt:1,f:ot*lop/60,vel,g:10**(db/20),pocet})
+const MOTOR={'Tu-104A':pr('rd3',30,4650,1.35,9,2),'SE-210':pr('avon',28,8000,1,6,2),'Il-62':pr('nk8',26,5350,1.25,6,4,.5),'Tu-124':pr('d20',24,8550,.95,4,2,.5),'Comet 4C':pr('avon4',28,8000,1,7,4),'DC-8':pr('jt3d',35,6800,1.15,6,4,.9),'707':pr('jt3',35,6800,1.15,6,4,.9),'DC-9':pr('jt8',30,8600,.9,5,2,.8),'Il-18':vrt('ai20',1075,4,3,4),'Il-14':vrt('as82',1130,4,2,2,.7)}
+// ---- kdo jezdí po staré Ruzyni: smyčka z provoz68.js, žádný řád a žádné hodiny. Letadla jsou i v D.planes, takže je slyší dnešní zvuk.
+const F1=POHLEDY.f1.utc,je=k=>!!LETADLA68[k],delka=k=>LISTY[LETADLA68[k].tvar].delka,PREDEM=70
 export class Letadla68{
- constructor(D,group){napoj(D.dnes);/* místa pro obsluhu změřená na modelech místo odhadů */{const k=kontakty68();k['Tu-104']=k['Tu-104A'];for(const t in k)nastavKontakt(t,k[t])}this.D=D;this.g=new T.Group();this.g.name='letadla1968';group.add(this.g);this.l=new Map();this.chce=new Map();this.cas=null;this.dny=new Map()}
- // den z řádu: {P: pobyty, kde: Map(id → stání), kolize}
- den(day,vrstvy='A'){const k=day+vrstvy;if(!this.dny.has(k)){const P=Rad.pobyty(RAD,UDALOST,day,vrstvy),q=Rad.stani(P,STANI,SPAN);this.dny.set(k,{P,kde:q.m,kolize:q.kolize})}return this.dny.get(k)}
- plan(cas){if(cas===POHLEDY.f1.utc)return F1;const d=new Date(cas+36e5).toISOString(),{P,kde}=this.den(d.slice(0,10));return Rad.naPlose(P,Rad.vterin(cas)).map(p=>[klicPro(p.typ,p.spolecnost,p.imatrikulace),kde.get(p.id)]).filter(q=>q[0]&&q[1])}
- nastav(seznam){const c=new Map(seznam.map(([k,s])=>[k+'@'+s,[k,s]]));this.chce=c;for(const[k,g]of this.l)if(!c.has(k)){g?.removeFromParent();this.l.delete(k)}
-  for(const[id,[k,s]]of c)if(!this.l.has(id)){this.l.set(id,null);letadlo68(k).then(g=>{if(!this.chce.has(id)||this.pryc_){this.l.delete(id);return}const q=STANI.find(z=>z.id===s),L=g.userData.L/2;g.position.set(q.N[0]-q.f[0]*L,0,q.N[1]-q.f[1]*L);g.rotation.y=Math.atan2(-q.f[0],-q.f[1]);g.userData.stani=s;this.g.add(g);this.l.set(id,g);this.zmena=1},e=>{this.l.delete(id);this.chce.delete(id);console.warn('letadlo 1968',k,e)})}}
- krok(dt,cas){if(cas!==this.cas){this.cas=cas;this.nastav(this.plan(cas))}const C=this.D.C;let z=this.zmena||0;this.zmena=0;for(const g of this.l.values())if(g){const u=g.userData,l=u.stroj.lod;u.krok(dt,{y:0,gnd:true,v:0,vr:0,hd:g.rotation.y,stoji:999,motory:0,pitch:0},C.position,C.fov,innerHeight);if(u.stroj.lod!==l)z=1}return!!z}
- pryc(){this.pryc_=1;this.g.removeFromParent();uklid()}}
+ constructor(D,group){napoj(D.dnes);/* místa pro obsluhu změřená na modelech místo odhadů */{const k=kontakty68();k['Tu-104']=k['Tu-104A'];for(const t in k)nastavKontakt(t,k[t])}
+  this.D=D;this.g=new T.Group();this.g.name='letadla1968';group.add(this.g);this.l=new Map();this.t=Pr.VSTUP;this.cas=null;this.stoji=[]
+  Pr.ODSTAVENE.forEach(([k,s,q],i)=>{if(je(k))this.pridej('o'+i,k,g=>{const L=g.userData.L/2,n=bod(s,q),z=bod(s,q+1),f=[n[0]-z[0],n[1]-z[1]];g.position.set(n[0]-f[0]*L,0,n[1]-f[1]*L);g.rotation.y=Math.atan2(-f[0],-f[1]);g.visible=true})})}
+ pridej(id,k,po){const o={k,g:null};this.l.set(id,o);letadlo68(k).then(g=>{if(this.l.get(id)!==o)return uvolni(this.l);g.visible=false;g.userData.motor=MOTOR[LISTY[LETADLA68[k].tvar].typ];g.userData.klic68=k;this.g.add(g);this.D.planes.set('r'+id,g);o.g=g;po?.(g);this.zmena=1},e=>{console.warn('letadlo 1968',k,e);this.l.delete(id)})}
+ uber(id){const o=this.l.get(id);if(!o)return;this.l.delete(id);this.D.planes.delete('r'+id);o.g?.removeFromParent();uvolni(this.l);this.zmena=1}
+ // co je právě vidět: [{id, klic, co, misto, g, stoji, odjezd}] pro obsluhu, popisky a kameru
+ seznam(){return[...this.l].filter(([id,o])=>o.g?.visible).map(([id,o])=>({id:'r'+id,klic:o.k,zaznam:LETADLA68[o.k],g:o.g,...(typeof id==='number'?{misto:Pr.let68(id,delka(o.k)).m,co:o.s?.co,stoji:o.s?.stoji,odjezd:o.s?.odjezd}:{misto:'odstavené',co:'stojí',stoji:999})}))}
+ krok(dt,cas){if(cas!==this.cas){this.cas=cas;if(cas===F1)this.t=Pr.VSTUP}this.t+=dt;const t=this.t,C=this.D.C,K=Pr.KROK,noc=G.night.value;let z=this.zmena||0;this.zmena=0
+  const j0=Math.floor(t/K)-Pr.PORADI.length-5,j1=Math.floor((t+PREDEM+Pr.NA_PRISTANI)/K);for(const id of[...this.l.keys()])if(typeof id==='number'&&(id<j0||id>j1))this.uber(id)
+  for(let j=j0;j<=j1;j++){const k=Pr.kdo(j,je),L=delka(k),f=Pr.let68(j,L);if(t>f.konec){this.uber(j);continue}if(!this.l.has(j))this.pridej(j,k)
+   const o=this.l.get(j),g=o?.g;if(!g)continue;const s=o.s=Pr.stav(j,t,L);if(!s){g.visible=false;continue}g.visible=true;const ry=Math.atan2(-s.dx,-s.dz);if(s.v>.05||Math.abs(g.position.x-s.x)+Math.abs(g.position.z-s.z)>.01)z=1;g.position.set(s.x,s.y,s.z);g.rotation.y=ry;this.hyb(g,dt,t,{y:s.y,gnd:s.y<=.02,v:s.v,vr:s.vr||0,hd:ry,drah:!!s.drah,stoji:s.stoji||0,motory:s.co==='stojí'?s.stoji<9||s.odjezd<38?1:0:null,pitch:s.pitch},C,noc,s)}
+  for(const[id,o]of this.l)if(typeof id!=='number'&&o.g)this.hyb(o.g,dt,t,{y:0,gnd:true,v:0,vr:0,hd:o.g.rotation.y,stoji:999,motory:0,pitch:0},C,noc,{co:'stojí',stoji:999})
+  return!!z}
+ hyb(g,dt,t,o,C,noc,s){const u=g.userData;u.krok(dt,o,C.position,C.fov,innerHeight);u.blink(t+g.id%7,{nav:noc>.3||!o.gnd,beacon:o.v>.5||!o.gnd||s.odjezd<38,strobe:false});u.shine(!o.gnd||o.drah&&o.v>1?2:o.v>1&&noc>.3?1:0,C.position,noc,C.fov);if(u.stroj.st.zad!=null||u.zaznam.tvar==='r68-caravelle'){const c=s.co==='stojí'&&s.stoji>14&&!(s.odjezd<55)?1:0,v=u.stroj.st.zad||0;if(v!==c)u.schody(v+clamp(c-v,-dt/7,dt/7))}}
+ pryc(){for(const id of[...this.l.keys()])this.uber(id);this.g.removeFromParent();uklid()}}
+// nátěr nebo tvar, který už na ploše nikdo nemá, pustit z paměti (jeden nátěr zabere v grafické paměti desítky MB)
+function uvolni(l){const t=new Set(),n=new Set();for(const o of l.values()){const z=LETADLA68[o.k];t.add(z.tvar);n.add(z.nater)}
+ for(const z of Object.values(LETADLA68)){const ven=[];if(!n.has(z.nater))ven.push(z.nater+'m','l/'+z.nater,'l/'+z.nater+'-kov');if(!t.has(z.tvar))for(const x of['0g','1g','d','s','v','-0','-1','-det','-det-kov'])ven.push(z.tvar+x)
+  for(const k of ven){const f=P.get(k);if(f){P.delete(k);f.then(smaz,()=>0)}}}}
+const smaz=x=>{if(x&&typeof x==='object'){if(x.dispose)x.dispose();else if(Array.isArray(x)||Object.getPrototypeOf(x)===Object.prototype)Object.values(x).forEach(smaz)}}
 // návrat do dneška: modely a nátěry 1968 z paměti pryč
-function uklid(){for(const f of P.values())f.then(v=>{const z=x=>{if(x&&typeof x==='object'){if(x.dispose)x.dispose();else if(Array.isArray(x)||Object.getPrototypeOf(x)===Object.prototype)Object.values(x).forEach(z)}};z(v)},()=>0);P.clear()}
+function uklid(){for(const f of P.values())f.then(smaz,()=>0);P.clear()}

@@ -14,7 +14,7 @@ export async function start(D){
   // počasí prvního vstupu: 2. 5. 1968 odpoledne, ČHMÚ hlásí ve 14 h 12 °C a vítr 250° 6 m/s, 5,5 h slunce za den. Oblačnost je režijní volba.
   pocasi:{cover:2,vis:25000,temp:12,wind:6,smer:250,n:'polojasno'},
   // ŽIVOT: sem přijde new Zivot68({scene:D.S,D,stani:misto.STANI,zabrana:misto.zabrana(),...}) a jeho krok
-  // LETADLA: kdo stojí na ploše, řídí okamžik epochy E.cas a řád
+  // LETADLA: nepřetržitý provoz bez řádu (provoz68.js); E.cas řídí jen světlo, pohled F1 srovná dvojici z fotografie
   krok(dt,t){return letadla.krok(dt,E.cas)},
   pred(C,h){},
   pryc(){letadla.pryc();kulisy.pryc()}}

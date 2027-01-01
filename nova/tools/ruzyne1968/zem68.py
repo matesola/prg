@@ -33,6 +33,8 @@ k,lab,st,_=cv2.connectedComponentsWithStats(m,8);beton=np.zeros_like(m)
 for u,w in [(0,650),(800,655),(1900,650),(-500,-300),(150,-200),(1560,-500),(1900,-450),(2100,520),(60,200)]:
     l=lab[int(w+3000)-6:int(w+3000)+7,int(u+3000)-6:int(u+3000)+7]
     if (l>0).any():beton|=(lab==np.bincount(l[l>0]).argmax()).astype(np.uint8)
+# pojezdovka od jihozápadního rohu plochy k dráze 13/31: práh ji na 150 m ztratil, oba konce na sebe ale navazují (vlákno LETADLA)
+cv2.polylines(beton,[np.int32([(u+3000,w+3000) for u,w in((1752,196),(1728,232),(1710,264),(1703,294),(1711,322),(1728,352))])],False,1,24)
 # starý areál v jemném kroku
 j=cv2.cvtColor(np.load('ref/jih1966.npy'),cv2.COLOR_BGR2GRAY);R=.3;U0,W0,N=1700,-420,2048
 c=j[int((W0+700)/R):int((W0+700)/R)+N,int((U0-900)/R):int((U0-900)/R)+N];c=cv2.copyMakeBorder(c,0,N-c.shape[0],0,N-c.shape[1],cv2.BORDER_REPLICATE)
