@@ -384,3 +384,14 @@ Proč 900 m: dřív stály ve 3D i vsi dva až tři kilometry daleko (Hostivice,
 Čísla: z 553 domů zůstává 388, z 1 740 stromů 1 344.
 
 Vyzkoušení jiné hranice: `?perim=600` nebo `?perim=99999` (vše jako dřív).
+
+## Povrchy jižně od Terminálu 1 (1. 1. 2027)
+Deska `jih.webp` (u 296 až 541, w −756 až −470, 12,5 cm na bod) nahrazuje v tomhle místě snímek `sever.webp` (30 cm na bod) a okraj prstence `kolem.webp`. Maluje ji `nova/tools/ground10.py`, podklad stahuje `fetch_jih.py`.
+
+- **Co je namalované**: vozovky, chodníky, parkoviště u příjezdu, stání autobusů za plotem a tráva. Hrany jsou z OpenStreetMap (ODbL), šířka vozovky z počtu pruhů. Parkoviště u příjezdu, trávník vedle něj a stání autobusů v mapě chybí, ty jsou obkreslené ze snímku.
+- **Čáry** nejsou kreslené ručně: ze snímku se bere jen to, co je úzké a světlé (rozdíl proti okolí po odečtení širokých tvarů), a přenese se ostře na malovaný asfalt. Jsou tedy tam, kde doopravdy jsou, ale žluté čáry a šrafy se nepřenesly a místy zbyl drobný šum.
+- **Co zůstalo snímek**: beton letištní plochy (barvy srovnané se sousední deskou) a pruh 8 m u hran, kde deska sousedí se snímkem, aby nebyl vidět šev.
+- **Co zmizelo**: vyfocené autobusy na stáních, auta na parkovišti, stíny stromů a nájezdu. Stíny teď vrhá jen model.
+- **Auta**: 14 obsazených stání přečtených ze snímku (`jih.json`), většina skutečných aut stála ve stínu parkovacího domu a nepoznala se.
+- **Odhad**: šířky vozovek bez údaje o pruzích (4,2 m jednosměrná obslužná, 5,8 m obousměrná), barvy asfaltu a trávy stejné jako za Aviatickou.
+- **Co chybí**: autobusy na stáních (patří do života letiště), žluté značení, obrubníky.
