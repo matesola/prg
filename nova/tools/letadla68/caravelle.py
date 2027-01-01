@@ -102,6 +102,22 @@ def nater():
     for q in(.04,.24,.46,.68,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001)*.5,(130,128,118))
     a.gdej(np.clip((a.GQ-.90)/.10,0,1)*.7,(120,112,102),.4,.5)
     a.uloz(OUT+'l68-caravelle-AFR');return a
+def jat():
+    # JAT Caravelle Haafke.jpg (YU-AHA) a JAT Caravelle (6068065515).jpg (YU-AHD, 1972 až 1973). Snímek přímo z roku 1968 nemáme, proto je nátěr veden jako odhad. Ovál na kýlu je bez nápisu, imatrikulace prázdná.
+    BI,MO_,RU=(240,240,236),(26,70,138),(186,44,42);a=M.Arch(TR_,BI);S,Y=a.S,a.Y;hr,d=a.hr,a.dej;d(hr(np.interp(S,[0,1.2,3.5,5.5,26.5,30.3,31.47],[-.72,-.66,-.36,-.25,-.25,.50,.66])-Y),STR,.88,.28)
+    lo=lambda s:np.interp(s,[0,1.2,3.2,5.0,25.8,30.6],[-.48,-.40,-.10,.02,.02,.62]);up=lambda s:np.interp(s,[0,1.2,3.2,5.0,25.8,30.6],[-.10,-.05,.38,.53,.53,.68]);d(hr(Y-lo(S))*hr(up(S)-Y)*hr(S-.9)*hr(30.6-S),MO_,0,.34);d(hr(Y-lo(S)+.155)*hr(lo(S)-.10-Y)*hr(S-1.1)*hr(30.2-S),RU,0,.4);d(hr(1.02-S),(30,32,34),0,.55)
+    a.text('YUGOSLAV AIRLINES',M.pis('biorhyme',800),11.7,.68,.27,RU,sirka=6.1,mez=.14,sklon=.24)
+    for s in OKN:a.okraj(s,OY,TVO,.020,(122,132,140),0)
+    for s,y,w,h in DV:a.dvere(s,y,w,h,.10)
+    a.dvere(5.55,.40,.70,1.15,.10,1)
+    for s in(7.25,12.86,14.62,16.47):a.dvere(s,.24,.50,.84,.10,0,c=.80,sir=.012)
+    a.dvere(9.2,-1.05,1.1,.72,.1,1,c=.72);a.dvere(20.6,-.95,.9,.65,.1,1,c=.72);a.plechy([2.0,3.6,5.15,6.15,8.6,10.5,12.4,14.2,16.0,18.0,20.0,22.3,23.5,25.9,28.9],(-.45,-1.15),.03);a.spina(np.clip((-1.1-Y)/.3,0,1)*hr(S-9)*hr(26-S),(70,66,60),.16)
+    a.kyl(KB);a.kdej(1+0*a.KS,BI,0,.40);hrana=lambda y:np.interp(y,[2.25,2.45,3.0,4.0,5.3,6.2],[25.6,26.6,27.55,28.45,29.45,30.1]);a.kdej(hr(a.KY-2.25)*hr(a.KS-hrana(a.KY)),MO_,0,.36)
+    q=np.hypot((a.KS-29.55)/.92,(a.KY-3.95)/.60);a.kdej(hr((1.10-q)*.6),BI,0,.4);a.kdej(hr((1-q)*.6),(178,38,38),0,.4)
+    a.kcara((29.05,1.62),(30.12,5.48),.45,.028);a.kcara((29.05,1.62),(30.5,1.62),.5,.02);a.kcara((30.12,5.48),(31.0,5.48),.5,.02)
+    a.gond();a.gdej(1+0*a.GQ,(184,187,189),.86,.30);a.gtext('Caravelle',M.pis('yellowtail',400),1.5,-.16,5.25,4.2,.34,(40,48,62),sirka=2.2)
+    for q in(.04,.24,.46,.68,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001)*.5,(130,128,118))
+    a.gdej(np.clip((a.GQ-.90)/.10,0,1)*.7,(120,112,102),.4,.5);a.uloz(OUT+'l68-caravelle-JAT')
 def detaily(at):
     for n in('kh','kd'):
         at.plechy(n,KR,(3.0,4.9,6.4,8.0,9.6,11.2,12.9,14.6,16.45),(.14,.34,.55,.70),.022,seed=7);at.nabezka(n,KR,.05)
@@ -118,4 +134,4 @@ def list_():
 if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
-    if 'nater' in a:nater();print('nátěr')
+    if 'nater' in a:nater();jat();print('nátěr')

@@ -319,5 +319,324 @@
     ]
    ]
   }
+ },
+ "r68-il18": {
+  "typ": "Il-18",
+  "delka": 35.9,
+  "rozpeti": 37.42,
+  "vyska": 10.17,
+  "zmereno": {
+   "delka": 35.9,
+   "rozpeti": 37.42,
+   "vyska": 10.17
+  },
+  "podvozek": {
+   "prid": 3.54,
+   "hlavni": 16.54,
+   "rozvor": 13.0,
+   "rozchod": 8.98
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 9.27,
+    "prah": 3.1,
+    "sirka": 0.74,
+    "vyska": 1.4
+   },
+   {
+    "k": "zadni",
+    "s": 24.58,
+    "prah": 3.17,
+    "sirka": 0.74,
+    "vyska": 1.4
+   }
+  ],
+  "motory": [
+   {
+    "x": 4.49,
+    "od": 10.05,
+    "do": 19.65
+   },
+   {
+    "x": 9.09,
+    "od": 10.93,
+    "do": 20.53
+   }
+  ],
+  "pramen": "Rozměry: airwar.ru a shodně další prameny; data/rozmery.csv má délku a rozpětí prohozené. Tvar: třípohledový výkres Il-18D na airwar.ru. Nátěry: dobové snímky na Commons.",
+  "odhad": [
+   "okna a dveře na pravém boku podle levého",
+   "nákladové dveře",
+   "řád podvariantu neuvádí, tvar je verze D"
+  ],
+  "kontakt": {
+   "typ": "Il-18",
+   "L": 35.9,
+   "S": 37.42,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.72,
+     "b": 9.27,
+     "prah": 3.1,
+     "schody": "nizke"
+    },
+    {
+     "k": "zadni",
+     "a": -1.7,
+     "b": 24.58,
+     "prah": 3.17,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 10.4,
+    "prah": 1.84
+   },
+   "kola": [
+    [
+     0,
+     3.54,
+     0.48
+    ],
+    [
+     -4.49,
+     16.54,
+     1.02
+    ],
+    [
+     4.49,
+     16.54,
+     1.02
+    ]
+   ],
+   "motor": [
+    [
+     -4.49,
+     11.05,
+     2.75
+    ],
+    [
+     4.49,
+     11.05,
+     2.75
+    ],
+    [
+     -9.09,
+     11.93,
+     2.75
+    ],
+    [
+     9.09,
+     11.93,
+     2.75
+    ]
+   ]
+  }
+ },
+ "r68-tu124": {
+  "typ": "Tu-124",
+  "delka": 30.58,
+  "rozpeti": 25.55,
+  "vyska": 8.08,
+  "zmereno": {
+   "delka": 30.58,
+   "rozpeti": 25.55,
+   "vyska": 8.08
+  },
+  "podvozek": {
+   "prid": 3.91,
+   "hlavni": 14.5,
+   "rozvor": 10.59,
+   "rozchod": 9.0
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 5.88,
+    "prah": 2.47,
+    "sirka": 0.8,
+    "vyska": 1.38
+   },
+   {
+    "k": "zadni",
+    "s": 20.24,
+    "prah": 2.53,
+    "sirka": 0.8,
+    "vyska": 1.3
+   }
+  ],
+  "motory": [
+   {
+    "x": 1.97,
+    "od": 8.74,
+    "do": 18.05
+   }
+  ],
+  "pramen": "Rozměry: data/rozmery.csv. Tvar: třípohledový výkres Tu-124 na airwar.ru. Podvozek: odečtený ze snímku OK-TEA na Commons. Nátěr: snímky OK-TEA a OK-TEB.",
+  "odhad": [
+   "poloha kol a zdvih tlumičů (výkres je nekreslí)",
+   "nákladové dveře",
+   "průřez křídla mezi kořenem a koncem"
+  ],
+  "kontakt": {
+   "typ": "Tu-124",
+   "L": 30.58,
+   "S": 25.55,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.42,
+     "b": 5.88,
+     "prah": 2.47,
+     "schody": "nizke"
+    },
+    {
+     "k": "zadni",
+     "a": -1.36,
+     "b": 20.24,
+     "prah": 2.53,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.15,
+    "b": 8.4,
+    "prah": 1.62
+   },
+   "kola": [
+    [
+     0,
+     3.91,
+     0.48
+    ],
+    [
+     -4.5,
+     14.5,
+     0.95
+    ],
+    [
+     4.5,
+     14.5,
+     0.95
+    ]
+   ],
+   "motor": [
+    [
+     -1.97,
+     8.74,
+     1.24
+    ],
+    [
+     1.97,
+     8.74,
+     1.24
+    ]
+   ]
+  }
+ },
+ "r68-comet": {
+  "typ": "Comet 4C",
+  "delka": 35.97,
+  "rozpeti": 35.0,
+  "vyska": 8.84,
+  "zmereno": {
+   "delka": 35.97,
+   "rozpeti": 35.0,
+   "vyska": 8.84
+  },
+  "podvozek": {
+   "prid": 2.44,
+   "hlavni": 18.71,
+   "rozvor": 16.27,
+   "rozchod": 8.56
+  },
+  "dvere": [
+   {
+    "k": "zadni",
+    "s": 25.47,
+    "prah": 2.81,
+    "sirka": 0.8,
+    "vyska": 1.4
+   }
+  ],
+  "motory": [
+   {
+    "x": 2.12,
+    "od": 13.72,
+    "do": 23.86
+   },
+   {
+    "x": 3.54,
+    "od": 14.42,
+    "do": 23.72
+   }
+  ],
+  "pramen": "Rozměry: Museum of Flight (D6). Tvar: třípohledový výkres Comet 4B na airwar.ru, konce křídla a nádrže podle verze 4C. Nátěr: snímky SU-ALC a SU-ALL na Commons.",
+  "odhad": [
+   "poloha a velikost nádrží na náběžné hraně",
+   "dveře posádky a servisní dveře na pravém boku",
+   "nákladové dveře"
+  ],
+  "kontakt": {
+   "typ": "Comet 4C",
+   "L": 35.97,
+   "S": 35.0,
+   "dvere": [
+    {
+     "k": "zadni",
+     "a": -1.51,
+     "b": 25.47,
+     "prah": 2.81,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.2,
+    "b": 7.4,
+    "prah": 1.96
+   },
+   "kola": [
+    [
+     0,
+     2.44,
+     0.58
+    ],
+    [
+     -4.28,
+     18.71,
+     1.11
+    ],
+    [
+     4.28,
+     18.71,
+     1.11
+    ]
+   ],
+   "motor": [
+    [
+     -2.12,
+     13.72,
+     1.05
+    ],
+    [
+     2.12,
+     13.72,
+     1.05
+    ],
+    [
+     -3.54,
+     14.42,
+     1.05
+    ],
+    [
+     3.54,
+     14.42,
+     1.05
+    ]
+   ]
+  }
  }
 }

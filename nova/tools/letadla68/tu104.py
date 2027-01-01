@@ -129,6 +129,25 @@ def nater():
     for i,x in enumerate((0,400)):
         m,cp,pad=M.napis('LDC',M.pis('roboto-flex',700));im=Image.fromarray(m).resize((int(m.shape[1]*33/cp),int(m.shape[0]*33/cp)),Image.LANCZOS);im=im if i==0 else im.transpose(Image.FLIP_LEFT_RIGHT);q=np.asarray(im).astype(np.float32)/255;x0=x+150;y0=HT+HK+10;a.dej(q,(36,38,42),0,.45,(slice(y0,y0+q.shape[0]),slice(x0,x0+q.shape[1])))
     a.uloz(OUT+'l68-tu104-CSA');return a
+def aeroflot():
+    # Aeroflot Tu-104A CCCP-42463 ARN Jul 1966.png (Commons). Kulatý znak Tu na přídi a okřídlený znak u dveří nejsou, imatrikulace zůstává prázdná.
+    MD,TM=(120,168,166),(44,58,84);a=M.Arch(TR_,(238,238,234));S,Y=a.S,a.Y;hr,d=a.hr,a.dej;sp=lambda s:np.interp(s,[25.6,26.6],[0,-.30]);F_=M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf')
+    d(hr(np.interp(S,[0,3,26,31,36,38],[-.45,-.30,-.30,-.25,.25,.5])-Y),(182,185,187),.84,.33);d(hr(Y-sp(S)+.18)*hr(sp(S)-.02-Y)*hr(S-3.0)*hr(33-S),MD,0,.38);d(hr(Y-sp(S)-.03)*hr(sp(S)+.055-Y)*hr(S-3.0)*hr(33-S),TM,0,.4)
+    al=np.abs(np.arctan2(a.X,Y-TR_.ym(S)))/deg;d(hr(S-.66)*hr(2.95-S)*hr((np.interp(S,[.6,1.5,2.5,3.0],[44,46,47,40])-al)*.02),(38,42,48),0,.75);d(hr(.668-S),(150,154,156),.7,.35)
+    a.text('АЭРОФЛОТ',F_,9.6,1.12,.40,TM,sirka=9.6,mez=1.7)
+    for x in(8.5,19.55):d(a.mnoh([(x,1.28),(x+.75,1.28),(x+.75,1.315),(x,1.315)]),TM,0,.4)
+    for s in OKN:a.okraj(s,OY,kruh(OR),.035,(158,160,160),0)
+    for s in(6.0,27.4):a.okraj(s,OY,kruh(OR),.035,(158,160,160),1)
+    a.okraj(6.0,OY,kruh(.17),.03,(158,160,160),-1)
+    for q in DV:a.dvere(*q);a.dvere(*q,strana=1,c=.75)
+    for s in(11.17,18.81,22.17):a.dvere(s,.52,.62,.95,.12,0,c=.80,sir=.012)
+    a.dvere(13.2,-1.10,1.1,.8,.1,1,c=.7);a.plechy([1.25,2.0,3.75,5.02,6.78,8.25,12.6,16.5,19.2,23.05,25.2,29.1,31.25,32.6,34.6,36.9],(.92,-.1,-1.15),.035);a.spina(hr(-1.25-Y)*hr(S-12)*hr(31-S),(70,66,60),.22);a.spina(np.clip((S-22.4)/2.5,0,1)*np.clip((30-S)/5,0,1)*np.clip((-.3-Y)/.3,0,1)*np.clip((Y+1.45)/.3,0,1),(66,62,58),.3)
+    a.kyl(KB);a.kdej(1+0*a.KS,(184,187,190),.80,.34);a.kcara((32.9,2.95),(37.1,7.3),.84);a.kcara((32.28,3.14),(36.2,7.16),.86)
+    s0,s1,y0,y1=35.06,37.66,2.74,7.12;a.kcara((s0,y0),(s1,y1),.45,.03);a.kcara((s0,y0),(36.7,y0),.5,.025);a.kcara((s1,y1),(38.5,y1),.5,.025)
+    a.kdej(a.kmnoh([(33.95,4.10),(35.75,4.10),(36.05,4.92),(34.30,4.92)]),(204,40,32),0,.42);a.kcara((33.45,3.55),(34.34,5.02),.35,.035)
+    a.gond();a.gdej(1+0*a.GQ,(182,185,187),.85,.32)
+    for q in(.05,.17,.33,.52,.70,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001),(120,122,124))
+    a.gdej(np.clip((a.GQ-.86)/.14,0,1)*.6,(112,104,96),.7,.45);a.dej(np.ones((HG,800)),(186,188,188),.5,.4,(slice(HT+HK,H),slice(0,800)));a.uloz(OUT+'l68-tu104-AFL')
 from PIL import Image
 def detaily(at):
     for n in('kh','kd'):
@@ -147,4 +166,4 @@ if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];
     d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
-    if 'nater' in a:nater();print('nátěr')
+    if 'nater' in a:nater();aeroflot();print('nátěr')
