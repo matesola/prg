@@ -6,7 +6,7 @@ import {clamp,ease,mix} from './kit.js'
 // S. Straková, A. Kazda: Žilinská univerzita 2020). Tohle místo, pojezdovka J u stání 53 a 54, příručka připouští jen výjimečně; je ale na dohled od terminálu.
 // Ve skutečnosti trvá tři až pět minut, tady asi minutu. Kudy vozy jedou, je naše režie.
 export const MISTO=-104,STANI_T=72
-const CEKA=[[-66,-148,-Math.PI/2],[-66,-97,-Math.PI/2]] // kde vozy čekají; vpravo a vlevo od projíždějícího letadla
+const CEKA=[[-66,-159,-Math.PI/2],[-66,-108,-Math.PI/2]] // kde vozy čekají; 25 m vpravo a vlevo od osy prostředního pruhu J, po kterém letadlo jede, oba na betonu (dřív stál levý vůz na kraji trávy)
 export class Odmraz{
  constructor(P,sprej){this.P=P;this.sprej=sprej;this.voz=[P.novy('safeaero'),P.novy('safeaero')]}
  zavri(i){this.sprej.dej(i);this.sprej.dej(i+4)}

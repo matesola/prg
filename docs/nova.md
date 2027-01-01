@@ -53,6 +53,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 ## Provoz
 - `Živě`: jen letadla z `/api/traffic`, zpoždění 30 s, pohyb počítá `nova/src/pilot.js` (viz letadla.md). Most přijíždí po 25 s stání, to je odhad.
 - `Ukázka`: smyčka 7 minut v `nova/src/demo.js`, na stránce vždy označená. Otevře se sama, když u prstu C nikdo nevysílá.
+- Letadla v ukázce nejezdí po trávě (oprava 1. 1. 2027, udělalo ROZHRANÍ na Máťův pokyn): pojíždění v `demo.js` jde po osách pojezdových drah z `geo.json` (J BLUE, spojka, prostřední pruh J, G), oblouk z G na A v `runway.js` také. Odmrazovací vozy v `odmraz.js` čekají 25 m po stranách pruhu J, oba na betonu. Dřív trasa mizela a začínala v trávě mezi J a dráhou 06/24. Po každé změně tras pusťte `node nova/tools/po-betonu.mjs`, skončí chybou, když některá trasa opustí beton.
 
 ## Tvář a ovládání
 Předloha je letištní značení: žlutá cedule ukazuje směr, černá se žlutým rámem místo, kde právě jsi, červená dráhu. Písmo Overpass (SIL OFL 1.1, `public/nova/overpass-*.woff2`). `src/ui.js` kreslí cedule ve scéně, dok, panel a kartu letu, `src/mista.js` nese texty. Pravidla rozložení, cedulí a výsledky auditu jsou v `docs/design.md`. Po osmi vteřinách klidu se ovládání schová, v Ukázce zůstane jen nápis, že nejde o živý provoz.
