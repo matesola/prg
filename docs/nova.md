@@ -461,3 +461,11 @@ Když počasí (skutečné nebo z panelu) hlásí sněžení, `G.snow` je 1 a sn
 - Stavby (`zdivo.js`): sníh na plochách otočených nahoru (střechy, římsy). Zasněží se i vodorovné plochy pod přístřešky, to zatím neřeším.
 - Stromy se nemění (v zimě jsou tmavé), letadla a vozy taky ne.
 - Zkoušení: `__n.pocasi({cover:3,vis:9999,snow:true})`.
+
+## Počasí a období podle lanovky, krok 3: jaro a podzim (1. 1. 2027)
+Dřív měly stromy a tráva jen dva stavy (léto a zima podle `G.season`). Přibyly `G.jaro` a `G.podzim` (0 až 1 podle měsíce, nastavuje `lightNow()` v `main.js`), takže jdou od sebe poznat čtyři období.
+- Stromy s listím (`green.js`, `obarvi(w, ob)`): jaro světlá zeleň a asi desetina stromů kvete, podzim žlutá, oranžová a rezavá a zhruba třetina ještě zelená, léto a zima jako dřív (léto má stejné barvy strom od stromu jako před změnou).
+- Stromy v dálce (`around.js`, `paint(ob)`): stejné čtyři stavy.
+- Tráva (`ground()` ve `field.js`): jaro světlejší svěží zeleň skoro bez suché trávy, podzim víc suché trávy a hnědší tón. Jen posun barvy nad snímkem, žádný vzor navrch.
+- Podíly kvetoucích a zbarvených stromů jsou odhad, ne sčítání. Který strom kvete, je náhodné, druhy stromů neznáme.
+- Zkoušení bez panelu: v testu se posune hodiny stránky o počet dní (jaro 109, léto 171, podzim 282 od 1. 1.).
