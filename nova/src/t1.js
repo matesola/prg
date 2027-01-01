@@ -102,7 +102,7 @@ function old(k,i){
  for(const [x0,x1] of [[a+.4,233.5],[295,b-.4]])quad(k,M.membrane,[x0,oy(x0)+.06,c+.4],[x0,oy(x0)+.06,d-.4],[x1,oy(x1)+.06,d-.4],[x1,oy(x1)+.06,c+.4])
  for(const x of [253,275.5])for(let z=c+6;z<d-4;z+=4.6)if(z<-292||z>-256)k.box(M.alu,x,oy(x)+.35,z,1.5,.7,1.4)
  // východ: tmavé sklo pod konzolou, modré sloupy
- const gx=299.5,sy=oy(gx)-2.4-MESTO;k.zem=i.zem=MESTO;curtain(k,'z',gx,1,c+1.2,d-1.2,.25,sy,1.9,3,N.bronze,{frame:TM.pale});i.box(M.inFloor,(gx+262)/2,.1,m,gx-262,.1,L-3);i.box(M.inWall,281,3.8,m,.3,7.4,L-4);for(let z=c+5;z<d-3;z+=4.4){i.box(M.lamp,293,sy-.35,z,8,.06,.18);if(z%3>1)i.box(M.monitor,281.3,4.6,z,.1,1,2.6)}i.box(M.sign,281.4,6.2,m,.1,.8,60)
+ const gx=299.5,sy=oy(gx)-2.4-MESTO;k.zem=i.zem=MESTO;curtain(k,'z',gx,1,c+1.2,d-1.2,.25,sy,1.9,3,N.bronze,{frame:TM.pale});i.box(M.inFloor,(gx+262)/2,.1,m,gx-262,.1,L-3);i.box(M.inWall,281,3.8,m,.3,7.4,L-4);for(let z=c+5;z<d-3;z+=4.4){i.box(M.lamp,293,sy-.35,z,8,.06,.18);if(z%3>1)i.box(M.monitor,281.3,4.6,z,.1,1,2.6)}
  for(let z=c+4;z<d;z+=11.8){k.cyl(TM.navy,301.6,sy/2,z,.27,.27,sy,18);k.box(M.lampLow,305,sy-.02,z+5.9,1.6,.06,.5)}
  for(const z of [-322,-284,-250]){k.box(M.screen,301.2,1.6,z,3.2,3.2,7);k.box(TM.truss,301.3,3.35,z,3.8,.5,7.6);k.box(M.sign,303.25,3.35,z,.05,.3,5.4)}
  for(let z=c+4;z<d-3;z+=2.1)k.soft(M.concrete,308.6,.38,z,.72,.76,.72,.14)
@@ -152,5 +152,5 @@ export function buildT1(scene,{lit}){
   for(const [a,b,s] of [[53.1,-31.5,-1],[107.6,-37.3,-1],[155.4,-32.3,-1],[194.4,-32.3,-1]])stub(k,a,-15,b,3.6,s);stub(k,8.9,15,44.6,3.9);stub(k,18.4,15,31.6);stub(k,21.9,15,30.6,3.4,1);stub(k,90.1,15,28,3.5,-1);stub(k,142.9,15,37.6);stub(k,146.9,15,29.6,3.4,1)})
  go(gA,(k,i)=>{pier(k,i,{L:197,n0:-15.5,n1:-6.6,s0:8.5,s1:16.5,peak:11.2,top:15.6,cap:14.5},[[28.6,37,-4.2,.4,2.2],[37,40,-4,.6,1.6,G],[66,75,-4.2,.4,2.2],[75,78,-4,.6,1.6,G],[136,145,-4.2,.4,2.2],[145,148,-4,.6,1.6,G],[162,171,-4.2,.4,2.2],[171,174,-4,.6,1.6,G],[17,19,-6,-1,1.1],[44,45.4,-1,.6,.9],[109,110.4,-1,.6,.9],[130.5,132,-1,.6,.9],[185,186.4,-1,.6,.9]])
   stub(k,64.2,-15,-31.6,3.4);stub(k,67.5,-15,-35.4,3.4,1);stub(k,173.5,-15,-34.4,6,1);k.box(M.panel,163,6,-26.6,15,3.2,3.4);k.box(M.roof,163,7.7,-26.6,15.2,.3,3.6);k.box(M.bridgeGlass,163,6.2,-28.33,14.6,1.5,.04);k.cyl(M.galv,157,2.1,-26.6,.34,.34,4.2,16);stub(k,4,16,28.4,3.2,1);stub(k,34,16,29,3.2,1);stub(k,79,16,28.4,3.2,1);stub(k,129.8,16,30,3.4,1);for(const a of [34,129.8])k.box(M.panel,a,5.9,a<50?29.1:30.1,3.3,3.6,.14);hall(k,i)})
- go(g,(k,i)=>{old(k,i);links(k,i);k.zem=MESTO;shelter(k)});scene.add(gB,gA,g);scene.add(stena());sign(scene,lit,'TERMINAL 1',4.8,.95,309.2,12.95,-307.2);sign(scene,lit,'VÁCLAV HAVEL AIRPORT PRAGUE',15,.95,309.2,12.95,-286);return{gA,gB}
+ go(g,(k,i)=>{old(k,i);links(k,i);k.zem=MESTO;shelter(k)});scene.add(gB,gA,g);scene.add(stena());sign(scene,lit,'TERMINAL 1',4.8,.95,309.2,12.95,-307.2);sign(scene,lit,'VÁCLAV HAVEL AIRPORT PRAGUE',15,.95,309.2,12.95,-286);sign(scene,lit,'TERMINAL 1',4.3,.84,299.62,MESTO+6.0,-307.8,'#e3e6e6');sign(scene,lit,'VÁCLAV HAVEL AIRPORT PRAGUE',13.4,.84,299.62,MESTO+6.0,-286,'#e3e6e6');return{gA,gB}
 }
