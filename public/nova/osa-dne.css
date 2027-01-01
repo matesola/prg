@@ -36,3 +36,9 @@ header{padding:11px 15px 9px}header>.cedule{display:none}
 @media(max-height:480px){#dok{width:min(400px,calc(100vw - 24px));gap:6px}#den{height:54px;gap:12px;padding:0 18px 0 8px}#dok #den svg{display:block}#dok .od-hraj{width:38px;min-width:38px;min-height:38px;padding:0}#dok #den .od-hraj svg{margin:auto}.od-osa{height:52px}.od-cis span{top:4px}.od-pas{top:32px}.od-uz{top:29px}#dok .od-osa svg{top:20px}#dok .od-kdy,#dok .od-skryj{min-height:0}#dok .lista button{min-height:36px;padding:4px 2px 2px;align-content:center}#dok .lista .pas{display:none}#panel{width:min(440px,calc(100vw - 436px - env(safe-area-inset-left) - env(safe-area-inset-right)))!important}.s-kartou #fotit,.s-kartou:not(.s-dole) #zvuk{opacity:0;pointer-events:none}}
 body:has(#panel[data-co=uvod]:not([hidden])) #den{opacity:0!important;visibility:hidden!important;pointer-events:none}
 @media(min-width:760px) and (min-height:481px){#panel[data-co=uvod]{bottom:calc(92px + var(--b))}}
+/* panel Počasí a období */
+.vz{margin:12px 0 0!important;font-size:var(--f1);color:var(--mut);line-height:1.2}#panel .vz+.volba{margin:5px 0 0}#panel .volba+small{margin-top:12px}
+#panel .rada.ted{grid-template-columns:1fr;gap:2px;min-height:0;padding:10px 14px 8px;border:0;border-radius:var(--r2);background:var(--dno)}#panel .rada.ted i{text-align:left;font-size:var(--f1)}#panel .rada.ted[aria-pressed=true]{background:var(--yel);color:var(--ink)}#panel .rada.ted[aria-pressed=true] i{color:#1d1a1ab3}
+#panel[data-co=svetlo] .volba button{padding:3px 2px 0;min-width:0}
+@media(max-width:759px) and (min-height:481px){.bez-osy #panel[data-co=svetlo]{bottom:calc(104px + var(--b))}#panel[data-co=svetlo]{max-height:min(66dvh,560px)}}
+#dok .lista button{font-size:12.5px}

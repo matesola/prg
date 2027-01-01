@@ -1,6 +1,6 @@
 import {minut,hodiny,vychody,nebeDne} from './slunce.js'
 // Osa dne: totéž, co je na lanovce osa let. Letadlo na ní stojí v čase, který je ve scéně, tažením se posune světlo, tlačítko přehraje celý den.
-const KLID=matchMedia('(prefers-reduced-motion: reduce)').matches,$=(e,q)=>e.querySelector(q),OBD={dnes:'Dnes',leto:'Léto',zima:'Zima'}
+const KLID=matchMedia('(prefers-reduced-motion: reduce)').matches,$=(e,q)=>e.querySelector(q),OBD={dnes:'Dnes',jaro:'Jaro',leto:'Léto',podzim:'Podzim',zima:'Zima'}
 const SIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
 export class OsaDne{
  // w: svetlo(minuta, hned), ted(), jeTed(), minuta(), sezona()

@@ -2,7 +2,7 @@ import {sunAt} from './light.js'
 // Pražský čas a skutečné slunce nad Ruzyní pro osu dne.
 // posun pražského času proti UTC pro daný den
 const posun=d=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d).split(':');let m=+p[0]*60+ +p[1]-d.getUTCHours()*60-d.getUTCMinutes();if(m<-720)m+=1440;return m}
-export function den(sez,ted=new Date()){const y=ted.getUTCFullYear(),pul=sez==='leto'?Date.UTC(y,5,21):sez==='zima'?Date.UTC(y,11,21):Date.UTC(y,ted.getUTCMonth(),ted.getUTCDate()),o=posun(new Date(pul+432e5));return{od:pul-o*6e4}}
+export function den(sez,ted=new Date()){const y=ted.getUTCFullYear(),pul=sez==='leto'?Date.UTC(y,5,21):sez==='zima'?Date.UTC(y,11,21):sez==='jaro'?Date.UTC(y,3,20):sez==='podzim'?Date.UTC(y,9,10):Date.UTC(y,ted.getUTCMonth(),ted.getUTCDate()),o=posun(new Date(pul+432e5));return{od:pul-o*6e4}}
 export const okamzik=(sez,min,ted)=>den(sez,ted).od+min*6e4
 export const minut=(d=new Date())=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Prague',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d).split(':');return+p[0]*60+ +p[1]}
 export const hodiny=m=>`${Math.floor(m/60)%24}:${String(Math.round(m)%60).padStart(2,'0')}`

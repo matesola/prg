@@ -67,3 +67,10 @@ Zavržené 1. 1. 2027: kruhové kolečko voleb dole (`fce482f`). Zabíralo pěti
 - **Stažení:** tah dolů kartu schová celou, na liště zůstane ouško s číslem letu v barvě aerolinky.
 - **Foto:** střed záběru se zvedá na střed rámečku (`foto.posun`), do 1. 1. 2027 se posouval na opačnou stranu a fotka byla o dvojnásobek vedle.
 - **Osa dne** je ve výchozím stavu sklopená (`ruzyne-osa2`).
+
+## Počasí a období
+Vzor je panel Vzhled z lanovka.app. Tlačítko Počasí na liště (i ouško osy dne) otevře volby: Teď podle skutečnosti, Roční období (Dnes, Jaro 20. 4., Léto 21. 6., Podzim 10. 10., Zima 21. 12.), Obloha (čtyři stupně oblačnosti) a Počasí (Sucho, Mlha, Déšť, Sníh, Bouřka). Déšť a sníh si samy přitáhnou oblačnost.
+
+Volba vyrobí stejný objekt, jaký jinak přijde z meteostanice (`sim` v `main.js`, skládá ho `simuluj` v `ui.js`), takže na ni reaguje všechno, co reaguje na skutečné počasí: světlo, obloha, srážky, mokrá plocha, zvuk i život letiště (pluhy, odmrazování, přerušené odbavení za bouřky). Hlavička říká, co běží, například „Zima, sněží“. Dokud je zvoleno cokoli jiného než Teď, je to simulace a panel to píše.
+
+Co model proti lanovce zatím neumí vykreslit (soubory KULIS): druhy oblaků ve vrstvách, ležící sníh, barvy podzimu a jarní květy, přízemní mlhu a blesky.
