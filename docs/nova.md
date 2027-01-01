@@ -422,3 +422,12 @@ Dvě nové desky země, obě vyříznuté z desky okolí (`kolem.webp`, 75 cm na
 - `sa.webp` (u −120 až 300, w −1000 až −700, 30 cm na bod, `ground10.py sa`): nic se nemaluje, je to jen snímek 12,5 cm místo 75 cm. Plocha u prstu A (`sever.webp`) měla letadla vymazaná už dřív, rozmazaný byl pás pojezdových drah a trávy nad ní.
 - Podklady: `fetch_hf.py`, `fetch_osm_hf.py`, `fetch_sa.py`. Cena: 0,49 MB ke stažení, asi 21 MB paměti grafiky, dvě kreslení navíc.
 - Zbývá: drobné bílé útržky na parkovišti severně od ulice (auta přečtená jako čáry), vyfocený stan a auta v trávě jihovýchodně od hasičů, střechy domů z okolí berou dál rozmazaný snímek.
+
+## Přístřešek před Terminálem 1 (1. 1. 2027)
+Znovu proti panoramatům Mapy.com (30. 4. a 4. 6. 2023, stanoviště na parkovišti před halou, přiblížené na vstupy).
+- Klenba přístřešku je mléčný komůrkový plast v žebrech po metru, ne čiré sklo; sloupky stojí po šesti žebrech (6,06 m, dřív 4,9 m).
+- Na straně k terminálu má přístřešek skleněnou stěnu s bílým potiskem teček, před ní stojí modré lavičky (`stena()` v `t1.js`, jedno kreslení navíc). Průchod je zatím jeden u přechodu, jeho přesná šířka a poloha (w −258 až −252) je odhad z jednoho šikmého záběru.
+- Žluté pruhy, které jsou z ulice vidět za sklem haly, nejsou na fasádě: jsou to naše tabule uvnitř haly (vnitřek je náš odhad, viz Co je naše). Na fasádě je podle panoramatu ve výšce dveří tmavý pás s menším nápisem TERMINAL 1 a VÁCLAV HAVEL AIRPORT PRAGUE; ten model nemá.
+- Chybí a je vidět na panoramatech: vyšší příčná klenba nad přechodem k hlavnímu vstupu, sloupky s řetězy mezi parkovištěm a silnicí, žluté platební automaty, reklamní panely a označník zastávky pod přístřeškem. Polohy z jednoho šikmého záběru nejdou určit spolehlivě, proto zatím nestojí.
+- Samotné dveře z ulice vidět nejsou ani po přiblížení (auta, lavičky, potisk skla).
+- Prst D zblízka a průčelí prstů A a B k ploše zůstávají neověřené: panoramata tam nevidí (od severu kryje prst A zeď, plot a stromy) a Wikimedia Commons z pracovního prostředí odmítla dotazy. Potřebujeme fotky z plochy.
