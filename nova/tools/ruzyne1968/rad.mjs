@@ -1,5 +1,5 @@
 // Zkoušky řádu pro květen 1968: node nova/tools/ruzyne1968/rad.mjs (bez prohlížeče). Zkusit i s TZ=America/New_York.
-import fs from 'fs';import * as R from '../../src/ruzyne1968/rad.js'
+import fs from 'fs';import * as R from '../../src/ruzyne1968/rad.js';import * as C from '../../src/ruzyne1968/cas.js'
 const D=new URL('../../src/ruzyne1968/data/',import.meta.url),data=JSON.parse(fs.readFileSync(new URL('pohyby.json',D))),U=JSON.parse(fs.readFileSync(new URL('udalost.json',D)));let n=0,spatne=0
 const ok=(c,t)=>{n++;if(!c)spatne++;console.log(c?'ano':'NE ',t)},d=R.den,po=(i,v)=>R.polozky(data,d(i),v),P=(i,v='A')=>R.pobyty(data,U,d(i),v),je=(i,f,v='AB')=>po(i,v).some(x=>x.flight===f)
 ok(po(2,'A').length===11,'2. 5. má v A 11 položek');ok(po(2,'AB').length===25,'2. 5. má v A+B 25 položek')
