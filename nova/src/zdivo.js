@@ -17,9 +17,9 @@ const PAL_N='#include <beginnormal_vertex>\nobjectNormal=mat3(texelFetch(pal,ive
  PAL_P='{int i=int(dil+.5);transformed=(mat4(texelFetch(pal,ivec2(0,i),0),texelFetch(pal,ivec2(1,i),0),texelFetch(pal,ivec2(2,i),0),texelFetch(pal,ivec2(3,i),0))*vec4(position,1.)).xyz;}'
 const naPaletu=(s,pal)=>{if(!pal)return;s.uniforms.pal={value:pal};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float dil;uniform highp sampler2D pal;').replace('#include <beginnormal_vertex>',PAL_N).replace('#include <begin_vertex>','#include <begin_vertex>\n'+PAL_P)}
 export function paletaStin(pal){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.onBeforeCompile=s=>naPaletu(s,pal);m.customProgramCacheKey=()=>'paleta';return m}
-export function zdivo(G,pal=null){if(hotove.has(pal))return hotove.get(pal);const mat=new T.MeshStandardMaterial({roughness:1,metalness:0});hotove.set(pal,mat);mat.onBeforeCompile=s=>{naPaletu(s,pal);s.uniforms.tN=G.noise;s.uniforms.noc=G.night;s.uniforms.tab={value:tab}
+export function zdivo(G,pal=null){if(hotove.has(pal))return hotove.get(pal);const mat=new T.MeshStandardMaterial({roughness:1,metalness:0});hotove.set(pal,mat);mat.onBeforeCompile=s=>{naPaletu(s,pal);s.uniforms.tN=G.noise;s.uniforms.noc=G.night;s.uniforms.snih=G.snow;s.uniforms.tab={value:tab}
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float ma;varying vec3 vO,vON;flat varying int vMa;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;vMa=int(ma+.5);')
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;flat varying int vMa;uniform highp sampler2D tab;uniform sampler2D tN;uniform float noc;uniform mat3 normalMatrix;float gR=.5;vec3 bend=vec3(0.);vec4 P0,P1,P2,P3;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;flat varying int vMa;uniform highp sampler2D tab;uniform sampler2D tN;uniform float noc,snih;uniform mat3 normalMatrix;float gR=.5;vec3 bend=vec3(0.);vec4 P0,P1,P2,P3;')
   .replace('#include <color_fragment>',`#include <color_fragment>
   P0=texelFetch(tab,ivec2(0,vMa),0);P1=texelFetch(tab,ivec2(1,vMa),0);P2=texelFetch(tab,ivec2(2,vMa),0);P3=texelFetch(tab,ivec2(3,vMa),0);diffuseColor.rgb=P0.rgb;
   if(P3.y==1.){vec3 oa=abs(vON);vec2 q=(oa.y>max(oa.x,oa.z)?vO.xz:oa.x>oa.z?vO.zy:vO.xy)*P3.x,dx=dFdx(q),dy=dFdy(q);
@@ -27,7 +27,7 @@ export function zdivo(G,pal=null){if(hotove.has(pal))return hotove.get(pal);cons
    float g=(n1.r-.5)*1.3+(n1.b-.5)*.5+(n2.b-.5)*.5;if(oa.y<.6)g+=P1.z*(textureGrad(tN,vec2(q.x*.83,q.y*.031),vec2(dx.x*.83,dx.y*.031),vec2(dy.x*.83,dy.y*.031)).b-.5)*2.;
    diffuseColor.rgb*=1.+P1.y*g;vec3 fw=fwidth(vO);
    for(int i=0;i<2;i++){vec4 R=texelFetch(tab,ivec2(4+i*2,vMa),0);if(R.x<.5)break;vec2 Q=texelFetch(tab,ivec2(5+i*2,vMa),0).xy;int o=int(R.x+.5)-1;float p=vO[o]-Q.x,c=R.y,d=(fract(p/c+.5)-.5)*c,f=max(fw[o],1e-4),k=clamp((R.z*.5-abs(d))/f+.5,0.,1.)*clamp(R.z/f,0.,1.);k=mix(R.z/c,k,clamp(c/f*.35-.35,0.,1.));
-    diffuseColor.rgb*=1.-R.w*k;bend[o]+=Q.y*k*sign(d);}}`)
+    diffuseColor.rgb*=1.-R.w*k;bend[o]+=Q.y*k*sign(d);}}if(snih>.01&&P3.y!=2.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.81,.86),snih*smoothstep(.55,.85,vON.y)*.92);`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=P3.y==1.?clamp(P0.a+(gR-.5)*P1.w,.03,1.):P0.a;')
   .replace('#include <metalnessmap_fragment>','float metalnessFactor=P1.x;')
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(P3.y==1.)normal=normalize(normal+normalMatrix*bend);')

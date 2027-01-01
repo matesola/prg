@@ -10,7 +10,7 @@ export const toScene=(x,y)=>[(x-OX)*CA+(y-OY)*SA,-(x-OX)*SA+(y-OY)*CA],toMap=(u,
 export const turn=(e,s)=>[e*CA+s*SA,-e*SA+s*CA] // směr (východ, jih) → (x, z)
 let seed=1;export const reseed=n=>{seed=n},rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/2147483647)}
 // ---- společné hodnoty pro všechny povrchy
-export const G={noise:{value:null},wet:{value:0},night:{value:0},season:{value:0},time:{value:0}}
+export const G={noise:{value:null},wet:{value:0},night:{value:0},season:{value:0},snow:{value:0},time:{value:0}}
 { // šum, který na sebe navazuje: r hrubý, g střední, b jemný, a zrno
  const N=256,d=new Uint8Array(N*N*4),h=(x,y,s)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(s,1442695041);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967295}
  const layer=(n,s)=>(x,y)=>{const fx=x/N*n,fy=y/N*n,i=Math.floor(fx),j=Math.floor(fy);let a=fx-i,b=fy-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const q=(p,r)=>h(p%n,r%n,s);return mix(mix(q(i,j),q(i+1,j),a),mix(q(i,j+1),q(i+1,j+1),a),b)}

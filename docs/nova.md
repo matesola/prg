@@ -453,3 +453,11 @@ Zadání od ROZHRANÍ: převzít z lanovka.app simulaci oblohy, sněhu a období
 - Panel Počasí posílá jen celkové pokrytí. Kdyby měl umět vrstvy zvlášť, stačí do objektu `sim` přidat `vrstvy:[n,s,v]`.
 - Zkoušení: `__n.pocasi({cover:2,vis:9999})`, slunce napevno `?alt=42&az=200`. Světlo `svetlo=rano` simulované počasí nebere.
 - Zbývá z krok 2 až 5 zadání: ležící sníh, jaro a podzim, přízemní mlha, blesky.
+
+## Počasí a období podle lanovky, krok 2: ležící sníh (1. 1. 2027)
+Když počasí (skutečné nebo z panelu) hlásí sněžení, `G.snow` je 1 a sníh leží. Jen barva v materiálu, geometrie ani kreslení se nemění.
+- Zem (`ground()` ve `field.js`): sníh na zeleni; v deskách okolí i na holé půdě a suché trávě (poznají se podle sytosti barvy snímku). Zpevněné plochy zůstávají odklizené: dráhy a pojezdové dráhy mají vlastní povrch, beton a asfalt se podle šedé barvy nezasněží. Krajina v dálce (`far.webp`, `dalka.webp`, kruh za nimi) je bílá celá. Volba `snih` u materiálu: 1 všude, 0 jen zeleň; střechy z víka mají 1, horní deska nadjezdu 0.
+- **Žádný vzor navrch** (Máťova podmínka, na lanovce vadil): jas sněhu jde měkce za jasem snímku, takže zůstanou pruhy po sekání, meze a hřebeny střech, ale nic se neopakuje.
+- Stavby (`zdivo.js`): sníh na plochách otočených nahoru (střechy, římsy). Zasněží se i vodorovné plochy pod přístřešky, to zatím neřeším.
+- Stromy se nemění (v zimě jsou tmavé), letadla a vozy taky ne.
+- Zkoušení: `__n.pocasi({cover:3,vis:9999,snow:true})`.
