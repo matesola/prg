@@ -233,6 +233,8 @@ Adresa `/?mereni`, skript `public/nova/mereni.js` (nebalí se, načte se jen s t
 - **Co stojí co**: jednotlivé věci se střídavě vypínají a zapínají, uvedený je medián rozdílu a rozptyl.
 - **Co drží plynulost**: celé letiště na nejnižším stupni při běžném chodu, postupně bez stínů, bez stromů, vozů a lidí a nakonec prázdná scéna. Ukáže, kolik snímku spolkne samotný prohlížeč a závěrečné úpravy obrazu.
 - `?mereni=.05` je zkrácená zkouška, `mp=` mění rozlišení.
+- Od 1. 1. 2027 (třetí kolo): v ceně jednotlivých věcí přibyla **Letadla**, **Haly na severu**, **Plot** a **Ostatní beze jména** (okolí, hotel, parkovací dům, vyhlídky). Dřív se vypínalo jen to, co mělo jméno, a 248 sítí beze jména v měření chybělo, takže položky vysvětlily jen asi 19 ze 44 ms. Žebřík Co drží plynulost má po krocích navíc: bez letadel, bez okolí a hal, bez staveb letiště, bez země. U každého kroku je i cena snímku bez čekání na displej (stíny se v ní překreslují každý snímek), protože plynulost je na 59 snímcích zaříznutá a rezervu neukáže. Měření je asi o minutu delší.
+- Zkouška bez telefonu: stránka čeká na tlačítko Spustit měření, v softwarovém vykreslování potřebuje malé okno (360 × 220) a `?mereni=.05` trvá kolem osmi minut. Čísla z něj nic neříkají, jde jen o to, že doběhne.
 
 ## Stíny dotyku (vše na ploše sedí na zemi)
 
