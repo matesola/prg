@@ -2,7 +2,7 @@ import * as T from 'three'
 import {V,G,clamp} from './kit.js'
 import {Davka} from './davka.js'
 // Lidé: všichni na letišti se kreslí jedním voláním (BatchedMesh), kosti počítá grafická karta z předpočítané textury pohybů.
-// Těla a oblečení MakeHuman (CC0, přes humanforge), chůze a postoje jsou skutečně nahraní lidé z CMU Motion Capture. Výroba: nova/tools/lide.
+// Těla a oblečení MakeHuman (CC0, přes humanforge), chůze a postoje jsou skutečně nahraní lidé z CMU Motion Capture, klidné postoje jsou složené ručně. Výroba: nova/tools/lide.
 const M=new T.Matrix4(),M2=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),p=V(),s1=V(1,1,1),sm=V(),B4=['Head','Spine2','LeftHand','RightHand']
 const lin=h=>new T.Color(h)
 // barvy cestujících: tlumené, jak se lidi v Praze v zimě opravdu oblékají
@@ -58,7 +58,7 @@ export class Davy{
  // sedící v čekárně: nohy a trup řidiče, ruce v klíně, nebo telefon v ruce. Otočení kostí jsou v pohyb.bin proti scéně, takže se dají skládat.
  sedici(D){const J=this.J,sh=this.kl.sedi,tl=this.kl.telefon,n=sh.n_+1,kb=J.kost,ruce=['LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'].map(k=>kb.indexOf(k)),prave=ruce.filter((_,i)=>i%2),out=new Int16Array(D.length+2*n*91);out.set(D);let o=D.length;const uhel=.62,sx=Math.sin(uhel),cx=Math.cos(uhel)
   for(const jm of['sedim','ctu']){const k={n:jm,od:o/91,n_:sh.n_,v:0,s:1};J.klipy.push(k);this.kl[jm]=k;for(let r=0;r<n;r++,o+=91){const a=(sh.od+r)*91;out.set(D.subarray(a,a+91),o);for(const b of ruce){const q=o+b*4,x=out[q],y=out[q+1],z=out[q+2],w=out[q+3];out[q]=cx*x+sx*w;out[q+1]=cx*y-sx*z;out[q+2]=cx*z+sx*y;out[q+3]=cx*w-sx*x}
-    if(jm==='ctu'){const u=(tl.od+r%tl.n_)*91;for(const b of prave)out.set(D.subarray(u+b*4,u+b*4+4),o+b*4)}}}return out}
+    if(jm==='ctu'){const u=(tl.od+Math.round(tl.n_*.2*(1-Math.cos(r/sh.n_*Math.PI*2))))*91;for(const b of prave)out.set(D.subarray(u+b*4,u+b*4+4),o+b*4)}}}return out}
  async kosti(D){D=this.sedici(D);const J=this.J,n=J.osoby.length,W=n*66,R=D.length/91,pre=this.pre=J.osoby.map(()=>new Float32Array(R*B4.length*12)),half=T.DataUtils.toHalfFloat,tex=new Uint16Array(W*R*4),rb=J.rodic,ib=B4.map(b=>J.kost.indexOf(b)),fi=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'].map(k=>J.kost.indexOf(k)),S=new Float32Array(22*9),X=new Float32Array(66);this.radku=R;const stopy=this.stopy=J.osoby.map(()=>new Float32Array(R*8))
   for(let c=0;c<n;c++){const H=J.osoby[c].kosti.map(m=>[m[12],m[13],m[14]]),leg=Math.hypot(...[0,1,2].map(k=>H[15][k]-H[14][k]))+Math.hypot(...[0,1,2].map(k=>H[16][k]-H[15][k]))
    for(let r=0;r<R;r++){const o=r*91;for(let b=0;b<22;b++){let x=D[o+b*4]/32767,y=D[o+b*4+1]/32767,z=D[o+b*4+2]/32767,w=D[o+b*4+3]/32767;const l=1/Math.hypot(x,y,z,w);x*=l;y*=l;z*=l;w*=l;const t=b*9;S[t]=1-2*(y*y+z*z);S[t+1]=2*(x*y-z*w);S[t+2]=2*(x*z+y*w);S[t+3]=2*(x*y+z*w);S[t+4]=1-2*(x*x+z*z);S[t+5]=2*(y*z-x*w);S[t+6]=2*(x*z-y*w);S[t+7]=2*(y*z+x*w);S[t+8]=1-2*(x*x+y*y)
@@ -68,7 +68,9 @@ export class Davy{
     for(let i=0;i<4;i+=2){const f=fi[i]*3,p=fi[i+1]*3,o=r*8+i*2,dx=X[p]-X[f],dz=X[p+2]-X[f+2];stopy[c][o]=X[f]+dx*.45;stopy[c][o+1]=X[f+2]+dz*.45;stopy[c][o+2]=Math.min(X[f+1]-H[fi[i]][1],X[p+1]-H[fi[i+1]][1])-dol;stopy[c][o+3]=Math.atan2(dx,dz)}
     for(let b=0;b<22;b++){const h=H[b],u=b*9,t=(r*W+c*66+b*3)*4,j=ib.indexOf(b);for(let k=0;k<3;k++){const tr=X[b*3+k]-(k===1?dol-.012:0)-(S[u+k*3]*h[0]+S[u+k*3+1]*h[1]+S[u+k*3+2]*h[2]);for(let z=0;z<3;z++)tex[t+k*4+z]=half(S[u+k*3+z]);tex[t+k*4+3]=half(tr);if(j>=0){const w=(r*4+j)*12+k*4;for(let z=0;z<3;z++)pre[c][w+z]=S[u+k*3+z];pre[c][w+3]=tr}}}}
    if(c%2)await new Promise(r=>setTimeout(r))}
-  this.H=J.osoby.map(o=>ib.map(i=>V(o.kosti[i][12],o.kosti[i][13],o.kosti[i][14])));const lok=['LeftForeArm','RightForeArm'].map(k=>J.kost.indexOf(k));this.tyc=J.osoby.map((o,c)=>lok.map((i,s)=>{const d=this.H[c][2+s].clone().sub(V(o.kosti[i][12],o.kosti[i][13],o.kosti[i][14])).normalize();return new T.Matrix4().compose(d.clone().multiplyScalar(.075).add(V(0,0,.025)),new T.Quaternion().setFromUnitVectors(V(0,1,0),d),V(1,1,1))}));const t=this.U.tPoh.value=new T.DataTexture(tex,W,R,T.RGBAFormat,T.HalfFloatType);t.needsUpdate=true}
+  this.H=J.osoby.map(o=>ib.map(i=>V(o.kosti[i][12],o.kosti[i][13],o.kosti[i][14])));const lok=['LeftForeArm','RightForeArm'].map(k=>J.kost.indexOf(k));this.tyc=J.osoby.map((o,c)=>lok.map((i,s)=>{const d=this.H[c][2+s].clone().sub(V(o.kosti[i][12],o.kosti[i][13],o.kosti[i][14])).normalize();return new T.Matrix4().compose(d.clone().multiplyScalar(.075).add(V(0,0,.025)),new T.Quaternion().setFromUnitVectors(V(0,1,0),d),V(1,1,1))}));const t=this.U.tPoh.value=new T.DataTexture(tex,W,R,T.RGBAFormat,T.HalfFloatType);t.needsUpdate=true
+  // telefon leží v dlani podél prstů: dlaň v klidové póze míří dolů, kolmo na předloktí
+  this.tel=J.osoby.map((o,c)=>{const i=J.kost.indexOf('RightForeArm'),d=this.H[c][3].clone().sub(V(o.kosti[i][12],o.kosti[i][13],o.kosti[i][14])).normalize(),n=V(0,-1,0).addScaledVector(d,d.y).normalize();return new T.Matrix4().makeBasis(n.clone().cross(d),d,n.clone().negate()).setPosition(d.clone().multiplyScalar(.085).addScaledVector(n,.028))})}
  // posledních 330 míst patří cestujícím v mostech a v halách
  plno(rez=330){return this.b.instanceCount>this.max-rez}
  inst(g){const i=this.b.addInstance(this.g[g]);this.b.setVisibleAt(i,false);return i}
@@ -87,7 +89,7 @@ export class Clovek{
  poloz(x,z,ry,y=0){this.x=x;this.z=z;this.ry=ry;this.y=y;return this}
  ukaz(b){if(b!==this.on){this.on=b;this.D.b.setVisibleAt(this.i,b);if(!b)for(const v of this.veci)if(v.vid){v.vid=false;this.D.b.setVisibleAt(v.i,false)}this.k=null}return this}
  // klip a čas v něm ve vteřinách; přechod mezi klipy se třetinu vteřiny prolíná
- hraj(k,t){const K=this.D.kl[k];if(this.k!==k){if(this.k){this.r1=this.row;this.w=1}this.k=k}let f=t*this.D.J.fps;f=K.s?f-Math.floor(f/K.n_)*K.n_:clamp(f,0,K.n_-.001);this.row=K.od+f;return this}
+ hraj(k,t){const K=this.D.kl[k];if(this.k!==k){if(this.k){this.r1=this.row;this.w=1}this.k=k}let f=t*this.D.J.fps*(K.r||1);f=K.s?f-Math.floor(f/K.n_)*K.n_:clamp(f,0,K.n_-.001);this.row=K.od+f;return this}
  ruka(j,out){const P=this.D.pre[this.o.i],h=this.D.H[this.o.i][j],r=Math.floor(this.row),f=this.row-r,a=(r*4+j)*12,b=a+48;const m=i=>P[a+i]+(P[b+i]-P[a+i])*f;return out.set(m(0),m(1),m(2),m(3),m(4),m(5),m(6),m(7),m(8),m(9),m(10),m(11),0,0,0,1).multiply(M2.makeTranslation(h.x,h.y,h.z))}
  // bota j (0 levá, 1 pravá) ve světě: x, z, zdvih nad zemí, směr
  bota(j,o){const S=this.D.stopy[this.o.i],i=Math.floor(this.row)*8+j*4,c=Math.cos(this.ry)*this.vys,s=Math.sin(this.ry)*this.vys,x=S[i],z=S[i+1];o[0]=this.x+x*c+z*s;o[1]=this.z-x*s+z*c;o[2]=S[i+2];o[3]=this.ry+S[i+3];return o}
@@ -101,10 +103,10 @@ export class Clovek{
    case'tycka':{this.ruka(v.l?2:3,R0);/* tyčka pokračuje ve směru předloktí */return X.multiply(R0).multiply(this.D.tyc[this.o.i][v.l?0:1])}
    case'destnik':{this.ruka(3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);const y=this.y+2.14*this.vys,x=this.x+(p.x-this.x)*.25,z=this.z+(p.z-this.z)*.25;sm.set(x-p.x,y-p.y,z-p.z).normalize();q.setFromUnitVectors(NAH,sm);return X.compose(p.set(x,y,z),q,s1)}
    case'fotak':return X.multiply(this.ruka(0,R0)).multiply(R1.makeTranslation(0,.045,.16));
-   case'mobil':return X.multiply(this.ruka(3,R0)).multiply(TEL);
+   case'mobil':return X.multiply(this.ruka(3,R0)).multiply(this.D.tel[this.o.i]);
    case'taska':{this.ruka(v.l?2:3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);return X.compose(p,q.setFromEuler(e.set(0,this.ry+Math.PI/2,0)),s1)}
    case'kufrik':{/* tažený kufr: madlo v ruce, kolečka na zemi */this.ruka(2,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);const y=Math.max(.3,p.y-this.y-.06),n=clamp(Math.acos(clamp(y/1.0)),.1,.9);if(v.stoji===2){const a=Math.sin(this.ry),b=Math.cos(this.ry);return X.compose(p.set(this.x+a*.66+b*.27,this.y,this.z+b*.66-a*.27),q.setFromEuler(e.set(0,this.ry+Math.PI/2,0)),s1)}if(v.stoji){return X.compose(p.set(p.x+Math.sin(this.ry)*.02,this.y,p.z+Math.cos(this.ry)*.02),q.setFromEuler(e.set(0,this.ry,0)),s1)}const l=Math.sin(n);return X.compose(p.set(p.x-Math.sin(this.ry)*l,this.y+.01,p.z-Math.cos(this.ry)*l),q.setFromEuler(e.set(n,this.ry,0)),s1)}
    case'kufr':{/* mezi rukama */this.ruka(2,R0);this.ruka(3,R1);p.setFromMatrixPosition(R0);sm.setFromMatrixPosition(R1);const a=Math.atan2(-(p.z-sm.z),p.x-sm.x);p.add(sm).multiplyScalar(.5);p.y-=.02;p.x+=Math.sin(a)*.04;p.z+=Math.cos(a)*.04;return X.multiply(R0.compose(p,q.setFromEuler(e.set(Math.PI/2,a,0,'YXZ')),s1))}
   }return X}
 }
-const NAH=V(0,1,0),R0=new T.Matrix4(),R1=new T.Matrix4(),TEL=new T.Matrix4().makeTranslation(-.05,-.06,.03)
+const NAH=V(0,1,0),R0=new T.Matrix4(),R1=new T.Matrix4()

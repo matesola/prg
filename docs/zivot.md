@@ -143,3 +143,15 @@ Rozložený iPhone Duo, 951 × 537 bodů: noc 56, déšť 56, Aviatická 42, val
 - S prvním měřením se dá srovnat jen cena při pevné kvalitě: celé letiště 44,3 → 42,1 ms. Snímky za vteřinu srovnat nejdou: poprvé běželo celé letiště na stupni 2, teď na stupni 4 (nejnižší), a displej byl otočený jinak.
 - Úspora ve výpočtu provozu se na telefonu neprojevila čitelně: měří se po celých milisekundách.
 - Řádek `a bez země, zbývá obloha` (24,5 ms) není skutečná cena oblohy. Když zmizí zem, počítají se kopce na obzoru i pod ním, kde je jinak zakrývá zem. Skutečná cena oblohy je 1,3 ms.
+
+## Kolo 5: klidné chování na ploše (1. 1. 2027)
+Podnět: vedoucí odbavení u zdroje v pětivteřinové smyčce vytahovala telefon, mrskla s ním a zase ho schovala.
+
+- **Příčina:** pohyby `telefon`, `ceka` a `ceka2` byly nahrávky herců, kteří přehrávali (zvedání pevné linky ze stolu, vyhlížení autobusu s předklonem a rukou nad očima). Dělal to každý, kdo zrovna nepracoval.
+- **Nové postoje** (`nova/tools/lide/klid.py`): čtení telefonu, hovor u ucha, ruce složené před sebou, ruce podél těla s rukou v bok, prohlížení letadla, focení (spotteři) a klidná obsluha panelu. Základ je nahraný klidný stoj, hlava a paže jsou složené ručně. Smyčky mají 11 až 16 vteřin (focení 4).
+- **Střídání:** kdo čeká, postoje střídá (`stridej()` v `personal.js`), každý s jiným posunem. Bagážníci stojí k sobě, ne zády. Pilot při obchůzce kouká na letadlo.
+- **Vedoucí odbavení** stojí před přídí s výhledem na letadlo a dál od zdroje. U odlétajících letadel zůstává vlevo, kde nepřekáží tahači.
+- **Postavy zblízka:** kůže pod vlasy ustoupila dovnitř, takže neprosvítá v plackách. Pracovní oděv je volnější a boty mají objem.
+- **Kontrola:** `postoje.mjs` hlásí, kdo kouká do zdi. Zůstávají bagážníci, kteří chvíli stojí u soupravy, se kterou pracují. `chovani.py`: na ploše ve voze 0, dva lidi v sobě 0.
+
+`klid.py` potřebuje jako vstup soubor z `lod.mjs`, poslední je v gitu: `git show 4bb7b49:public/m4/lide.bin > /tmp/lide0.bin`, potom `python3 -I nova/tools/lide/klid.py /tmp/lide0.bin public/m4/lide.bin public/m4/lide.webp`.
