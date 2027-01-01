@@ -395,3 +395,11 @@ Deska `jih.webp` (u 296 až 541, w −756 až −470, 12,5 cm na bod) nahrazuje 
 - **Auta**: 14 obsazených stání přečtených ze snímku (`jih.json`), většina skutečných aut stála ve stínu parkovacího domu a nepoznala se.
 - **Odhad**: šířky vozovek bez údaje o pruzích (4,2 m jednosměrná obslužná, 5,8 m obousměrná), barvy asfaltu a trávy stejné jako za Aviatickou.
 - **Co chybí**: autobusy na stáních (patří do života letiště), žluté značení, obrubníky.
+
+## Povrchy nákladní zóny (1. 1. 2027)
+Deska `cargo.webp` (u 300 až 760, w −1336 až −756, 20 cm na bod) nahrazuje okolo Menzies a Skyportu prstenec `kolem.webp` (75 cm na bod) a kus krajiny za ním. Maluje ji tentýž `ground10.py` (`python3 ground10.py cargo`), podklady stahují `fetch_cargo.py` a `fetch_osm_cargo.py`. Prstenec i krajina mají pro ni ve `field.js` výřez.
+
+- Namalované jsou ulice, chodníky, parkoviště z mapy a tři dvory u ramp (Menzies k ulici, Skyport k ulici a na západě), které v mapě nejsou a jsou zadané obdélníkem v osách hal. Zapečené kamiony a auta jsou pryč, čáry stání přenesené ze snímku.
+- Beton letištní plochy zůstal snímek, i s vozíky a kontejnery před Menzies (jsou ploché).
+- 17 aut na parkovištích přečtených ze snímku (`cargo.json`).
+- Šířky ulic bez údaje o pruzích jsou odhad jako u desky `jih`.
