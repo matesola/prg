@@ -1,5 +1,7 @@
 # Květen 1968: kulisy (vlákno KULISY)
 
+Společná tabule všech čtyř vláken: `docs/1968-koordinace.md`.
+
 Stav 1. 1. 2027: **kostra epochy a hrubá stavba Jihu**. Vstup je zatím jen adresou `?rok=1968` nebo `__n.epocha('1968')`, v ovládání není. Dnešní letiště se nemění: bez volby roku se nestahuje nic navíc (balík dnešní stránky narostl o 1,5 kB kvůli přepínači).
 
 ## Jak je epocha zapojená
@@ -54,8 +56,8 @@ Osa výpraven: `s` podél průčelí k jihovýchodu, `q` od budov na plochu, po�
 Z devíti bodů odečtených na obou letadlech a z jejich skutečných rozměrů: ohnisko 40 mm na kinofilm, **oko 3,55 m nad plochou** (fotograf stál na něčem vyvýšeném, na čem, nevíme, nic tam nestavíme), obě letadla rovnoběžně, 28° od kolmého pohledu, Tu-104A 87 m a Caravelle 61 m od kamery. Střední odchylka 9 bodů obrazu. Směr pohledu vychází 282° (západ), což potvrzují dva stožáry u pravého okraje snímku. Vzdálenost kamery od budovy (20 m) je odhad podle řad stání na mapě 1966.
 Kontrola zadání: příď a vrchol ocasu obou strojů postavených na A1 a B1 vycházejí do 1,1 % šířky obrazu (mez 2 %).
 
-## Rozpor k rozhodnutí: výška oka na F1
-LETADLA (`data/f1.json`) vyšla na oko 1,86 m, ohnisko 50 mm a kameru zvednutou o 0,9°. Tady vychází oko 3,55 m a ohnisko 40 mm s kamerou vodorovně. Obě řešení dávají stejná místa letadel v obraze. Liší se obzorem: při zvednuté kameře by měl být o 25 bodů níž, než je na snímku vidět, a příčky zábrany by vycházely po 6 cm místo 12. Proto držím 3,55 m, dokud to Máťa nerozhodne.
+## Výška oka na F1 (uzavřeno)
+LETADLA přijala kameru z `misto.js`, `data/f1.json` zůstává jako nezávislá kontrola. Původní rozdíl: LETADLA (`data/f1.json`) vyšla na oko 1,86 m, ohnisko 50 mm a kameru zvednutou o 0,9°. Tady vychází oko 3,55 m a ohnisko 40 mm s kamerou vodorovně. Obě řešení dávají stejná místa letadel v obraze. Liší se obzorem: při zvednuté kameře by měl být o 25 bodů níž, než je na snímku vidět, a příčky zábrany by vycházely po 6 cm místo 12. Proto platí 3,55 m.
 
 ## Neověřené a slabiny
 - Fasády: chybí ACC nástavba (G10 se nepodařilo otevřít), přesné dělení oken a vstupy budovy 1937 k ploše. Čelo klenuté haly z města je jen sklo, na P3 je vidět světlá příhrada.
