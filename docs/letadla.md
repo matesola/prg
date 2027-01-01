@@ -3,8 +3,8 @@
 Soupis modelů s kostmi (`public/m4`), odkud jsou a co je změřené a co odhad. Výroba je v `nova/tools/letadla`.
 
 ## Stav rodin
-- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken), ATR 72 a ATR 42.
-- **Zatím starší modely (`public/m3`):** Q400, CRJ900, Citation.
+- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken), ATR 72, ATR 42 a Dash 8-400 (Q400).
+- **Zatím starší modely (`public/m3`):** CRJ900, Citation.
 - **Půjčují si jiný tvar:** 767-200 a 767-400 mají tvar 767-300, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER.
 
 ## E-Jety (leden 2027)
@@ -105,6 +105,21 @@ Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoiler
 - **Tah** řídí `chovani.js`: plný už před rozjezdem (z plánu letu), ve stoupání o něco menší, na sestupu kolísá jako s automatem, v podrovnání volnoběh, po dosednutí obraceč.
 - Hrají tři nejhlasitější letadla. Nic se nestahuje (dřív asi 2,8 MB).
 - **Vzor a zkouška:** `nova/tools/zvuk/letadla/zkouska.js` vykreslí zvuk do souboru přes skutečné `chovani.js`. Spektrum po oktávách a v čase je srovnané se skutečnými přelety (Minneapolis a Taoyuan, archive.org `aporee_55938_68200`, `aporee_37365_42790`, `aporee_37614_43061`). Rozdíl v pásmech 250 Hz až 4 kHz je při nejbližším průletu zhruba do 7 dB. Poslechem to ověřit umí jen člověk.
+
+## Dash 8-400 (leden 2027)
+Předloha: FGMEMBERS/Q400 (FlightGear, GPL v2), v `/tmp/wb/Q400`. Staví se jako ATR (`siroke.py DH4`, nátěry `siroke_pec/pq400.py`).
+
+| | model | list výrobce (dehavillandfield.com) |
+|---|---|---|
+| délka | 32,83 | 32,83 |
+| rozpětí | 28,42 | 28,42 |
+| výška | 8,34 | 8,34 |
+
+Vrtule má průměr 4,11 m (skybrary.aero). Rozvor 13,75 m a rozchod 8,72 m jsou z předlohy, zdroj k nim nemáme.
+
+- **Nátěry:** SkyAlps (SWU) je vlastní kresba podle fotek 9H-SOP na jetphotos.com (12274591, 12313399): poloha nápisů, barvy, tmavá záď a smrky sedí podle fotky, kulatý znak na kýlu schválně chybí a písmo je jen podobné. Luxair (LGL) je z předlohy. Ostatní dopravci mají bílý trup s názvem a barevným kýlem.
+- **Bílé desky pod zadní částí trupu** nejsou chyba, skutečné letadlo je má také.
+- **Most** se k Q400 nepřisune, práh dveří je moc nízko (`dock` v `main.js`: práh pod 1,5 m).
 
 ## Ukázka: jedna cesta od stání po stání
 

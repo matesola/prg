@@ -14,7 +14,7 @@ export const DOOR={a319:[5.0,3.4],a320:[5.0,3.4],a321:[5.0,3.4],b737:[4.4,2.7],b
 export const known=t=>!!ACM[t],codeOf=t=>ACM[t]?.[0]||null
 // Modely jsou z letu, podvozek nemají. Přibližné rozměry typů: zdvih nad zem, příďové kolo od nosu, rozvor, půl rozchodu, poloměry kol, páry kol na noze
 const LEGS={a319:[.60,5.1,11.0,3.8,.38,.58,1],a320:[.60,5.1,12.6,3.8,.38,.58,1],a321:[.58,5.1,16.9,3.8,.38,.60,1],b737:[.55,4,12.6,2.86,.34,.56,1],b738:[.55,4,15.6,2.86,.34,.56,1],b739:[.55,4,17.2,2.86,.34,.56,1],cs100:[.58,3.6,13,3.35,.34,.53,1],cs300:[.58,3.6,15.1,3.35,.34,.53,1],e170:[.55,4.13,10.6,2.6,.34,.43,1],e175:[.55,4.13,11.4,2.6,.34,.43,1],e17l:[.55,4.13,11.4,2.6,.34,.43,1],e190:[.55,4.13,13.83,2.97,.34,.45,1],e195:[.55,4.13,14.64,2.97,.34,.45,1],e290:[.55,4.55,12.77,3.37,.34,.45,1],e295:[.55,4.55,15.71,3.37,.34,.45,1],
- q400:[1.05,2.4,13.9,4.3,.28,.43,1],crj900:[1.05,3.4,17.2,2.05,.26,.45,1],b788:[.75,5.8,22.8,4.9,.5,.68,2],b789:[.75,5.8,25.8,4.9,.5,.68,2],b78x:[.75,5.8,28.9,4.9,.5,.68,2],b772:[.95,5.9,25.9,5.5,.53,.67,3],b773:[.95,5.9,31.2,5.5,.53,.67,3],a332:[.75,6.7,22.2,5.35,.52,.69,2],a333:[.75,6.7,25.4,5.35,.52,.69,2],a359:[.80,5,28.7,5.3,.52,.70,2],a35k:[.80,5,32.5,5.35,.52,.70,3],a380:[1.1,5,29.7,6.2,.6,.70,3],citation:[.72,1.5,5.4,2.4,.2,.28,1]}
+ crj900:[1.05,3.4,17.2,2.05,.26,.45,1],b788:[.75,5.8,22.8,4.9,.5,.68,2],b789:[.75,5.8,25.8,4.9,.5,.68,2],b78x:[.75,5.8,28.9,4.9,.5,.68,2],b772:[.95,5.9,25.9,5.5,.53,.67,3],b773:[.95,5.9,31.2,5.5,.53,.67,3],a332:[.75,6.7,22.2,5.35,.52,.69,2],a333:[.75,6.7,25.4,5.35,.52,.69,2],a359:[.80,5,28.7,5.3,.52,.70,2],a35k:[.80,5,32.5,5.35,.52,.70,3],a380:[1.1,5,29.7,6.2,.6,.70,3],citation:[.72,1.5,5.4,2.4,.2,.28,1]}
 const GEAR={};function legs(code,t,dil=0){const kl=code+dil;if(GEAR[kl])return GEAR[kl].clone();const [up,n,base,tr,rn,rm,pairs]=LEGS[code],k=new Kit(),g=new T.Group(),zn=-t.L/2+n,zm=zn+base,D=t.FT-t.FB,belly=up+t.FB
  const tyre=(x,z,r,w)=>{k.cyl(M.rubber,x,r,z,r,r,w*.72,26,0,0,Math.PI/2);k.cyl(M.rubber,x,r,z,r*.93,r*.93,w,26,0,0,Math.PI/2);k.cyl(M.alu,x,r,z,r*.5,r*.5,w+.02,18,0,0,Math.PI/2);k.cyl(M.dark,x,r,z,r*.18,r*.18,w+.05,10,0,0,Math.PI/2)}
  // příď: teleskop, dvě kola, dvířka, pojížděcí světlomet. dil: 0 celé, 1 jen příď, 2 levá noha, 3 pravá
@@ -55,7 +55,7 @@ const schemeOf=p=>{if(PL3[p])return PL3[p];const l=LIV[p];return l?{t:[l[0],l[1]
 // typy, které mají okénka cestujících vymodelovaná: do laku se jim už žádná nekreslí
 // ocas: když má linka skutečný nátěr na A320 nebo 737, vezme si z něj kýl i typ, který vlastní nátěr nemá
 const kyl=a=>{for(const[m,H]of[['a320',1216],['b738',1600]])if(m+'-'+a in NATERY){const t=TX.load(`/m4/l/${m}-${a}.webp`);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return{t,H}}return null}
-const OKNA=new Set(['cs100','cs300','a359','crj900','q400'])
+const OKNA=new Set(['cs100','cs300','a359','crj900'])
 // tmavá skla vymodelovaných okének, v noci svítí jako u ostatních
 function okna(m,tpl,sklo){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{night:G.night,uL:{value:tpl.L},uFT:{value:tpl.FT},uFB:{value:tpl.FB}});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP,vNO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vNO=normal;')
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOP,vNO;uniform float night,uL,uFT,uFB;float lamp=0.;').replace('#include <map_fragment>',`#include <map_fragment>

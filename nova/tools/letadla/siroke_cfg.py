@@ -133,3 +133,15 @@ VAR.update({'AT7':atr()})   # ATR: 27,166 m, rozpětí 27,05, rozvor 10,77, rozc
 # ATR 42: o 1,99 m kratší před křídlem, o 2,506 m za ním a o 1,24 m kratší každé křídlo; vyjme se jen stálý průřez
 Z42=lambda z:mezi([-13.583,-9.7,-5.,1.8,4.7,13.583],[-11.335,-7.452,-4.742,2.058,2.452,11.335])(Z72(z));X42=lambda x:mezi([0,5.0,9.8,13.525],[0,5.0,8.56,12.285])(XA(x))
 VAR.update({'AT4':atr(doplnky=(lambda D:dratky(D,11.37),okna_atr),zf=Z42,xf=X42,HH=7.59,Lc=22.67,bok=(-4.5,2),vrtule=(1.965,-4.6),oknaz=[-5.,2.9])})   # ATR: 22,67 m, rozpětí 24,57, rozvor 8,78, výška 7,59
+
+# Dash 8-400 (Q400): rozměry De Havilland Canada, podvozek v gondolách motorů
+MQ='Q400/Models/'
+def okna_q4(D):                                  # předloha má všechna skla v jednom dílu: kabina pilotů, okénka a světlomety v křídle
+    q=D.pop('Windows');z=q['P'].mean(1);a=(z[:,2]<-10.6),(abs(z[:,0])>2)
+    for n,m in(('sklokabiny',a[0]),('sklosvetla',a[1]&~a[0]),('okna',~(a[0]|a[1]))):
+        d=dict(q,**{k:q[k][m] for k in('P','N','U','C')},mat=[x for x,c in zip(q['mat'],m) if c],jm=n,rodic=None);d['lo'],d['hi']=d['P'].reshape(-1,3).min(0),d['P'].reshape(-1,3).max(0);D[n]=d
+ZQ=mezi([-14.383,18.208],[-16.415,16.415]);XQ=lambda x:x*.99885
+VAR.update({'DH4':dict(ac=[MQ+'q400.ac'],xml=[MQ+'q400.xml'],tex=['Q400/Models'],texf={'Q400_House.png':'Q400_Paintkit.png'},zf=ZQ,xf=XQ,doplnky=(okna_q4,),vel={'Q400_House.png':1700,'Q400.png':320},
+     prop={r'gear\[0\]/compression':'cn',r'gear\[0\]/rollspeed':'wn',r'caster':'t',r'door-positions':None},
+     vyn=r'^propdisc|^stair',bok=(-7,4),HH=8.34,Lc=32.83,detail='si-q400',zdvih=.25,trupR=1.345,motory=[(-4.36,3.2),(4.36,3.2)],gmin=0.,vrtule=(2.055,-5.35),kolaH=r'^Wheel[LR]',kolaN=r'^WheelN',kridlo=r'^wing|^aileron',svdx=.35,plast='^fuselage',
+     role=dict(trup=r'^fuselage|^door|^vstab2|^GeardoorN',kyl=r'^(vstab|rudder)$',gondola=r'^Engines',okno=r'^okna$',sklo=r'^sklo',vetrak=r'^prop[LR]'))})   # 32,83 m, rozpětí 28,42, výška 8,34, vrtule 4,11
