@@ -24,6 +24,17 @@ d.rectangle((X+900,Y+128,X+1010,Y+153),fill=(244,244,242,255));d.rectangle((X+90
 for i in range(16):d.rectangle((X,Y+330+i*8,X+127,Y+337+i*8),fill=(34,36,38,255));d.rectangle((X,Y+334+i*8,X+127,Y+337+i*8),fill=(92,96,98,255))
 for i in range(8):
     for j in range(8):d.ellipse((X+140+i*16+2,Y+330+j*16+2,X+140+i*16+13,Y+330+j*16+13),fill=(16,17,18,255))
+# catering: jméno firmy obyčejným písmem (ne její logo) a šachovnice; cisterna: tabulka a pruh oblohy s mraky
+text(512,368,300,92,'dnata',(28,92,178),'Inter-Medium.otf',vyska=1.0);d=ImageDraw.Draw(a);d.rectangle((X+820,Y+368,X+907,Y+455),fill=(240,240,238,255))
+for i in range(4):
+    for j in range(4):
+        if (i+j)%2==0:d.rectangle((X+820+i*22,Y+368+j*22,X+841+i*22,Y+389+j*22),fill=(196,24,30,255))
+text(920,368,100,36,'JET A-1',(246,246,246),'Inter-ExtraBold.otf',bg=(18,19,21),vyska=1.3)
+import numpy as np;g=np.random.default_rng(7);w_,h_=508*3,44*3;yy,xx=np.mgrid[:h_,:w_];pole=np.zeros((h_,w_))
+for i in range(46):
+    cx,cy,sx=g.uniform(0,w_),h_*(.28+.55*g.random()),g.uniform(36,92)
+    for q in range(6):pole=np.maximum(pole,np.exp(-(((xx-cx-g.normal(0,sx*.5))/(sx*.42))**2+((yy-cy+abs(g.normal(0,6)))/(sx*.13))**2)))
+t=np.clip((pole-.35)/.4,0,1)[...,None]*.72;mod=np.array([38,146,196])*(1-.12*(yy/h_))[...,None];nebe=Image.fromarray(np.clip(mod*(1-t)+np.array([214,232,238])*t,0,255).astype('u1')).resize((508,44),Image.LANCZOS).convert('RGBA');a.paste(nebe,(X,Y+466))
 a.save(O+'atlas.png');b=a.copy()
 # průhledné díry dostanou barvu okolí, ať na hranách nesvítí bílý lem
 a.save(O+'technika.webp',quality=86,alpha_quality=90,method=6,exact=True);import os;print(os.path.getsize(O+'technika.webp'))

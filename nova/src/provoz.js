@@ -23,7 +23,7 @@ const M=new Matrix4(),D=9,TR={
  E:[[590.5,-773.4],[562.2,-738.5,60],[529,-699,60],[465,-624.6,80],[444.2,-596.4,60],[434.8,-581.6,40],[426.4,-564.2,40],[420.9,-551.8,40],[409.9,-524.8,50],[400,-488,40],[393,-455,40],[390.5,-425,30],[390.5,-222,22],[396,-203,14],[410,-199.5,14],[500,-200.5,16],[512.5,-206.5,18],[521,-218,18],[525.6,-234,24],[526,-262,30],[526,-345,40],[526.4,-372,40],[526.4,-428,40],[528.9,-470,60],[528.9,-520,60],[526.4,-560,60],[525.7,-628,60],[530.5,-674,60],[541,-699,60],[564,-730,80],[586.5,-755.5,80],[604,-775]],
  // linka 59: kolem Terminálu 1, zastávka u příletů, výjezd vedle závor
  T:[[585.4,-777.5],[557,-742.6,60],[524,-703.2,60],[459.8,-628.8,80],[438.7,-600,60],[427.6,-584.8,60],[402,-545,60],[389,-508,50],[379,-470,50],[370,-440,40],[355,-416,34],[345.6,-394,26],[343.4,-372,26],[343.4,-346,40],[340.6,-318,40],[340.6,-262,30],[343.8,-238,30],[343.9,-216,20],[349,-203,14],[364,-196.4,16],[500,-195.6,22],[517,-203.5,20],[526.5,-216,20],[530.2,-234,24],[530.4,-262,30],[530.4,-345,40],[530.2,-372,40],[530.2,-415,40],[532.4,-462,60],[532.4,-520,60],[529.8,-562,60],[529.3,-628,60],[534,-673,60],[544.3,-697.2,60],[566.8,-727.6,80],[589.3,-753.2,80],[607,-773]]}
-export const PLOCHA=[['A','cobus',28],['B','cobus',418.5],['A','kombi',84.5],['B','transporter',126.8],['A','cobus',169.5],['B','vlak',210],['A','vlak',246.8],['B','cobus',391],['A','transporter',340],['B','kombi',409.5]]
+export const PLOCHA=[['A','cobus',76],['B','cobus',418],['A','kombi',84],['B','transporter',118.5],['A','cobus',168],['B','vlak',206],['A','vlak',246.5],['B','cobus',291],['A','transporter',338.5],['B','kombi',406]]
 const o3=[0,0,0]
 class Linka{ // vůz jedoucí po trase; brzdí před tím, co má před sebou
  constructor(P,tr,voz,o){this.voz=voz;this.c=tr;this.v=0;this.s=0;this.ceka=o.po||0;Object.assign(this,{vmax:o.v,pauza:o.pauza||[20,60],zast:o.zast,a:o.a||1,slot:o.slot,W:voz[0].D.W/2,delka:o.delka||voz[0].D.L,zuby:o.zuby});this.n=0;this.r=o.seed||1;for(const v of voz)v.ukaz(false);this.start=voz[0].D.zz-voz[0].D.L*.5}
@@ -61,7 +61,7 @@ export class Provoz{
   {const v=sou('trola','trolb','trolc');v[0].nalozi('mech',[0,0,-5,0]);v[1].nalozi('mech',[0,0,-4,0]);this.trol=L('T',v,{bity:SV.svetla,v:11,a:.8,po:8,pauza:[40,80],seed:41,delka:26,zast:[bezi(T.T,340.6,-284),22]},Trolejbus)}
   // odstavená technika: naše rozmístění, volná plocha západně od stání 20 a místa mezi stáními
   const st=this.stoji=[],put=(t,x,z,r,o)=>{const v=P.novy(t,o);v.poloz(x,z,r);v.ukaz(true);st.push(v);return v},E=Math.PI/2
-  put('panther',-10,-86,E);put('pluh',-10.5,-80.6,E);put('pluh',-10.5,-75.6,E);put('led',-11,-70.4,E);put('led',-11,-65.6,E);put('nakladac',-11,-60.2,E).nastav({h:0,hm:0});put('schody',-12.4,-55,E);put('schody',-12.4,-51.4,E);put('schopf',-12,-47.4,E);put('tbl',-11.6,-43,E);put('transporter',-13,-38.8,E)
+  put('panther',-10,-86,E);put('pluh',-10.5,-80.6,E);put('pluh',-10.5,-75.6,E);put('led',-11,-70.4,E);put('safeaero',-11,-65.6,E);put('nakladac',-11,-60.2,E).nastav({h:0,hm:0});put('schody',-12.4,-55,E);put('schody',-12.4,-51.4,E);put('schopf',-12,-47.4,E);put('tbl',-11.6,-43,E);put('transporter',-13,-38.8,E)
   // agregát má u přídě každé stání s mostem
   for(const n in STANI){const S=STANI[n],[x,z]=svet(S,4.6,-1.4);put('agregat',x,z,Math.atan2(S.f[0],S.f[1])+2.75)}
   this.sluz=st.length

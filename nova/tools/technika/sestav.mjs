@@ -11,13 +11,12 @@ const box=d=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<d[0].length
 // geo: jméno -> [data, {r0: podíl blízké verze, r1: podíl vzdálené, e0, e1}]
 const geo=(n,d,o={})=>{G[n]=[d,o];return n}
 const voz=(n,o)=>{VOZY[n]=o;return o}
-// trojúhelníky, které patří ke kolu jen podle textury (lem blatníku), se vrátí karoserii
-const zbytky={};function ocista(v,n){const d=dil(v,n);if(v!=='transporter')return d;const z=[...d[0]].filter((_,i)=>i%3===2).sort((a,b)=>a-b),m=z[z.length>>1],yes=[],no=[];for(let t=0;t<d[0].length/9;t++){const zs=[0,1,2].map(q=>d[0][t*9+q*3+2]);(zs.every(q=>Math.abs(q-m)<.42)?yes:no).push(t)}const vyber=l=>W.map((w,a)=>{const r=new Float32Array(l.length*3*w);l.forEach((t,j)=>r.set(d[a].subarray(t*3*w,t*3*w+3*w),j*3*w));return r});(zbytky[v]=zbytky[v]||[]).push(vyber(no));return vyber(yes)}
-function kola(v,jm){const l=[];for(const n of jm){const d=ocista(v,n),[a,b]=box(d),c=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],r=(b[1]-a[1])/2;geo(v+'.'+n,posun(d,-c[0],-c[1],-c[2]),{r1:.2});l.push({g:v+'.'+n,p:c.map(x=>+x.toFixed(4)),r:+r.toFixed(3),s:/^predni[LP]$/.test(n)?1:0})}return l}
+function kola(v,jm){const l=[];for(const n of jm){const d=dil(v,n),[a,b]=box(d),c=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],r=(b[1]-a[1])/2;geo(v+'.'+n,posun(d,-c[0],-c[1],-c[2]),{r1:.2});l.push({g:v+'.'+n,p:c.map(x=>+x.toFixed(4)),r:+r.toFixed(3),s:/^predni[LP]$/.test(n)?1:0})}return l}
 function vlastni(v,r,rez={}){const rd=V.RIDICI.get(r.k);geo(v+'.telo',r.k.out(),rez);const l=[];r.kola.forEach(([x,z,R,w,s],i)=>{const g=v+(r.kolo2&&!s?'.kolo2':'.kolo');if(!G[g])geo(g,(r.kolo2&&!s?r.kolo2:r.kolo).out(),{r1:.12,e1:.06});for(const q of[1,-1])l.push({g,p:[q*x,R,z],r:R,s,o:q<0?1:0})});return voz(v,{telo:v+'.telo',kola:l,L:r.L,W:r.W,H:r.H,zp:r.zp,zz:r.zz,lampy:r.lampy,ridic:rd})}
 const hw=d=>{const[a,b]=box(d);return[+(b[2]-a[2]).toFixed(2),+(Math.max(-a[0],b[0])*2).toFixed(2),+b[1].toFixed(2)]}
-function prevzaty(v,kk,extra,dalsi={}){let t=dil(v,'telo'),rd;if(extra){const k=new K();extra(k);rd=V.RIDICI.get(k);t=spoj(t,k.out())}const l=kola(v,kk);if(zbytky[v])t=spoj(t,...zbytky[v]);geo(v+'.telo',t,dalsi.rez||{});const pr=l.filter(k=>k.s),za=l.filter(k=>!k.s),[L,Wd,H]=hw(t);const st=a=>a.length?+(a.reduce((s,k)=>s+k.p[2],0)/a.length).toFixed(3):null;return voz(v,{telo:v+'.telo',kola:l,L,W:Math.min(Wd,3),H,zp:st(pr)??0,zz:st(za)??0,ridic:rd,...dalsi.o})}
-const T4SVETLA=k=>{for(const s of[1,-1]){k.rb(M.svetlo,s*.70,.945,2.165,.24,.125,.05,.02,-.17,s*.32);k.rb(M.zadni,s*.80,.86,-2.268,.13,.16,.03,.012)}}
+function prevzaty(v,kk,extra,dalsi={}){let t=dil(v,'telo'),rd;if(extra){const k=new K();extra(k);rd=V.RIDICI.get(k);t=spoj(t,k.out())}const l=kola(v,kk);geo(v+'.telo',t,dalsi.rez||{});const pr=l.filter(k=>k.s),za=l.filter(k=>!k.s),[L,Wd,H]=hw(t);const st=a=>a.length?+(a.reduce((s,k)=>s+k.p[2],0)/a.length).toFixed(3):null;return voz(v,{telo:v+'.telo',kola:l,L,W:Math.min(Wd,3),H,zp:st(pr)??0,zz:st(za)??0,ridic:rd,...dalsi.o})}
+// bok skříně cateringu: půlšířka, zadní a přední hrana, spodek a vršek (změřeno na předloze)
+const NATER=[1.42,-4.92,2.51,1.39,4.0]
 const PRED=['predniL','predniP']
 // ---- vlastní
 vlastni('cobus',V.cobus());const tb=V.tbl();vlastni('tbl',tb).cep=tb.cep;vlastni('dodavka',V.dodavka())
@@ -26,8 +25,9 @@ for(const t of['auto','kombi'])vlastni(t,V.auto(t));geo('taxi',V.taxi().out())
 {const r=V.trolejbus();geo('trol.kolo',r.kolo.out(),{r1:.12,e1:.06});for(const q of'abc'){geo('trol.'+q,r[q].out());const l=[];for(const[x,z,s]of r.kola[q])for(const m of[1,-1])l.push({g:'trol.kolo',p:[m*x,.48,z],r:.48,s,o:m<0?1:0});voz('trol'+q,{telo:'trol.'+q,kola:l,L:{a:9.6,b:6.6,c:6.8}[q],W:2.55,H:3.5,zp:r.kola[q][0][1],zz:r.kola[q].at(-1)[1],lampy:q==='a'?[[.97,.73,5.05],[-.97,.73,5.05]]:undefined,ridic:V.RIDICI.get(r[q]),cepP:{a:0,b:3.35,c:2.95}[q],cepZ:{a:-4.95,b:-3.95,c:0}[q]})}geo('mech',r.mech.out(),{r0:.4,r1:.1,e1:.08})}
 geo('hadice',V.hadice().out(),{r1:.3,e1:.06});geo('kuzel',V.kuzel().out(),{r1:.3});geo('klin',V.klin().out())
 // ---- převzaté
-prevzaty('cisterna',['zadni','zadni2',...PRED]);
-prevzaty('catering',['zadni',...PRED],null,{o:{H:4.2}});for(const n of['skrin','ramenoA','ramenoB','opery'])geo('catering.'+n,dil('catering',n));Object.assign(VOZY.catering,{dily:['skrin','ramenoA','ramenoB','opery'].map(n=>({n,g:'catering.'+n})),nuz:[1.27,-4.80,2.40]})
+for(const[f,p]of[[0,''],[1,'B']]){const t=V.cisTahac(f),n=V.cisNaves(f);vlastni('cisterna'+p,t,{r0:.62,r1:.10,e1:.06}).hak=t.hak;vlastni('naves'+p,n,{r0:.62,r1:.12,e1:.06})}
+vlastni('safeaero',V.safeaero(),{r0:.62,r1:.10,e1:.06});
+prevzaty('catering',['zadni',...PRED],null,{o:{H:4.2}});for(const n of['ramenoA','ramenoB','opery'])geo('catering.'+n,dil('catering',n));geo('catering.skrin',spoj(dil('catering','skrin'),V.nater(...NATER).out()));Object.assign(VOZY.catering,{dily:['skrin','ramenoA','ramenoB','opery'].map(n=>({n,g:'catering.'+n})),nuz:[1.27,-4.80,2.40]})
 prevzaty('led',['zadni',...PRED]);prevzaty('pluh',['zadni',...PRED]);{const vl=dil('pluh','vlek');geo('pluh.vlek',vl);const k=kola('pluh',['vlekkola']);VOZY.pluh.dily=[{n:'vlek',g:'pluh.vlek'},{n:'vlekkola',g:'pluh.vlekkola',p:k[0].p}]}
 prevzaty('schopf',['predniL','predniP','zadniL','zadniP']);
 prevzaty('pas',['zadni',...PRED],k=>{V.ridic(k,.64,.70,1.46);V.majak(k,.62,1.95,1.75)});{const d=dil('pas','pas'),c=[0,.70,-2.25];geo('pas.pas',posun(d,...c.map(x=>-x)));VOZY.pas.dily=[{n:'pas',g:'pas.pas',p:c}]}
@@ -36,7 +36,7 @@ prevzaty('plosinak',['predni','zadni']);{const c=[0,0,.85];geo('plosinak.predek'
 geo('kontejner',dil('kontejner','telo'));{const c=[0,.62,0];VOZY.plosinak.nakl=c}
 geo('tyc',dil('tyc','telo'),{r1:.15,e1:.05});
 {geo('agregat.telo',dil('agregat','telo'),{r0:.55,e0:.004,r1:.10,e1:.06});voz('agregat',{telo:'agregat.telo',kola:[],L:4.1,W:1.64,H:2.06,zp:1.1,zz:-1.75})}
-prevzaty('transporter',['predniL','predniP','zadniL','zadniP'],k=>{V.majak(k,.42,2.06,.35);V.majak(k,-.42,2.06,.35);T4SVETLA(k)},{o:{lampy:[[.7,.94,2.3],[-.7,.94,2.3]]}})
+vlastni('transporter',V.t5(),{r0:.62,r1:.14,e1:.05})
 {const w=V.kolo(.70,.46,.50,{disk:{c:[.62,.08,.07],s:3}});const r={k:new K(),kola:[[1.30,3.164,.70,.46,1],[1.30,-1.995,.70,.46,0],[1.30,-3.677,.70,.46,0]],kolo:w,L:11.8,W:3,H:4.1,zp:3.164,zz:-2.84,lampy:[[1.1,1.2,5.95],[-1.1,1.2,5.95]]};const mk={...M.modrak};
  for(const s of[1,-1]){r.k.cyl(M.svetlo,s*1.19,1.15,5.23,.085,.085,.04,14,2.15);r.k.cyl(M.svetlo,s*1.19,1.34,5.35,.07,.07,.04,14,2.0);r.k.rb(M.zadni,s*1.36,1.68,-5.905,.17,.30,.03,.012);r.k.rb(mk,s*.98,3.42,4.55,.50,.20,.34,.05);r.k.rb(mk,s*1.33,3.42,-5.62,.30,.40,.42,.05);r.k.nap([512,128,260,60],s*1.512,2.30,.35,1.55,.36,s*Math.PI/2);r.k.nap([512,188,380,56],s*1.512,1.93,.35,1.75,.26,s*Math.PI/2)}
  vlastni('panther',r);G['panther.telo'][0]=spoj(dil('panther','telo'),r.k.out())}

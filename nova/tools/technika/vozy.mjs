@@ -184,6 +184,73 @@ export function dodavka(){const k=new K(),W=.99,ys=[.30,.42,.70,1.0,1.08,1.40,1.
  for(const s of [-1,1]){for(const z of [1.70,-1.60])podbeh(k,s,W+.004,z,.41,.36,.29);for(const [z,l] of [[.57,[.45,1.08,1.7,2.28]],[-.72,[.45,1.08,1.7,2.28]],[1.66,[.5,1.08]]])for(let i=1;i<l.length;i++){const x=y=>s*(t(y).w-.002);k.bar(M.pod,[x(l[i-1]),l[i-1],z],[x(l[i]),l[i],z],.010,.014)}k.rb(M.plast,s*(W+.005),.62,-.4,.03,.10,1.9,.012);k.rb(M.plast,s*(W+.14),1.42,1.60,.16,.30,.12,.04);k.rb(M.svetlo,s*.74,.86,2.56,.30,.24,.18,.05,0,s*.42);k.rb(M.zadni,s*.90,1.05,-2.72,.12,.46,.05,.02);k.rb(s>0?M.smerL:M.smerP,s*.90,.76,-2.72,.12,.10,.05,.02)}
  k.rb(M.plast,0,.70,2.77,1.1,.16,.06,.03);k.nap([900,128,112,26],0,.50,2.815,.50,.112);k.nap([900,128,112,26],0,.66,-2.735,.50,.112,PI);k.box(M.pod,0,1.3,-2.70,.014,1.9,.02);ridic(k,.45,.80,.95)
  return{k,kola:[[.86,1.70,.35,.23,1],[.86,-1.60,.35,.23,0]],kolo:autokolo(.35,.23,6),L:5.5,W:1.98,H:2.47,zp:1.7,zz:-1.6,lampy:[[.74,.86,2.7],[-.74,.86,2.7]]}}
-export function hadice(){const k=new K(),H={c:h(0x1c1d1f),s:2};k.kriv(H,[[-1.25,.95,-3.3],[-1.62,.5,-3.7],[-1.7,.06,-4.6],[-1.2,.05,-7.2],[-.35,.05,-10.4],[.15,.06,-12.9],[.42,.7,-13.9],[.45,1.9,-14.15],[.45,2.95,-14.15]],.045,44,8);k.cyl(M.tmkov,.45,2.98,-14.15,.085,.07,.22,12);return k}
+export function hadice(){const k=new K(),H={c:h(0x1c1d1f),s:2};k.kriv(H,[[-1.25,1.5,.72],[-1.60,.9,.4],[-1.74,.06,-.7],[-1.72,.05,-5],[-1.80,.05,-10],[-1.62,.05,-14.5],[-.5,.05,-17.6],[.2,.06,-19.2],[.42,.7,-20.05],[.45,1.9,-20.3],[.45,2.95,-20.3]],.045,60,8);k.cyl(M.tmkov,.45,2.98,-20.3,.085,.07,.22,12);return k}
 export function kuzel(){const k=new K();k.cyl({c:h(0xe2561a),s:2},0,.36,0,.17,.03,.66,14);k.cyl({c:h(0xf0f0ee),s:2},0,.46,0,.108,.066,.17,14,0,0,0,true);k.rb(M.pod,0,.025,0,.42,.05,.42,.02);return k}
 export function klin(){const k=new K();for(const s of [-1,1])k.box(M.zluta,0,.09,s*.52,.42,.17,.12,0,0,0);k.trub(M.plast,[.15,.1,-.5],[.15,.1,.5],.012,5);return k}
+
+// ================= CISTERNY S NÁVĚSEM =================
+// Podle dvou fotek z ruzyňské plochy: f=0 bílá s červenou linkou a nápisem Czech Airlines Handling (nízká kabina Econic, návěs se dvěma nápravami),
+// f=1 bílá s pruhem oblohy a tabulkou JET A-1 (vyšší kabina, návěs s jednou nápravou). Rozvory a délka 16 m jsou odečtené z fotek podle velikosti kol, skutečný výkres nemáme.
+const linka={c:h(0xb51f2e),s:0},obloha={c:h(0x2b93c4),s:0}
+export function cisTahac(f){
+ const k=new K(),W=1.25,z0=3.85,ys=f?[.62,.70,1.10,1.42,1.62,2.05,2.48,2.62,2.86,2.95]:[.40,.48,.95,1.24,1.30,1.75,2.26,2.36,2.62,2.72],sk=f?[1.62,2.48]:[1.24,2.26],vr=ys.at(-1)
+ const t=y=>({w:W-(y>vr-.08?.07:0),zf:z0-(y>sk[0]?(y-sk[0])*(f?.10:.05):0)-(y>vr-.05?.08:0),zr:1.98,rf:.16,rr:.04,bf:.06})
+ k.obal(ys,t,uniq([2.0,2.18,2.95,3.05,3.55,3.65]),range(1,-1,8),({y,x,z,kde})=>{if(kde[0]==='F')return y>sk[0]&&y<sk[1]?M.sklo:f&&y<1.42&&kde==='F'?M.cerna:y<.5?M.plast:M.bila;if(kde==='L'||kde==='P')return y>(f?1.62:1.24)&&y<sk[1]&&z>(f?2.95:2.18)&&z<3.65?M.sklo:M.bila;return M.bila},{vrch:M.bila,dno:M.pod,nr:4})
+ for(const s of[-1,1]){const d0=f?2.95:2.18,yd=f?1.15:1.14;for(const z of[d0-.05,3.70])k.bar(M.pod,[s*(W-.001),yd,z],[s*(W-.001),sk[1]+.05,z],.012,.014);k.rb(M.plast,s*(W+.012),sk[0]-.14,d0+.12,.03,.04,.20,.012);k.box(M.plast,s*(W-.06),f?.60:.44,3.45,.16,.05,.40);for(const x of[.12,.95])k.bar(M.plast,[s*x,sk[0]+.03,z0+.075],[s*(x-.30),sk[0]+.42,z0+.045],.02,.015)}
+ k.rb(M.plast,0,sk[1]+.10,z0+.02,2.2,.13,.16,.03);k.rb(f?M.bila:M.plast,0,f?.84:.62,z0+.05,2.3,f?.30:.24,.10,.03);if(!f){k.rb(M.cerna,0,1.02,z0+.055,1.7,.16,.04,.015);k.box(M.plast,0,sk[0]-.02,z0+.06,2.2,.03,.03)}
+ // podvozek, blatníky, nádrže
+ for(const s of[-1,1]){k.box(M.pod,s*.42,.86,-.75,.12,.26,5.7);podbeh(k,s,W+.004,2.6,.60,.53,f?.62:.40);k.rb(M.plast,s*1.06,1.12,-2.6,.40,.06,1.25,.02);k.bar(M.plast,[s*1.06,1.10,-1.98],[s*1.06,.72,-1.82],.38,.05);k.rb(f?M.tmkov:M.plast,s*.98,.68,-.35,.46,.56,1.5,.06)
+  k.rb(M.svetlo,s*.88,f?.84:.64,z0+.075,.32,.16,.08,.03);k.rb(s>0?M.smerL:M.smerP,s*1.13,f?.84:.64,z0+.02,.12,.15,.10,.03);k.rb(M.plast,s*(W+.17),sk[1]-.22,z0-.28,.16,.52,.12,.04);k.bar(M.plast,[s*W,sk[1]-.05,z0-.35],[s*(W+.16),sk[1]-.05,z0-.28],.03);k.rb(M.zadni,s*.95,.86,-3.62,.34,.13,.05,.02)}
+ k.box(M.pod,0,.82,-3.45,2.1,.16,.10);k.cyl(M.plast,0,1.15,-2.25,.48,.48,.10,18);k.nap([900,128,112,26],0,f?.60:.46,z0+.085,.5,.112)
+ // plošina za kabinou a skříň s čerpadlem a navijákem
+ const mz=.72;k.rb(M.bila,0,1.66,mz,2.44,1.42,1.36,.06);k.box(M.tmkov,0,.93,1.0,2.4,.06,1.95);for(const s of[-1,1]){k.box(M.tmkov,s*1.224,1.62,mz,.012,1.24,1.20);for(let i=0;i<6;i++)k.box(M.zinek,s*1.232,1.12+i*.2,mz,.012,.15,1.16)
+  for(const z of[1.45,1.93])k.trub(M.kov,[s*1.18,.96,z],[s*1.18,2.62,z],.02,5);for(const y of[1.75,2.2,2.62])k.trub(M.kov,[s*1.18,y,1.45],[s*1.18,y,1.93],.016,5);for(let i=0;i<3;i++)k.box(M.kov,s*1.22,.42+i*.26,1.68,.16,.03,.42)}
+ if(f)for(const s of[-1,1])k.nap([0,466,120,44],s*1.242,1.82,mz,1.30,.62,s*PI/2);else{for(const s of[-1,1]){k.cyl(M.guma,s*1.16,1.62,mz,.50,.50,.16,20,0,0,PI/2);k.cyl(M.kov,s*1.18,1.62,mz,.16,.16,.20,12,0,0,PI/2);k.box(linka,s*(W+.006),1.10,2.86,.008,.07,1.5)}}
+ majak(k,.7,vr,2.5);majak(k,-.7,vr,2.5);ridic(k,.62,f?1.20:.85,2.85)
+ return{k,kola:[[1.10,2.6,.50,.30,1],[1.02,-2.6,.50,.42,0]],kolo:kolo(.50,.32,.62),L:7.5,W:2.5,H:vr+.16,zp:2.6,zz:-2.6,lampy:[[.9,.8,3.9],[-.9,.8,3.9]],hak:-2.25}}
+export function cisNaves(f){
+ const k=new K(),W=1.25,R=(yb,yt,w=W,q=1)=>{const P=[];if(f)return[[0,yt],[w*.50,yt],[w*.86,yt-.16*q],[w,yt-.42*q],[w,yb+.34*q],[w*.80,yb+.10*q],[w*.45,yb],[0,yb]];const cy=(yb+yt)/2,hh=(yt-yb)/2;for(let i=0;i<=12;i++){const a=PI*i/12,s=Math.max(0,Math.sin(a)),c=Math.cos(a);P.push([i%12?w*Math.pow(s,.62):0,cy+hh*Math.sign(c)*Math.pow(Math.abs(c),.72)])}return P}
+ // vpředu je nádrž zvednutá nad točnicí, za ní klesne mezi nápravy
+ k.loft(M.bila,[[5.25,R(1.72,2.72,W*.82,.7)],[5.12,R(1.56,2.92,W*.96)],[4.9,R(1.50,3.0)],[2.35,R(1.48,3.02)],[1.05,R(f?.98:.92,3.04)],[-4.85,R(f?1.06:1.22,3.04)],[-5.10,R(1.16,2.96,W*.95)],[-5.25,R(1.34,2.76,W*.80,.7)]],34)
+ for(const s of[-1,1]){const osy=f?[-2.25]:[-1.60,-2.90];for(const z of osy){const n=10;for(let i=0;i<n;i++){const a=PI*(.06+.88*i/n),b=PI*(.06+.88*(i+1)/n);k.bar(f?M.bila:M.plast,[s*1.05,.50+Math.sin(a)*.62,z+Math.cos(a)*.62],[s*1.05,.50+Math.sin(b)*.62,z+Math.cos(b)*.62],.42,.035)}}
+  k.box(M.pod,s*.42,.90,-2.3,.12,.22,4.2);k.box(M.zinek,s*.95,.62,1.55,.10,.86,.12);k.box(M.pod,s*.95,.17,1.55,.26,.05,.26);k.rb(M.tmkov,s*1.06,.72,.2,.32,.42,.9,.04)
+  // zábradlí a lávka nahoře, obrysová světla
+  k.trub(M.kov,[s*.58,3.36,4.5],[s*.58,3.36,-4.9],.02,5);for(let z=4.5;z>-5;z-=1.88)k.trub(M.kov,[s*.58,3.0,z],[s*.58,3.36,z],.018,5);for(const z of[4.2,1.4,-1.2,-4.2])k.box(M.obrys,s*(W-.01),1.45+(z>2?.35:0),z,.05,.05,.10)
+  k.rb(M.zadni,s*.98,.94,-5.28,.34,.14,.05,.02);k.trub(M.kov,[s*.24,.62,-5.40],[s*.24,3.30,-5.34],.022,5)
+  if(f){k.nap([0,466,508,44],s*(W+.010),2.08,-1.30,7.3,.62,s*PI/2);k.nap([920,368,100,36],s*(W+.012),2.46,3.9,.72,.26,s*PI/2);k.add(new T.PlaneGeometry(1,1),linka,k.at(s*(W+.012),2.28,3.0,0,s*PI/2,0,.30,.30,1).multiply(new T.Matrix4().makeRotationZ(PI/4)))}
+  else{k.box(linka,s*(W+.002),1.78,-1.3,.016,.055,7.4);k.add(new T.PlaneGeometry(1,1),linka,k.at(s*(W+.008),2.26,.2,0,s*PI/2,0,.30,.30,1).multiply(new T.Matrix4().makeRotationZ(PI/4)));k.nap([0,112,380,110],s*(W+.008),2.28,-2.9,1.75,.50,s*PI/2)}}
+ k.box(M.tmkov,0,3.05,-.2,.95,.03,9.3);for(const z of[3.6,1.2,-1.2,-3.6])k.cyl(M.zinek,0,3.10,z,.26,.26,.10,14);for(let i=0;i<9;i++)k.trub(M.kov,[-.24,.75+i*.3,-5.39],[.24,.75+i*.3,-5.39],.014,5);k.box(M.pod,0,.60,-5.2,2.3,.14,.10);k.box({c:h(0xe8861c),s:0},-.72,1.9,-5.262,.40,.30,.012);k.nap([900,128,112,26],.72,.78,-5.262,.50,.112,PI);k.cyl(M.pod,0,1.38,4.35,.09,.09,.30,10)
+ return{k,kola:(f?[-2.25]:[-1.60,-2.90]).map(z=>[1.05,z,.50,.36,0]),kolo:kolo(.50,.36,.62,{hl:.02}),L:10.5,W:2.5,H:3.38,zp:4.35,zz:-2.25}}
+
+// ================= SAFEAERO 220 (odmrazovač s jedním člověkem) =================
+// Podle fotky vozu Czech Airlines Handling z roku 2016: nízký podvozek bez kabiny, řidič sedí v kabince na konci ramene. Za jízdy leží rameno vodorovně a kabinka je nad přední plošinou.
+export function safeaero(){
+ const k=new K(),W=1.25,cer={c:h(0xb8432c),s:0}
+ k.rb(M.bila,0,1.02,-.55,2.5,.98,5.6,.07);k.rb(M.bila,0,1.60,1.35,2.1,.36,1.5,.06);for(let i=0;i<7;i++)k.box(M.tmkov,0,1.79,.78+i*.19,1.7,.012,.07);k.rb(M.bila,0,.52,3.05,2.4,.36,1.9,.05);k.box(M.pod,0,.48,-.2,1.7,.34,5.4)
+ for(const s of[-1,1]){for(const z of[1.55,-1.95])podbeh(k,s,W+.004,z,.60,.52,.36);k.nap([0,240,500,40],s*(W-.045),.52,3.05,1.85,.15,s*PI/2);k.nap([0,112,380,110],s*(W+.008),1.20,-.35,1.55,.44,s*PI/2);k.box(M.plast,s*(W+.004),.80,-3.0,.01,.34,.5);k.rb(M.svetlo,s*.92,.56,4.0,.28,.16,.06,.03);k.rb(M.zadni,s*1.0,.95,-3.36,.16,.34,.05,.02);k.rb(s>0?M.smerL:M.smerP,s*1.14,.60,3.98,.10,.12,.06,.02)
+  k.trub(M.kov,[s*1.1,1.5,-3.2],[s*1.1,2.3,-3.2],.02,5);k.trub(M.kov,[s*1.1,1.5,-1.9],[s*1.1,2.3,-1.9],.02,5);k.trub(M.kov,[s*1.1,2.3,-3.2],[s*1.1,2.3,-1.9],.02,5)}
+ k.nap([0,240,500,40],0,.52,4.008,2.2,.17);k.nap([0,240,500,40],0,.62,-3.358,2.2,.17,PI)
+ // otoč, rameno a hydraulika
+ k.cyl(M.tmkov,0,1.62,-2.45,.62,.56,.26,20);k.rb(M.bila,0,2.0,-2.55,.9,.72,.9,.06);k.rb(M.bila,0,2.32,.05,.56,.62,5.5,.05);k.rb(M.seda,0,2.32,2.95,.42,.46,.7,.04);for(const s of[-1,1]){k.trub(M.kov,[s*.36,1.9,-2.1],[s*.36,2.06,-.5],.05,8);k.box(M.tmkov,s*.286,2.32,.05,.012,.05,5.2)}
+ // ramínko s tryskou podél ramene
+ k.trub(cer,[.46,2.50,-.9],[.46,2.52,2.3],.07,8);k.trub(cer,[.46,2.72,-.9],[.46,2.60,1.7],.045,6);k.cyl(M.tmkov,.46,2.52,2.42,.10,.07,.22,10,PI/2)
+ // kabinka: skla dokola, bílý rám
+ const cw=.62,cz=3.35,y0=.86,y1=2.86,ys=[y0,y0+.08,1.30,1.36,2.55,2.62,y1];k.obal(ys,y=>({w:cw-(y>2.6?.04:0),zf:cz+.68-(y>1.36?(y-1.36)*.10:0),zr:cz-.62,rf:.10,rr:.06}),[cz-.5,cz-.44,cz+.30,cz+.36],range(1,-1,4),({y,x,z,kde})=>y>1.36&&y<2.55&&(kde==='F'||(kde==='L'||kde==='P')&&z>cz-.44&&z<cz+.30||kde==='B'&&Math.abs(x)<.4)?M.sklo:y<1.30&&y>y0+.08&&kde==='F'?M.sklo:M.bila,{vrch:M.bila,dno:M.pod,nr:3})
+ majak(k,0,y1,cz);ridic(k,0,1.16,cz-.05)
+ return{k,kola:[[1.095,1.55,.50,.34,1],[1.095,-1.95,.50,.34,0]],kolo:kolo(.50,.34,.60),L:7.45,W:2.5,H:3.02,zp:1.55,zz:-1.95,lampy:[[.9,.56,4.05],[-.9,.56,4.05]]}}
+
+// ================= TRANSPORTER T5 =================
+// Hlavní míry modelové řady: délka 4,89 m, šířka 1,904 m, výška 1,97 m, rozvor 3,0 m. Barva provozních vozů podle Dopravního řádu Letiště Praha (žlutá nebo oranžová).
+export function t5(){
+ const k=new K(),W=.952,Z=2.445,or={c:h(0xf39e18),s:0},ys=[.24,.34,.62,.80,.98,1.05,1.40,1.72,1.84,1.93,1.97]
+ const t=y=>({w:W-(y>1.05?(y-1.05)*.11:0)-(y<.34?.03:0)-(y>1.88?.05:0)-(y>1.95?.14:0),zf:y<.7?Z:y<1.05?Z-.04-(y-.7)*.95:2.02-(y-1.05)*1.02-(y>1.8?(y-1.8)*1.4:0),zr:-Z+(y>1.0?(y-1.0)*.10:0)+(y>1.9?.06:0),rf:.26,rr:.12,bf:.13,br:.02})
+ k.obal(ys,t,uniq([2.0,1.58,1.50,.62,.54,-.66,-.74,-2.18,-2.25,...range(-2.2,2.1,6)]),range(1,-1,8),({y,x,z,kde})=>{if(kde[0]==='F')return y>1.05&&y<1.84?M.sklo:y<.34?M.plast:or;if(kde==='L'||kde==='P')return y<.34?M.plast:y>1.05&&y<1.72&&(z>.62&&z<1.50||z>-.66&&z<.54||z>-2.18&&z<-.74)?M.sklo:or;return y>1.05&&y<1.72&&kde==='B'&&Math.abs(x)<.74?M.sklo:y<.34?M.plast:or},{vrch:or,dno:M.pod,nr:4})
+ for(const s of[-1,1]){for(const z of[1.52,-1.48])podbeh(k,s,W+.004,z,.375,.345,.25);for(const[z,l]of[[.58,[.40,1.05,1.72,1.88]],[-.70,[.40,1.05,1.72,1.88]],[1.56,[.72,1.05]]])for(let i=1;i<l.length;i++){const x=y=>s*(t(y).w-.002);k.bar(M.pod,[x(l[i-1]),l[i-1],z],[x(l[i]),l[i],z],.010,.012)}
+  k.box(M.pod,s*(W-.002),1.00,-1.25,.012,.02,1.7);for(const z of[1.0,-.42])k.rb(M.plast,s*(W+.008),.98,z,.03,.035,.16,.012);k.rb(or,s*(W+.13),1.12,1.56,.17,.20,.11,.045);k.box(M.sklo2,s*(W+.13),1.12,1.50,.14,.16,.008)
+  k.rb(M.svetlo,s*.70,.78,2.375,.30,.15,.10,.04,-.20,s*.34);k.rb(s>0?M.smerL:M.smerP,s*.862,.78,2.295,.07,.13,.10,.025,-.1,s*.75);k.cyl(M.svetlo,s*.70,.42,2.47,.055,.055,.05,12,PI/2);k.rb(M.zadni,s*.875,1.18,-2.385,.09,.38,.075,.02,.1)}
+ // černá maska a mřížka pod ní, značky
+ k.rb(M.cerna,0,.78,2.475,.84,.12,.05,.02,-.2);k.rb(M.plast,0,.46,2.56,1.0,.17,.05,.03);k.nap([900,128,112,26],0,.60,2.588,.50,.112);k.nap([900,128,112,26],0,.72,-2.482,.50,.112,PI);k.box(M.pod,0,1.02,-2.455,1.5,.012,.02)
+ for(const s of[-1,1])majak(k,s*.46,1.97,.45);k.box(M.plast,0,1.985,.45,1.15,.03,.14);ridic(k,.42,.72,.98)
+ return{k,kola:[[.856,1.52,.335,.215,1],[.856,-1.48,.335,.215,0]],kolo:autokolo(.335,.215,7),L:4.95,W:1.904,H:2.12,zp:1.52,zz:-1.48,lampy:[[.72,.76,2.55],[-.72,.76,2.55]]}}
+// nátěr cateringu: nápis na obou bocích skříně a červenobílá šachovnice, kterou ostatním barvám na ploše předepisuje Dopravní řád
+export function nater(kx,kz0,kz1,y0,y1){const k=new K(),zs=(kz0+kz1)/2,L=kz1-kz0,H=y1-y0;for(const s of[-1,1]){k.nap([512,368,300,92],s*(kx+.008),y0+H*.50,zs-.1,L*.50,L*.50*92/300,s*PI/2);k.nap([820,368,88,88],s*(kx+.008),y1-H*.24,kz0+H*.24+.12,H*.34,H*.34,s*PI/2)}return k}
