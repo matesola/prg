@@ -111,7 +111,21 @@ def b738(var='cfm'):
     r.add('pridova',['nouterstrut','rhsteercyl','lhsteercyl'],[N]);r.add('rizeni',['collar'],[N,st]);r.add('teleskopN',['nlowerstrut'],[N,st,cn]);r.add('kolaN',['N:Bearing','N:Tires'],[N,st,cn,S_('wn',(-15.4974,0,-2.48332),(0,-1,0))])
     A,B,J=fg2s((-15.38,0,-1.83)),fg2s((-15.38,0,-2.46)),fg2s((-15.12,0,-2.15));m1,m2=dvojtah(A,B,J,(1,0,0),lambda x:ap(ev(cn,x),B),'cn',9,0);r.add('nnuzky1',['nlinkupper'],[N,st,m1]);r.add('nnuzky2',['nlinklower'],[N,st,m2])
     r.add('spodni',['lhwinglet.001','rhwinglet.001'],[])
-    r.add('smerovka',['rudder'],[Rc('r',(16.2,0,2.2),(.4,0,1),[(-1,25),(0,0),(1,-25)])]);return r
+    r.add('smerovka',['rudder'],[Rc('r',(16.2,0,2.2),(.4,0,1),[(-1,25),(0,0),(1,-25)])]);zrcadli(r.b);return r
+def zrcadli(kosti):
+    """Pravé křídlo a výškovka 737: osa je zrcadlená, úhel v předloze ale ne, takže se díl hýbal opačně než vlevo. Pravá strana se srovná podle levé
+    a kormidla dostanou stejný smysl jako u ostatních typů (+1 odtoková hrana nahoru)."""
+    K=dict(kosti);DILY=('klapka','slot','spoiler','kridelko','vyskovka','kryt')
+    for n,ops in kosti:
+        if not n.startswith(DILY) or not n.endswith('R'):continue
+        for o,l in zip(ops,K[n[:-1]+'L']):
+            if o['k']=='r' and l['k']=='r' and len(o['t'])==len(l['t']):
+                m=np.array([l['a'][0],-l['a'][1],-l['a'][2]]);z=1 if m@np.array(o['a'])>0 else -1;o['t']=[[x,round(z*y,5)] for x,y in l['t']]
+    for n,ops in kosti:
+        if n.startswith(('kridelko','vyskovka')):
+            for o in ops:
+                if o['k']=='r' and o['a'][0]*o['t'][-1][1]>0:o['t']=[[x,-y] for x,y in o['t']]
+    return kosti
 # ---- trojúhelníky a hladké normály
 def rohy(ob,mats,crease=40.):
     V=ac2s(ob['verts']);F,U,M,D=[],[],[],[]

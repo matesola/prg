@@ -23,7 +23,7 @@ export function chovani(s,z){
   // kormidla: drobná práce ve vzduchu, směrovka a příď podle zatáčení
   let dh=0;if(m.hd!=null){dh=((o.hd-m.hd+Math.PI*3)%(Math.PI*2))-Math.PI}m.hd=o.hd;m.sN=vyhlad(m.sN,dt>0?dh/dt:0,dt,.35)
   const n=(a,b)=>Math.sin(m.cas*a)*.6+Math.sin(m.cas*b+1.3)*.4,ziv=vzduch?clamp(1.15-o.y/1500,.25,1):0
-  S.al=S.ar=n(1.9,.73)*.30*ziv+clamp(-m.sN*6,-.5,.5)*ziv;S.ar=-S.al;S.e=n(1.3,.51)*.12*ziv-clamp((o.pitch||0)*2.2,-.1,.45);S.r=n(.7,.37)*.05*ziv+(o.gnd?clamp(m.sN*1.5,-.4,.4):0)
+  S.al=S.ar=n(1.9,.73)*.30*ziv+clamp(-m.sN*6,-.5,.5)*ziv;S.ar=-S.al;S.e=n(1.3,.51)*.12*ziv+clamp((o.pitch||0)*2.2,-.1,.45);S.r=n(.7,.37)*.05*ziv+(o.gnd?clamp(m.sN*1.5,-.4,.4):0)
   const roz=z.zM-z.zN;S.t=vzduch?0:vyhlad(S.t,clamp(-Math.atan2(m.sN*roz,Math.max(o.v,.6))*(o.couva?-1:1)/(75*Math.PI/180),-.95,.95),dt,.5)
   // kola: po odlepení se dotočí
   m.vk=vzduch?(m.vk||0)*Math.exp(-dt/3):o.v*(o.couva?-1:1);S.w=(S.w+m.vk*dt/z.kola.m)%6.28318;S.wn=(S.wn+m.vk*dt/z.kola.n)%6.28318
