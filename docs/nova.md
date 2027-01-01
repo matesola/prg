@@ -441,3 +441,14 @@ Střechy obecných domů (víka v `around.js`) braly barvu ze země pod sebou: z
 - Po novém běhu `around.py` nebo `domy.py` je potřeba `strechy.py` pustit znovu, jinak se domy vrátí k rozmazané střeše (nic se nerozbije).
 - Cena: 0,47 MB ke stažení, asi 16 MB paměti grafiky, jedno kreslení navíc.
 - Slabina: snímek není překreslený na výšku střechy, u vysokých domů je střecha proti půdorysu o metr až dva posunutá a na kraji víka je vidět proužek fasády nebo stínu. Šikmé střechy jsou dál ploché víko s vyfocenou střechou.
+
+## Počasí a období podle lanovky, krok 1: druhy oblaků (1. 1. 2027)
+Zadání od ROZHRANÍ: převzít z lanovka.app simulaci oblohy, sněhu a období. Předloha `matesola/lanovka`, `src/page.html`, oddíl MRAKY (29. 12. 2026). Přebírá se postup, barvy a měřítka jsou naše.
+- `nova/src/mraky.js`: vzor 256 × 256 ve třech kanálech (kupy, beránci, řasy), hodnoty srovnané podle pořadí, takže práh je pokrytí v procentech. Počítá se po kouscích při startu (asi třetina vteřiny práce), do té doby je obloha bez kup.
+- `film.js`, obloha: místo jedné šumové vrstvy tři vrstvy ze vzoru. Nízká = kupy, od pokrytí asi 70 % souvislá deka, střední = beránci, vysoká = řasy. Za deště, sněžení a bouřky je deka tmavá. Na nejnižším stupni kvality jen nízká vrstva. Žádné kreslení navíc, dřívější tři výpočty šumu na bod oblohy nahradilo nejvýš dvanáct čtení textury.
+- `field.js`, zem: stín kup bere tentýž vzor posunutý ke slunci (jedno čtení textury na bod), takže sedí s oblohou. Stavby, letadla, vozy a stromy stín kup nemají, stejně jako na lanovce padá jen na terén; na světlých střechách ve stínu je to znát.
+- `light.js`, `mood()`: `mraky=[nízká, střední, vysoká, mokro]`. Když počasí nese `vrstvy` (tři pokrytí 0 až 4), berou se ty, jinak odhad z celkového pokrytí: skoro jasno a polojasno kupy s trochou řas, oblačno kupy a beránci, zataženo deka.
+- `live.js`: `vrstvy` z METARu podle výšky základny nad letištěm: do 6 500 stop nízká, do 20 000 střední, výš vysoká. **Druh oblaků je odhad podle výšky, ne pozorování** (je to i v textu Co je skutečné a co ne).
+- Panel Počasí posílá jen celkové pokrytí. Kdyby měl umět vrstvy zvlášť, stačí do objektu `sim` přidat `vrstvy:[n,s,v]`.
+- Zkoušení: `__n.pocasi({cover:2,vis:9999})`, slunce napevno `?alt=42&az=200`. Světlo `svetlo=rano` simulované počasí nebere.
+- Zbývá z krok 2 až 5 zadání: ležící sníh, jaro a podzim, přízemní mlha, blesky.

@@ -33,4 +33,4 @@ export class Live{
    o.still=q.zem&&o.v<.15?(o.still||0)+dt:0;o.ext=Math.max(0,T-p.do);o.rw=q.zem&&!!draha(o.x,o.y,q.hd,28);out.push(o)}return out}
 }
 export async function weather(){const m=await(await fetch('/api/metar')).json(),raw=m.rawOb||'';if(!raw)throw 0;const v=/CAVOK/.test(raw)?9999:(raw.match(/\s(\d{4})(?:\s|NDV)/)||[])[1],vis=v?+v:9999,wx=(m.wxString||'')+' '+raw.split(' ').slice(3).join(' '),cov={FEW:1,SCT:2,BKN:3,OVC:4,VV:4}
- return{raw,vis,cover:Math.max(0,...(m.clouds||[]).map(c=>cov[c.cover]||0)),rain:/(^|[\s+-])(RA|DZ|SHRA|TSRA)/.test(wx),snow:/(^|[\s+-])(SN|SG|SHSN|BLSN)/.test(wx),temp:m.temp,wind:m.wspd,smer:+m.wdir||null,qnh:m.altim}}
+ return{raw,vis,cover:Math.max(0,...(m.clouds||[]).map(c=>cov[c.cover]||0)),vrstvy:[0,1,2].map(i=>Math.max(0,...(m.clouds||[]).filter(c=>{const b=+c.base||0;return i===0?b<6500:i===1?b>=6500&&b<20000:b>=20000}).map(c=>cov[c.cover]||0))),rain:/(^|[\s+-])(RA|DZ|SHRA|TSRA)/.test(wx),snow:/(^|[\s+-])(SN|SG|SHSN|BLSN)/.test(wx),temp:m.temp,wind:m.wspd,smer:+m.wdir||null,qnh:m.altim}}

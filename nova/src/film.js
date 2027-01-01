@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {MRAK,MRAK_GLSL} from './mraky.js'
 // One sun and one film laboratory for the dioramas, grown out of the Bullitt chase.
 // daylight() patches the shader chunks before anything compiles, film() turns the scene into a frame.
 // Malá Ruzyně: převzato z MOVIERAMA. Rozdíl: slunce tu putuje, takže záře v oparu bere směr a barvu ze světla scény, ne z konstanty.
@@ -145,16 +146,19 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  }`,{...U,projection:{value:camera.projectionMatrix}})
  const blur=pass(`varying vec2 uvv;uniform sampler2D tAO;uniform vec2 apx;void main(){vec2 s=texture2D(tAO,uvv).rg;float a=0.,w=1e-4;for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){vec2 t=texture2D(tAO,uvv+vec2(x,y)*apx).rg;float k=1./(.02+abs(t.g-s.g)/s.g*18.);a+=t.r*k;w+=k;}gl_FragColor=vec4(a/w,s.g,0.,1.);}`,val({tAO:null,apx:new T.Vector2()}))
  // The sky: painted layers if the diorama has them, otherwise air, sun and cloud worked out for every direction.
- const heaven=pass(`varying vec2 uvv;uniform sampler2D tSky,tFlock;uniform float painted,flying,span,ridges,summit,dip,clouds,starry,time,plain,gain,disk;uniform vec3 low,high,flare,sunD,ground,hill,peak;uniform mat4 unproject,world;${NOISE}
+ const mkS=new T.Vector4();/* mraky pro oblohu: na nejnižším stupni jen nízká vrstva */const heaven=pass(`varying vec2 uvv;uniform sampler2D tSky,tFlock;uniform float painted,flying,span,ridges,summit,dip,clouds,starry,time,plain,gain,disk;uniform vec3 low,high,flare,sunD,ground,hill,peak;uniform mat4 unproject,world;${NOISE}${MRAK_GLSL}
  vec3 heavens(){
   if(painted>.5){vec3 s=texture2D(tSky,uvv).rgb;vec4 b=texture2D(tFlock,uvv);s=mix(s,b.rgb,b.a);float l=max(s.r,max(s.g,s.b));return s*gain*(1.+2.6*smoothstep(.86,1.,l)*disk);}
   if(plain>.5)return low;
   vec4 e=unproject*vec4(uvv*2.-1.,1.,1.);vec3 v=normalize((world*vec4(normalize(e.xyz/e.w),0.)).xyz);
   float s=max(dot(v,sunD),0.);v=normalize(v+vec3(0.,dip,0.));float y=max(v.y,0.);vec3 c=mix(low,high,1.-exp(-y*3.6));
   c+=flare*(pow(s,5.)*.30+pow(s,34.)*.55+pow(s,420.)*3.2*disk);
-  if(clouds>0.&&v.y>.004){vec2 p=v.xz/(v.y+.11)*1.05+vec2(time*.004,2.);float n=fbm(p*vec2(1.,1.7))+.35*fbm(p*4.1+7.)-.16,k=smoothstep(.50,.80,n+clouds*.18)*smoothstep(.0,.16,v.y)*clouds;
-   float lit=fbm((p+sunD.xz*.22)*vec2(1.,1.7));c=mix(c,mix(low*.82,low*1.12+flare*(.30+.9*pow(s,6.)),clamp(.75+(n-lit)*2.6,0.,1.)),k);}
-  if(starry>0.){vec2 q=vec2(atan(v.x,v.z)*170.,asin(clamp(v.y,-1.,1.))*170.),i=floor(q);float k=hh(i);vec2 o=fract(q)-.5-.35*(vec2(hh(i+7.),hh(i+13.))-.5);c+=vec3(.9,.95,1.)*step(.985,k)*smoothstep(.16,.02,length(o))*starry*smoothstep(.04,.3,v.y)*(.4+1.4*fract(k*917.));}
+  if(v.y>.003&&mk.x+mk.y+mk.z>.01){vec2 p=v.xz/(v.y+.07)+mp.xy,sl=normalize(sunD.xz+1e-4)*.55;float od=smoothstep(.003,.07,v.y),deka=max(mk.w,smoothstep(.62,.92,mk.x));
+    vec3 sv=mix(low*1.12+flare*(.30+.9*pow(s,6.)),low*1.04,deka),st=mix(low*.82,low*mix(.84,.64,mk.w),deka);
+    if(mk.z>.01){vec2 r=vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6);float f=texture2D(mt,r*vec2(.028,.15)+vec2(mp.z*.0004,0.)).b,w=texture2D(mt,r*vec2(.021,.034)+.37).b;c=mix(c,sv,smoothstep(.4,1.,f)*smoothstep(1.-mk.z,1.4-mk.z,w)*.72*od);}
+    if(mk.y>.01){vec2 b=p*.19+vec2(mp.z*.0008,0.);b+=(texture2D(mt,p*.11+.3).rb-.5)*.05;float f=texture2D(mt,b).g*.8+texture2D(mt,b*3.1).r*.2,w=texture2D(mt,p*.034+.61).r,a=smoothstep(.36,.72,f+.25*smoothstep(.7,1.,mk.y))*smoothstep(1.-mk.y,1.25-mk.y,w);c=mix(c,mix(st,sv,.4+.6*smoothstep(.4,.95,f)),a*.88*od);}
+    if(mk.x>.01){float n=mrN(p),m2=mrN(p+sl),dk=smoothstep(.7,.95,mk.x),l=mix(.86+(n-m2)*1.25-(n-1.+mk.x)*.75,.42+(n-.5)*.5+(n-m2)*.3,dk);c=mix(c,mix(st,sv,clamp(l,0.,1.)),mrA(n)*od);}}
+   if(starry>0.){vec2 q=vec2(atan(v.x,v.z)*170.,asin(clamp(v.y,-1.,1.))*170.),i=floor(q);float k=hh(i);vec2 o=fract(q)-.5-.35*(vec2(hh(i+7.),hh(i+13.))-.5);c+=vec3(.9,.95,1.)*step(.985,k)*smoothstep(.16,.02,length(o))*starry*smoothstep(.04,.3,v.y)*(.4+1.4*fract(k*917.));}
   c=mix(ground,c,smoothstep(-.02,.004,v.y));
   if(ridges>0.&&v.y<ridges*.19+summit*1.4+.01){vec2 a=normalize(v.xz);float across=dot(a,vec2(peak.z,-peak.x)),front=step(0.,dot(a,peak.xz)),tilt=dot(vec2(peak.z,-peak.x),sunD.xz);vec3 air=low+flare*(pow(s,4.)*.34);
    for(int i=0;i<4;i++){float j=float(i),q=5.+j*2.6;vec2 p=a*q+j*11.3;
@@ -169,7 +173,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   if(flying>0.){float y=(uvv.y-1.+span)/span;if(y>0.){vec4 b=texture2D(tFlock,vec2(uvv.x,y));c=mix(c,b.rgb*gain,b.a*flying);}}
   return c;
  }
- void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
+ void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,mt:MRAK.tex,mk:mkS,mp:MRAK.mp,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
  // obloha jako poslední neprůhledný díl scény na zadní rovině: počítá se jen v bodech, které nic nezakrylo
  const nebe=new T.Mesh(quad.geometry,new T.ShaderMaterial({vertexShader:'varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:heaven.fragmentShader,uniforms:heaven.uniforms,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false}));nebe.frustumCulled=false;nebe.renderOrder=1e5;nebe.visible=false;nebe.raycast=()=>{};nebe.name='obloha';scene.add(nebe)
  // jen pro foto mód: obraz se stíněním v koutech, než se rozostří podle hloubky
@@ -250,7 +254,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
    P.copy(S).multiplyScalar(500).add(camera.position);const front=facing.copy(S).dot(camera.getWorldDirection(V()));P.project(camera)
    const x=P.x*.5+.5,y=P.y*.5+.5,off=Math.max(0,Math.abs(x-.5)-.5,Math.abs(y-.5)-.5),power=front>0&&!air.plain.value?Math.max(0,1-off*1.7)*light:0
    const paprsky=power>0&&tier>0,bg=scene.background,alpha=renderer.getClearAlpha();renderer.getClearColor(clear)
-   unproject.copy(camera.projectionMatrixInverse);world.copy(camera.matrixWorld);air.time.value+=still?0:.016
+   unproject.copy(camera.projectionMatrixInverse);world.copy(camera.matrixWorld);air.time.value+=still?0:.016;MRAK.mp.set(camera.position.x/MRAK.H,camera.position.z/MRAK.H,air.time.value*.37,0);mkS.copy(MRAK.mk);if(!tier)mkS.y=mkS.z=0
    air.plain.value=bg&&bg.isColor?1:0;if(air.plain.value){air.low.value.set(bg.r,bg.g,bg.b);scene.background=null}
    const shading=tier>1&&ao>0,hloubka=shading||foto.coc>0||paprsky;main.resolveDepthBuffer=hloubka;renderer.setClearColor(0,0);renderer.setRenderTarget(main);renderer.clear();nebe.visible=true;const auto=renderer.autoClear;renderer.autoClear=false;renderer.render(scene,camera);renderer.autoClear=auto;nebe.visible=false;renderer.setClearColor(clear,alpha);scene.background=bg
    shade.uniforms.tDepth.value=dev.tDepth.value=shafts.uniforms.tDepth.value=main.depthTexture

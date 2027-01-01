@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {MRAK} from './mraky.js'
 import {surroundings,shine} from './film.js'
 import {V,G,LIT,INSIDE,clamp,mix,turn} from './kit.js'
 import {MASTS,POOLS} from './field.js'
@@ -17,7 +18,7 @@ const lerp=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>mix(v,b[i],k)):mix(a,b,k)
 export function mood(alt,wx={}){
  let i=0;while(i<K.length-2&&alt>K[i+1][0])i++;const k=clamp((alt-K[i][0])/(K[i+1][0]-K[i][0])),[,low,high,flare,sun,power,exposure]=K[i].map((v,j)=>lerp(v,K[i+1][j],k))
  const veil=[0,.05,.18,.55,1][wx.cover??1]??0,fog=clamp(1-(wx.vis??9999)/8000),grey=c=>{const l=c[0]*.3+c[1]*.59+c[2]*.11;return[l*.97,l,l*1.04]},o=Math.max(veil,fog),lo=lerp(low,grey(low).map(v=>v*.80),o*.9),hi=lerp(high,grey(low).map(v=>v*.62),o*.92)
- const nn=clamp((3.5-alt)/7.5)*fog*.075;[1,.88,.70].forEach((c,i)=>{lo[i]+=nn*c;hi[i]+=nn*c*.45});return{low:lo,high:hi,flare:flare.map(v=>v*(1-.92*o)),sun,power:power*(1-.955*o),exposure:exposure*(1+.22*o*(alt>0?1:0)),clouds:[.12,.35,.62,.9,1][wx.cover??1]??.3,night:clamp((3.5-alt)/7.5),fog,veil:o}
+ const nn=clamp((3.5-alt)/7.5)*fog*.075;[1,.88,.70].forEach((c,i)=>{lo[i]+=nn*c;hi[i]+=nn*c*.45});return{low:lo,high:hi,flare:flare.map(v=>v*(1-.92*o)),sun,power:power*(1-.955*o),exposure:exposure*(1+.22*o*(alt>0?1:0)),clouds:[.12,.35,.62,.9,1][wx.cover??1]??.3,mraky:(()=>{const kr=[0,.18,.42,.68,1],c=wx.cover??1,v=wx.vrstvy,mo=wx.rain||wx.snow||/TS/.test(wx.raw||'')?1:0;return v?[kr[v[0]]??0,(kr[v[1]]??0)*.9,(kr[v[2]]??0)*.8,mo]:[kr[c]??.3,[0,0,0,.35,0][c]??0,[0,.15,.2,0,0][c]??0,mo]})(),night:clamp((3.5-alt)/7.5),fog,veil:o}
 }
 export function buildLight(scene,renderer,lab,mastHeads){
  const sun=new T.DirectionalLight(0xffffff,0);scene.add(sun,sun.target);scene.fog=new T.FogExp2(0x9aa3aa,.0002);const hemi=new T.HemisphereLight(0xffffff,0x6b665c,0);scene.add(hemi)
@@ -38,7 +39,7 @@ export function buildLight(scene,renderer,lab,mastHeads){
  const api={sun,spots,halo,state,
   set({alt,az,wx={}}){
    const m=mood(alt,wx),a=az*Math.PI/180,h=Math.max(alt,-4)*Math.PI/180,[x,z]=turn(Math.sin(a),-Math.cos(a));state.dir.set(x*Math.cos(h),Math.sin(h),z*Math.cos(h)).normalize();lab.sun.copy(state.dir);api.mood=last=m
-   const n=m.night;G.night.value=n;G.wet.value=wx.rain?1:(wx.vis??9999)<3000&&!wx.snow?.55:0;lab.set({low:vec(m.low),high:vec(m.high),flare:vec(m.flare),sunD:state.dir,ground:vec(m.low.map(v=>v*.5)),clouds:m.clouds,starry:alt<-6?(1-m.veil)*.5:0,exposure:m.exposure*(1+.12*n),disk:alt>-1&&m.veil<.5?1:0,rays:.22*(1-m.veil),
+   const n=m.night;G.night.value=n;G.wet.value=wx.rain?1:(wx.vis??9999)<3000&&!wx.snow?.55:0;lab.set({low:vec(m.low),high:vec(m.high),flare:vec(m.flare),sunD:state.dir,ground:vec(m.low.map(v=>v*.5)),clouds:(MRAK.mk.set(...m.mraky),MRAK.mz.set(state.dir.x/Math.max(state.dir.y,.12),state.dir.z/Math.max(state.dir.y,.12),.42*Math.min(1,Math.max(0,state.dir.y*6))*(1-Math.min(1,Math.max(0,(m.mraky[0]-.7)/.25)))*(1-m.mraky[3]*.6)),m.clouds),starry:alt<-6?(1-m.veil)*.5:0,exposure:m.exposure*(1+.12*n),disk:alt>-1&&m.veil<.5?1:0,rays:.22*(1-m.veil),
     warm:V(.014,.004,-.014),cool:n>.5?V(-.002,.003,.010):V(.0,.002,.004),contrast:mix(.30,.22,n),saturation:mix(1.14,1.05,n),vignette:.34,grain:.022,lift:.0,fringe:.0012,ridges:(wx.vis??9999)<6000?0:.16,summit:0,hill:V(.10,.12,.10).multiplyScalar(clamp((m.low[1]-.01)*1.5))})
    sun.visible=m.power>.05;sun.color.setRGB(...m.sun);sun.intensity=m.power;hemi.color.setRGB(...m.high);hemi.intensity=mix(.35,.62,clamp((alt-6)/14))*(1-n*.6)
    if(n>.15){hemi.color.setRGB(1,.80,.56);hemi.groundColor.setRGB(.9,.74,.55);hemi.intensity=.10*n}else hemi.groundColor.setRGB(.42,.40,.36)

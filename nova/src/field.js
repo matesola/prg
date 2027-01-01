@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {WET} from './wet.js'
+import {MRAK} from './mraky.js'
 import {naTeren} from './teren.js'
 import {DILY_V} from './valy.js'
 import {buildNadjezd} from './nadjezd.js'
@@ -14,9 +15,9 @@ export const VY=[541,852,-756,-60],vVY=(u,w)=>u>VY[0]&&u<VY[1]&&w>VY[2]&&w<VY[3]
 export const POOLS=MASTS.map(m=>V(m[0],m[1],1));const pools={value:POOLS},NEAR=[-40,216,-150,106],PD=[216,536,46,160],PR=[304,541,-200,-60],PT=[300,470,-470,-200],PM=[404,560,-516,-200],MID=[-120,560,-420,330],ZAP=[-520,-120,-700,330],SEV=[-120,560,-700,-420],JIH=[296,541,-756,-470],CARGO=[300,760,-1336,-756],HANGAR=[976,1100,-700,-462],DALKA=[-10000,10000,-10000,10000],HF=[760,1230,-836,-320],HFO=[[760.02,-836],[1230,-836],[1230,-320],[852,-320],[852,-756],[760.02,-756]],OPS=[[-520,-700],[296,-700],[296,-756],[852,-756],[852,-60],[560,-60],[560,330],[-520,330]],SA=[-120,300,-1000,-700],SAO=[[-120,-1000],[299.98,-1000],[299.98,-756],[296,-756],[296,-700],[-120,-700]],KOD=[[-520,-700],[-120,-700],[-120,-1000],[299.98,-1000],[299.98,-756],...HFO,[852,-60],[560,-60],[560,330],[-520,330]],KO=[-900,1300,-1150,650],FAR=[-3000,-3000,3000,2400]
 export function ground(map,{near=false,far=false,raised=false,street=false,line=false,wild=false,roof=false,high=roof,lampy=null,spary=null}={}){// high: plocha ve výšce, odraz počítaný pro zem na ni nepatří
  const m=new T.MeshStandardMaterial({map,roughness:.88,metalness:0});if(near)m.envMapIntensity=.9
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,wet:G.wet,night:G.night,season:G.season,pools,...WET});if(lampy)s.uniforms.tL={value:lampy};if(spary)s.uniforms.tS={value:spary}
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tN:G.noise,wet:G.wet,night:G.night,season:G.season,pools,...WET,mt:{value:MRAK.tex},mk:{value:MRAK.mk},mp:{value:MRAK.mp},mz:{value:MRAK.mz}});if(lampy)s.uniforms.tL={value:lampy};if(spary)s.uniforms.tS={value:spary}
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 at;varying float zem;'+(line?'attribute vec2 nn;attribute vec3 ss;varying vec4 rib;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nat=position.xz;zem=position.y;'+(line?`{float d=length((modelViewMatrix*vec4(position,1.)).xyz),px=d*2./(projectionMatrix[1][1]*900.),hw=ss.y+ss.z,h=max(hw,.55*px);transformed.xz+=nn*(h+px);rib=vec4(ss.x*(h+px),h,ss.y/hw*h,min(1.,hw/h));}`:''))
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;varying float zem;uniform sampler2D tN;uniform float wet,night,season;uniform sampler2D tM;uniform mat4 mirror;uniform float on;uniform vec3 pools['+MASTS.length+'];'+(lampy?'uniform sampler2D tL;':'')+(spary?'uniform sampler2D tS;':'')+(line?'varying vec4 rib;':'')+'float gR=.5,puddle=0.,gG=0.,asf=0.;vec2 gN=vec2(0.);')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 at;varying float zem;uniform sampler2D tN;uniform float wet,night,season;uniform sampler2D tM;uniform sampler2D mt;uniform vec4 mk,mp;uniform vec3 mz;uniform mat4 mirror;uniform float on;uniform vec3 pools['+MASTS.length+'];'+(lampy?'uniform sampler2D tL;':'')+(spary?'uniform sampler2D tS;':'')+(line?'varying vec4 rib;':'')+'float gR=.5,puddle=0.,gG=0.,asf=0.;vec2 gN=vec2(0.);')
   .replace('#include <color_fragment>',`#include <color_fragment>
   ${line?'{float s=abs(rib.x),f=max(fwidth(rib.x),.002),o=1.-smoothstep(rib.y-f*.5,rib.y+f*.5,s),i=1.-smoothstep(rib.z-f*.5,rib.z+f*.5,s);vec3 lem=vec3(.022);diffuseColor.rgb=mix(lem,diffuseColor.rgb,i);diffuseColor.a*=o*rib.w*mix(.55,.95,i)*(.80+.28*texture2D(tN,at*.9).b);if(diffuseColor.a<.01)discard;}':''}
   {vec4 a=texture2D(tN,at*.011),b=texture2D(tN,at*.16+.3),c=texture2D(tN,at*1.7);gR=b.g;
@@ -32,6 +33,7 @@ export function ground(map,{near=false,far=false,raised=false,street=false,line=
     vec2 v=fract(sin(vec2(dot(vec2(j.x,i.y),vec2(41.3,17.9)),dot(vec2(i.x,j.y),vec2(23.7,57.1))))*4375.5);k*=.24+.26*step(.78,v);diffuseColor.rgb*=(1.+be*(o*.055-.05*exp(-min(q.x,q.y)*3.2)*b.g))*(1.-be*max(k.x,k.y));}}`:''}
   ${near?`diffuseColor.rgb*=1.+(jem.a-.5)*.34*zbl*(1.-smoothstep(.10,.24,l))*(1.-green)+(c.a-.5)*.16+(c.b-.5)*.12+(b.b-.5)*.09;gN=vec2(texture2D(tN,at*1.7+vec2(.004,0.)).b-c.b,texture2D(tN,at*1.7+vec2(0.,.004)).b-c.b);`:'diffuseColor.rgb*=1.+(b.r-.5)*.14+(c.a-.5)*.14+(c.b-.5)*.10;'}
   ${far?'diffuseColor.rgb*=.92+.16*a.r;':''}
+  if(mz.z>.01&&mk.x>.01){float k=1.-mk.x;diffuseColor.rgb*=1.-mz.z*smoothstep(k,k+.12,texture2D(mt,(at/1100.+mz.xy)*.083+vec2(mp.z*.0009,mp.z*.00025)).r);}
   puddle=wet*smoothstep(.46,.74,a.g*.5+b.r*.5+.06*wet)*(1.-green)${line?'*.55':''};asf=${line?'.35':'1.-smoothstep(.05,.17,l)'};diffuseColor.rgb*=mix(1.,${line?'.74':'mix(.60,.50,asf)'},wet*(1.-green*.5))*mix(1.,${line?'.9':'.72'},puddle);}`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor${line?'-.10':''}+(gR-.5)*.14,mix(.50,.34,asf),wet*.8);roughnessFactor=mix(roughnessFactor,.12,puddle);`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gN.x,0.,gN.y,0.)).xyz*${near?'.8':'0.'}*(1.-puddle));`)
