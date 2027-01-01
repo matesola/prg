@@ -14,9 +14,17 @@
 .k-rub::after{box-shadow:0 0 0 1px #00000014 inset,0 0 0 5px #fdf8ec inset,0 0 0 6px color-mix(in srgb,var(--c) 38%,#0000) inset}
 .k-rub>*{position:relative}
 .r-hl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.r-hl p{margin:0;min-width:0}.r-hl small,.k-rub dt{display:block;font-size:max(12px,.84em);opacity:.72}.r-hl b{display:block;font-size:1.86em;font-weight:800;letter-spacing:-.025em;line-height:1.08;margin-top:.1em;color:var(--c)}
-.r-hl button{display:flex;align-items:center;gap:7px;min-height:44px;margin:-.5em 0 -.35em;padding:0;text-align:left;font-weight:600;color:#231f20}.r-hl button svg{flex:none;width:21px;height:21px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.r-hl em{font-style:normal;font-weight:600}
+.r-hl b{overflow-wrap:anywhere}.r-hl b+small{margin-top:.2em;opacity:.8}
+/* letový proužek: údaje, jak je má před sebou věž, v leteckých jednotkách */
+.r-str{margin:.6em 0 0;border:1.5px solid color-mix(in srgb,var(--c) 62%,#231f20);border-left-width:7px;border-radius:5px;background:#fffdf7;overflow:hidden;box-shadow:0 1px 2px #0000001f}
+.k-rub .r-str dl{display:flex;gap:0}.r-str dl+dl{border-top:1px solid #231f2024}.r-str dl div{flex:1 1 0;min-width:0;padding:.32em .55em .26em}.r-str dl div+div{border-left:1px solid #231f2024}
+.k-rub .r-str dd{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:1.08em;letter-spacing:.01em}
+/* pečeť nese adresu ICAO letadla jako výrobní číslo */
+.r-pe{flex:none;display:grid;justify-items:center;gap:3px}.r-pe small{display:block;font:700 12px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.05em;opacity:.78}
+.r-vol{margin:.35em 0 -.3em}.r-vol p{margin:.4em 0;font-weight:600}.r-vol small{display:block;font-size:max(12px,.84em);font-weight:400;opacity:.72}
+.r-vol button{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;text-align:left;font-weight:600;color:#231f20}.r-vol button svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* fólie s pečetí: duha se točí s náklonem */
-.r-pec{flex:none;width:calc(var(--w)*.155);height:calc(var(--w)*.155);border-radius:50%;background:radial-gradient(circle,#fff0 54%,#ffffffb3 55% 58%,#fff0 59%),conic-gradient(from calc(var(--x,0)*150deg + var(--y,0)*60deg),#ffc2d6,#ffe3b0,#f7ffc0,#b9ffe0,#bfe4ff,#dccbff,#ffc2d6);box-shadow:0 0 0 1px #00000026 inset,0 1px 2px #0003;display:grid;place-items:center}.r-pec svg{width:54%;fill:#231f20b8}
+.r-pec{flex:none;width:calc(var(--w)*.135);height:calc(var(--w)*.135);border-radius:50%;background:radial-gradient(circle,#fff0 54%,#ffffffb3 55% 58%,#fff0 59%),conic-gradient(from calc(var(--x,0)*150deg + var(--y,0)*60deg),#ffc2d6,#ffe3b0,#f7ffc0,#b9ffe0,#bfe4ff,#dccbff,#ffc2d6);box-shadow:0 0 0 1px #00000026 inset,0 1px 2px #0003;display:grid;place-items:center}.r-pec svg{width:54%;fill:#231f20b8}
 #karta .k-rub canvas{position:relative;left:auto;top:auto;inset:auto;flex:1;width:100%;height:0;min-height:0;margin:.55em 0 .5em;opacity:1;filter:none;transform:none;transition:none}
 .k-rub dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.5em .7em;margin:0}.k-rub dd{margin:0;font-weight:700;font-size:1.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .r-pa{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:1.3em;margin-top:.5em}.r-pa small{font-size:max(12px,.84em);opacity:.72}
