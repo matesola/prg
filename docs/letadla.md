@@ -63,7 +63,7 @@ Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoiler
 ## Zvuk letadel
 `nova/src/zvuk_letadel.js`, střih `nova/tools/zvuk/letadla.py` (základní sada `strih.py`), licence `public/ac/LICENSE.md`. Od ledna 2027 patří k letadlům, zbytek zvuku (`zvuk.js`) k životu letiště.
 
-- Typ rozhoduje o třech věcech: která nahrávka hraje, jak je hlasitá a jak vysoko zní. Samotné nahrávky nejsou z konkrétních typů, to u nich nevíme. Výjimka je vzlet A380: hraje ho skutečná čtyřmotorová Boeing 747.
+- Typ rozhoduje o třech věcech: která nahrávka hraje, jak je hlasitá a jak vysoko zní. Samotné nahrávky nejsou z konkrétních typů, to u nich nevíme. Výjimka je vzlet A380: hraje ho skutečný čtyřmotorový Boeing 747.
 - Smyčky: svist (starší motory), pískot (neo, MAX, A220, E2, 787, A350), vrtule (ATR, Q400), hukot tahu. Svist jde víc dopředu, hukot víc dozadu, obraceč ho zesílí.
 - Celé nahrávky vzletů a přeletů se spouštějí tak, aby vrchol sedl na okamžik, kdy letadlo mine kameru. Úzkotrupá střídají tři vzlety a dva přelety, velká a vrtulová mají vlastní a ty se stahují, až když takové letadlo jede v doslechu.
 - Hlasitost typů je odhad v decibelech proti A320 (neo o 5 dB tišší, 777 a A380 o 6 dB hlasitější).
