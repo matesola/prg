@@ -6,6 +6,7 @@ import {pripravRig,pripravGeo,pocitejOkna,posun,Stroj,lak,detail,sklo} from './s
 import {NATERY} from './natery.js'
 import {PL3,LIV} from './livery.js'
 import {chovani} from './chovani.js'
+import {dalka,sdileny} from './dalka.js'
 // Rodiny A320 a 737 z FlightGearu (GPL v2): délka podle typu, motor a konec křídla podle typu a aerolinky, nátěr, imatrikulace, pohyb.
 const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/')),TX=new T.TextureLoader(),W=2048,HT=704,mem=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)}
 const A={p:[-9.6,-6.1],z:[4.85,9.8]},B={p:[-11,-7],z:[4.5,9]},Z={a319:{...A,a:1.6,b:2.13},a321:{...A,a:-4.27,b:-2.67},b737:{...B,a:3.05,b:2.79},b739:{...B,a:-1.37,b:-1.27}}
@@ -14,7 +15,7 @@ const TYP={a319:[33.84,11.76,5,3.4],a320:[37.57,11.76,5,3.4],a321:[44.51,11.76,5
 const NEO={A19N:1,A20N:1,A21N:1,B38M:1,B39M:1},PW=new Set('WZZ DLH SWR AUA CFG AEE THY'.split(' ')),IAE=new Set('WZZ BAW QTR AEE'.split(' ')),PLOT=new Set('DLH BAW AFR SWR AUA FIN TAP IBE AEE EIN'.split(' ')),SPLIT=new Set('RYR TOM EXS'.split(' '))
 export const umi=(type,code)=>!!TYP[code]
 export function podoba(type,code,air){if(code[0]==='c')return{m:'bcs',neo:true,v:code==='cs100'?'100':'300',konec:''};const m=code[0]==='a'?'a320':'b738',neo=!!NEO[type];return{m,neo,v:m==='b738'?(neo?'leap':'cfm'):neo?(PW.has(air)?'pw':'leap'):IAE.has(air)?'iae':'cfm',konec:m==='b738'?(neo||SPLIT.has(air)?'split':'vlnka'):!neo&&(code==='a319'||PLOT.has(air))?'plot':'sharklet'}}
-const RIG=new Map(),GEO=new Map(),TEX=new Map(),ARCH=new Map(),DET=new Map()
+const RIG=new Map(),GEO=new Map(),GEO2=new Map(),TEX=new Map(),ARCH=new Map(),DET=new Map()
 const glb=(n,l)=>mem(GEO,n+l,()=>GL.loadAsync(`/m4/${n}-${l}.glb`).then(g=>{const o={};g.scene.traverse(x=>{if(x.isMesh)o[x.name]=x.geometry});return o}))
 const geo=(n,l,code,vlastni)=>mem(GEO,[n,l,code,vlastni].join(),async()=>{const g=await glb(n,l),d=Z[code],rig=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json()));return['lak','detail','sklo'].map(k=>{const q=pripravGeo(g[k].clone(),d);if(k==='sklo')pocitejOkna(q);if(k==='lak'&&d&&!vlastni){const P=q.attributes.position,U=q.attributes.uv,h=HT/(n[0]==='a'?1216:1600),a=rig.z0+d.a,b=rig.z1-d.b;for(let i=0;i<U.count;i++)if(U.getY(i)<h)U.setX(i,(P.getZ(i)-a)/(b-a))}return q})})
 const tex=u=>mem(TEX,u,()=>TX.loadAsync(u).then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=12;return t}))
@@ -56,7 +57,7 @@ export async function hrdina(type,code,air,reg){
  const f=podoba(type,code,air),n=f.m+'-'+f.v,base=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json())),d=Z[code],a=await arch(f.m,code,air,base),rig=pripravRig(base,d),vl=!!a.vl
  const [g1,dt]=await Promise.all([geo(n,1,code,vl),tex(`/m4/${f.m==='b738'?'b738-cfm':f.m==='bcs'?'bcs':n}.webp`)]),sc=a.sc,barvy={gondola:sc?.e,winglet:sc?.wl||sc?.w}
  const c=f.m==='bcs',H=f.m==='b738'?1600:1216,okna=c?[.34,.92,f.v==='100'?-13.2:-13,f.v==='100'?8.4:10]:f.m==='a320'?[.05,'DLH SWR AUA SAS QTR BAW'.includes(air)&&air?1.02:1.42,-13.2+(d?.a||0),10.4-(d?.b||0)]:[.95,1.75,-14.6+(d?.a||0),12.2-(d?.b||0)],r4=r=>new T.Vector4(r[0]/W,r[1]/H,(r[2]-r[0])/W,(r[3]-r[1])/H)
- const mats=[lak(a.map,rig,okna,reg?{t:znacka(reg,a.reg[0],a.barva),a:r4(a.reg[0]),b:r4(a.reg[1])}:null),mem(DET,n+JSON.stringify(barvy),()=>detail(dt,barvy,rig)),mem(DET,'sklo'+code,()=>sklo(c?(f.v==='100'?-13.2:-14.9):f.m==='b738'?-14.9+(d?.a||0):99))],s=new Stroj(rig,mats,[null,g1])
+ const mats=[lak(a.map,rig,okna,reg?{t:znacka(reg,a.reg[0],a.barva),a:r4(a.reg[0]),b:r4(a.reg[1])}:null),mem(DET,n+JSON.stringify(barvy),()=>detail(dt,barvy,rig)),mem(DET,'sklo'+code,()=>sklo(c?(f.v==='100'?-13.2:-14.9):f.m==='b738'?-14.9+(d?.a||0):99))],D=(await dalka)?.letadla[n],g2=D?g1.map((g,i)=>mem(GEO2,g,()=>sdileny(g,D[i]))):[],s=new Stroj(rig,mats,[null,g1,g2.length&&g2.every(Boolean)?g2:null])
  s.skryj(f.konec==='plot'?['sharklet']:f.konec==='sharklet'?['fence']:f.konec==='split'?[]:['spodni']);s.setLod(1);let plny=0;s.detailne=()=>{if(!plny){plny=1;geo(n,0,code,vl).then(g=>{s.geos[0]=g;plny=2})}return plny===2}
  const z0=base.z0+(d?.a||0),[L,HH,dz,dy]=TYP[code],posz=-L/2-z0,kola=c?{m:.535,n:.33}:{m:f.m==='a320'?.584:.565,n:f.m==='a320'?.38:.343},stoj=f.m==='a320'?[.42,.10]:[.60,.02]
  const sed=f.m==='b738'?.044:f.m==='a320'?.008:.014,yM=c=>rig.kola.m+sed+.3048*c,z={zM:rig.zadni,zN:rig.pridove+(d?.a||0),posz,yM,yN:c=>rig.kola.n+sed+.3048*c,kola,stoj,m:f.m,x:c?3:0}

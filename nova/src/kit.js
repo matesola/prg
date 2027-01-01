@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {vyzdi,zdivo,sklo} from './zdivo.js'
+import {vyzdi,zdivo,sklo,spoj} from './zdivo.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 // Osy scény: x = u po délce prstu C od severozápadu k Terminálu 2, z = w kolmo (stání 17 až 20 mají záporné z), y nahoru. Vše v metrech.
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -80,14 +80,18 @@ export const MAT={
 }
 const BOX=new T.BoxGeometry(1,1,1).toNonIndexed(),CYL=new Map(),RND=new Map(),m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(0,0,0,'YXZ'),p3=V(),s3=V()
 const at=(x,y,z,sx,sy,sz,ry=0,rx=0,rz=0)=>m4.compose(p3.set(x,y,z),q4.setFromEuler(e3.set(rx,ry,rz)),s3.set(sx,sy,sz))
+// Díly staveb: tenké části se kreslí, jen dokud mají na obraze smysl. Do stínů jdou jen zblízka.
+const DILY=[],stred=new T.Vector3()
+export const STIN={hrube:false}
+export function dalka(C,H){const k=H*C.projectionMatrix.elements[5]/2*.27;for(const o of DILY){const g=o.geometry;if(!g.userData.vse)continue;stred.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);o.userData.tenke=stred.distanceTo(C.position)-g.boundingSphere.radius<k;const n=o.userData.tenke?g.userData.vse:g.userData.silne;g.setDrawRange(0,n);if(!g.userData.silne)o.visible=n>0}}
 // co se zapíná a vypíná jen kolem kreslení stínů (auta v patrech garáží)
 export const PRO_STIN=[]
 const SHADE=new T.MeshBasicMaterial(),SHADES=[]
 export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap),gl=R.getContext(),nastav=R.setRenderTarget
- R.shadowMap.render=(...a)=>{const kresli=R.shadowMap.enabled&&(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate);if(!kresli)return f(...a);for(const o of SHADES)o.visible=true;for(const q of PRO_STIN)q(true)
+ R.shadowMap.render=(...a)=>{const kresli=R.shadowMap.enabled&&(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate);if(!kresli)return f(...a);for(const o of SHADES)o.visible=!o.userData.jen||(o.userData.jen==='hrube')===STIN.hrube;for(const q of PRO_STIN)q(true);for(const o of DILY)if(o.castShadow)o.geometry.setDrawRange(0,STIN.hrube?o.geometry.userData.silne:o.geometry.userData.vse)
   // hloubka stínové mapy je potřeba jen při jejím kreslení; když se zahodí hned, telefon ji nemusí ukládat do paměti (64 MB)
   const mapy=new Set(a[0].map(l=>l.shadow?.map).filter(Boolean));let ted=null;R.setRenderTarget=function(t,...r){if(ted)gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]);nastav.call(R,t,...r);ted=mapy.has(t)?t:null}
-  try{f(...a)}finally{R.setRenderTarget=nastav;for(const o of SHADES)o.visible=false;for(const q of PRO_STIN)q(false)}}}
+  try{f(...a)}finally{R.setRenderTarget=nastav;for(const o of SHADES)o.visible=false;for(const q of PRO_STIN)q(false);for(const o of DILY)if(o.castShadow&&o.userData.tenke===false)o.geometry.setDrawRange(0,o.geometry.userData.silne);else if(o.castShadow)o.geometry.setDrawRange(0,o.geometry.userData.vse)}}}
 export const stinitko=(o,parent)=>{o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);return o}
 // zjednodušené stínítko: hrubá hmota, která jen vrhá stín, a drobnosti kreslené jen zblízka
 export function stinidlo(kit,parent){const P=[...kit.map.values()].flat().map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q}),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);kit.map.clear()}
@@ -103,14 +107,14 @@ export class Kit{
  // bok vytažený do šířky: pts = [z, y] obrysu vozidla, zkosené hrany
  profile(mat,pts,width,bevel=.06,x=0,y=0,z=0,ry=0){const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeGeometry(s,{depth:width-bevel*2,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,steps:1,curveSegments:8});g.translate(0,0,-(width-bevel*2)/2);g.rotateY(-Math.PI/2);return this.add(mat,g,at(x,y,z,1,1,1,ry))}
  // pro věci, které se hýbou nebo opakují: [zdivo, sklo] jako holé tvary
- tvary(){return vyzdi(this.map)}
+ tvary(){return vyzdi(this.map).map(l=>l[0])}
  build(parent,{cast=true,receive=true,stin=false}={}){
   // všechno neprůhledné v jednom kreslení, zvlášť zůstanou jen skla, fotky a zvláštní povrchy
-  const[zd,sk]=vyzdi(this.map);if(zd){const o=new T.Mesh(zd,zdivo(G));o.castShadow=cast;o.receiveShadow=receive;parent.add(o)}if(sk){const o=new T.Mesh(sk,sklo(G));o.receiveShadow=receive;o.renderOrder=4;parent.add(o)}
+  const[zd,sk]=vyzdi(this.map,48e3);for(const g of zd){const o=new T.Mesh(g,zdivo(G));o.castShadow=cast;o.receiveShadow=receive;DILY.push(o);parent.add(o)}for(const g of sk){const o=new T.Mesh(g,sklo(G));o.receiveShadow=receive;o.renderOrder=4;parent.add(o)}
   // stín se kreslí jedním voláním za celou skupinu, ne zvlášť za každý materiál
   const C=stin?[...this.map].filter(([m])=>!m.transparent&&!m.isMeshBasicMaterial&&m.side!==T.DoubleSide):[],one=C.length>1
   if(one){const P=C.flatMap(([,l])=>l.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q})),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o)}
-  const solo=new Set(one?C.map(([m])=>m):[]);for(const [mat,l] of this.map){const g=mergeGeometries(l,false);g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial&&!solo.has(mat);o.receiveShadow=receive&&!mat.isMeshBasicMaterial;if(mat.transparent)o.renderOrder=4;parent.add(o)}this.map.clear();return parent}
+  const solo=new Set(one?C.map(([m])=>m):[]);for(const [mat,l] of this.map){const hole=l.every(g=>Object.keys(g.attributes).length===2),g=hole?spoj(l.map(g=>({g,ma:0,t:!!mat.userData.drobne}))):mergeGeometries(l,false);if(hole)g.deleteAttribute('ma');g.computeBoundingSphere();const o=new T.Mesh(g,mat);if(mat.userData.drobne)DILY.push(o);o.castShadow=cast&&!mat.transparent&&!mat.isMeshBasicMaterial&&!solo.has(mat);o.receiveShadow=receive&&!mat.isMeshBasicMaterial;if(mat.transparent)o.renderOrder=4;parent.add(o)}this.map.clear();return parent}
 }
 // tunely mostů jsou v noci uvnitř rozsvícené, sklo z toho má slabý teplý závoj
 MAT.bridgeGlass.emissive=new T.Color(1,.80,.54);MAT.bridgeGlass.userData.glow=.075;INSIDE.push(MAT.bridgeGlass)

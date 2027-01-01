@@ -70,7 +70,7 @@ export class Provoz{
   for(const[x,y,z,r,k,nx,nz]of auta.patra||[])this.park.push({x,y,z,ry:r,typ:k%3===1?'kombi':'auto',barva:BARVY[k%BARVY.length],nx,nz,patro:true,vid:true})
   for(const[x,z,r,c]of[[413,-95.6,2.64,0],[445.5,-95.6,2.64,2],[448.6,-95.6,2.64,7],[451.8,-95.6,2.64,6],[463,-95.6,2.64,1],[470,-95.6,2.64,5],[335,-75.8,.5,1],[365,-75.8,.5,2],[408,-75.8,.5,5],[428.6,-75.8,.5,1],[444,-75.8,.5,7],[456,-75.8,.5,2],[468,-75.8,.5,6]])this.park.push({x,z,ry:r,typ:c===5?'kombi':'auto',barva:BARVY[c],y:6.24+teren(x,z),taxi:c===1})
   for(const v of this.park){v.tx=null;if(v.taxi)(v.tx=new Vec(P,'taxi')).poloz(v.x,v.z,v.ry,v.y).ukaz(true)}
-  this.stojici=new Zaparkovana(P.b.parent,P,this.park,P.mini)
+  this.stojici=new Zaparkovana(P.b.parent,P,this.park)
   this.blizko={};this.byl=[1e9,0,0]
   // podrobná auta zblízka stín nevrhají, dělá to za ně hrubý tvar ze zaparkovana.js
   PRO_STIN.push(z=>{for(const v of this.park)if(v.blizky)v.blizky.stin(!z)})

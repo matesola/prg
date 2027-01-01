@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,G,clamp,mix} from './kit.js'
+import {V,G,clamp,mix,STIN} from './kit.js'
 // Pohyblivé letadlo: jeden model na několik délek, kosti s osami závěsů z FlightGearu (GPL v2), nátěr jako jeden arch.
 // Každá kost má řetěz pohybů od vnějšího k vnitřnímu, hodnoty bere ze stavu: g podvozek, f klapky, s sloty, b spoilery, v obraceč tahu...
 const M=new T.Matrix4(),Mq=new T.Matrix4(),q=new T.Quaternion(),q2=new T.Quaternion(),p=V(),one=V(1,1,1),ax=V(),c1=V(),NULA=new T.Matrix4().makeScale(0,0,0)
@@ -20,7 +20,7 @@ export class Stroj{
   this.m=mats.map((m,i)=>{const o=new T.SkinnedMesh(geos[1]?.[i]||geos[0][i],m);o.bindMode='detached';o.bind(this.sk,new T.Matrix4());o.castShadow=i<2;o.receiveShadow=true;o.frustumCulled=true;o.boundingSphere=new T.Sphere(V(0,0,0),32);o.raycast=nic;this.g.add(o);return o});this.geos=geos;this.pose(true)}
  skryj(l){this.pryc=new Set(l);this.pose(true)}
  // do stínové mapy stačí hrubší tvar i u letadla, které je na obraze zblízka
- stin(z){if(this.lod===0&&this.geos[1])this.m.forEach((o,i)=>o.geometry=this.geos[z?1:0][i])}
+ stin(z){const l=z?this.geos[2]&&(STIN.hrube||this.lod===2)?2:1:this.lod;if(this.geos[l])this.m.forEach((o,i)=>o.geometry=this.geos[l][i])}
  setLod(l){if(l===this.lod||!this.geos[l])return;this.lod=l;this.m.forEach((o,i)=>o.geometry=this.geos[l][i])}
  pose(force){const s=this.st;let k='';for(const n of NC)k+=(s[n]||0).toFixed(3)+',';const cele=force||k!==this.key,o=(s.w||0).toFixed(3)+','+(s.wn||0).toFixed(3)+','+(s.n||0).toFixed(3)+','+(s.vir||0);if(!cele&&o===this.tocka)return;this.key=k;this.tocka=o;this.zmena=true
   this.rig.K.forEach((b,i)=>{const toci=b.n.startsWith('kola')||b.n.startsWith('vetrak')||b.n.startsWith('vir')||b.n.startsWith('kuzel');if(!cele&&!toci)return;const W=this.bones[i].matrixWorld;if(this.pryc.has(b.n)){W.copy(NULA);return}if(b.n.startsWith('vir')&&s.vir<.5||b.n.startsWith('vetrak')&&s.vir>=.5&&1){W.copy(NULA);return}W.identity();for(const o of b.o)W.multiply(krok(o,s[o.p]||0,Mq))})}

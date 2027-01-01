@@ -1,0 +1,7 @@
+import * as T from 'three'
+// Nejhrubší tvary do dálky (nova/tools/dalka): soubor nese jen seznamy trojúhelníků nad vrcholy středních tvarů, takže váží málo a platí pro každou délku i nátěr.
+export const dalka=fetch('/m4/dalka.bin').then(r=>r.arrayBuffer()).then(b=>{const n=new Uint32Array(b,0,1)[0],J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),U=new Uint16Array(b.slice(4+n));const f=([n,o,k])=>({n,i:U.subarray(o,o+k)});for(const a in J)for(const k in J[a])J[a][k]=J[a][k].map(f);return J}).catch(()=>null)
+// tvar, který sdílí vrcholy s předlohou
+export function sdileny(g,d){if(!d||g.attributes.position.count!==d.n)return null;const o=new T.BufferGeometry();for(const a in g.attributes)o.setAttribute(a,g.attributes[a]);o.setIndex(new T.BufferAttribute(d.i,1));o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;return o}
+// samostatný tvar jen s vrcholy, které opravdu potřebuje
+export function zhusteny(g,d){if(!d||g.attributes.position.count!==d.n)return null;const m=new Map(),I=[];for(const i of d.i){if(!m.has(i))m.set(i,m.size);I.push(m.get(i))}const v=[...m.keys()],o=new T.BufferGeometry();for(const a in g.attributes){const s=g.attributes[a],k=s.itemSize,K=s.isInterleavedBufferAttribute?s.data.array.constructor:s.array.constructor,r=new K(v.length*k),t=new T.BufferAttribute(r,k,s.normalized);v.forEach((i,j)=>{for(let c=0;c<k;c++)r[j*k+c]=s.isInterleavedBufferAttribute?s.data.array[i*s.data.stride+s.offset+c]:s.array[i*k+c]});o.setAttribute(a,t)}o.setIndex(I);o.computeBoundingSphere();o.computeBoundingBox();return o}

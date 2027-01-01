@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 // Zdivo: všechny neprůhledné povrchy staveb v jednom materiálu. Dřív byl každý povrch (plech, beton, hliník, svítidlo...) samostatné kreslení,
 // jen letiště jich mělo přes tisíc na snímek. Teď má každý vrchol číslo povrchu, vlastnosti povrchu leží v malé tabulce a stavba se nakreslí najednou.
 // Výpočet špíny, spár a žeber je stejný jako ve skin() v kit.js; když se změní tam, musí se změnit i tady.
@@ -48,6 +47,18 @@ export function sklo(G,pal=null){if(skla.has(pal))return skla.get(pal);const msk
  };msk.customProgramCacheKey=()=>'sklo'+(pal?'p':'');return msk}
 function tabule(m){if(ciss.has(m))return ciss.get(m);const q=m.userData.sklo;let i=-1;if(q&&q.f===m.onBeforeCompile&&!m.map&&m.side===T.FrontSide&&radku<N){i=radku++;const g=m.userData.glow||0;data.set([m.color.r,m.color.g,m.color.b,m.roughness,q.base,q.cell[0],q.cell[1],q.shine,q.vlna,m.metalness,g,0,...(g?m.emissive.toArray():[0,0,0]),0],i*S*4);tab.needsUpdate=true}ciss.set(m,i);return i}
 const ciss=new Map()
-// z mapy materiál → tvary vyzvedne všechno, co se do zdiva a skla vejde, a vrátí dva tvary (nebo null)
-export function vyzdi(map){const l=[[],[]];for(const[m,q]of[...map]){const s=m.transparent?1:0,i=s?tabule(m):povrch(m);if(i<0)continue;for(const g of q){const n=g.attributes.position.count,z=new T.BufferGeometry(),a=g.attributes.normal.array,b=new Int16Array(n*4);for(let j=0;j<n;j++)for(let c=0;c<3;c++)b[j*4+c]=Math.round(Math.max(-1,Math.min(1,a[j*3+c]))*32767);z.setAttribute('position',g.attributes.position);z.setAttribute('normal',new T.BufferAttribute(b,4,true));z.setAttribute('ma',new T.BufferAttribute(new Uint8Array(n).fill(i),1));l[s].push(z)}map.delete(m)}
- return l.map(q=>{if(!q.length)return null;const g=mergeGeometries(q,false);g.computeBoundingSphere();return g})}
+// Díl stavby: tenké věci (rámy, táhla, zábradlí do 16 cm) jsou v indexu až na konci, takže se daly z dálky a z hrubých stínů vynechat jedním číslem.
+const TENKE=.16
+function rozmery(g){const p=g.attributes.position,n=p.count,a=p.array;if(n===36){const d=(i,j)=>Math.hypot(a[i*3]-a[j*3],a[i*3+1]-a[j*3+1],a[i*3+2]-a[j*3+2]);return[d(0,1),d(0,2),d(12,14)]}const m=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<n*3;i++){const k=i%3;if(a[i]<m[k])m[k]=a[i];if(a[i]>m[k+3])m[k+3]=a[i]}return[m[3]-m[0],m[4]-m[1],m[5]-m[2]]}
+export function spoj(l){let nv=0;for(const q of l)nv+=q.g.attributes.position.count;const P=new Float32Array(nv*3),N=new Int16Array(nv*4),M=new Uint8Array(nv),I=new Uint32Array(nv);let v=0,i=0,silne=0
+ for(const tenka of[false,true]){for(const{g,ma,t}of l){if(t!==tenka)continue;const p=g.attributes.position.array,q=g.attributes.normal.array,n=p.length/3,zac=v
+   // dva trojúhelníky jedné plochy sdílejí dva vrcholy: hledá se mezi posledními šesti
+   for(let j=0;j<n;j++){const o=j*3,a=p[o],b=p[o+1],c=p[o+2],na=Math.round(Math.max(-1,Math.min(1,q[o]))*32767),nb=Math.round(Math.max(-1,Math.min(1,q[o+1]))*32767),nc=Math.round(Math.max(-1,Math.min(1,q[o+2]))*32767);let k=v-1;const d=Math.max(zac,v-6);for(;k>=d;k--)if(P[k*3]===Math.fround(a)&&P[k*3+1]===Math.fround(b)&&P[k*3+2]===Math.fround(c)&&N[k*4]===na&&N[k*4+1]===nb&&N[k*4+2]===nc)break
+    if(k<d){k=v++;P[k*3]=a;P[k*3+1]=b;P[k*3+2]=c;N[k*4]=na;N[k*4+1]=nb;N[k*4+2]=nc;M[k]=ma}I[i++]=k}}if(!tenka)silne=i}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P.slice(0,v*3),3));g.setAttribute('normal',new T.BufferAttribute(N.slice(0,v*4),4,true));g.setAttribute('ma',new T.BufferAttribute(M.slice(0,v),1));g.setIndex(new T.BufferAttribute(v<65536?Uint16Array.from(I):I,1));g.computeBoundingSphere();g.userData.silne=silne;g.userData.vse=i;return g}
+// velkou stavbu rozdělí na kusy, ať se zblízka nekreslí i to, co je mimo záběr
+function rozdel(l,ven,kus){let n=0;const m=[1e9,1e9,-1e9,-1e9];for(const q of l){n+=q.g.attributes.position.count;m[0]=Math.min(m[0],q.x);m[1]=Math.min(m[1],q.z);m[2]=Math.max(m[2],q.x);m[3]=Math.max(m[3],q.z)}const a=m[2]-m[0],b=m[3]-m[1];if(n<kus||Math.max(a,b)<30||l.length<4){ven.push(spoj(l));return ven}
+ const k=a>b?'x':'z';l.sort((p,q)=>p[k]-q[k]);let c=0,i=0;while(c<n/2)c+=l[i++].g.attributes.position.count;i=Math.min(l.length-1,Math.max(1,i));rozdel(l.slice(0,i),ven,kus);return rozdel(l.slice(i),ven,kus)}
+// z mapy materiál → tvary vyzvedne všechno, co se do zdiva a skla vejde, a vrátí [kusy zdiva, kusy skla]
+export function vyzdi(map,kus=Infinity){const l=[[],[]];for(const[m,q]of[...map]){const s=m.transparent?1:0,ma=s?tabule(m):povrch(m);if(ma<0)continue;for(const g of q){if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,d=rozmery(g).sort((a,b)=>b-a);l[s].push({g,ma,x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,t:!s&&d[1]<TENKE&&g.attributes.position.count<600})}map.delete(m)}
+ return l.map(q=>q.length?rozdel(q,[],kus):[])}

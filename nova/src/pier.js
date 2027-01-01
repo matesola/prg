@@ -42,6 +42,8 @@ const svit=`float l=${USEKY[0][1].toFixed(2)};${USEKY.slice(1).map(([u,v])=>`l=m
  return l*(.42+.40*smoothstep(5.2,9.6,p.y)+.34*exp(-s*s*1.1)*smoothstep(7.2,10.2,p.y));`
 const den='float a=max(p.z+12.,0.),b=max(23.2-p.z,0.);return clamp(.95*exp(-a/4.2)+.95*exp(-b/4.2)+.05,0.,1.);'
 const P=(c,r,o={})=>mistnost(c,r,{svit,den,klic:'C',...o}),IN={podlaha:P(0x9a9184,.38),strop:P(0xc9cac6,.85,{strop:.62}),stena:P(0xd3cfc4,.8),modra:P(0x3f6d8c,.5),sedak:P(0x1b2024,.42),kov:P(0x70777b,.4),vinova:P(0x6d1f22,.5),tma:P(0x15181a,.7)}
+// sedačky a drobné kovy čekárny z dálky za sklem nejsou vidět
+IN.sedak.userData.drobne=IN.kov.userData.drobne=IN.tma.userData.drobne=true
 const BRANA=lit(0xf59a1e,1.5,.75),REKLAMA=lit(0xb9c6d0,.72,.42),CEDULE=lit(0x2f62b8,.8,.55),DISPLEJ=lit(0x3f6fae,.9,.5),ZHASLA=new T.MeshStandardMaterial({color:0x8d9192,roughness:.6})
 // pás oken: prosklení, tyrkysové plné tabule, prostupy u krčků se zaskleným nadsvětlíkem
 function ribbon(k,z,s,from,to,holes,turq){

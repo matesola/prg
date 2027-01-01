@@ -108,7 +108,7 @@ function zare(draw,pass,{strength,radius,threshold}){
  const jadra=new Map(),jadro=k=>{if(!jadra.has(k))jadra.set(k,pass(`varying vec2 uvv;uniform sampler2D t;uniform vec2 smer;
  void main(){float w=1.;vec3 s=texture2D(t,uvv).rgb;for(int i=1;i<${k};i++){float x=float(i),g=exp(-.5*x*x/${f(k*k)});s+=(texture2D(t,uvv+smer*x).rgb+texture2D(t,uvv-smer*x).rgb)*g;w+=2.*g;}gl_FragColor=vec4(s/w,1.);}`,{t:{value:null},smer:{value:V2()}}));return jadra.get(k)}
  const slozit=pass(`varying vec2 uvv;uniform sampler2D a,b,c,d,e;uniform float sila;void main(){gl_FragColor=vec4(sila*(texture2D(a,uvv).rgb*${f(1+(.2-1)*radius)}+texture2D(b,uvv).rgb*${f(.8+(.4-.8)*radius)}+texture2D(c,uvv).rgb*${f(.6)}+texture2D(d,uvv).rgb*${f(.4+(.8-.4)*radius)}+texture2D(e,uvv).rgb*${f(.2+(1-.2)*radius)}),1.);}`,Object.fromEntries([...'abcde'].map((k,i)=>[k,{value:S[i].texture}]).concat([['sila',{value:strength}]])))
- return{strength,cile:{svetla,ven},texture:ven.texture,setSize(w,h){const q=d=>[Math.max(1,Math.round(w/d)),Math.max(1,Math.round(h/d))];svetla.setSize(...q(4));ven.setSize(...q(4));DEL.forEach((d,i)=>{H[i].setSize(...q(d));S[i].setSize(...q(d))});vyber.uniforms.px.value.set(1/w,1/h)},
+ JADRO.forEach(jadro);return{strength,latky:[vyber,slozit,...jadra.values()],texture:ven.texture,setSize(w,h){const q=d=>[Math.max(1,Math.round(w/d)),Math.max(1,Math.round(h/d))];svetla.setSize(...q(4));ven.setSize(...q(4));DEL.forEach((d,i)=>{H[i].setSize(...q(d));S[i].setSize(...q(d))});vyber.uniforms.px.value.set(1/w,1/h)},
   render(src){vyber.uniforms.t.value=src;draw(vyber,svetla);let t=svetla.texture;DEL.forEach((d,i)=>{const m=jadro(JADRO[i]);m.uniforms.t.value=t;m.uniforms.smer.value.set(1/H[i].width,0);draw(m,H[i]);m.uniforms.t.value=H[i].texture;m.uniforms.smer.value.set(0,1/H[i].height);draw(m,S[i]);t=S[i].texture});slozit.uniforms.sila.value=3*this.strength**2;/* three přičítalo záři ještě jednou násobenou její průhledností, součet vah je 3 */draw(slozit,ven)}}
 }
 // ------------------------------------------------------------------ laboratory
@@ -231,6 +231,8 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   pred:null,meritko:STUPNE[stupen][1],velikost:null,hlidej:false,set,air,lab,bloom,foto,sun:S,get tier(){return tier},get vzorky(){return samples},
   // jen pro měření: pevná kvalita bez samočinného ubírání
   pevne(t,s=t>0?4:2){zamek=t!=null;okno=[];if(zamek){tier=t;samples=s;w=0;if(api.meritko!==1){api.meritko=1;api.velikost?.()}}else jdi(stupen,performance.now())},get stupen(){return stupen},
+  // programy pro grafiku se začnou překládat všechny najednou a na pozadí; při prvním kreslení by se na každý čekalo zvlášť
+  priprav(){renderer.getDrawingBufferSize(size);fit(size.x,size.y);const st=new T.Scene();for(const m of[shade,blur,shafts,print,...bloom.latky])st.add(new T.Mesh(quad.geometry,m));renderer.setRenderTarget(main);const a=[renderer.compileAsync(scene,camera),renderer.compileAsync(st,flat)];renderer.setRenderTarget(null);return Promise.all(a)},
   repaint(k){if(k===undefined)for(const t of sheets)if(t)t.needsUpdate=true;else if(sheets[k])sheets[k].needsUpdate=true},
   render({still=false,light=1}={}){
    if(!still)watch(performance.now())

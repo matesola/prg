@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 import {V,G,clamp} from './kit.js'
 import {Davka} from './davka.js'
+import {dalka,zhusteny} from './dalka.js'
 // Vozový park: všechny vozy na letišti se kreslí jedním voláním (BatchedMesh). Každý vůz je tělo, kola a pohyblivé díly na svých osách.
 // Modely: nova/tools/technika (převzaté z FlightGearu pod GPL v2 a vlastní podle fotografií z Ruzyně), soubor /m4/technika.glb.
 const M=new T.Matrix4(),L=new T.Matrix4(),R=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),p=V(),one=V(1,1,1),col=new T.Vector4()
@@ -39,12 +40,13 @@ function lak(map){
  m.customProgramCacheKey=()=>'technika';return m
 }
 export class Park{
- constructor(scene,g,tex,max=1500){
+ constructor(scene,g,tex,max=1500,V={}){
   tex.colorSpace=T.SRGBColorSpace;tex.flipY=false;tex.anisotropy=6;this.V=g.scene.userData.vozy||g.userData.vozy;this.id={};this.tvar={}
   const l=[];g.scene.traverse(o=>{if(o.isMesh)l.push(o)});let nv=0,ni=0;for(const o of l){nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
+  this.mini={};this.stin={};for(const o of l){const n=jmeno(o).slice(4),v=jmeno(o).startsWith('dal.')&&V[n];if(!v)continue;[this.mini[n],this.stin[n]]=v.map(d=>zhusteny(o.geometry,d));const m=this.mini[n];if(m){nv+=m.attributes.position.count;ni+=m.index.count}}
   const b=this.b=new T.BatchedMesh(max,nv,ni,lak(tex));b.sortObjects=false;b.castShadow=b.receiveShadow=true;b.frustumCulled=false;b.raycast=()=>{}
   for(const o of l){const s=o.geometry,d=new T.BufferGeometry();for(const a of['position','normal','uv','color','uv1'])d.setAttribute(a,s.attributes[a]);d.setIndex(s.index);d.computeBoundingSphere();d.computeBoundingBox();this.tvar[jmeno(o)]=d;this.id[jmeno(o)]=b.addGeometry(d)}
-  scene.add(b);b.setColorAt&&b._initColorsTexture?.();this.davka=new Davka(scene,b,lak(tex));this.vozy=[];this.veci=[];this.hra=0
+  scene.add(b);b.setColorAt&&b._initColorsTexture?.();this.davka=new Davka(scene,b,lak(tex));for(const n in this.mini)if(this.mini[n])this.davka.mensi.set(this.id['dal.'+n],b.addGeometry(this.mini[n]));this.vozy=[];this.veci=[];this.hra=0
   // světlo reflektorů na zemi, jen za tmy
   const n=48,gz=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),z=this.z=new T.InstancedMesh(gz,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{night:G.night},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float night;void main(){float d=clamp(1.-u.y,0.,1.);float w=mix(.12,.5,d),x=abs(u.x-.5);float a=smoothstep(w,w*.25,x)*smoothstep(0.,.06,d)*pow(1.-d,1.6);gl_FragColor=vec4(vec3(1.,.90,.72)*a*.62*night,1.);}'}),n);z.count=0;z.frustumCulled=false;z.raycast=()=>{};z.renderOrder=3;scene.add(z)
  }
@@ -87,4 +89,4 @@ function dil(v,n,c=[0,0,0]){const s=v.st,h=s.h||0;switch(n){
  case'nuzA':case'nuzB':case'nuzC':case'nuzD':{const zad=n<'nuzC',h=zad?s.h||0:s.hm||0,[z0,z1,y]=zad?[-4.0,.7,.33]:[1.35,4.0,1.18],a=Math.asin(clamp(h/(z1-z0),0,.95)),A=n==='nuzA'||n==='nuzC';return mat(L,0,y,A?z0:z1,A?-a:a)}
  case'vlek':case'vlekkola':{const a=s.lom||0;mat(L,0,0,1.2,0,a);return L.multiply(R.makeTranslation(c[0],c[1],c[2]-1.2))}
  }return L.identity()}
-export async function park(scene,max){const gl=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'));const [g,t,J]=await Promise.all([gl.loadAsync('/m4/technika.glb'),new T.TextureLoader().loadAsync('/m4/technika.webp'),fetch('/m4/mini.json').then(r=>r.json())]);const P=new Park(scene,g,t,max);P.mini=J;return P}
+export async function park(scene,max){const gl=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'));const [g,t,J]=await Promise.all([gl.loadAsync('/m4/technika.glb'),new T.TextureLoader().loadAsync('/m4/technika.webp'),dalka]);return new Park(scene,g,t,max,J?.vozy||{})}
