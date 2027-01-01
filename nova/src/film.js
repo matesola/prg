@@ -28,6 +28,7 @@ float getShadow(sampler2D m,vec2 size,float strength,float bias,float radius,vec
 #endif
 `
  C.lights_fragment_begin=C.lights_fragment_begin.replaceAll('directLight.visible && receiveShadow','directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.')
+ C.lights_fragment_begin=C.lights_fragment_begin.replaceAll('RE_Direct( directLight,','if(directLight.visible&&dot(geometryNormal,directLight.direction)>0.)RE_Direct( directLight,')
  C.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec3 vHaze;\n#endif'
  C.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vHaze=mvPosition.xyz;\n#endif'
  C.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec3 vHaze;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear,fogFar;\n#endif\n#endif'
@@ -210,13 +211,20 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  const size=new T.Vector2(),facing=V(),clear=new T.Color(),view=new T.Matrix4(),lastView=new T.Matrix4(),lastBody=new T.Matrix4()
  let primed=false
  const foto={coc:0,foc:40,pocet:28,ev:0,set mono(v){lab.mono.value=v},set kino(v){lab.kino.value=v}}
- // Slow machines give up the contact shade first and the soft edges of the picture last.
- let slow=0,seen=0,last=0,zamek=false
- function watch(now){const d=now-last;last=now;if(zamek||d>400||d<=0)return;seen++;slow+=d;if(seen>=50){const m=slow/seen;seen=slow=0;if(m>30&&tier>0){tier--;samples=tier?4:2;free();w=0}}}
+ // Kvalita podle toho, co telefon zvládne: nejdřív ubere stínění v koutech, pak záři, nakonec jemnost obrazu. Když má dlouho rezervu, zkusí stupeň přidat.
+ // Medián, ne průměr: jedno zakuckání při načítání nesmí kvalitu shodit. Když ubírání nepomáhá (úsporný režim drží 30 snímků sám od sebe), vrátí se zpět.
+ const STUPNE=[[2,1],[1,1],[0,1],[0,.85],[0,.72]];let stupen=STUPNE.findIndex(q=>q[0]===tier),okno=[],last=0,zamek=false,klidDo=0,uloz=0,dobre=0,cekej=10,pokus=0,min_=0,marne=0,pauza=6e4
+ const jdi=(n,t)=>{stupen=n;const[a,b]=STUPNE[n],m=api.meritko;tier=a;samples=a?4:2;api.meritko=b;w=0;klidDo=t+900;okno=[];if(m!==b)api.velikost?.();clearTimeout(uloz);uloz=setTimeout(()=>{try{zamek||localStorage.setItem('kvalita',n+','+Date.now())}catch{}},12000)}
+ // minule zjištěný stupeň platí týden, ať se každé otevření znovu neprokousává od nejvyššího; když má telefon rezervu, sám přidá
+ try{const[n,t]=(localStorage.getItem('kvalita')||'').split(',').map(Number);if(n>0&&n<STUPNE.length&&Date.now()-t<6048e5){stupen=n;[tier]=STUPNE[n];samples=tier?4:2}}catch{}
+ function watch(now){const d=now-last;last=now;if(zamek||!api.hlidej||d>250||d<=0||now<klidDo){if(d>250)okno=[];return}okno.push(d);if(okno.length<60)return;const m=[...okno].sort((a,b)=>a-b)[30];okno=[]
+  if(m>21.5){dobre=0;if(pokus){/* přidání se nepovedlo */pokus=0;cekej=Math.min(cekej*3,600);return jdi(Math.min(stupen+1,STUPNE.length-1),now)}
+   if(min_&&m>min_*.93)marne++;else marne=0;if(marne>1){marne=0;min_=0;const t=now+pauza;pauza=Math.min(pauza*3,18e5);jdi(Math.max(0,stupen-2),now);klidDo=t;return}if(stupen<STUPNE.length-1){min_=m;jdi(stupen+1,now)}return}
+  min_=0;marne=0;if(pokus&&(pokus+=m*.06)>6)pokus=0;if(m<17.8&&stupen>0&&!pokus){dobre+=m*.06;if(dobre>cekej){dobre=0;pokus=.001;jdi(stupen-1,now)}}else dobre=0}
  const api={
-  pred:null,set,air,lab,bloom,foto,sun:S,get tier(){return tier},get vzorky(){return samples},
+  pred:null,meritko:STUPNE[stupen][1],velikost:null,hlidej:false,set,air,lab,bloom,foto,sun:S,get tier(){return tier},get vzorky(){return samples},
   // jen pro měření: pevná kvalita bez samočinného ubírání
-  pevne(t,s=t>0?4:2){zamek=t!=null;slow=seen=0;if(zamek){tier=t;samples=s;w=0}},
+  pevne(t,s=t>0?4:2){zamek=t!=null;okno=[];if(zamek){tier=t;samples=s;w=0;if(api.meritko!==1){api.meritko=1;api.velikost?.()}}else jdi(stupen,performance.now())},get stupen(){return stupen},
   repaint(k){if(k===undefined)for(const t of sheets)if(t)t.needsUpdate=true;else if(sheets[k])sheets[k].needsUpdate=true},
   cut(){primed=false},
   render({still=false,light=1,open=0}={}){

@@ -7,7 +7,8 @@ const mini=d=>{const g=new T.BufferGeometry(),a=(n,l,k)=>g.setAttribute(n,new T.
 export class Zaparkovana{
  constructor(scene,P,auta,J){
   this.auta=auta;this.kl='';this.s={};const g=new T.Group();g.name='vozy';const mk=(geo,n,mat)=>{const o=new T.InstancedMesh(geo,mat,n);o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);for(const a of[o.instanceMatrix,o.instanceColor])a.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.raycast=()=>{};o.count=0;o.visible=false;o.receiveShadow=true;g.add(o);return o}
-  for(const t of TYPY){const l=auta.filter(v=>v.typ===t),m=mini(J[t]),r=l.filter(v=>v.nx===undefined),st=new T.InstancedMesh(m,undefined,r.length);r.forEach((v,i)=>{const c=Math.cos(v.ry)*.96,s=Math.sin(v.ry)*.96;st.setMatrixAt(i,M.set(c,0,s,v.x,0,.96,0,v.y,-s,0,c,v.z,0,0,0,1))});st.raycast=()=>{};stinitko(st,g)
+  for(const t of TYPY){const l=auta.filter(v=>v.typ===t),m=mini(J[t]),pole=new Map();for(const v of l)if(v.nx===undefined){const k=Math.floor(v.x/300)+','+Math.floor(v.z/300);if(!pole.has(k))pole.set(k,[]);pole.get(k).push(v)}
+   for(const r of pole.values()){const st=new T.InstancedMesh(m,undefined,r.length);r.forEach((v,i)=>{const c=Math.cos(v.ry)*.96,s=Math.sin(v.ry)*.96;st.setMatrixAt(i,M.set(c,0,s,v.x,0,.96,0,v.y,-s,0,c,v.z,0,0,0,1))});st.computeBoundingSphere();st.raycast=()=>{};stinitko(st,g)}
    this.s[t]={dal:mk(P.tvar['dal.'+t],l.length,P.b.material),mini:mk(m,l.length,P.b.material)}}
   scene.add(g)}
  // po posunu kamery: kdo je v záběru a z jakého tvaru; H je výška obrazu v bodech

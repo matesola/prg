@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,Kit,G,MAT as M,reseed,rnd,mix,PRO_STIN} from './kit.js'
+import {V,Kit,G,MAT as M,reseed,rnd,mix,stinitko} from './kit.js'
 import {teren} from './teren.js'
 // Stromy na příjezdu: kmen, větve a koruna z trsů listí. Od listopadu do března místo listí větvičky.
 function sheet(winter){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');reseed(winter?17:23)
@@ -8,6 +8,8 @@ function sheet(winter){const c=document.createElement('canvas');c.width=c.height
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 // list nemá rub: bez toho by se kartám odvráceným od kamery otočila normála a koruna by byla flekatá
 export const bezRubu=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};m.customProgramCacheKey=()=>'list';return m}
+// trojboký hranol místo krychle: větev na dálku
+function hranol(a,b,r){const d=V().subVectors(b,a),L=d.length(),g=new T.CylinderGeometry(r,r,L,3,1,true);g.applyMatrix4(new T.Matrix4().compose(V().addVectors(a,b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(V(0,1,0),d.divideScalar(L)),V(1,1,1)));return g}
 export function buildGreen(scene,list){
  const g=new T.Group(),n=list.length/3,P=[],N=[],U=[],m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();reseed(6)
  for(let i=0;i<120;i++){const a=rnd(0,6.283),h=rnd(-1,1),r=Math.cbrt(rnd(.25,1)),d=V(Math.cos(a)*Math.sqrt(1-h*h),h,Math.sin(a)*Math.sqrt(1-h*h)),c=V(d.x*r*.36,.62+d.y*r*.36,d.z*r*.36),s=rnd(.13,.20);q.setFromEuler(e.set(rnd(-.7,.7),rnd(0,6.283),rnd(-.6,.6)));const X=V(s,0,0).applyQuaternion(q),Y=V(0,s,0).applyQuaternion(q);for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P.push(c.x+X.x*x+Y.x*y,c.y+X.y*x+Y.y*y,c.z+X.z*x+Y.z*y);N.push(d.x,d.y*.8+.35,d.z);U.push((x+1)/2,(y+1)/2)}}
@@ -16,12 +18,16 @@ export function buildGreen(scene,list){
  const ridka=(()=>{const F=new T.BufferGeometry(),p=[],o=[],u=[];for(let i=0;i<44;i++){const z=Math.floor(i*120/44)*18,s=1.22,cx=[0,1,2].map(j=>{let a=0;for(let v=0;v<6;v++)a+=P[z+v*3+j];return a/6});for(let v=0;v<6;v++)for(let j=0;j<3;j++){p.push(cx[j]+(P[z+v*3+j]-cx[j])*s);o.push(N[z+v*3+j])}for(let v=0;v<12;v++)u.push(U[z/3*2+v])}F.setAttribute('position',new T.Float32BufferAttribute(p,3));F.setAttribute('normal',new T.Float32BufferAttribute(o,3));F.setAttribute('uv',new T.Float32BufferAttribute(u,2));return F})()
  const maps=[sheet(false),sheet(true)],leaf=bezRubu(new T.MeshStandardMaterial({map:maps[1],alphaTest:.42,side:T.DoubleSide,roughness:.95,envMapIntensity:1.15})),bark=new T.MeshStandardMaterial({color:0x4a4036,roughness:1,envMapIntensity:.5})
  const k=new Kit();k.cyl(bark,0,.2,0,.022,.014,.42,8);reseed(8);for(let i=0;i<9;i++){const a=i*.7+rnd(-.2,.2),y=.28+i*.028;k.bar(bark,V(0,y,0),V(Math.cos(a)*rnd(.16,.27),y+rnd(.18,.36),Math.sin(a)*rnd(.16,.27)),.011)}k.bar(bark,V(0,.38,0),V(.01,.86,.01),.012);const tmp=k.build(new T.Group()).children[0]
- // stromy po políčkách 90 m: co není v záběru nebo v dosahu stínu, se nekreslí
- const col=new T.Color(),pole=new Map(),kde=[],pol=[];for(let i=0;i<n;i++){const c=Math.floor(list[i*3]/90)+','+Math.floor(list[i*3+1]/90);if(!pole.has(c))pole.set(c,[]);pole.get(c).push(i)}
- const mat=[];for(let i=0;i<n;i++){const h=list[i*3+2],r=h*rnd(.85,1.15);mat.push(new T.Matrix4().compose(V(list[i*3],teren(list[i*3],list[i*3+1])-.05,list[i*3+1]),q.setFromAxisAngle(V(0,1,0),rnd(0,6.28)),V(r,h,r)))}
- for(const l of pole.values()){const A=new T.InstancedMesh(crown,leaf,l.length),B=new T.InstancedMesh(tmp.geometry,bark,l.length);l.forEach((i,j)=>{A.setMatrixAt(j,mat[i]);B.setMatrixAt(j,mat[i]);kde[i]=[A,j]});const D=new T.InstancedMesh(ridka,leaf,l.length);D.instanceMatrix=A.instanceMatrix;for(const o of [A,D,B]){o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();g.add(o)}D.visible=false;pol.push({A,D,s:A.boundingSphere,dal:false})}g.name='stromy';scene.add(g)
- PRO_STIN.push(z=>{for(const o of pol){o.D.visible=z||o.dal;o.A.visible=!z&&!o.dal}})
- const obarvi=w=>{leaf.map=maps[w>.5?1:0];reseed(9);for(let i=0;i<n;i++){w>.5?col.setRGB(.55+.2*rnd(),.52+.15*rnd(),.48+.1*rnd()):col.setRGB(.15+.10*rnd(),.23+.10*rnd(),.085+.04*rnd());const [A,j]=kde[i];A.setColorAt(j,col);A.instanceColor.needsUpdate=true}for(const o of pol)o.D.instanceColor=o.A.instanceColor}
- // blízko plná koruna, dál řidší; hranice má vůli, ať na ní stromy neblikají
- obarvi.krok=C=>{for(const o of pol){const d=C.distanceTo(o.s.center)-o.s.radius,q=d>(o.dal?48:60);if(q!==o.dal){o.dal=q;o.A.visible=!q;o.D.visible=q}}};return obarvi
+ // Všechny stromy ve čtyřech kresleních: zblízka plná koruna s větvemi, dál řidší koruna a jednodušší kmen. Kreslí se jen to, co je v záběru.
+ const kd=new Kit();kd.cyl(bark,0,.2,0,.022,.014,.42,5,0,0,0,true);reseed(8);for(let i=0;i<9;i++){const a=i*.7+rnd(-.2,.2),y=.28+i*.028,e=V(Math.cos(a)*rnd(.16,.27),y+rnd(.18,.36),Math.sin(a)*rnd(.16,.27));kd.add(bark,hranol(V(0,y,0),e,.0075))}kd.add(bark,hranol(V(0,.38,0),V(.01,.86,.01),.008));const kmen=kd.build(new T.Group()).children[0].geometry
+ const col=new T.Color(),mats=new Float32Array(n*16),barva=new Float32Array(n*3),kul=[];for(let i=0;i<n;i++){const h=list[i*3+2],r=h*rnd(.85,1.15);m.compose(V(list[i*3],teren(list[i*3],list[i*3+1])-.05,list[i*3+1]),q.setFromAxisAngle(V(0,1,0),rnd(0,6.28)),V(r,h,r)).toArray(mats,i*16);kul.push(new T.Sphere(V(list[i*3],mats[i*16+13]+h*.55,list[i*3+1]),h*.72))}
+ const mk=(geo,mat,listi)=>{const o=new T.InstancedMesh(geo,mat,n);o.instanceMatrix.setUsage(T.DynamicDrawUsage);if(listi){o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);o.instanceColor.setUsage(T.DynamicDrawUsage)}o.receiveShadow=true;o.frustumCulled=false;o.raycast=()=>{};o.count=0;o.visible=false;g.add(o);return o},Z=[mk(crown,leaf,1),mk(tmp.geometry,bark)],D=[mk(ridka,leaf,1),mk(kmen,bark)]
+ // stín: řidší tvar po čtvercích 300 m, ať se do stínové mapy nekreslí celý les
+ const pole=new Map();for(let i=0;i<n;i++){const c=Math.floor(list[i*3]/300)+','+Math.floor(list[i*3+1]/300);if(!pole.has(c))pole.set(c,[]);pole.get(c).push(i)}
+ for(const l of pole.values())for(const[geo,mat]of[[ridka,leaf],[kmen,bark]]){const o=new T.InstancedMesh(geo,mat,l.length);l.forEach((i,j)=>o.setMatrixAt(j,m.fromArray(mats,i*16)));o.computeBoundingSphere();o.raycast=()=>{};stinitko(o,g)}
+ g.name='stromy';scene.add(g);let kl='',zmena=0;const F=new T.Frustum(),PV=new T.Matrix4()
+ const obarvi=w=>{leaf.map=maps[w>.5?1:0];reseed(9);for(let i=0;i<n;i++){w>.5?col.setRGB(.55+.2*rnd(),.52+.15*rnd(),.48+.1*rnd()):col.setRGB(.15+.10*rnd(),.23+.10*rnd(),.085+.04*rnd());col.toArray(barva,i*3)}zmena++}
+ obarvi.step=C=>{PV.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);let k=zmena+'';for(const x of PV.elements)k+=','+x.toFixed(5);if(k===kl)return;kl=k;F.setFromProjectionMatrix(PV);let a=0,b=0;for(let i=0;i<n;i++){const s=kul[i];if(!F.intersectsSphere(s))continue;const dal=s.center.distanceToSquared(C.position)>8100,L=dal?D:Z,j=dal?b++:a++,M=mats.subarray(i*16,i*16+16);L[0].instanceMatrix.array.set(M,j*16);L[1].instanceMatrix.array.set(M,j*16);L[0].instanceColor.array.set(barva.subarray(i*3,i*3+3),j*3)}
+  for(const[L,c]of[[Z,a],[D,b]])for(const o of L){o.count=c;o.visible=c>0;if(!c)continue;for(const q of[o.instanceMatrix,o.instanceColor])if(q){q.clearUpdateRanges();q.addUpdateRange(0,c*q.itemSize);q.needsUpdate=true}}}
+ obarvi(1);return obarvi
 }

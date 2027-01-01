@@ -83,7 +83,11 @@ const at=(x,y,z,sx,sy,sz,ry=0,rx=0,rz=0)=>m4.compose(p3.set(x,y,z),q4.setFromEul
 // co se zapíná a vypíná jen kolem kreslení stínů (auta v patrech garáží)
 export const PRO_STIN=[]
 const SHADE=new T.MeshBasicMaterial(),SHADES=[]
-export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap);R.shadowMap.render=(...a)=>{const kresli=R.shadowMap.enabled&&(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate);if(!kresli)return f(...a);for(const o of SHADES)o.visible=true;for(const q of PRO_STIN)q(true);f(...a);for(const o of SHADES)o.visible=false;for(const q of PRO_STIN)q(false)}}
+export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap),gl=R.getContext(),nastav=R.setRenderTarget
+ R.shadowMap.render=(...a)=>{const kresli=R.shadowMap.enabled&&(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate);if(!kresli)return f(...a);for(const o of SHADES)o.visible=true;for(const q of PRO_STIN)q(true)
+  // hloubka stínové mapy je potřeba jen při jejím kreslení; když se zahodí hned, telefon ji nemusí ukládat do paměti (64 MB)
+  const mapy=new Set(a[0].map(l=>l.shadow?.map).filter(Boolean));let ted=null;R.setRenderTarget=function(t,...r){if(ted)gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]);nastav.call(R,t,...r);ted=mapy.has(t)?t:null}
+  try{f(...a)}finally{R.setRenderTarget=nastav;for(const o of SHADES)o.visible=false;for(const q of PRO_STIN)q(false)}}}
 export const stinitko=(o,parent)=>{o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);return o}
 // zjednodušené stínítko: hrubá hmota, která jen vrhá stín, a drobnosti kreslené jen zblízka
 export function stinidlo(kit,parent){const P=[...kit.map.values()].flat().map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q}),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);kit.map.clear()}

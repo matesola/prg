@@ -24,8 +24,3 @@ export function naTeren(g){const p=g.attributes.position,J=g.index?[...g.index.a
   else if(x<0)st.push([c,z,y],[z,a,b],[z,b,y]);else if(y<0)st.push([a,x,z],[x,b,c],[x,c,z]);else st.push([b,y,x],[y,c,a],[y,a,x])}
  const P=new Float32Array(X.length*3),e=.6,N=new Float32Array(X.length*3);X.forEach(([u,w],i)=>{P.set([u,teren(u,w),w],i*3);const a=(teren(u-e,w)-teren(u+e,w))/2/e,b=(teren(u,w-e)-teren(u,w+e))/2/e,l=Math.hypot(a,1,b);N.set([a/l,1/l,b/l],i*3)})
  const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(P,3));o.setAttribute('normal',new T.BufferAttribute(N,3));o.setAttribute('uv',new T.BufferAttribute(new Float32Array(X.length*2),2));o.setIndex(out);return o}
-
-// Rozdělí hustý plech na díly po 240 m se společnými body, ať se nekreslí terén za zády.
-export function naDily(o){const g=o.geometry,x=g.index.array,p=g.attributes.position,D=new Map();if(x.length<9000)return[o]
- for(let i=0;i<x.length;i+=3){const u=(p.getX(x[i])+p.getX(x[i+1])+p.getX(x[i+2]))/3,w=(p.getZ(x[i])+p.getZ(x[i+1])+p.getZ(x[i+2]))/3,k=daleko(u,w)?'':Math.floor(u/240)+','+Math.floor(w/240);if(!D.has(k))D.set(k,[]);D.get(k).push(x[i],x[i+1],x[i+2])}
- return[...D.values()].map(l=>{const q=new T.BufferGeometry(),b=new T.Box3(),v=new T.Vector3();for(const n in g.attributes)q.setAttribute(n,g.attributes[n]);q.setIndex(l);for(const i of l)b.expandByPoint(v.fromBufferAttribute(p,i));q.boundingBox=b;q.boundingSphere=b.getBoundingSphere(new T.Sphere());const m=new T.Mesh(q,o.material);m.receiveShadow=true;return m})}
