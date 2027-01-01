@@ -22,7 +22,10 @@ async function next(){const [f,done]=wait[0];try{const r=await fetch('/api/route
 // překreslí jen to, co se změnilo: tlačítka zůstanou na místě, i když se kolem nich mění čísla
 function morph(a,b,top){if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}if(!top){for(const t of [...a.attributes])if(!b.hasAttribute(t.name))a.removeAttribute(t.name);for(const t of b.attributes)if(a.getAttribute(t.name)!==t.value)a.setAttribute(t.name,t.value)}const x=[...a.childNodes],y=[...b.childNodes];for(let i=0;i<Math.max(x.length,y.length);i++)if(!x[i])a.append(y[i]);else if(!y[i])x[i].remove();else if(x[i].nodeName!==y[i].nodeName)x[i].replaceWith(y[i]);else morph(x[i],y[i])}
 export const phase=(o,r)=>{if(o.gnd)return o.v>30?'Na dráze':o.v>1?'Pojíždí':o.st18?'Stání '+o.st18:'Stojí';if(o.agl<1500&&o.vr<-150)return'Přistává';if(o.agl<1500&&o.vr>150)return'Vzlétá';return r?.d.ic==='LKPR'?'Letí do Prahy':r?.o.ic==='LKPR'?'Letí z Prahy':'Letí kolem'}
-const kind=o=>{const d=o.desc?o.desc.toLowerCase().replace(/(^|[\s-])\w/g,m=>m.toUpperCase()).replace(/Neo\b/,'neo').replace(/A-(\d)/,'A$1'):o.type;return d==='Airbus A220-300'||o.type==='BCS3'?'Airbus A220-300':d}
+// popis z vysílače bývá celý velkými písmeny: označení s číslicí zůstane, jak je, slova dostanou velké jen první písmeno, závorka (vojenské označení) jde pryč
+const kind=o=>{if(o.type==='BCS3')return'Airbus A220-300';const d=(o.desc||'').replace(/\s*\(.*?\)/g,'').trim();return d?d.split(/\s+/).map(s=>/\d/.test(s)||s.length<4?s.replace(/^[a-z]+/,m=>m.toUpperCase()).replace(/NEO$/,'neo').replace(/^A-(\d)/,'A$1'):s.split('-').map(p=>p.length<4?p:p[0].toUpperCase()+p.slice(1).toLowerCase()).join('-')).join(' '):o.type}
+// jméno aerolinky: naše tabulka má přednost, databáze tras píše tutéž linku pokaždé jinak
+const linka=(o,r)=>{const k=(o.f||'').slice(0,3);return(LIV[k]||LIV[LALIAS[k]||k])?.[2]||r?.al||''}
 const rank=o=>{if(!o.gnd&&o.agl<1500)return o.vr<0?0:1;if(o.gnd)return o.v>1?2:4;return 3}
 export function buildUI(w){
  const panel=$('#panel'),H=$('#panelH'),T=panel.querySelector('.t'),box=$('#znacky'),mark=$('#cil');let open=null,touched=performance.now();const dok=new Dok($('#dok')),jed=()=>dok.jed(vez?$('#tower'):document.querySelector('#dok [aria-expanded=true]'))
@@ -55,7 +58,7 @@ export function buildUI(w){
  const barvaO=o=>{const k=(o.f||'').slice(0,3),z=LALIAS[k]||k;return barva([...(PL3[z]?.t||[]),...(LIV[k]||LIV[z]||[]).slice(0,2)].filter(h=>/^#[0-9a-f]{6}$/i.test(h))).c}
  // ---- sbírka: desky s holo kartami
  const log=k=>{close();open='album';A.otevri(k)}
- const zapis=o=>{const r=route(o);say(denik.spot(o,kind(o),r?.al||''))}
+ const zapis=o=>{const r=route(o);say(denik.spot(o,kind(o),linka(o,r)))}
  const SIP={d:'<svg class="sm d" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l11 11M15 6v9H6"/></svg>',v:'<svg class="sm" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16L15 5M6 5h9v9"/></svg>',s:'<svg class="sm s" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg>'}
  const radek=(h,kod,kam,typ,stav,sm)=>`<button class="tab" data-h="${esc(h)}" aria-label="${esc([kod,kam,typ,stav].filter(Boolean).join(', '))}">${okna(kod,7,'k')}${okna(kam,12)}${SIP[sm]}<small>${esc(typ)}</small><small>${esc(stav)}</small></button>`
  let minule=new Map();function flights(soft){if(soft&&(prst||open!=='letadla'))return;const top=soft?T.scrollTop:0,m=w.mode(),head=heads(m);let rows=''
@@ -76,16 +79,16 @@ export function buildUI(w){
  const A=new Album({K,live:w.live,dofot:w.dofot,zavri:()=>close(),kopie:()=>povel('kopie')})
  const cas=()=>new Date().toLocaleTimeString('cs-CZ',{hour:'numeric',minute:'2-digit',timeZone:'Europe/Prague'});let vyf='',posl=null
  function card(o,c,follow){const kl=c?'u'+c.id:o.h;if(prst&&open==='let'&&card.k===kl+follow)return;card.k=kl+follow;const kod3=c?c.air:(o.f||'').slice(0,3),z=LALIAS[kod3]||kod3,bar=barva([...(PL3[z]?.t||[]),...(LIV[kod3]||LIV[z]||[]).slice(0,2)].filter(h=>/^#[0-9a-f]{6}$/i.test(h)));if(K.klic!==kl)vyf=cas()
-  const d=posl={klic:kl,barva:bar.c,akce:[]},sled={a:'sledovat',t:follow?'Nesledovat':'Sledovat',c:'hl1'}
+  const d=posl={klic:kl,barva:bar.c,akce:[]},sled={a:'sledovat',t:follow?'Nesledovat':'Sledovat',c:follow?'':'hl1'}
   if(c)Object.assign(d,{kod:c.flight,spol:(s=>s.toLowerCase()===c.flight.toLowerCase()?'':s)((LIV[c.air]||LIV[z])?.[2]||''),nazev:TYP[c.type]||c.type,cisla:[[c.run?'Dráha':'Stání',c.run?'24':c.stand],...(m=>m?[['Délka',m[0].toFixed(1).replace('.',',')+' m'],['Rozpětí',m[1].toFixed(1).replace('.',',')+' m']]:[])(w.miry?.(kl))],mini:c.run?'Dráha 24':'Stání '+c.stand,pata:c.id==='HB-JCJ'?'Na stání 18 opravdu stál 30. listopadu 2026. Teď účinkuje v ukázce.':'Účinkuje v ukázce, není to živý let.',akce:[sled]})
-  else{const r=route(o,()=>w.sel()===o.h&&w.refresh()),dn=denik.seen(o),let_=!o.gnd;d.kod=r?.iata||o.f||o.r||'Bez znaku';d.spol=r?.al||(LIV[kod3]||LIV[z])?.[2]||''
+  else{const r=route(o,()=>w.sel()===o.h&&w.refresh()),dn=denik.seen(o),let_=!o.gnd;d.kod=r?.iata||o.f||o.r||'Bez znaku';d.spol=linka(o,r)
    if(r){const la=PRG[0]-o.y/110540,lo=PRG[1]+o.x/(111320*Math.cos(PRG[0]*Math.PI/180)),a=r.o.la!=null?km(r.o.la,r.o.lo,la,lo):0,b=r.d.la!=null?km(la,lo,r.d.la,r.d.lo):0;d.trasa={o:r.o.i||r.o.ic||'?',d:r.d.i||r.d.ic||'?',om:mesto(r.o),dm:mesto(r.d),k:clamp(o.gnd?(r.d.ic==='LKPR'&&a>b?1:0):a+b?a/(a+b):0)};d.dal=let_&&b>15?num(b):''}
    else{d.nazev=kind(o);d.pod=routes.get(o.f)===null&&wait.length?'Hledám trasu letu':'Trasu letu neznáme'}
    const ms=(o.vr||0)*.00508;d.cisla=[...(let_?[['Výška',num(Math.round((o.vys??o.agl)/10)*10)+' m'],['Rychlost',num((o.gs||0)*1.852)+' km/h'],['Stoupání',(Math.abs(ms)<.3?'0':(ms>0?'+':'\u2212')+Math.abs(ms).toFixed(1).replace('.',','))+' m/s']]:[['Stav',phase(o,r)],...(o.v>1?[['Rychlost',num(o.v*3.6)+' km/h']]:[]),...(o.st18&&phase(o,r)!=='Stání '+o.st18?[['Stání',o.st18]]:[])]),...(d.dal?[['Do cíle',d.dal+' km']]:[]),['Typ',r?kind(o):o.type||'?'],['Imatrikulace',o.r||'neznámá']].slice(0,6)
    d.mini=let_?`${num(Math.round((o.vys??o.agl)/10)*10)} m, ${num((o.gs||0)*1.852)} km/h`:phase(o,r)+(o.v>1?`, ${num(o.v*3.6)} km/h`:'')
    d.pata=`Vyfoceno v ${vyf}${dn?`, ve sbírce ${dn.n>1?dn.n+'×':'poprvé'}`:''}`;/* let, který právě vysílá, umí otevřít aplikace; stránku stroje má jen web */const zivy=o.f&&(let_||o.v>1),f=zivy?'https://www.flightradar24.com/'+encodeURIComponent(o.f):o.r?'https://www.flightradar24.com/data/aircraft/'+encodeURIComponent(o.r.toLowerCase()):''
-   d.akce=[sled,dn?.fresh?{a:'sbirka',t:'Ve sbírce'}:{a:'zapsat',t:'Do sbírky'},...(f?[{href:f,web:!zivy,t:'Flightradar24'}]:[])]}
-  if(w.odVyhlidky(kl))d.akce.splice(1,0,{a:'vyhlidka',t:'Z vyhlídky'});d.akce.push({a:'zavrit',t:'×',c:'kr'});if(K.umiNaklon)d.akce.push({a:'naklon',t:'Naklánět telefonem',c:'sir'})
+   d.akce=[sled,dn?.fresh?{a:'sbirka',t:'Ve sbírce'}:{a:'zapsat',t:'Do sbírky',c:follow?'hl1':''},...(f?[{href:f,web:!zivy,t:'Flightradar24'}]:[])]}
+  if(w.odVyhlidky(kl))d.akce.splice(1,0,{a:'vyhlidka',t:'Z vyhlídky'});d.akce.push({a:'zavrit',t:'×',c:'kr'});d.naklon=K.umiNaklon
   if(open!=='let'){close(false);panel.hidden=true;open='let'}K.ukaz(d);zmer();for(const b of document.querySelectorAll('[data-panel]'))b.setAttribute('aria-expanded',b.dataset.panel==='letadla');jed()}
  // ---- povely
  const nej=()=>w.live().filter(o=>w.has(o.h)).sort((a,b)=>rank(a)-rank(b)||a.agl-b.agl)

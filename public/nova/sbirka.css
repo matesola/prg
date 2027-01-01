@@ -1,5 +1,5 @@
 /* karta: tah dolů a zastrčení za dok */
-#karta{transition:transform .42s var(--ease),translate .42s var(--ease),opacity .2s,visibility 0s}#karta.veze{transition:none}
+#karta{transition:transform var(--c3) var(--ease),translate var(--c3) var(--ease),opacity var(--c2),visibility 0s}#karta.veze{transition:none}
 #karta .k-plocha{position:relative}
 .uchyt{position:absolute;z-index:1;left:50%;top:-31px;width:110px;min-height:34px;margin-left:-55px;padding:0}
 .uchyt::before{content:"";position:absolute;left:50%;top:15px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#fffffff0;box-shadow:0 1px 5px #0009}
@@ -13,11 +13,10 @@
 #album{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(6px + var(--b)) max(10px,env(safe-area-inset-left));background:radial-gradient(90% 60% at 50% 34%,#323a44,#14181d 72%)}
 #album[hidden]{display:none}
 .a-hl{display:flex;align-items:center;gap:12px;padding:0 0 6px 6px}
-.a-hl h2{margin:3px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.a-hl .volba{margin:0 0 0 auto;width:min(250px,56vw)}.a-hl .volba button{font-size:14px;min-height:44px}
-.a-hl .x{width:44px;font-size:27px;line-height:1;padding:0}
+.a-hl h2{margin:3px 0 0;font-size:var(--f5);font-weight:800;letter-spacing:-.02em;line-height:1}
+.a-hl .volba{margin:0 0 0 auto;width:min(250px,56vw)}.a-hl .volba button{font-size:var(--f2);min-height:44px}
 .a-sc{position:relative;display:grid;place-items:center;perspective:1700px;touch-action:none;min-height:0;cursor:grab}.a-sc:active{cursor:grabbing}
-.a-desky{--x:0;position:relative;display:flex;padding:9px;border-radius:11px;background:linear-gradient(100deg,#d9a400,var(--yel) 14%,#f7bd00 60%,#dba600);box-shadow:0 0 0 1px #0004 inset,0 2px 0 #fff5 inset,0 26px 60px #000a;transform-style:preserve-3d;transition:translate .3s cubic-bezier(.23,1,.32,1)}
+.a-desky{--x:0;position:relative;display:flex;padding:9px;border-radius:11px;background:linear-gradient(100deg,#d9a400,var(--yel) 14%,#f7bd00 60%,#dba600);box-shadow:0 0 0 1px #0004 inset,0 2px 0 #fff5 inset,0 26px 60px #000a;transform-style:preserve-3d;transition:translate .3s var(--ven)}
 .a-pul{position:relative;width:var(--pw);height:var(--ph);background:#0f1215;border-radius:3px}
 .a-str{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--co),var(--w));grid-auto-rows:calc(var(--w)*1.42);gap:9px;padding:12px 11px 12px 26px;background:linear-gradient(90deg,#0009,#0000 9%),#1a1e23;border-radius:inherit}
 .lev .a-str,.a-rub .a-str{padding:12px 26px 12px 11px;background:linear-gradient(270deg,#0009,#0000 9%),#1a1e23}
@@ -45,21 +44,22 @@ button.kapsa:active{transform:scale(.97)}.kapsa.pryc .mk{visibility:hidden}
 /* přední strana desek */
 .a-str.desky{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding-right:20px}
 .lev .a-str.desky,.a-rub .a-str.desky{padding-left:26px;padding-right:34px}
-.desky .cedule{font-size:30px;border-radius:7px}
+.desky .cedule{font-size:var(--f6);border-radius:var(--r1)}
 .desky h3{margin:0;font-size:clamp(21px,calc(var(--pw)*.066),30px);line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .desky dl{display:flex;gap:24px;margin:0}.desky dl div{display:flex;flex-direction:column}
 .desky dd{margin:0;font-size:34px;font-weight:800;line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}.desky dt{font-size:14px;color:var(--mut)}
-.desky p{margin:0;font-size:14.5px;color:#c3cad2;max-width:36ch}.desky .akce button{font-size:14.5px;padding:3px 13px 0}
+.desky p{margin:0;font-size:var(--f2);color:#c3cad2;max-width:36ch}.desky .akce button{font-size:var(--f2);padding:3px 13px 0}
 .a-nic{position:absolute;left:26px;right:11px;top:50%;translate:0 -50%;margin:0;padding:14px 18px;text-align:center;font-size:15px;background:#1a1e23e6;color:#c3cad2}.a-nic b{display:block;color:var(--pap);font-size:18px}
+.a-pata.sama{visibility:hidden}
 .a-pata{display:flex;justify-content:center;align-items:center;gap:14px;padding-top:4px}
-.a-pata span{min-width:104px;text-align:center;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
-.a-pata button{width:52px;padding:0;border-radius:14px;background:#ffffff14;display:grid;place-items:center}.a-pata button:disabled{opacity:.28}
+.a-pata span{min-width:104px;text-align:center;font-weight:600;font-size:var(--f2);font-variant-numeric:tabular-nums}
+.a-pata button{width:52px;padding:0;border-radius:var(--r2);background:#ffffff14;display:grid;place-items:center}.a-pata button:disabled{opacity:.28}
 .a-pata svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#album::after{content:"";position:absolute;inset:0;background:#0a0c0fcc;opacity:0;pointer-events:none;transition:opacity .3s}#album.venku::after{opacity:1}
+#album::after{content:"";position:absolute;inset:0;background:#0a0c0fcc;opacity:0;pointer-events:none;transition:opacity var(--c3)}#album.venku::after{opacity:1}
 @media(max-height:480px){
  #karta.zalba{left:50%;right:auto;transform:translate(-50%,-50%);width:auto}
  #album{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)}
  .a-hl{flex-direction:column;align-items:flex-start;width:118px;padding:4px 0}.a-hl .volba{margin:0;width:112px;flex-direction:column}.a-hl .x{order:-1}
  .a-pata{flex-direction:column}.a-pata span{min-width:0;font-size:13px}
- .desky h3 br,.desky p,.desky .cedule{display:none}.a-str.desky{gap:10px}.desky h3{font-size:20px}.desky dl{gap:18px}.desky dd{font-size:26px}.desky .akce{flex-wrap:nowrap;gap:6px}.desky .akce button{font-size:12.5px;padding:3px 7px 0;white-space:nowrap}
+ .desky h3 br,.desky p,.desky .cedule{display:none}.a-str.desky{gap:10px}.desky h3{font-size:var(--f4)}.desky dl{gap:18px}.desky dd{font-size:var(--f6)}.desky .akce{flex-wrap:nowrap;gap:6px}.desky .akce button{font-size:var(--f1);padding:3px 7px 0;white-space:nowrap}
 }

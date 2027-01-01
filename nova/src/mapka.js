@@ -1,6 +1,6 @@
 import {toMap,toScene} from './kit.js'
 // Živá mapka letiště: půdorys z OpenStreetMap, cedule míst, letadla tam, kde právě jsou, a výseč, kterou se dívá kamera. Sever je nahoře.
-const X0=-190,Y0=-1290,S=1010,P=v=>v.map(n=>Math.round(n)).join(' '),POS={T1:[20,3],'VĚŽ':[24,-6],T2:[4,15],C:[-12,0],D:[8,8],'007':[0,0],A:[0,-6]}
+const X0=-190,Y0=-1290,S=1010,P=v=>v.map(n=>Math.round(n)).join(' '),POS={T1:[20,3],'VĚŽ':[24,-6],T2:[26,8],C:[-12,0],D:[-8,20],'007':[0,0],A:[0,-6]}
 export function mapka(geo,mista){const uv=(l,z)=>(l||[]).map(g=>`<path d="M${P(g.p)}${z?'z':''}"/>`).join('')
  const pin=mista.map((m,i)=>{/* Panorama stojí nad starou halou, na mapce by se cedule kryly; je v seznamu pod ní */if(m.vy||m.id==='PANORAMA')return'';const at=m.at==='24'?[-600,-954]:m.at==='30'?[1500,1100]:toMap(m.at[0],m.at[2]);let x=(at[0]-X0)/S*100,y=(at[1]-Y0)/S*100;const o=POS[m.id]||[0,0],ven=x<5||x>95||y<5||y>95;x=Math.max(8,Math.min(92,x));y=Math.max(6,Math.min(94,y));return`<button class="pin" data-i="${i}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;margin:${o[1]}px 0 0 ${o[0]}px" aria-label="${m.n}"><span class="cedule ${m.run?'draha':''}">${m.id}${ven?` ${x<20?'\u2190':'\u2192'}`:''}</span></button>`}).join('')
  return`<div class="mapka"><svg viewBox="${X0} ${Y0} ${S} ${S}" aria-hidden="true"><g class="pl">${uv(geo.apron,1)}</g><g class="poj">${uv(geo.taxiway)}</g><g class="dr">${uv(geo.runway)}</g><g class="te">${uv(geo.terminal,1)}${uv(geo.hangar,1)}</g><path class="vysec"/><g class="le"></g></svg>${pin}</div>`}

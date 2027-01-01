@@ -9,13 +9,33 @@ Podle důležitosti:
 1. **Hotovo.** Panel narážel do doku. Na 1369 × 885 se kryly o 3 body (všech pět měřených panelů), spodní hrany panelu, karty a doku byly každá jinde a panel zakrýval letadlo.
 2. **Hotovo.** Aplikace si protiřečila, co je živé: „Praha právě létá“ nad ukázkou, v hlavičce 8 letadel a v úvodu 3.
 3. **Hotovo.** Cedule: 14 kusů bez pořadí, dvakrát VAL, Panorama měla tři jména (BONBON, P, Panorama).
-4. Chyba je prázdná černá obrazovka a skript po ní spadne. Načítání má dvakrát PRG a tečku bez textu.
-5. Chybí společná sada: 19 velikostí písma v bodech, přes 15 rádiusů, 17 různých délek animací, přes tucet skoro stejných tmavých.
-6. Karta letadla zabere na telefonu půl obrazu, žluté hlavní tlačítko je „Nesledovat“, „Naklánět telefonem“ má trvalý řádek.
-7. „Co je skutečné a co ne“ je osm odstavců bez opory pro oko.
-8. Místa na telefonu: pod mapkou je vidět jediný řádek, cedule T2 a D se na mapce kryjí (25 × 28 bodů).
-9. Popisky v Tower Mode a na vyhlídce jsou na světlém pozadí málo čitelné. V klidu zůstávají v ukázce hodiny bez dvojtečky.
-10. Drobnosti: „Voyager Kc2 (a330-243mrtt)“, šipky u „List 1 z 1“, Smartwings a Smart Wings, pata odkazu 42 bodů.
+4. **Hotovo.** Chyba byla prázdná černá obrazovka a skript po ní spadl. Načítání mělo dvakrát PRG a tečku bez textu.
+5. **Hotovo.** Chyběla společná sada: 19 velikostí písma v bodech, přes 15 rádiusů, 17 různých délek animací.
+6. **Hotovo.** Karta letadla: žluté tlačítko bylo „Nesledovat“, „Naklánět telefonem“ mělo trvalý řádek.
+7. **Hotovo.** „Co je skutečné a co ne“ byla stěna textu.
+8. **Hotovo.** Místa na telefonu: pod mapkou byl vidět jediný řádek, T2 a D se na mapce kryly.
+9. **Hotovo.** Popisky v Tower Mode a na vyhlídce byly na světlém pozadí málo čitelné, v klidu zůstávaly hodiny bez dvojtečky.
+10. **Hotovo.** Jména typů z vysílače, jednotné jméno aerolinky, šipky u jediného listu sbírky.
+
+## Společná sada
+Proměnné jsou nahoře ve stylech `public/index.html`, `sbirka.css` si je bere odtud. Nové pravidlo nemá mít vlastní číslo.
+- Písmo `--f1` až `--f7`: 13 drobné, 15 ovládání, 16 text, 18 název, 23 nadpis, 30 číslo, 44 velké číslo.
+- Rádius: `--r1` 5 cedule, `--r2` 12 tlačítko a plovoucí štítek, `--r3` 20 panel, dok, dialog.
+- Plochy: `--plocha` s `--hrana` (panel, dok), `--pan` (štítek nad scénou), `--tl` (tlačítko na panelu), `--dno` (zahloubení).
+- Pohyb: `--c1` stisk, `--c2` drobnost, `--c3` panel, `--c4` scéna, křivky `--ven` a `--ease`.
+- Ikony: čára 1,8 v poli 24, i křížek.
+- Vlastní míry mají jen předměty: holo karta, desky sbírky, překlápěcí tabule, hledáček, světla v doku.
+
+## Barva tečky
+Zelená je skutečné, šedomodrá odhad, žlutá naše režie. Platí v hlavičce i v dialogu. Dialog má nahoře tři věty a pod nimi rozkliky: kdo přidává odstavec, přidá nové `<details>`.
+
+## Načítání a chyba
+`#nacitam` v `index.html`, hlásí ji `window.__chyba(druh)` v malém skriptu před modelem, takže funguje, i když se model vůbec nestáhne. Druhy: `webgl`, `sit`, `grafika` (telefon aplikaci na pozadí sebral grafiku a do dvou vteřin ji nevrátil), `jine`. Pozadí `pozadi.jpg` (10 kB) se stahuje jen při chybě.
+
+## Karta letadla
+- Hlavní tlačítko je vždy jedno: Sledovat, a když už se sleduje, Do sbírky. Náklon telefonem je ikona přímo na kartě a po povolení zmizí.
+- Fotí se jen vybrané letadlo: po každém úhlu se odhlásí z vrstvy 1 (`foto.js`). Dřív v ní zůstávalo a lezlo do karet sousedům.
+- Expozice se neměří z prázdného záběru. Dřív z něj vyšla bílá karta.
 
 ## Rozložení
 - **Dok** stojí vždy dole uprostřed.
