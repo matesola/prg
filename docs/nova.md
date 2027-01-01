@@ -55,7 +55,7 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - `Ukázka`: smyčka 7 minut v `nova/src/demo.js`, na stránce vždy označená. Otevře se sama, když u prstu C nikdo nevysílá.
 
 ## Tvář a ovládání
-Předloha je letištní značení: žlutá cedule ukazuje směr, černá se žlutým rámem místo, kde právě jsi, červená dráhu. Písmo Overpass (SIL OFL 1.1, `public/nova/overpass-*.woff2`). `src/ui.js` kreslí cedule ve scéně, dok, panel a kartu letu, `src/mista.js` nese texty. Po osmi vteřinách klidu se ovládání schová, v Ukázce zůstane jen nápis, že nejde o živý provoz.
+Předloha je letištní značení: žlutá cedule ukazuje směr, černá se žlutým rámem místo, kde právě jsi, červená dráhu. Písmo Overpass (SIL OFL 1.1, `public/nova/overpass-*.woff2`). `src/ui.js` kreslí cedule ve scéně, dok, panel a kartu letu, `src/mista.js` nese texty. Pravidla rozložení, cedulí a výsledky auditu jsou v `docs/design.md`. Po osmi vteřinách klidu se ovládání schová, v Ukázce zůstane jen nápis, že nejde o živý provoz.
 
 Trasa letu je z `/api/route`. U letadla na zemi a pod 3 000 m se ukáže jen tehdy, když jeden její konec je Praha, jinak karta přizná, že ji neznáme.
 

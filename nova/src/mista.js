@@ -1,18 +1,23 @@
-// Cedule ve scéně a krátké příběhy k nim. Zdroje faktů jsou v docs/nova.md. Poloha u, výška, w v metrech; v = odkud se dívat (šířka, výška obrazu).
+// Cedule ve scéně a krátké příběhy k nim. Zdroje faktů jsou v docs/nova.md. Poloha u, výška, w v metrech; v = odkud se dívat (šířka, výška obrazu). ced = co je na ceduli, když to není id. pri = důležitost: 1 je vidět z dálky, 2 zblízka, 3 až u místa.
 export const MISTA=[
- {id:'C',n:'Prst C',r:'2006',at:[100,15,-9],v:'prst',t:'Otevřel společně s Terminálem 2 v roce 2006. Nástupní mosty tu po dvaceti letech mění za nové. Stání 17 až 20 už je mají, v modelu taky.'},
+ {id:'C',pri:2,n:'Prst C',r:'2006',at:[100,15,-9],v:'prst',t:'Otevřel společně s Terminálem 2 v roce 2006. Nástupní mosty tu po dvaceti letech mění za nové. Stání 17 až 20 už je mají, v modelu taky.'},
  {id:'T2',n:'Terminál 2',r:'2006',at:[420,28,-34],v:'terminal',t:'Otevřel 17. ledna 2006 a první den jím prošlo 3 445 lidí. Rekord je ze 14. září 2025: 42 571 cestujících za jediný den.'},
  {id:'VĚŽ',n:'Řídicí věž',r:'1998',at:[330,58,-117],v:[[450,33,-194],[330,32,-117]],t:'Skleněný plášť má z let 1997 až 1998. V plánech letiště už je nástupkyně, vysoká 80 metrů.'},
- {id:'D',n:'Prst D',r:'2006',at:[400,16,56],v:[[300,26,196],[400,5,78]],t:'Stání 26 až 31. V naší nahrávce provozu z 30. listopadu 2026 tu stála Lufthansa, airBaltic i Norwegian.'},
+ {id:'D',pri:2,n:'Prst D',r:'2006',at:[400,16,56],v:[[300,26,196],[400,5,78]],t:'Stání 26 až 31. V naší nahrávce provozu z 30. listopadu 2026 tu stála Lufthansa, airBaltic i Norwegian.'},
  {id:'T1',n:'Stará odbavovací hala',r:'1968',at:[307,20,-285],v:'t1',t:'Otevřela 15. června 1968, navrhli ji Karel Filsak a Karel Bubeníček. O dva měsíce později tu místo dovolenkářů přistávala letadla okupantů.'},
- {id:'BONBON',n:'Budova Panorama',r:'2025',at:[264,37.6,-274],v:[[372,37,-196],[264,17,-274]],t:'Říkalo se jí Bonbon. Od října 2025 má nový prosklený plášť a s ním i nové jméno, Panorama.'},
- {id:'B',n:'Prst B',r:'1996',at:[70,19,-298],v:[[196,36,-172],[96,4,-300]],t:'Od roku 2002 je delší a má prosklené mosty. Jeden z nich letiště upravilo kvůli Airbusu A380, největšímu dopravnímu letadlu světa, na lince z Dubaje.'},
- {id:'A',n:'Prst A a hala s vlnou',r:'1997',at:[250,26,-480],v:[[396,46,-446],[222,8,-478]],t:'Nový komplex začal sloužit v červnu 1997 a zvládl odbavit 4,8 milionu cestujících ročně. Střecha haly je opravdu takhle zvlněná.'},
- {id:'24',n:'Hlavní dráha 06/24',r:'1963',run:1,at:'24',v:'draha',t:'Má 3 715 metrů a slouží od roku 1963. Ve směru 24 je vybavená tak, že na ni letadla dosednou i v husté mlze.'},
- {id:'30',n:'Vedlejší dráha 12/30',r:'',run:1,at:'30',v:'30',t:'Má 3 250 metrů. Od 30. března do 14. srpna 2026 zvládla celý provoz sama, hlavní dráha byla kvůli stavbě zavřená.'},
- {id:'VAL',vy:'K',far:1300,n:'Vyhlídka u Kněževsi',r:'2019',at:[-371.8,3.4,-891.5],t:''},
- {id:'VAL',vy:'H',far:1300,n:'Vyhlídka u křížení drah',r:'2012',at:[-471.8,5.4,833.5],t:''},
- {id:'LOUKA',vy:'P',far:1100,n:'Louka u prahu 24',r:'',at:[446,3,-1435.5],t:''},
- {id:'007',far:420,n:'Miami v Ruzyni',r:'2006',at:[-70,4,-70],v:[[-10,16,-150],[-60,3,-60]],t:'V bondovce Casino Royale hraje Ruzyně letiště v Miami. Kde přesně stála kamera, nevíme, cedule je tu pro radost. Honička na ploše se točila v Anglii.'}]
+ {id:'PANORAMA',pri:3,n:'Budova Panorama',r:'2025',at:[264,37.6,-274],v:[[372,37,-196],[264,17,-274]],t:'Říkalo se jí Bonbon. Od října 2025 má nový prosklený plášť a s ním i nové jméno, Panorama.'},
+ {id:'B',pri:2,n:'Prst B',r:'1996',at:[70,19,-298],v:[[196,36,-172],[96,4,-300]],t:'Od roku 2002 je delší a má prosklené mosty. Jeden z nich letiště upravilo kvůli Airbusu A380, největšímu dopravnímu letadlu světa, na lince z Dubaje.'},
+ {id:'A',pri:2,n:'Prst A a hala s vlnou',r:'1997',at:[250,26,-480],v:[[396,46,-446],[222,8,-478]],t:'Nový komplex začal sloužit v červnu 1997 a zvládl odbavit 4,8 milionu cestujících ročně. Střecha haly je opravdu takhle zvlněná.'},
+ {id:'24',ced:'06/24',n:'Hlavní dráha 06/24',r:'1963',run:1,at:'24',v:'draha',t:'Má 3 715 metrů a slouží od roku 1963. Ve směru 24 je vybavená tak, že na ni letadla dosednou i v husté mlze.'},
+ {id:'30',ced:'12/30',n:'Vedlejší dráha 12/30',r:'',run:1,at:'30',v:'30',t:'Má 3 250 metrů. Od 30. března do 14. srpna 2026 zvládla celý provoz sama, hlavní dráha byla kvůli stavbě zavřená.'},
+ {id:'KNĚŽEVES',vy:'K',pri:2,n:'Val u Kněževsi',r:'2019',at:[-371.8,3.4,-891.5],t:''},
+ {id:'KŘÍŽENÍ',ced:'KŘÍŽENÍ DRAH',vy:'H',pri:2,n:'Val u křížení drah',r:'2012',at:[-471.8,5.4,833.5],t:''},
+ {id:'PRÁH 24',vy:'P',pri:2,n:'Louka u prahu 24',r:'',at:[446,3,-1435.5],t:''},
+ {id:'007',pri:3,n:'Miami v Ruzyni',r:'2006',at:[-70,4,-70],v:[[-10,16,-150],[-60,3,-60]],t:'V bondovce Casino Royale hraje Ruzyně letiště v Miami. Kde přesně stála kamera, nevíme, cedule je tu pro radost. Honička na ploše se točila v Anglii.'}]
+// odkud nejdál je cedule vidět, podle důležitosti
+export const DAL=[0,1500,620,400]
+const OKO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-4.600 6.300-7 10-7s7 2.400 10 7c-3 4.600-6.300 7-10 7s-7-2.400-10-7z"/><circle cx="12" cy="12" r="3"/></svg>'
+// cedule místa; oko znamená, že se odtud dá dívat na letadla. Krátká (v seznamu) nese u vyhlídky jen oko, jméno stojí vedle
+export const cedule=(m,kratka)=>`<span class="cedule ${m.run?'draha':''}">${m.vy?OKO:''}${m.vy&&kratka?'':m.ced||m.id}</span>`
 const CZ={Zurich:'Curych','Zürich':'Curych',London:'Londýn',Paris:'Paříž',Munich:'Mnichov','München':'Mnichov',Vienna:'Vídeň',Wien:'Vídeň',Rome:'Řím',Roma:'Řím',Warsaw:'Varšava',Warszawa:'Varšava',Brussels:'Brusel',Copenhagen:'Kodaň',Athens:'Atény',Lisbon:'Lisabon',Milan:'Milán',Venice:'Benátky',Naples:'Neapol',Geneva:'Ženeva',Cologne:'Kolín nad Rýnem',Berlin:'Berlín',Dresden:'Drážďany',Moscow:'Moskva',Kiev:'Kyjev',Kyiv:'Kyjev',Bucharest:'Bukurešť',Belgrade:'Bělehrad',Krakow:'Krakov',Cracow:'Krakov',Cairo:'Káhira',Doha:'Dauhá',Dubai:'Dubaj',Seville:'Sevilla',Malaga:'Málaga',Basel:'Basilej',Sofia:'Sofie',Kosice:'Košice',Budapest:'Budapešť',Prague:'Praha',Nuremberg:'Norimberk',Luxembourg:'Lucemburk',Yerevan:'Jerevan',Larnaca:'Larnaka',Thessaloniki:'Soluň',Marrakech:'Marrákeš',Bologna:'Boloňa',Florence:'Florencie',Turin:'Turín',Gothenburg:'Göteborg','Palma De Mallorca':'Palma de Mallorca','Tel Aviv-yafo':'Tel Aviv',Seoul:'Soul',Edinburgh:'Edinburk',Sharjah:'Šardžá','Abu Dhabi':'Abú Zabí',Gdansk:'Gdaňsk',Wroclaw:'Vratislav',Poznan:'Poznaň',Zagreb:'Záhřeb',Ljubljana:'Lublaň',Genoa:'Janov',Strasbourg:'Štrasburk',Leipzig:'Lipsko',Salzburg:'Salcburk',Riyadh:'Rijád',Beijing:'Peking',Taipei:'Tchaj-pej'}
 export const mesto=e=>{if(!e)return'?';if(e.ic==='LKPR')return'Praha';const c=(e.c||'').split(',').pop().trim();return CZ[e.c]||CZ[c]||c||e.i||'?'}
