@@ -88,3 +88,45 @@ Nikde se neohlašují a nic se za ně nesbírá. Tower Mode si na ně přejede, 
 | Pilot obejde před odletem letadlo | asi u poloviny stojících letadel v Ukázce a naživo u těch, co stály už při načtení | běžný postup, pražský zdroj k tomu nemáme | trasa jen po levé straně, vpravo se nakládá |
 
 `drobnosti.js` řídí všechno, `zvirata.js` má vlastní tvary psa, zajíce a dravce (každé zvíře jedno volání, dál než pár bodů na obraze se nekreslí). Slavobrána používá stejnou mlhu jako odmrazování (`sprej.js`), obojí naráz nikdy neběží.
+
+## Kolo 4: život v terminálech a pořadí výstupu a nástupu (1. 1. 2027)
+Uvnitř budov jsou lidé. Zdálky se nekreslí ani nepočítají, objeví se, až když má člověk na obraze aspoň 30 bodů, tedy asi z 90 metrů. Modul `haly.js`, cesta mostem zůstala v `personal.js` (`Most`).
+
+### Oprava: lidé vystupovali a nastupovali zároveň (našel Máťa)
+- U krátkého odbavení (stání 19 a 20 v Ukázce) začínal nástup v 62. vteřině, ale poslední vystupující v tu chvíli teprve vyšel z letadla a most je dlouhý 30 až 50 vteřin chůze. Totéž dělal trolejbus 59: vystupovalo se i nastupovalo naráz.
+- Teď čas nástupu počítá `poradi()` z délky mostu: nástup začne, až když poslední vystupující z mostu odešel. U krátkého odbavení jsou to dvě malé skupiny, na víc není čas. U trolejbusu se nastupuje, až když všichni vystoupili.
+- `haly.py` to hlídá v každém snímku (řádek `NARÁZ`).
+
+### Co je uvnitř
+| Kde | Co se děje |
+|---|---|
+| Odletová hala Terminálu 2 a 1 | otevřené přepážky s obsluhou a frontou, příchod od dveří, odchod průchody v zadní stěně |
+| Čekárny prstů A, B, C a D | lidé na sedačkách, před nástupem se zvednou, postaví do fronty, projdou kolem obsluhy a **ten samý člověk** jde mostem do letadla; vystupující odcházejí chodbou do terminálu |
+| Spojovací hala | pár lidí u velkého skla se dívá na plochu |
+| Stará hala Terminálu 1 | čekající a proud od průchodů k východům |
+| Kryté chodby k mostům (prsty A, B a D) | lidé v nich dřív chyběli, objevovali se až u rotundy |
+
+V noci je skoro prázdno (`ryt.p`), za bouřky a v klidu na stání se nenastupuje. V úseku prstu C, kde ikarie zhasla světla, nikdo nesedí.
+
+### Doložené
+- Terminál 2 má společnou bezpečnostní kontrolu v odletové hale, Terminál 1 až u jednotlivých východů (prg.aero; Letiště do kapsy, červen 2026).
+
+### Naše režie a odhad
+- Které přepážky mají otevřeno, délka front, trasy, kde kdo sedí, stejnokroj obsluhy. Rozmístění pultů, sedaček a průchodů je z vnitřků v `terminal.js`, `pier.js` a `t1.js`, ty jsou samy odhad.
+- Tmavé průchody na koncích chodeb jsme přidali, aby lidé neodcházeli do zdi.
+- Skutečná čísla východů neznáme, proto je Tower Mode neuvádí.
+
+### Jak to drží pohromadě
+- Každý člověk je funkce času, nic se neukládá. Sedačky prstu C počítá `haly.js` stejným losem jako `pier.js` (semínko 5). **Kdo změní sedačky, pulty nebo sloupy ve vnitřcích, musí změnit i souřadnice v `haly.js`** a pustit `haly.py`.
+- Postavy pro mosty a haly se půjčují ze společné zásoby 200 lidí (`Zasoba`). Posledních 330 míst v dávce lidí je jen pro ně, party u letadel je nesní.
+- Sedící jsou složení z nahraných póz (`sedici()` v `lide.js`): nohy a trup řidiče, ruce v klíně nebo telefon.
+- Světlo haly dostávají lidé číslem `sv` (`lide.js`), jinak by v rozsvícené čekárně byli černí.
+
+### Kontrola
+`nova/tools/lide/haly.py OD DO KROK [parametry]` projede smyčku z dvanácti míst: výstup a nástup naráz, člověk v nábytku, skok, zjevení a zmizení uprostřed místnosti. Výsledek: naráz 0, v nábytku 0, skok 0.
+
+### Co zbývá
+- V chodbě se dva lidé občas na okamžik prolnou, když jeden druhého předchází.
+- Když naživo letadlo odjede, čekající u jeho východu zmizí naráz s ním.
+- Při největším náporu (kamera přímo mezi dvěma nastupujícími lety) zásoba postav krátce dojde a někdo se objeví až kousek za průchodem.
+- Dětí je málo a nikdo netlačí vozík.

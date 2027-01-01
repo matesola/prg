@@ -6,9 +6,10 @@ import {CESTUJICI} from './lide.js'
 import {konecRamene} from './technika.js'
 import {DECK} from './terminal.js'
 import {DEN,los2} from './rytmus.js'
+import {Haly,Zasoba,KROK,veci,poradi,kdy} from './haly.js'
 // Kdo je kde a co zrovna dělá. Každý člověk má rozvrh v čase obsluhy svého stání, takže je s vozy vždy ve stejném okamžiku.
 // Lidi nikdo nevysílá: je to naše režie podle běžných postupů, stejná v ukázce i naživo.
-const KROK={chuze:1.47,chuze2:.99,svizne:2.09,skufrem:.82},TAU=Math.PI*2,o2=[0,0],mod=(a,b)=>((a%b)+b)%b
+const TAU=Math.PI*2,o2=[0,0],mod=(a,b)=>((a%b)+b)%b
 const los=s=>{let a=Math.imul(s+11,2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const KUFRY=['#1b1d22','#2b3040','#7a2f3b','#223a5e','#8a8f94','#2f6b3c','#b9862f','#5b2b6d','#c9ccc8','#a8431f'].map(h=>new Color(h))
 // rozvrh: [kdy tam má být, a, b, kam se dívá [da,db], klip, průchozí body]; do dalšího bodu vyjde právě včas
@@ -78,19 +79,24 @@ class Parta{
  skryj(){for(const c of this.lidi)c.ukaz(false)}
  pryc(){this.skryj();for(const c of this.lidi)this.D.zrus(c)}
 }
-// výstup a nástup v čase obsluhy; druhá dvojice platí pro krátké odbavení v ukázce
-const OKNA=[[24,112,1],[176,372,0]],KRATCE=[[20,58,1],[62,108,0]]
-// cestující na cestě mostem: zástup stejně rychlých lidí s nestejnými rozestupy, každý má po celou cestu svou podobu
+// cestující na cestě mostem: zástup stejně rychlých lidí s nestejnými rozestupy. Cesta nekončí u dveří: tentýž člověk předtím seděl v čekárně a stál ve frontě (haly.js).
 class Most{
- constructor(D,b,i){this.D=D;this.b=b;this.i=i;this.l=[]}
- cesta(){const b=this.b,q=(x,y,z)=>{const v=V(x,y,z);return b.frame?b.frame.localToWorld(v):v},C=b.C.getWorldPosition(V()),P=[];if(b.f>0&&!b.frame)P.push(q(b.u,4.75,-12.4),q(b.u,4.55,-25.4));P.push(q(b.u,b.y+.1,b.z));P.push(V(C.x,C.y+.1,C.z));const d=b.frame?b.frame.localToWorld(b.door.clone()):b.door.clone(),n=d.clone().sub(C).setY(0).normalize();d.addScaledVector(n,1.1);d.y=C.y+.1;P.push(d);let L=[0];for(let j=1;j<P.length;j++)L.push(L[j-1]+P[j].distanceTo(P[j-1]));return{P,L,T:L.at(-1)}}
- // ven: vystupují; okna v čase obsluhy
- krok(tau,on,okna){const b=this.b;let n=0;this.tik=(this.tik||0)+1;if(on&&b.k>.985&&b.door){if(this.kl!==b.door.x+b.door.z){this.kl=b.door.x+b.door.z;this.c=this.cesta()}const{P,L,T}=this.c,v=1.12,roz=2.15;for(const[a,z,ven]of okna){const i0=Math.max(0,Math.ceil((tau-a-T/v-3)/roz)),i1=Math.min((z-a)/roz,(tau-a)/roz);for(let i=i0;i<=i1;i++){const h=Math.abs(Math.sin((i+1)*127.1+this.i*311.7)*43758.5)%1,h2=(h*37.7)%1;if(!ven&&h<.22&&i%7>4)continue;const s=(tau-a-(i+h*.42)*roz)*v;if(s<0||s>T)continue;const w=ven?T-s:s;let j=1;while(j<P.length-1&&w>L[j])j++;const k=(w-L[j-1])/(L[j]-L[j-1]||1),A=P[j-1],B=P[j],dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,bok=((ven?.48:-.48)+(h2-.5)*.3)*(j===P.length-1?1-k*.55:1);const c=this.clovek(n++,i*3+(ven?0:101));if(!c)continue;const x=A.x+dx*k-dz/l*bok,y=A.y+(B.y-A.y)*k,zz=A.z+dz*k+dx/l*bok;c.poloz(x,zz,Math.atan2(dx,dz)+(ven?Math.PI:0),y).ukaz(true).hraj(c.kl,s/KROK[c.kl])}}}
-  for(const c of this.l)if(c.uz!==this.tik)c.ukaz(false);this.n=n}
- clovek(n,id){let c=this.l.find(q=>q.id===id&&q.uz===this.tik-1);if(!c){c=this.l.find(q=>q.uz!==this.tik&&q.uz!==this.tik-1);if(!c){if(this.l.length>39||this.D.plno())return null;c=this.D.cestujici(this.l.length+this.i*40);this.l.push(c)}c.id=id}c.uz=this.tik;return c}
+ constructor(D,b,i,H){this.kolo=0;this.D=D;this.b=b;this.i=i;this.H=H;this.ven=this.nas=0}
+ cesta(){const b=this.b,q=(x,y,z)=>{const v=V(x,y,z);return b.frame?b.frame.localToWorld(v):v},C=b.C.getWorldPosition(V()),P=[];if(b.f>0&&!b.frame)P.push(q(b.u,4.85,-12.4),q(b.u,4.55,-25.4));for(const k of b.krcek||[])P.push(q(...k));P.push(q(b.u,b.y+.1,b.z));P.push(V(C.x,C.y+.1,C.z));const d=b.frame?b.frame.localToWorld(b.door.clone()):b.door.clone(),n=d.clone().sub(C).setY(0).normalize();d.addScaledVector(n,1.1);d.y=C.y+.1;P.push(d);let L=[0];for(let j=1;j<P.length;j++)L.push(L[j-1]+P[j].distanceTo(P[j-1]));return{P,L,T:L.at(-1)}}
+ // vidim: most je vidět zvenku. Výstup a nástup se nikdy nepotkají, hlídá to poradi().
+ krok(tau,s,ob,vidim){const b=this.b,H=this.H;this.ven=this.nas=0;this.ted=null;if(!s){this.dok=null;this.byl=false;return}const pristaven=b.k>.985&&!!b.door,cyk=!!s.cyklus,P=ob?.perioda||420,k0=tau<0?0:Math.floor(tau/P);if(pristaven){if(this.dok==null)this.dok=this.byl?tau:0}else{this.byl=true;this.dok=null}
+  if(cyk&&!ob?.klid)this.ted=tau-k0*P;const g=H.brana(b),uvnitr=!!g&&g.z.on;if(!vidim&&!uvnitr||ob?.klid)return;if(pristaven&&this.kl!==b.door.x+b.door.z||!this.c&&b.door){this.kl=pristaven?b.door.x+b.door.z:0;this.c=this.cesta()}const{P:C,L,T}=this.c||{T:45},q=poradi(T,{cyklus:cyk,perioda:P,odlet:ob?.r.odlet,dok:k0||s.trvale?0:this.dok||0}),t=cyk&&tau>=0?tau-k0*P:tau,pk=this.pt!=null&&t<this.pt-P/2?this.kolo^=1:this.kolo,hh=i=>Math.abs(Math.sin((i+1)*127.1+this.i*311.7)*43758.5)%1,N=Math.max(1,Math.floor((q.nas[1]-q.nas[0])/q.roz)+1)
+  // každé druhé kolo má jiné klíče, aby se lidé na další let nepletli s těmi, kdo ještě jdou mostem
+  this.pt=t;const kl=(i,dal)=>'m'+this.i+':'+(i*6+101+(pk+dal)%2*3),kv=i=>'m'+this.i+':'+(i*6+pk*3)
+  const na=(k0,i,s,ven)=>{const w=ven?T-s:s;let j=1;while(j<C.length-1&&w>L[j])j++;const k=(w-L[j-1])/(L[j]-L[j-1]||1),A=C[j-1],B=C[j],dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,h2=(hh(i)*37.7)%1,kraj=Math.min(1,w/2.5),bok=((ven?.3:-.3)+(h2-.5)*.3)*(j===C.length-1?1-k*.55:Math.min(1,(w-L[j-1])/1.1,(L[j]-w)/1.1))*kraj,c=H.Z.vem(k0);if(!c)return;veci(c,0);c.sv=.5;c.poloz(A.x+dx*k-dz/l*bok,A.z+dz*k+dx/l*bok,Math.atan2(dx,dz)+(ven?Math.PI:0),A.y+(B.y-A.y)*k).ukaz(true).hraj(c.kl,s/KROK[c.kl])}
+  if(this.c&&(pristaven||!cyk&&t>100)){const[a,z]=q.ven,Le=uvnitr?g.ven.L:0;for(let i=Math.max(0,Math.ceil((t-a-(T+Le)/q.v)/q.roz-1));i<=(z-a)/q.roz;i++){const s=(t-kdy(a,i,hh(i),q))*q.v;if(s<0)break;if(s<=T){this.ven++;if(vidim)na(kv(i),i,s,true)}else if(uvnitr)H.dal(kv(i),g,s-T)}}
+  if(pristaven){const c=q.nas[0];for(let i=Math.max(0,Math.ceil((t-c-T/q.v)/q.roz-1));i<N;i++){const s=(t-kdy(c,i,hh(i),q))*q.v;if(s<0)break;if(s<=T){this.nas++;if(vidim)na(kl(i,0),i,s,false)}}}
+  if(uvnitr)H.nastup(this,g,t,q,N,hh,cyk?P:0,cyk&&ob&&ob.bude?.(k0+1,H.ryt),kl,!cyk?-84:k0===0&&!s.trvale?-20:null)}
 }
 export class Personal{
- constructor(D,bridges){this.D=D;this.pa=new Map();this.mosty=bridges.list.filter(b=>b.s).map((b,i)=>new Most(D,b,i));this.B=bridges;this.pred=this.predhalim();this.ridici=[];this.ryt=DEN}
+ // pro Tower Mode: čekárna prstu C, kde se zrovna nastupuje, zvenku přes sklo
+ deje(){return this.mosty.filter(m=>m.b.f>0&&!m.b.frame&&m.ted>160&&m.ted<320).map(m=>({n:'Nástup do letadla',s:'Čekárna prstu C, lidé jsou naše režie',f:36,p:()=>[m.b.u+7,8.3,-16.5],t:()=>[m.b.u-1,6.3,-5]}))}
+ constructor(D,bridges,scene){this.D=D;this.pa=new Map();this.haly=new Haly(D,scene,new Zasoba(D,200,i=>D.cestujici(500+i)));this.mosty=bridges.list.filter(b=>b.s).map((b,i)=>new Most(D,b,i,this.haly));this.B=bridges;this.pred=this.predhalim();this.ridici=[];this.ryt=DEN}
  // za volant se sadí jen řidiči nejbližších vozů
  rid(t,P,C,k){const l=[];for(const v of P.vozy){const r=v.D.ridic;if(!r||!v.on||v.venku)continue;const d=Math.hypot(v.x-C.x,v.y+1.5-C.y,v.z-C.z);if(1.8*k/d>15)l.push([d,v])}l.sort((a,b)=>a[0]-b[0]);const chci=l.slice(0,14).map(q=>q[1]);for(const c of this.ridici)if(c.voz&&!chci.includes(c.voz)){c.voz=null;c.ukaz(false)}
   for(const v of chci){let c=this.ridici.find(c=>c.voz===v);if(!c){c=this.ridici.find(c=>!c.voz);if(!c){const i=this.ridici.length;c=this.D.novy(['bunda','vesta','tricko','bunda'][i%4],{r:los(900+i)});this.ridici.push(c)}c.voz=v}let[x,y,z]=v.D.ridic;if(v.typ==='safeaero'){const e=konecRamene(v);x=e[0];y+=e[1]-2.32;z+=e[2]-3.30}const cs=Math.cos(v.ry),sn=Math.sin(v.ry);c.vys=.94;c.poloz(v.x+cs*x+sn*(z-.08),v.z-sn*x+cs*(z-.08),v.ry,v.y+y-.40).ukaz(true).hraj('sedi',t+c.fz*7)}}
@@ -98,18 +104,18 @@ export class Personal{
  // Dveře haly na estakádě neumíme z fotek přesně umístit, jejich místa jsou odhad.
  predhalim(){const r=los(4242),l=[],D=this.D,pos=['ceka','ceka2','telefon','stoj'],dest=c=>{if(r()<.62){c.des=c.dej('destnik',KUFRY[r()*KUFRY.length|0]);c.des.on=false}return c};
   for(let i=0;i<5;i++){const c=D.cestujici(200+i),u=[340,367,402,431,463][i]+r()*4;l.push({c,druh:'stoji',mez:(i+.5)/5,x:u,z:-61.3-r()*.5,ry:r()*TAU,y:DECK+.09+teren(u,-65),f:r()*99,k:pos[r()*4|0]})}
-  for(let i=0;i<10;i++)l.push({c:D.cestujici(210+i),druh:'auto',mez:(i+.5)/10,i,x:400,z:-66,v:.95+r()*.4,T:64+r()*70,f:r()*400});
+  for(let i=0;i<14;i++)l.push({c:D.cestujici(210+i),druh:'auto',mez:(i+.5)/14,i,x:400,z:-66,v:.95+r()*.4,T:112+r()*60,f:r()*400});
   for(let i=0;i<9;i++){const z=-293+i*2.1+r();l.push({c:dest(D.cestujici(300+i)),druh:'zast',mez:(i+.3)/9,i,x:334.5+r()*1.2,z,ry:Math.PI/2+(r()-.5)*1.3,f:r()*99,k:pos[r()*4|0],st:'ceka',v:1.25})}
   for(let i=0;i<6;i++)l.push({c:dest(D.cestujici(320+i)),druh:'vystup',mez:i/9,i,x:337.4,z:-285,v:1.3,st:'pryc'});return l}
  // chůze po lomené cestě; vrací false na konci
  jdi(q,l,s,y){let L=0;for(let j=1;j<l.length;j++){const a=l[j-1],b=l[j],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=L+d){const k=(s-L)/(d||1),x=a[0]+(b[0]-a[0])*k,z=a[1]+(b[1]-a[1])*k,ry=Math.atan2(b[0]-a[0],b[1]-a[1]),c=q.c;let u=mod(ry-(q.r??ry)+Math.PI,TAU)-Math.PI;q.r=(q.r??ry)+clamp(u,-.12,.12);if(Math.abs(u)>2.2)q.r=ry;for(const v of c.veci)if(v.g==='kufrik')v.stoji=0;c.poloz(x,z,q.r,y(x,z)).ukaz(true).hraj(c.kl,s/KROK[c.kl]);return true}L+=d}return false}
  venku(t,provoz,videt){const ry=this.ryt,T2=(x,z)=>DECK+.09+teren(x,z),T1=(x,z)=>.13+teren(x,z),mokro=ry.dest,tr=provoz.trol,zs=!!(tr?.voz[0].on&&tr.zs>0),prijel=zs&&!this.zs;this.zs=zs;
-  const AUTA=[335,365,408,428.6,444,456,468],VSTUP=[351,387,417,447],DVERE=[-278.4,-284.2,-290,-296.6],HALA=[[301.5,-250],[311,-247.7],[321.6,-247.7],[321.6,-224.6]]
+  const ULICE=[348.4,383.6,418.8,436.4,454],AUTA=[335,365,408,428.6,444,456,468],VSTUP=[351,387,417,447],DVERE=[-278.4,-284.2,-290,-296.6],HALA=[[301.5,-250],[311,-247.7],[321.6,-247.7],[321.6,-224.6]]
   for(const q of this.pred){const c=q.c;if(c.des)c.des.on=mokro;const zde=videt(q.druh==='zast'||q.druh==='vystup'?335:q.x,q.druh==='zast'||q.druh==='vystup'?-284:q.z),hosti=q.mez<ry.p*(ry.bourka?.5:1);
    if(q.druh==='stoji'){if(!zde||!hosti){c.ukaz(false);continue}c.poloz(q.x,q.z,q.ry,q.y).ukaz(true).hraj(q.k,t+q.f);for(const v of c.veci)if(v.g==='kufrik')v.stoji=1;continue}
-   if(q.druh==='auto'){const k=Math.floor((t+q.f)/q.T),s=(t+q.f-k*q.T)*q.v*(mokro?1.12:1),a=AUTA[los2(q.i,k)*7|0]+.6+q.i%3*.8,d=[...VSTUP].sort((x,y)=>Math.abs(x-a)-Math.abs(y-a))[los2(q.i+50,k)>.7?1:0]+(q.i%4-1.5)*.9,l=[[a,-72.8],[d,-62.6],[d,-55.5]];if(los2(q.i+90,k)>.6)l.reverse();if(!zde||!hosti||!this.jdi(q,l,s,T2)){c.ukaz(false);q.r=null}continue}
+   if(q.druh==='auto'){const k=Math.floor((t+q.f)/q.T),s=(t+q.f-k*q.T)*q.v*(mokro?1.12:1),a=AUTA[los2(q.i,k)*7|0]+.6+q.i%3*.8,d=[...VSTUP].sort((x,y)=>Math.abs(x-a)-Math.abs(y-a))[los2(q.i+50,k)>.7?1:0]+(q.i%4-1.5)*.9,u=ULICE.reduce((m,x)=>Math.abs(x-d)<Math.abs(m-d)?x:m)+(q.i%3-1)*.8,g=318.7+9*Math.round((u-318.7)/9)+(q.i%5-2)*.6,l=[[a,-72.8],[d,-62.6],[d,-53.2],[u,-51.4],[u,-18],[g,-13.5],[g,-9.6]],H=this.haly;if(los2(q.i+90,k)>.6)l.reverse();/* uvnitř haly je vidět jen zblízka */c.sv=0;if(!zde||!hosti||!this.jdi(q,l,s,(x,z)=>z<-60.4?T2(x,z):H.T2.y)||c.z>-59.6&&!(H.T2.on&&H.vid(c.x,c.y,c.z,.2))){c.ukaz(false);if(!zde||!hosti)q.r=null}else if(c.z>-60)c.sv=1;continue}
    // zastávka: čekají, po příjezdu trolejbusu nastoupí, další postupně přijdou od haly
-   if(q.druh==='zast'){const slot=[q.x,q.z],dv=[339.05,DVERE.reduce((a,b)=>Math.abs(b-q.z)<Math.abs(a-q.z)?b:a)];if(prijel&&q.st==='ceka'&&c.on){q.st='nastup';q.t=t+1.5+q.i*.8}
+   if(q.druh==='zast'){const slot=[q.x,q.z],dv=[339.05,DVERE.reduce((a,b)=>Math.abs(b-q.z)<Math.abs(a-q.z)?b:a)];if(prijel&&q.st==='ceka'&&c.on){q.st='nastup';q.t=t+9.5+q.i*.8/* nejdřív vystoupí, kdo přijel */}
     if(!ry.trol||!hosti&&q.st!=='nastup'){c.ukaz(false);if(q.st==='ceka'){q.st='pryc';q.t=t+20*los2(q.i,t|0)}continue}
     if(q.st==='pryc'&&t>q.t&&!(t<this.posl+1.9&&t>=this.posl)){q.st='jde';q.t=this.posl=t;q.r=null}
     if(!zde){c.ukaz(false);if(q.st==='nastup'){q.st='pryc';q.t=t+30*q.i/9}else if(q.st==='jde'&&t>q.t+95)q.st='ceka';if(q.st==='ceka')c.on0=1;continue}
@@ -117,14 +123,14 @@ export class Personal{
     else if(q.st==='nastup'){if(!this.jdi(q,[slot,dv],(t-q.t)*1.3,T1)){c.ukaz(false);q.st='pryc';q.t=t+8+los2(q.i,t|0)*70}}
     else if(q.st==='jde'){if(!this.jdi(q,[...HALA,[332.6,-224.6],[332.6,q.z],slot],(t-q.t)*q.v,T1)){q.st='ceka';q.r=null}}
     else c.ukaz(false);continue}
-   if(prijel&&hosti){q.st='ven';q.t=t+1+q.i*1.5;q.dv=DVERE[q.i%4]+.5;q.r=null}
+   if(prijel&&hosti){q.st='ven';q.t=t+1+q.i*1.1;q.dv=DVERE[q.i%4]+.5;q.r=null}
    if(q.st!=='ven'||t<q.t||!zde||!this.jdi(q,[[339.05,q.dv],[338-q.i*.5,q.dv+1.2],[338-q.i*.5,-223.6+q.i*.5],...[...HALA].reverse().map(([x,z])=>[x-.9-q.i*.5,z+.9+q.i*.5])],(t-q.t)*q.v,T1)){c.ukaz(false);if(t>(q.t||0)+2)q.st='pryc'}}}
  // naživo jde technik se sluchátky vedle příďového kola, dokud tahač tlačí
  zivytlak(dt,tl,videt){const M=this.zt||(this.zt=new Map());for(const[k,c]of M)if(!tl.some(q=>q.klic===k)){this.D.zrus(c);M.delete(k)}for(const q of tl){let c=M.get(q.klic);if(!c){if(this.D.plno())continue;c=this.D.novy('vesta',{r:los(q.klic.length*77+5)});c.dej('sluch');c.s=0;c.vv=0;M.set(q.klic,c)}const x=q.x-Math.cos(q.ry)*3.1,z=q.z+Math.sin(q.ry)*3.1;if(!videt(x,z)){c.ukaz(false);continue}if(c.on&&dt>0){const d=Math.min(.6,Math.hypot(x-c.x,z-c.z));c.s+=d;c.vv+=(d/dt-c.vv)*Math.min(1,dt*3)}c.poloz(x,z,c.vv>.3?q.ry+Math.PI:q.ry+Math.PI/2).ukaz(true).hraj(c.vv>.3?'chuze2':'pult',c.vv>.3?c.s/KROK.chuze2:c.s+performance.now()/1000)}}
  step(dt,t,provoz,stani,C,fov,H,tlaky=[]){this.ryt=provoz.ryt||DEN;const D=this.D,k=H/(2*Math.tan(fov*Math.PI/360)),videt=(x,z)=>1.8*k/Math.max(1,Math.hypot(x-C.x,C.y,z-C.z))>8.5
   for(const[n,p]of this.pa){const o=provoz.st.get(n);if(o!==p.ob){p.pryc();this.pa.delete(n)}}
   for(const[n,ob]of provoz.st){const s=stani[n];if(!s||ob.S.jen)continue;const x=ob.S.N[0]-ob.S.f[0]*18,z=ob.S.N[1]-ob.S.f[1]*18;let p=this.pa.get(n);if(!videt(x,z)){if(p?.on){p.skryj();p.on=false}continue}if(!p){if(D.plno()){/* místo uvolní parta, kterou zrovna nikdo nevidí */const z=[...this.pa].find(([,q])=>!q.on);if(!z)continue;z[1].pryc();this.pa.delete(z[0])}p=new Parta(D,ob,s,n,+n*31+7);this.pa.set(n,p)}p.on=true;p.krok(ob.tau,s,t,provoz.P.vozy)}
-  for(const m of this.mosty){const s=stani[m.b.s],P=m.P||(m.P=m.b.root.getWorldPosition(V())),ob=provoz.st.get(String(m.b.s));let tau=s?s.tau:-1;if(s?.cyklus&&tau>=0)tau%=ob?.perioda||420;m.krok(tau,!!s&&!ob?.klid&&videt(P.x,P.z),s?.cyklus?OKNA:KRATCE)}
+  this.haly.ryt=this.ryt;this.haly.step(t,this.ryt,C,k);for(const m of this.mosty){const s=stani[m.b.s],P=m.P||(m.P=m.b.root.getWorldPosition(V()));m.krok(s?s.tau:-1,s,provoz.st.get(String(m.b.s)),!!s&&videt(P.x,P.z))}this.haly.Z.uklid();for(const c of this.haly.personal)if(c.uz!==this.haly.Z.t-1)c.ukaz(false)
   this.venku(t,provoz,videt)
   this.zivytlak(dt,tlaky,videt);this.rid(t,provoz.P,C,k);D.step(dt,C,fov,H);this.hybe=D.blizko}
 }

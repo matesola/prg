@@ -149,6 +149,8 @@ export class Obsluha{
  // tau: vteřiny od zastavení letadla; obsluha se opakuje a dlouhá jízda přesahuje do dalšího kola
  cas(a,tau){tau-=a.zdr||0;if(!this.r.cyklus||tau<0)return tau;const p=this.perioda,t=tau%p;return t<a.t0&&(this.r.trvale||tau>=p)?t+p:t}
  // v klidu se program nerozjede: v noci u části letadel, za bouřky u všech, naživo i u letadla, které už jednou obsloužené stojí dál. Co běží, doběhne.
+ // zůstane stání v kole k bez obsluhy?
+ bude(k,ryt){return ryt.bourka||los2(+this.n,this.r.ziv?k:0)>ryt.p*(this.r.ziv?.5:1)}
  rozhodni(tau,ryt){const r=this.r;if(!r.cyklus)return;const t=tau<0?0:tau%this.perioda,novy=ryt.skok!==this.skok||this.tp==null;if(!novy&&t>=this.tp-5){this.tp=t;return}
   this.tp=t;this.skok=ryt.skok;const k=Math.floor(Math.max(0,tau)/this.perioda),prvni=r.ziv&&!r.trvale&&k===0;this.klid=ryt.bourka||!prvni&&los2(+this.n,r.ziv?k:0)>ryt.p*(r.ziv?.5:1)
   if(novy&&this.klid)for(const a of this.akce)a.krok(-1e9)}
