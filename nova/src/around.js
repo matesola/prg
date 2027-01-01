@@ -4,6 +4,7 @@ import {teren,pata} from './teren.js'
 import {vVY} from './field.js'
 import {DOMY} from './aviaticka.js'
 import {TECH} from './domky.js'
+import {SEVER,bezStromu} from './sever.js'
 import {naMoste} from './nadjezd.js'
 import {bezRubu} from './green.js'
 // Zbytek letiště: hrubší kulisa kolem prstu C a Terminálu 2. Výšky z výškového modelu ČÚZK, půdorysy z ortofota a OpenStreetMap.
@@ -30,10 +31,10 @@ class Walls{constructor(){this.p=[];this.w=[]}
 function lid(list,uv,mat){const P=[],U=[];for(const {pts,h} of list){const s=new T.ShapeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],-p[1])))).toNonIndexed(),a=s.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=-a.getY(i);P.push(x,h,z);U.push(...uv(x,z))}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeVertexNormals();const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}
 export function buildAround(scene,data,field){
  const W=new Walls(),near=[],far=[],vych=[],kol=[],K=[[421.6,-230.9],[399.9,-365.6]],ma=b=>K.some(q=>Math.hypot(b.p[0]-q[0],b.p[1]-q[1])<1.5) // hotel a parkovací dům C mají vlastní modely, poznají se podle prvního bodu půdorysu
- for(const [n,b] of data.b.entries()){const pts=[];if(!b.h||DOMY.includes(n)||TECH.includes(n)||ma(b)||b.p[0]>310&&b.p[0]<350&&b.p[1]>-142&&b.p[1]<-100)continue;for(let i=0;i<b.p.length;i+=2)pts.push([b.p[i],b.p[i+1]]);const z0=pata(pts),z1=Math.max(...pts.map(p=>teren(...p))),h=(z1-z0<1.2?z1:(z0+z1)/2)+b.h;W.ring(pts,z0,h,b.k);const inMid=pts.every(p=>p[0]>-118&&p[0]<558&&p[1]>-418&&p[1]<238);(inMid?near:pts.every(p=>vVY(...p))?vych:pts.every(p=>field.vKO(...p))?kol:far).push({pts,h})}
+ for(const [n,b] of data.b.entries()){const pts=[];if(!b.h||DOMY.includes(n)||TECH.includes(n)||SEVER.includes(n)||ma(b)||b.p[0]>310&&b.p[0]<350&&b.p[1]>-142&&b.p[1]<-100)continue;for(let i=0;i<b.p.length;i+=2)pts.push([b.p[i],b.p[i+1]]);const z0=pata(pts),z1=Math.max(...pts.map(p=>teren(...p))),h=(z1-z0<1.2?z1:(z0+z1)/2)+b.h;W.ring(pts,z0,h,b.k);const inMid=pts.every(p=>p[0]>-118&&p[0]<558&&p[1]>-418&&p[1]<238);(inMid?near:pts.every(p=>vVY(...p))?vych:pts.every(p=>field.vKO(...p))?kol:far).push({pts,h})}
  scene.add(W.mesh(facade()),lid(near,field.midUV,field.midM),lid(vych,field.vyUV,field.vyM),lid(kol,field.koUV,field.koM),lid(far,field.farUV,field.farM))
  // lesy: koruny stromů jako instance
- const t=[];for(let i=0;i<data.t.length;i+=3)if(!(data.t[i]>404&&data.t[i]<560&&data.t[i+1]>-516&&data.t[i+1]<-200)&&!vVY(data.t[i],data.t[i+1])&&!naMoste(data.t[i],data.t[i+1]))t.push(data.t[i],data.t[i+1],data.t[i+2]) // u hotelu, parkovacího domu a za Aviatickou jsou stromy podle snímku
+ const t=[];for(let i=0;i<data.t.length;i+=3)if(!(data.t[i]>404&&data.t[i]<560&&data.t[i+1]>-516&&data.t[i+1]<-200)&&!vVY(data.t[i],data.t[i+1])&&!naMoste(data.t[i],data.t[i+1])&&!bezStromu(data.t[i],data.t[i+1]))t.push(data.t[i],data.t[i+1],data.t[i+2]) // u hotelu, parkovacího domu a za Aviatickou jsou stromy podle snímku
  // koruna z patnácti trsů s listovým obrysem místo hladké koule: z dálky má stejnou kresbu jako stromy u silnic. V zimě totéž v barvě větviček.
  const N=t.length/3,ge=(()=>{const P=[],O=[],U=[],B=[],q=new T.Quaternion(),e=new T.Euler();reseed(4);for(let i=0;i<15;i++){const a=i*2.4,h=1-2*(i+.5)/15,o=Math.sqrt(1-h*h),d=V(Math.cos(a)*o,h,Math.sin(a)*o),c=V(d.x*.24,.60+d.y*.25,d.z*.24),s=rnd(.24,.31);q.setFromEuler(e.set(rnd(-.45,.45),a+rnd(-.6,.6),rnd(-.5,.5)));const X=V(s,0,0).applyQuaternion(q),Y=V(0,s,0).applyQuaternion(q);for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P.push(c.x+X.x*x+Y.x*y,c.y+X.y*x+Y.y*y,c.z+X.z*x+Y.z*y);O.push(d.x,d.y*.8+.35,d.z);U.push((x+1)/2,(y+1)/2)}}
   for(const r of[0,Math.PI/2]){const x=Math.cos(r)*.022,z=Math.sin(r)*.022;for(const[a,b]of[[-1,0],[1,0],[1,.5],[-1,0],[1,.5],[-1,.5]]){P.push(x*a,b,z*a);O.push(0,.3,1);U.push(.5,.5)}}

@@ -306,3 +306,29 @@ Obsah informačních tabulí a cedulí na plotě, výšky plotu a zařízení (o
 
 ### Výkon
 Ušetřené volání grafiky: vlastní geometrie pro každou skupinu instancí (`sama`), seznamy instancí se nahrávají jen při změně, v noci u stání 18 proto 1600 příkazů místo 1912. Okolí přidalo 45 až 70 tisíc trojúhelníků a 7 až 12 kreslení. Záře má kulaté jádro a hladké zvětšení (dřív byl kolem bodových světel čtverec). Měřicí stránka má navíc scénu z valu a zkoušku „Co drží plynulost“.
+
+## Haly na severu (1. 1. 2027)
+`sever.js` staví čtyři domy, které jsou vidět za dojezdem po přistání na dráhu 24: nákladní terminály Menzies Aviation a Skyport, Hangár F a lakovnu Czech Airlines Technics. V `okoli.json` mají čísla 65, 63, 3 a 10 a obecná vrstva (`around.js`) je přeskakuje. Menzies a Skyport stojí rovnoběžně s dráhou 06/24, proto se staví ve vlastních osách ve skupině otočené o 59,6°; hangáry jsou v osách scény.
+
+### Zdroje
+- Půdorysy: OpenStreetMap (ODbL) a ortofoto ČÚZK 2026. Výšky: DMP 1G a DMP minus DMR 5G (ČÚZK, CC BY 4.0), čtené po půl metru.
+- Průčelí Menzies k ulici: panorama Mapy.com z 4. 5. 2023 (tabule nájemců, pás oken v modrých rámech, vrata expedice, modré tabule Menzies Aviation, šestiboké hlavice větrání, fotovoltaika).
+- Strana k ploše, střechy a Hangár F: 3D pohled Mapy.com (starší snímkování, ještě bez fotovoltaiky a bez lakovny).
+- Lakovna: tiskové zprávy CSAT (Hangár S 2018, přestavba na lakovnu 2024, provoz od jara 2025) a jejich snímek štítu s vraty. Že vrata míří na západ, je vidět na ortofotu: naváděcí čára vede do středu západního štítu.
+- Že „Cargo Terminal 1“ z mapy je Menzies a severní hala Skyport: nápisy na panoramatu a adresy na prg.aero.
+
+### Co je odhad nebo naše
+- Menzies: počet a poloha vrat pod přístřeškem k ploše; sklon fotovoltaiky (13°, odvozený z panoramatu); nápisy „MENZIES AVIATION“ na horní stěně haly jsou ze staršího 3D pohledu, jejich přesná poloha a barva jsou přibližné; tabule nájemců mají skutečná jména z roku 2023, ale prostý text místo log a jejich pořadí je přibližné.
+- Skyport: rozvržení oken kanceláří a vrat k ulici; uvítací nápis na modrém pásu je ze staršího 3D pohledu, neověřili jsme, že tam visí dodnes.
+- Hangár F: barva a dělení vrat (na 3D pohledu jsou ve stínu), výška stožárů se závěsy (podle stínů), okna kanceláří.
+- Lakovna: vzduchotechnika u východní stěny je jen kvádr podle ortofota.
+- Dvůr Skyportu a Menzies je ve skutečnosti u ramp o 0,8 m níž, tady je rovný.
+
+### Co zůstává obecné
+Menší sousedé (čísla 62, 64, 208, 395, 421) a tři domy za prahem dráhy 24 (390, 391, 392; dva z roku 2018, účel neznáme) jsou dál kvádry s kreslenou fasádou. Ty tři jsou v záběru z valu u Kněževsi přesně ve chvíli dosednutí.
+
+### Stromy
+Výškový model bral za stromy i návěsy na dvoře Skyportu a vozíky pod přístřeškem Menzies. `bezStromu()` je tam vynechá (7 falešných stromů).
+
+### Výkon
+Každá hala je jedno kreslení zdiva, jedno skel, světlíky a pár nápisů; tabulky nájemců a drobnosti se kreslí jen do 420 m. Pohled od Aviatické k severu: +13 kreslení a +6 tisíc trojúhelníků, z valu u Kněževsi +2 kreslení, u stání beze změny.

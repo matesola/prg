@@ -8,7 +8,7 @@ export const DOMY=[23,55,33,32,36,15,14] // čísla půdorysů v okoli.json, kte
 const omit=skin(std(0xcdcac0,.82),{dirt:.06,streak:.025}),bilaO=skin(std(0xd8d8d3,.75),{dirt:.05,streak:.02}),beton=skin(std(0xb1ada2,.9),{dirt:.16,streak:.12}),deska=skin(std(0xbdb7a9,.93),{dirt:.20}),krytina=skin(std(0x5f6062,.92),{dirt:.16}),lepenka=skin(std(0xa39e96,.92),{dirt:.16})
 const sedy=skin(std(0xb4b9bb,.5,.2),{dirt:.05,streak:.02,ribs:[{axis:'x',pitch:1.2,width:.03,depth:.35,bump:.2},{axis:'z',pitch:1.2,width:.03,depth:.35,bump:.2}]}),zebro=skin(std(0xbab7ae,.88),{dirt:.10,streak:.04,ribs:[{axis:'x',pitch:.32,width:.11,depth:.30,bump:.8},{axis:'z',pitch:.32,width:.11,depth:.30,bump:.8}]}),plech=skin(std(0x8f9698,.5,.4),{dirt:.12,ribs:[{axis:'x',pitch:.33,width:.10,depth:.28,bump:.8}]})
 const tma=std(0x15181b,.8),modra=std(0x33558f,.45,.25),svetleM=std(0x6f9fc0,.45,.2),cervena=std(0x9c2f27,.55),listi=skin(std(0x6b6a45,1),{dirt:.45,scale:2.2}),kryt=glass(0x9fb6ba,.34,{cell:[2.6,2.6],shine:1.2}),poly=(m=>{m.side=T.DoubleSide;return m})(room(0xa9b6b9,.45,.10)),znacka=std(0xd4d5d1,.8)
-class Dil{
+export class Dil{
  constructor(){this.k=new Kit();this.J=new Kit();this.St=new Kit();this.S=new Plochy();this.O=new Plochy();this.P=new Plochy();this.lid=[];this.auta=[];this.c=0}
  na(B){this.B=B;for(const q of [this.k,this.J,this.St])q.zem=B;return this}
  // tabule skla: a = levý spodní roh zvenku
@@ -26,7 +26,7 @@ class Dil{
 }
 const tma2=std(0x6a6d6c,.7),smer=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a>0?p.slice().reverse():p}
 const plocha=(p,y)=>{const g=new T.ShapeGeometry(new T.Shape(p.map(q=>new T.Vector2(q[0],-q[1]))));g.rotateX(-Math.PI/2);g.translate(0,y,0);return g}
-const ctverec=(u0,u1,w0,w1)=>[[u0,w0],[u1,w0],[u1,w1],[u0,w1]]
+export const ctverec=(u0,u1,w0,w1)=>[[u0,w0],[u1,w0],[u1,w1],[u0,w1]]
 
 // ---- Airport Business Centre: podnož se střešním parkovištěm, bílá deska s devíti modrými arkýři na každé straně
 function abc(c){c.na(5.1);const D=3.35,W=570.5,E=589.7,P=[[556.2,-216.1],[556.7,-231],[554.5,-230.7],[550.8,-234.3],[550.8,-250.1],[554.3,-253.7],[554.3,-269.6],[550.6,-273.1],[550.6,-288.9],[554.1,-292.6],[553.8,-307],[551,-311.1],[550.1,-326.3],[555.9,-330.3],[556.6,-338.1],[604,-338.2],[604.3,-223.9],[594.9,-223.5],[595,-216.3]]
