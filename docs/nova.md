@@ -242,3 +242,25 @@ Podnět: v noci u stání 17 vypadalo všechno, jako by to levitovalo. Kola a po
 - `light.js`: dvojice reflektorů se stínem se vybírá podle toho, které v místě pohledu svítí nejvíc; vymění se, až když je jiný o třetinu silnější.
 - Při měření vyšlo, že rodina 737 stála koly 4 až 5 cm nad zemí a A320 s A220 do 3 cm. Opraveno posunem dosednutí (`sed` v `letadlo.js`), kola jsou teď do centimetru.
 
+## Zrychlení podle měření na iPhonu (1. 1. 2027)
+
+Naměřeno na rozloženém iPhonu Duo (1902 × 1230 bodů, Safari 27.4): 13 až 25 snímků za vteřinu i na nejnižší kvalitě, snímek celého letiště 88 ms. Z rozdílu scén vyšlo zhruba 19 µs na jedno kreslení a 10 µs na každý kus v BatchedMesh, překreslení stínů 18 ms. Zásah proto míří na počet kreslení, stíny a zbytečné body.
+
+| pohled z `/?mereni` | kreslení před (obraz + stíny, v závorce kusy BatchedMesh) | teď |
+|---|---|---|
+| noc u stání 18 | 389 + 130 (112 + 216) | 119 + 169 |
+| celé letiště | 1001 + 204 (671 + 578) | 227 + 114 |
+| za Aviatickou | 219 + 106 (507 + 869) | 64 + 72 |
+
+Čistý čas skriptu na snímek (serverový procesor): celé letiště 9,0 → 3,4 ms, noc 5,1 → 3,2 ms, Aviatická 3,5 → 2,0 ms.
+
+- `zdivo.js`: všechny neprůhledné povrchy staveb a obyčejná skla mají jeden materiál, vlastnosti povrchu (barva, lesk, špína, spáry, svit) jsou v tabulce a vrchol zná své číslo. Počítá se stejně jako `skin()` a `glass()` v `kit.js`; změna tam se musí udělat i ve `zdivo.js`.
+- Mosty: každý prst dvě kreslení, poloha dílů je v textuře (paleta).
+- `davka.js`: vozy a lidé se kreslí po druzích instancemi, zvlášť pro obraz a zvlášť pro stíny (jen do dosahu stínové mapy).
+- `zaparkovana.js`: zaparkovaná auta jako instance; pod 40 bodů na obraze hrubý tvar (110 trojúhelníků, `public/m4/mini.json`, vyrábí `nova/tools/technika/mini`), stín vrhá vždycky hrubý tvar.
+- Stromy čtyři kreslení místo desítek, zem se už nedělí na díly.
+- Obloha se počítá jen tam, kde ji nic nezakrývá, a hory jen u obzoru. Světlo, které na bod nedopadá, se nepočítá. Kdo je celý ve stínu, nehledá jeho okraj.
+- Stíny: zblízka každý druhý snímek, ze střední výšky každý čtvrtý, z výšky každý dvanáctý, a hned, když by se vůz nebo letadlo od svého stínu vzdálil o víc než bod či dva. Letadla do nich jdou hrubším tvarem, hloubka mapy se po nakreslení zahodí.
+- Kvalita se řídí mediánem 60 snímků až po načtení, má pět stupňů (stínění v koutech a záře, záře, bez nich, rozlišení 85 %, 72 %) a umí se vrátit nahoru. Poslední stupeň si telefon pamatuje týden (`localStorage.kvalita`).
+
+Vzhled se porovnával bod po bodu proti předchozí verzi v 17 záběrech: liší se jen to, co se hýbe, obrysy stínů zaparkovaných aut a drobnosti na vzdálených autech a stromech.
