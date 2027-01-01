@@ -87,6 +87,7 @@ V[cv2.distanceTransform(1-beton,cv2.DIST_L2,5)*r<75]=0
 haly=np.zeros(V.shape,np.uint8)
 for b in nove[:3]:kresli(dvoj(b['p']),haly)
 V[cv2.dilate(haly,np.ones((15,15),np.uint8))>0]=0 # nové haly zná jen novější model, jejich okraje by vypadaly jako živý plot
+for q in BODY:V[np.hypot(uu-q[0],ww-q[1])<32]=0 # val z roku 2019 starší model nezná, jeho vrchol není strom
 M=(V>=cv2.dilate(V,np.ones((3,3),np.uint8))-1e-6)&(V>3.2)&blizko
 j,i=np.nonzero(M);p=np.argsort(-V[j,i]);ma=[(puv[k],puv[k+1]) for k in range(0,len(puv),3)];mriz={}
 def volno(u,w,R):

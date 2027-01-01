@@ -6,7 +6,7 @@ import {run} from './runway.js'
 // Pohled z vyhlídky: kamera stojí ve výšce očí na skutečném místě a otáčí se za letadlem jako fotograf s dlouhým sklem. Táhnutím se rozhlédneš, štípnutím přiblížíš.
 const oko=(v,x,z,h)=>{const[u,w]=v.sv(x,z);return[u,h,w]},K=VAL.K,H=VAL.H,P=[446,-1435.5]
 export const VYHLIDKY=[
- // blizko: stanoviště u zábradlí, kdy se něco děje; zpet: o kousek zpátky, aby byla vidět plošina a lidé; cil: kam se dívat, když je klid
+ // blizko: stanoviště u zábradlí, kdy se něco děje; zpet: o kousek zpátky, aby byla vidět plošina; cil: kam se dívat, když je klid
  {id:'K',n:'Val u Kněževsi',kr:'Kněževes',blizko:oko(K,.25,.66,K.y+1.66),zpet:oko(K,.25,-.72,K.y+1.72),cil:run(0,640),t:'Hliněný val z ledna 2019, vysoký čtyři a půl metru. Dráha 24 je odsud 207 metrů a letadla dosedají skoro naproti.'},
  {id:'H',n:'Val u křížení drah',kr:'Křížení drah',blizko:oko(H,.4,.62,H.y+1.66),zpet:oko(H,.4,-.74,H.y+1.72),cil:[-720,600],t:'Stojí tu od roku 2012 a je z něj vidět na obě dráhy. Podle plánu letiště má na jaře 2027 zmizet, povede tudy nový plot.'},
  {id:'P',n:'Louka u prahu 24',kr:'Práh 24',blizko:[P[0],teren(...P)+1.7,P[1]],zpet:[P[0]+1.6,teren(P[0]+1.6,P[1]-.9)+1.72,P[1]-.9],cil:[300,-1560],t:'Neoficiální místo fotografů za plotem. Přistávající letadla tudy proletí bokem, zhruba třicet metrů nad zemí.'}]

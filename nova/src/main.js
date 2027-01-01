@@ -123,8 +123,6 @@ function vyhlidka(id,k){if(foto.on)foto.prepni(false);if(rezie.on)tower(false);g
 {const prsty=new Map();let roz=0;canvas.addEventListener('pointerdown',e=>{if(vyh.on)prsty.set(e.pointerId,[e.clientX,e.clientY]);roz=0});for(const n of['pointerup','pointercancel','pointerleave'])canvas.addEventListener(n,e=>{prsty.delete(e.pointerId);roz=0})
  canvas.addEventListener('pointermove',e=>{const a=prsty.get(e.pointerId);if(!vyh.on||!a||foto?.on)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];a[0]=e.clientX;a[1]=e.clientY;if(prsty.size===1){if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)vyh.tah(dx,dy,H)}else if(prsty.size===2){const[p,q]=[...prsty.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(roz)vyh.lupa(d/roz);roz=d}})
  canvas.addEventListener('wheel',e=>{if(vyh.on)vyh.lupa(Math.exp(-e.deltaY*.0016))},{passive:true})}
-// za čím se natáčejí lidé na valech: to, co sleduje kamera z vyhlídky, jinak nejbližší letadlo ve vzduchu nebo v rozjezdu
-function zajem(){if(vyh.on)return planes.get(vyh.cil)?.position||null;let b=null,bd=3200;for(const[k,p]of planes){if(!p?.visible||p.position.y<2&&!CAST.find(c=>c.run&&'u'+c.id===k)&&!(live.ac.get(k)?.v>25))continue;const d=Math.hypot(p.position.x+400,p.position.z);if(d<bd){bd=d;b=p.position}}return b}
 // Tower Mode: dá přednost skutečnému provozu; do ukázky sám nepřepne, a když v ní běží a naživo se něco pohne, vrátí se k živému
 async function tower(b=!rezie.on){if(b===rezie.on)return;if(b){vyh.konec();foto.prepni(false);sel=null;show();ui.close();go.stop();if(!chosen&&mode==='ukazka'&&zivne())setMode('zivo');ui.tower(true);if(await rezie.start()===false&&rezie.on)ui.say('Displej si hlídá telefon sám, může zhasnout')}else{rezie.stop();ui.tower(false)}}
 // ---- zvuk: zapíná se tlačítkem nebo klávesou M, po každém otevření stránky je vypnutý
@@ -180,7 +178,7 @@ function world(dt,t){
   for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
  if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved
- if(lide&&provoz){lide.tma=night>.75;lide.cil=zajem();lide.step(dt,mode==='ukazka'?(t-clock0)/1000:cas(performance.now())/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
+ if(lide&&provoz){lide.step(dt,mode==='ukazka'?(t-clock0)/1000:cas(performance.now())/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
  return moved
 }
 // ---- smyčka
