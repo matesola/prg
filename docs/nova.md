@@ -324,8 +324,8 @@ Ušetřené volání grafiky: vlastní geometrie pro každou skupinu instancí (
 - Lakovna: vzduchotechnika u východní stěny je jen kvádr podle ortofota.
 - Dvůr Skyportu a Menzies je ve skutečnosti u ramp o 0,8 m níž, tady je rovný.
 
-### Co zůstává obecné
-Menší sousedé (čísla 62, 64, 208, 395, 421) jsou dál kvádry s kreslenou fasádou.
+### Menší sousedé (doplněno 1. 1. 2027)
+Čísla 62 (dům západně od Menzies se střechou plnou fotovoltaiky a vyšším jádrem), 208, 64 a 395 (tři stavby západně od Skyportu) mají tvar, výšky a střechy z ortofota a výškového modelu. Stěny jsme neviděli, světlý plášť a modrá atika u čísla 208 (modrý lem je na snímku) jsou odhad. Číslo 421 byl přístavek Menzies, který se kreslil dvakrát: jednou obecně, jednou s halou. Teď jen s halou.
 
 ### Stromy
 Výškový model bral za stromy i návěsy na dvoře Skyportu a vozíky pod přístřeškem Menzies. `bezStromu()` je tam vynechá (7 falešných stromů).

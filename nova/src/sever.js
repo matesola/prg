@@ -5,7 +5,7 @@ import {Dil,ctverec} from './aviaticka.js'
 import {teren} from './teren.js'
 // Haly na severu, které jsou vidět za každým přistáním: nákladní terminály Menzies Aviation a Skyport, Hangár F a lakovna Czech Airlines Technics (dřív Hangár S).
 // Půdorysy z OpenStreetMap a ortofota, výšky z výškových modelů ČÚZK, průčelí podle panoramat Mapy.com (2023), jejich 3D pohledu a snímku CSAT. Co je odhad, říká docs/nova.md.
-export const SEVER=[3,10,63,65,390,391,392] // čísla půdorysů v okoli.json, které tu mají vlastní model
+export const SEVER=[3,10,63,65,390,391,392,62,64,208,395,421] // 421 je přístavek Menzies, který už stavíme s halou // čísla půdorysů v okoli.json, které tu mají vlastní model
 const Y=V(0,1,0),X=V(1,0,0),Z=V(0,0,1),mX=V(-1,0,0),mZ=V(0,0,-1),std=(c,r,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),UHEL=59.6*Math.PI/180
 const bila=skin(std(0xd6d8d5,.72),{dirt:.07,streak:.05,ribs:[{axis:'y',pitch:1,width:.03,depth:.4,bump:.2}]}),folie=skin(std(0xc3c5c1,.9),{dirt:.26}),sterk=skin(std(0xa9a294,.95),{dirt:.22}),vlna=skin(std(0xa7adb1,.55,.3),{dirt:.10,streak:.10,ribs:[{axis:'x',pitch:.9,width:.06,depth:.3,bump:.3},{axis:'z',pitch:.9,width:.06,depth:.3,bump:.3}]})
 const namor=std(0x17295c,.5),modra=std(0x2458a8,.45,.1),tma=std(0x15181b,.8),svetlik=room(0x9aa6a8,.34,.20),mlecny=room(0xcfd3d0,.5,.16),fv=skin(std(0x10172b,.28,.45),{dirt:.03,ribs:[{axis:'x',pitch:1.14,width:.04,depth:.5,bump:.1}]})
@@ -35,6 +35,15 @@ function menzies(c){const H=13.9,hala=ctverec(25.2,170,.2,60.4),sv=i=>37.25+24.1
  dum(c,bila,ctverec(-1.3,13,54.8,74.8),19.2,sterk);for(let i=0;i<5;i++){c.sklo(V(-1.36,1.9+3.35*i,56.2),Z,17.2,1.9,0);c.sklo(V(.2,1.9+3.35*i,74.86),X,11.4,1.9,0)}c.k.box(namor,5.8,20.7,74,9,2.4,.2);text(c,'MENZIES',V(2.2,20.7,74.14),X,7.2,1.4,0xffffff,.8)
  dum(c,bila,ctverec(13,25.2,1,53),4.7,sterk);for(let i=0;i<13;i++)for(const x of[16.6,21.6])c.J.box(mlecny,x,4.95,4.5+i*3.75,1.5,.4,1.5);dum(c,bila,ctverec(13,25.2,54.8,72),8.3,sterk);c.kvadr(bila,6.5,12.7,74.8,84.1,2.9,3.3);for(const x of[6.8,12.4])c.k.cyl(M.galv,x,1.45,83.8,.1,.1,2.9,8)
  for(const[x,z,h]of[[60,20,1.6],[84,44,1.2],[120,16,1.4],[150,40,1.6]])c.k.box(M.hvac,x,H+h/2,z,2.6,h,2)}
+
+// ---- menší sousedé: tvar a střechy z ortofota a výškového modelu, stěny neznáme (světlý plášť je odhad)
+function sousedMenzies(c){const P=[[-122.7,44.7],[-93.9,44.7],[-93.8,30.4],[-50.9,30.4],[-49.8,80.9],[-122.7,80.9]],J=ctverec(-75,-50.6,44,64);dum(c,bila,P,10);c.hranol(bila,J,9.9,13,{strop:folie});c.atika(M.alu,J,12.96,13.3,.28)
+ for(const[a,b,p,q,h=10]of[[-120,-116,52,72],[-114,-109,47,77],[-108,-103,47,77],[-100,-95,48,68],[-91,-85,39,52],[-83,-76,39,48],[-84,-73,31.5,35],[-70,-59,31.5,35],[-68,-61,46,56,13],[-59,-52.5,46,56,13],[-68,-61,57,63,13],[-59,-53,57,63,13],[-90,-70,76,80],[-68,-55,76,80],[-70,-58,67,73],[-81,-76,67,72]])c.k.box(fv,(a+b)/2,h+.28,(p+q)/2,b-a,.12,q-p)
+ for(const[x,z]of[[-58,38],[-56,41],[-88,58],[-88,64]])c.k.box(M.hvac,x,10.7,z,3.4,1.2,1.6)}
+function sousedeSkyportu(c,B){c.na(B(-62,65));const A=ctverec(-87,-38.5,50,80.3),J=ctverec(-80.5,-62,56.5,75);dum(c,bila,A,4.3,folie,0);c.hranol(modra,ctverec(-87.06,-38.44,49.94,80.36),3.7,4.5,{strop:null,stin:false});c.hranol(bila,J,4.2,8,{strop:folie});c.hranol(modra,ctverec(-80.56,-61.94,56.44,75.06),7.4,8.2,{strop:null,stin:false})
+ for(const[x,z]of[[-76,59],[-66,59],[-76,70],[-66,70]])c.k.box(M.hvac,x,8.45,z,3.2,.9,1)
+ c.na(B(-17,56));dum(c,svetla,ctverec(-27.5,-7,50,62.5),4.3,tmavaS);c.k.box(M.white,-24,4.9,54.5,4.4,1.2,4.6)
+ c.na(B(-16.5,11));prof(c,vlna,[[5,-1],[5,3],[11,3.5],[17.1,3],[17.1,-1]],-20.3,-12.7,'x')}
 
 // ---- Skyport: západní blok, vysoký regálový sklad u plochy, hlavní hala s devíti světlíky a kanceláře se třemi schodišťovými věžemi k ulici
 function skyport(c){const za=ctverec(.2,31.5,-.2,60.7);dum(c,bila,za,8.4);for(const x of[9.6,22.1])for(const z of[8,13.8,32,37.8])c.k.cyl(mlecny,x,7.45,z,2.1,2.1,7.2,12,0,0,Math.PI/2)
@@ -98,7 +107,7 @@ function sestav(scene,c,[u,w],rot,stred,jm){const g=new T.Group();g.position.set
  g.name=jm;scene.add(g)}
 export function buildSever(scene){
  const mista=(u0,w0,x,z)=>[u0+x*Math.cos(UHEL)+z*Math.sin(UHEL),w0-x*Math.sin(UHEL)+z*Math.cos(UHEL)]
- const m=new Dil().na(teren(...mista(379.5,-909.1,98,30)));menzies(m);sestav(scene,m,[379.5,-909.1],UHEL,[90,8,35],'menzies')
- const s=new Dil().na(teren(...mista(514.5,-1152.7,100,40)));skyport(s);s.na(teren(...mista(514.5,-1152.7,300,-45)));zaPrahem(s);sestav(scene,s,[514.5,-1152.7],UHEL,[100,8,40],'skyport')
+ const m=new Dil().na(teren(...mista(379.5,-909.1,98,30)));menzies(m);m.na(teren(...mista(379.5,-909.1,-85,58)));sousedMenzies(m);sestav(scene,m,[379.5,-909.1],UHEL,[90,8,35],'menzies')
+ const s=new Dil().na(teren(...mista(514.5,-1152.7,100,40)));skyport(s);s.na(teren(...mista(514.5,-1152.7,300,-45)));zaPrahem(s);sousedeSkyportu(s,(x,z)=>teren(...mista(514.5,-1152.7,x,z)));sestav(scene,s,[514.5,-1152.7],UHEL,[100,8,40],'skyport')
  const h=new Dil().na(teren(925,-575));hangarF(h);h.na(teren(1069,-538));lakovna(h);sestav(scene,h,[0,0],0,[960,10,-560],'hangary')
 }
