@@ -1,0 +1,19 @@
+// Zkoušky řádu pro květen 1968: node nova/tools/ruzyne1968/rad.mjs (bez prohlížeče). Zkusit i s TZ=America/New_York.
+import fs from 'fs';import * as R from '../../src/ruzyne1968/rad.js'
+const D=new URL('../../src/ruzyne1968/data/',import.meta.url),data=JSON.parse(fs.readFileSync(new URL('pohyby.json',D))),U=JSON.parse(fs.readFileSync(new URL('udalost.json',D)));let n=0,spatne=0
+const ok=(c,t)=>{n++;if(!c)spatne++;console.log(c?'ano':'NE ',t)},d=R.den,po=(i,v)=>R.polozky(data,d(i),v),P=(i,v='A')=>R.pobyty(data,U,d(i),v),je=(i,f,v='AB')=>po(i,v).some(x=>x.flight===f)
+ok(po(2,'A').length===11,'2. 5. má v A 11 položek');ok(po(2,'AB').length===25,'2. 5. má v A+B 25 položek')
+const il=i=>P(i).filter(p=>p.typ==='Il-62');ok(il(2).length===1&&il(2)[0].dotyk===R.sek('17:52')&&il(2)[0].let===null&&il(2)[0].imatrikulace==='CCCP-86666','Il-62 2. 5. právě jednou, dotyk v 17.52, bez čísla letu');ok([...Array(31).keys()].every(i=>i===1||il(i+1).length===0),'Il-62 v žádný jiný den (ani 3. 5.)')
+ok(R.faze(il(2)[0],R.sek('17:51'))==='před příletem'&&R.faze(il(2)[0],R.sek('17:53'))!=='před příletem'&&R.faze(P(2).find(p=>p.typ==='Il-62'),R.sek('17:40'))==='před příletem','po návratu v čase se přistání přehraje znovu')
+ok(po(7,'A').filter(v=>v.prg_time==='11:25').map(v=>v.flight).sort().join()==='JU360,RO202,SU06','7. 5. v 11.25 RO202, JU360 a SU06')
+const ju=P(7).find(p=>p.let==='JU360');ok(ju.kon-ju.zac===2400&&ju.tranzit,'JU360 na stání 40 minut, jeden stroj');ok(R.naPlose(P(7),R.sek('11:40')).includes(P(7).find(p=>0))===false&&R.naPlose(P(7),R.sek('11:40')).some(p=>p.let==='JU360')&&!R.naPlose(P(7),R.sek('11:10')).some(p=>p.let==='JU360'),'skok na 11.40 JU360 má, návrat na 11.10 ne')
+const sk=P(7).find(p=>p.let==='SK955');ok(sk.pril.tisk==='16:55'&&sk.odl.tisk==='17:40'&&sk.tranzit&&/Curych/.test(sk.odl.do),'SK955 16.55 až 17.40, pokračuje přes Curych')
+const lz=P(11,'AB').find(p=>p.let==='LZ101');ok(lz&&lz.pril.tisk==='09:50'&&lz.odl.tisk==='10:40','LZ101 11. 5. 09.50 až 10.40')
+ok(!je(28,'OK561')&&!je(28,'OK562')&&je(29,'OK561')&&je(29,'OK562'),'OK561 a OK562 ne 28. 5., ano 29. 5.');ok(je(31,'SU095')&&je(31,'SU096')&&!je(30,'SU095')&&!je(31,'LO261'),'31. 5. SU095 a SU096, žádný LO261')
+ok(data.every(v=>typeof v.flight==='string')&&je(7,'SU0121')&&je(7,'SU06'),'čísla letů jsou text, nuly zůstaly');ok(data.every(v=>v.level==='A'||v.level==='B'),'vrstva X v datech není')
+ok(R.vterin(C.okamzik('1968-05-07','11:25'))===R.sek('11:25')&&C.polozky(data,U,d(7)).filter(p=>p.druh==='rad').length===po(7,'A').length,'čas i výběr položek souhlasí s cas.js od ROZHRANÍ')
+let zle=0,A=0,AB=0,pa=0,zk=0,kol=0;for(let i=1;i<=31;i++)for(const v of['A','AB']){const p=P(i,v),z=p.flatMap(q=>[q.dotyk,q.vzlet]).filter(x=>x!=null).sort((a,b)=>a-b);for(let k=1;k<z.length;k++)if(z[k]-z[k-1]<R.ODHAD.rozestup)zle++;if(JSON.stringify(p)!==JSON.stringify(P(i,v)))zk++
+ const s=R.soubeh(p);v==='A'?A=Math.max(A,s):AB=Math.max(AB,s);const k=R.party(p);pa=Math.max(pa,k.pocet);for(const a of k.smeny)for(const b of k.smeny)if(a!==b&&a.parta===b.parta&&a.od<b.do&&b.od<a.do)kol++;const S=R.stani(p,Array.from({length:s},(_,i)=>({id:i})));if(S.kolize.length)zk++}
+ok(!zle,'na dráze nikdy dva pohyby blíž než '+R.ODHAD.rozestup+' s (celý měsíc, A i A+B)');ok(!kol,'žádná parta není na dvou stáních zároveň (celý měsíc)');ok(!zk,'výpočet je opakovatelný a stání vyjdou bez kolize')
+console.log('hypotézy 7. 5.:',R.hypotezy(P(7)).map(h=>h.prilet+' a '+h.odlet).join(', '));console.log(`stání najednou nejvýš: A ${A}, A+B ${AB}; part nejvýš ${pa}`);for(const p of P(7).filter(p=>p.zac<R.sek('13:30')))console.log(' ',(p.let||'bez čísla').padEnd(8),p.typ.padEnd(10),'dotyk',p.dotyk!=null?R.hm(p.dotyk):'-----','stání',R.hm(p.zac),'až',R.hm(p.kon),'vzlet',p.vzlet!=null?R.hm(p.vzlet):'-')
+console.log(spatne?`NEPROŠLO ${spatne} z ${n}`:`prošlo ${n} z ${n}`);process.exit(spatne?1:0)

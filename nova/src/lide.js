@@ -27,9 +27,10 @@ function latka(tex,U,hloubka){const m=hloubka?new T.MeshDepthMaterial({depthPack
   .replace('#include <map_fragment>',`vec4 tx=texture2D(map,vMapUv);if(tx.a<.3)discard;bool latka=vT.a>.5&&vT.a<1.5;diffuseColor.rgb=latka?vT.rgb:tx.rgb*vT.rgb;if(vD<.5&&tx.a>.7&&tx.a<.9)odr=1.;`)
   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(odr*.55*night+(vT.a>1.5?mix(1.4,9.,night):0.))+diffuseColor.rgb*vec3(1.,.92,.80)*vS*mix(.20,.62,night);')}
  m.customProgramCacheKey=()=>'lide'+(hloubka?1:0);return m}
-export async function nacti(scene,max=1060){
+// navic(J,P): přidá vlastní pohyby jiné epochy (ruzyne1968), vrací doplněné řádky
+export async function nacti(scene,max=1060,navic){
  const[r,tex]=await Promise.all([fetch('/m4/lide.bin'),new T.TextureLoader().loadAsync('/m4/lide.webp')]);const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new Uint32Array(buf,0,1)[0],J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const D=new Davy(scene,J,buf,4+n,tex,max);await D.kosti(new Int16Array(buf.slice(4+n+J.pohyb[0],4+n+J.pohyb[0]+J.pohyb[1]*2)));return D}
+ const D=new Davy(scene,J,buf,4+n,tex,max);const P=new Int16Array(buf.slice(4+n+J.pohyb[0],4+n+J.pohyb[0]+J.pohyb[1]*2));const Q=navic?navic(J,P):P;for(const k of J.klipy)D.kl[k.n]=k;await D.kosti(Q);return D}
 export class Davy{
  constructor(scene,J,buf,o0,tex,max){this.J=J;this.os={};this.kl={};for(const k of J.klipy)this.kl[k.n]=k;this.max=max;this.vsichni=[]
   const g={},rd=(r,K)=>new K(buf.slice(o0+r[0],o0+r[0]+r[1]*K.BYTES_PER_ELEMENT)),A=(a,n,z)=>new T.BufferAttribute(a,n,z);let nv=0,ni=0
