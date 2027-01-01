@@ -1,0 +1,19 @@
+// Květen 1968: vstup do epochy. Samostatný balík public/nova/r68.js (sestavuje nova/tools/sestav68.mjs), stahuje se až po volbě roku.
+// three.js se nepřibaluje podruhé: bere se z dnešní stránky přes globalThis.__T (tri.cjs). Sdílené věci z dneška (materiál země, načítání obrázků)
+// přicházejí v D, celé dnešní moduly v D.dnes = {kit, stroj, chovani, planes, lide} (místo importu '../kit.js' se píše const {V,clamp}=D.dnes.kit). Moduly epochy proto NESMĚJÍ importovat soubory z nova/src mimo tuhle složku, jinak by se jejich stav zdvojil.
+//   start(D) → {group, misto, pohledy, fov, krok(dt,t), pred(C,h), pryc()}
+// KULISY staví místo. ŽIVOT (Zivot68), LETADLA a ROZHRANÍ se připojují tady, na označených místech.
+import {postav} from './kulisy68.js'
+import * as misto from './misto.js'
+export {misto}
+export async function start(D){
+ const kulisy=postav(D);D.S.add(kulisy.group)
+ const E={group:kulisy.group,misto,pohledy:misto.POHLEDY,fov:misto.POHLEDY.f1.fov,vychozi:misto.VYCHOZI,
+  // počasí prvního vstupu: 2. 5. 1968 odpoledne, ČHMÚ hlásí ve 14 h 12 °C a vítr 250° 6 m/s, 5,5 h slunce za den. Oblačnost je režijní volba.
+  pocasi:{cover:2,vis:25000,temp:12,wind:6,smer:250,n:'polojasno'},
+  // ŽIVOT: sem přijde new Zivot68({scene:D.S,D,stani:misto.STANI,zabrana:misto.zabrana(),...}) a jeho krok
+  krok(dt,t){return false},
+  pred(C,h){},
+  pryc(){kulisy.pryc()}}
+ return E
+}

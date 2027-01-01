@@ -1,0 +1,59 @@
+# Květen 1968: kulisy (vlákno KULISY)
+
+Stav 1. 1. 2027: **kostra epochy a hrubá stavba Jihu**. Vstup je zatím jen adresou `?rok=1968` nebo `__n.epocha('1968')`, v ovládání není. Dnešní letiště se nemění: bez volby roku se nestahuje nic navíc (balík dnešní stránky narostl o 1,5 kB kvůli přepínači).
+
+## Jak je epocha zapojená
+- `nova/src/ruzyne1968/epocha.js` je vstup samostatného balíku `public/nova/r68.js`. Sestavuje ho `nova/tools/sestav68.mjs`, volá se z `npm run nova` hned po dnešním balíku.
+- three.js se nepřibaluje podruhé. Importy `three` v epoše míří na `tri.cjs`, ten bere knihovnu z dnešní stránky (`globalThis.__T`). **Moduly epochy nesmějí importovat nic z `nova/src` mimo svou složku**, stav by se zdvojil. Sestavení to hlídá a spadne. Co je potřeba z dneška, přijde v `D` (`T,S,C,R,L,lab,ground,load,G,skin,MAT,lit,planes`). Celé dnešní moduly jsou v `D.dnes = {kit, stroj, chovani, planes, lide}`: `letadla.js` a `zivot.js` si je vezmou odtud, ne importem.
+- `main.js`: `epocha('1968')` stáhne balík, zavolá `start(D)`, schová dnešní scénu (nic se nebourá) a místo `world()` volá `E.krok(dt,t)`. `epocha('dnes')` zavolá `E.pryc()`, vrátí viditelnost, světlo a pohled. Zůstává obloha, slunce, déšť a zem v dálce (značka `userData.stale`).
+- `start(D)` vrací `{group, misto, pohledy, fov, vychozi, pocasi, krok, pred, pryc}`. ŽIVOT se připojuje v `krok`, místo je v souboru označené.
+- Pohledy: `__n.e68.pohled('f1' | 'zabrana' | 'vypravny' | 'verejna')`, v adrese `&pohled=`.
+
+## Geometrie (zadání: nejbližší snímky před a po květnu 1968)
+| Snímek | Rok | Krok | Pramen | K čemu |
+|---|---|---|---|---|
+| ortofotomapa `ort_hist_1966` | 1966 | 0,3 m | IPR Praha, letecké snímky VGHMÚř Dobruška, © MO ČR | hlavní podklad, stav před květnem 1968 |
+| ortofotomapa `ort_hist_1975` | 1974 až 1975 | 0,5 m | IPR Praha | kontrola po květnu 1968: výpravny na Jihu stojí stejně |
+| ortofoto ČÚZK | dnes | 0,125 m | ČÚZK | vztažná mapa, v ní je postavená dnešní scéna |
+
+Stažení do os scény: `nova/tools/ruzyne1968/fetch_jih_hist.py 1966 | 1975 | dnes` (starý areál) a `1966 cele` (celé letiště, 1 m). Mapa 1966 končí na hranici Prahy, západní cíp letiště v ní není, tam zůstává dnešní zem.
+
+Shodné body (korelace hran v okně kolem stavby, posun dnes − historická mapa):
+| Bod | 1966 du, dw (m) | 1975 du, dw (m) |
+|---|---|---|
+| budova 1937, dlouhý trakt | −0,1, +2,0 | +1,4, +11,0 |
+| hangár J1 | +0,8, +0,8 | +1,1, +10,1 |
+| hangár J2 | +0,2, +1,1 | +1,1, +10,7 |
+| křížení 13/31 × 04/22 | −0,7, +1,1 | +1,1, +11,0 |
+| průměr čtyř | 0,0, +1,25 | +1,2, +10,7 |
+| **pátý, kontrolní: východní pojezd** | −0,1, +1,4, zbytek **0,2 m** | +1,4, +10,7, zbytek **0,2 m** |
+
+Mapa 1966 sedí na dnešní do 1,3 m bez opravy, rozptyl bodů do 1 m. Mapa 1975 je celá posunutá o 10,7 m, po odečtení sedí stejně. Konec dráhy 31 se mezi lety liší o 9 m (přestavba), do shody se nepočítá.
+
+## Co kde stojí (`misto.js`)
+Osa výpraven: `s` podél průčelí k jihovýchodu, `q` od budov na plochu, počátek v rohu budovy 1937 u haly.
+- **Budova 1937** (55 × 16,4 m, dvě podlaží): půdorys z mapy, vzhled podle P3, P4, P5.
+- **Jihovýchodní díl** (tři podlaží, prosklená nástavba): půdorys z mapy, výška a nástavba odhad z P1, P4, P5.
+- **Věž**: tvar podle P3 a P4 (dřík, ochoz se zděným patrem a hodinami k městu, prosklená kabina, střecha se zábradlím, stožáry). Poloha v půdorysu ±4 m, výška 20,5 m je odhad z poměru k budově.
+- **Zahraniční výpravna**: klenutá hala severozápadně od budovy 1937 (přístavba 1957 a 1958 podle G2), z města stříška s nápisem LETIŠTĚ PRAHA, ODLET, PŘÍLET a Pošta podle P3. Žádná druhá věž.
+- **Provizoria** dál na severozápad a **hangáry**: jen hmota z mapy.
+- **Plocha**: tmavý beton, desky 5 × 5 m (rozměr desek je odhad), opravená spára, bílá a okrová čára přesně tam, kde jsou na F1 (za okrajem snímku prodloužené rovně, to je odhad). Žádná čísla stání.
+- **Zábrana**: červená trubková s příčkami, 28,6 m před budovou, dílce 2,41 m, spoj dílců sedí na pravý oblouk z F1. Délka a průchod jsou odhad.
+- **Stání**: A1 a B1 z F1, A2, B2, A3 podle letadel stojících na mapě 1966. Dvě řady rovnoběžné s výpravnou, přídě k jihovýchodu. Značky A, B jsou pracovní.
+- **Sever**: budova a dílenský hangár jako hmoty podle mapy 1966 (tehdy rozestavěné). Bez T2, prstů, mostů, nové věže a hangáru F.
+- **Dráhy**: 07/25, 13/31, 04/22 podle mapy. Zem celého letiště je kresba: z mapy 1966 se bere jen to, kde je beton a jak světlá jsou pole (`nova/tools/ruzyne1968/zem68.py`), fotografie se nezapéká.
+
+## Kamera F1 (`nova/tools/ruzyne1968/f1_kamera.py`)
+Z devíti bodů odečtených na obou letadlech a z jejich skutečných rozměrů: ohnisko 40 mm na kinofilm, **oko 3,55 m nad plochou** (fotograf stál na něčem vyvýšeném, na čem, nevíme, nic tam nestavíme), obě letadla rovnoběžně, 28° od kolmého pohledu, Tu-104A 87 m a Caravelle 61 m od kamery. Střední odchylka 9 bodů obrazu. Směr pohledu vychází 282° (západ), což potvrzují dva stožáry u pravého okraje snímku. Vzdálenost kamery od budovy (20 m) je odhad podle řad stání na mapě 1966.
+Kontrola zadání: příď a vrchol ocasu obou strojů postavených na A1 a B1 vycházejí do 1,1 % šířky obrazu (mez 2 %).
+
+## Rozpor k rozhodnutí: výška oka na F1
+LETADLA (`data/f1.json`) vyšla na oko 1,86 m, ohnisko 50 mm a kameru zvednutou o 0,9°. Tady vychází oko 3,55 m a ohnisko 40 mm s kamerou vodorovně. Obě řešení dávají stejná místa letadel v obraze. Liší se obzorem: při zvednuté kameře by měl být o 25 bodů níž, než je na snímku vidět, a příčky zábrany by vycházely po 6 cm místo 12. Proto držím 3,55 m, dokud to Máťa nerozhodne.
+
+## Neověřené a slabiny
+- Fasády jsou hrubé: bez dělení oken, dveří, teras na budově 1937, bez ACC nástavby (G10 se nepodařilo otevřít).
+- Která část provizorií je původní dřevěná budova z roku 1949, z mapy nepoznám.
+- Tmavý objekt na obzoru mezi letadly na F1 není určený, v modelu chybí.
+- Staré šikmé dráhy uprostřed letiště (na mapě 1966 tmavé pásy) nejsou nakreslené.
+- Na telefonu neměřeno. Scéna má 16 dílů nejvyšší úrovně, zábrana je jedno kreslení.
+- Práva: ortofotomapa 1966 slouží jen k měření, ve stránce není. Fotografie F1 ve stránce není. Hodnoty počasí prvního vstupu jsou z ČHMÚ (CC BY 4.0), kredit musí být vidět, až bude epocha v ovládání.

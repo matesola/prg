@@ -176,7 +176,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  }
  void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,mt:MRAK.tex,mk:mkS,mp:MRAK.mp,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
  // obloha jako poslední neprůhledný díl scény na zadní rovině: počítá se jen v bodech, které nic nezakrylo
- const nebe=new T.Mesh(quad.geometry,new T.ShaderMaterial({vertexShader:'varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:heaven.fragmentShader,uniforms:heaven.uniforms,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false}));nebe.frustumCulled=false;nebe.renderOrder=1e5;nebe.visible=false;nebe.raycast=()=>{};nebe.name='obloha';scene.add(nebe)
+ const nebe=new T.Mesh(quad.geometry,new T.ShaderMaterial({vertexShader:'varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:heaven.fragmentShader,uniforms:heaven.uniforms,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false}));nebe.frustumCulled=false;nebe.renderOrder=1e5;nebe.visible=false;nebe.raycast=()=>{};nebe.name='obloha';nebe.userData.stale=1;scene.add(nebe)
  // jen pro foto mód: obraz se stíněním v koutech, než se rozostří podle hloubky
  const develop=pass(`varying vec2 uvv;uniform sampler2D tColor;${DEPTH}${KOUTY}
  void main(){vec4 c=texture2D(tColor,uvv);c=any(isnan(c))||any(isinf(c))?vec4(0.,0.,0.,1.):min(c,vec4(48.));gl_FragColor=vec4(kouty(c.rgb,raw(uvv)),1.);}`,{...U,...val({tColor:null,tAO:null,hasAO:ao,apx:new T.Vector2()})})

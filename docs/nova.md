@@ -476,3 +476,7 @@ Podle měření v 18:18 (celé letiště na nejnižším stupni 30,9 ms: země a
 - Zem (`ground()`): jemná kresba (`jem`, šum v měřítku 7,3) se čte jen do 140 m a drobné zvlnění normály (`gN`, dvě čtení) jen do 220 m. Dál se jejich příspěvek stejně násobil nulou nebo splýval pod velikost bodu. Čte se přes `textureGrad`, protože čtení textury uvnitř podmínky nemá jinak určenou úroveň zmenšení. Z výšky tak ubyla tři čtení textury na každý bod země. Vzhled beze změny: proti snímkům před změnou je rozdíl stejný jako mezi dvěma běhy téhož sestavení.
 - Obloha: pod obzorem (v.y < −0,02) se nepočítají čtyři vrstvy hor se šumem, jen jejich výplň. V běžném záběru tam leží zem, ale v měření (prázdná scéna, krok bez země) to dělalo 24 ms a zkreslovalo řádky Prázdná scéna, a bez země i zápornou cenu země. Další měření už bude v těchhle řádcích pravdivé.
 - Neměřeno na telefonu. Očekávaný zisk na zemi je malý (desetiny až jedna ms), hlavní přínos je, že další měření ukáže skutečný základ.
+
+
+## Květen 1968: kostra epochy a stará Ruzyně (1. 1. 2027)
+Vstup `?rok=1968` a `__n.epocha('1968' | 'dnes')`, vlastní balík `public/nova/r68.js` bez druhé kopie three.js, dnešní scéna se jen schovává. Půdorys Jihu z ortofotomapy 1966 (shoda s dnešní mapou do 1,3 m), zem jako kresba, obě výpravny s věží, zábrana, pět stání, kamera podle fotografie F1. Podrobnosti, prameny a míra jistoty: `docs/1968-kulisy.md`. Materiál země má novou volbu `kresba` (zeleň jen podle jasně zelené barvy), dnešních desek se netýká.

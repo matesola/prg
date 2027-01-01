@@ -1,0 +1,55 @@
+// Květen 1968, KULISY: kde co na staré Ruzyni stojí. Čistá data v osách scény (x, z v metrech), bez three.js.
+// Půdorys je změřený na ortofotomapě 1966 (IPR Praha, krok 0,3 m), srovnané s dnešní mapou ČÚZK: viz docs/1968-kulisy.md.
+// Jistota: 'mapa' = poloha a půdorys z ortofota 1966 a 1975, 'foto' = tvar podle dobové fotografie (P1, P3, P4, P5, F1),
+// 'odhad' = výška nebo detail dopočítaný, 'hmota' = jen obrys a hrubá výška, podrobnosti neznáme.
+import zem from './data/zem68.json'
+// Osa výpraven: s běží podél průčelí k jihovýchodu, q kolmo od budov na plochu. Počátek je roh budovy z roku 1937 u haly.
+export const O=[1990,-202],T=[.7759,.6309],N=[-.6309,.7759]
+export const bod=(s,q)=>[O[0]+s*T[0]+q*N[0],O[1]+s*T[1]+q*N[1]]
+export const sq=(x,z)=>[(x-O[0])*T[0]+(z-O[1])*T[1],(x-O[0])*N[0]+(z-O[1])*N[1]]
+export const OTOC=Math.atan2(-T[1],T[0]) // otočení skupiny kolem svislé osy, aby její osa x mířila podél průčelí
+export const ZEM=zem
+// ---- stavby: s0..s1 podél průčelí, q0..q1 od plochy (záporné = k městu), v = výška
+export const STAVBY={
+ budova1937:{s:[0,55],q:[-16.4,0],v:9.4,jistota:'mapa + foto P3, P4, P5',pozn:'dvě podlaží, světlý obklad'},
+ kridlo:{s:[55,68],q:[-17,0],v:12.6,nastavba:3.4,jistota:'mapa, výška odhad z P4 a P5',pozn:'jihovýchodní díl, tři podlaží a prosklená nástavba s terasou'},
+ vez:{s:16,q:1.5,strana:8,v:20.5,stozar:27,jistota:'foto P3, P4, poloha v půdorysu odhad ±4 m'},
+ zahranicni:{s:[-28,0],q:[-20,2],bok:5,vrchol:9.5,jistota:'mapa + foto P3, P5',pozn:'zahraniční výpravna, klenutá hala z přístavby 1957 a 1958'},
+ striska:{s:[-28,0],q:[-25.5,-20],v:4.2,jistota:'foto P3',napis:'LETIŠTĚ PRAHA'},
+ provizoria:{s:[-62,-28],q:[-22,0],v:4.6,jistota:'hmota',pozn:'nízké provizorní stavby na severozápad od haly'},
+}
+// okolní hangáry a dílny: [střed x, z, délka podél průčelí, šířka kolmo, výška]. Jen hmota podle mapy 1966.
+export const HANGARY=[[1906,-316,96,72,14],[2150,-127,62,128,15],[2050,33,84,108,15],[2040,150,70,95,14],[2150,275,80,100,14]]
+// ---- Sever na dohled (květen 1968: skoro hotový, bez provozu). Hmoty podle mapy 1966, kde se teprve stavěl.
+export const SEVER={budova:[[232,-418],[330,-418],[330,-182],[232,-182]],v:14,hangar:[[828,-702],[902,-702],[902,-452],[828,-452]],vh:22,jistota:'hmota'}
+// dva stožáry vpravo na F1: směr z fotografie, vzdálenost odhad (místo stavby uprostřed letiště na mapě 1966)
+export const STOZARY=[[1267,-130,20],[1267,-160,20]]
+// ---- stání: N příď, f kam příď míří, rozpeti největší rozpětí. Dvě řady rovnoběžné s výpravnou.
+// A1 a B1 jsou z fotografie F1 (Caravelle a Tu-104A), ostatní podle letadel stojících na mapě 1966. Čísla stání neznáme, značky A, B jsou pracovní.
+const st=(id,s,q,rozpeti,jistota)=>({id,N:bod(s,q),f:[...T],rozpeti,jistota})
+export const STANI=[st('A1',-20,75.7,35,'F1'),st('B1',-.2,114.3,35,'F1'),st('A2',61,78,38,'mapa 1966'),st('B2',75,119,44,'mapa 1966, posunuté kvůli délce Il-62'),st('A3',140,68,35,'mapa 1966')]
+// odstavná plocha: kde na mapě 1966 stojí letadla mimo řady (jihozápadní část plochy)
+export const ODSTAV=[{N:[1888,62],f:[...T]},{N:[1935,100],f:[...T]}]
+// ---- zábrana pro veřejnost: rovnoběžně s průčelím, 28 m před budovou (8 m před kamerou F1, odečteno z příček zábrany na snímku), s průchodem k letadlům
+// dílce po 2,41 m; spoj dílců u s = −4,65 odpovídá pravému oblouku zábrany na F1
+export const ZABRANA={q:28.6,dilec:2.41,useky:[[-57.66,-17.9],[-11.88,29.09]],pruchod:[-17.9,-11.88],vyska:1.05,jistota:'F1, délka odhad'}
+export const zabrana=()=>ZABRANA.useky.map(([a,b])=>[bod(a,ZABRANA.q),bod(b,ZABRANA.q)])
+// pěší cesta od dveří haly průchodem v zábraně k oběma řadám
+export const CESTA=[bod(-14,2),bod(-14.9,ZABRANA.q),bod(-14,62),bod(-14,104)]
+// ---- dráhy a pojezdy roku 1968 (osy z mapy 1966). Hlavní 07/25: 3 115 × 45 m (G1), jihozápadní konec leží za okrajem mapy.
+export const DRAHY={'07/25':{osa:[[80,-1280],[-1465,1424]],sirka:45,jistota:'mapa, jihozápadní konec dopočítaný z délky 3 115 m'},'13/31':{osa:[[-1050,655],[2240,655]],sirka:50,jistota:'mapa, šířka odhad'},'04/22':{osa:[[1558,-690],[1503,1600]],sirka:48,jistota:'mapa, použitelnost v roce 1968 neověřená'}}
+export const POJEZDY=[[[1850,-172],[1700,-164],[1570,-160]],[[1868,-215],[1818,-300],[1816,-420],[1700,-600],[1560,-660]],[[1880,140],[1800,420],[1850,395],[2230,480],[2262,640]]]
+// ---- pohledy: p kde stojí oko, t kam se dívá, fov svislý zorný úhel
+// F1: ohnisko 40 mm na kinofilm, oko 3,55 m nad plochou, tedy z vyvýšeného místa (na čem fotograf stál, nevíme, nic tam nestavíme).
+// Výpočet nova/tools/ruzyne1968/f1_kamera.py, střední odchylka 9 bodů obrazu. Vzdálenost od budovy (20 m) je odhad podle řad stání na mapě 1966.
+const F1={c:bod(6,20),h:3.548,smer:[-.9157,.4019]}
+export const POHLEDY={
+ f1:{p:[F1.c[0],F1.h,F1.c[1]],t:[F1.c[0]+F1.smer[0]*100,F1.h-.3,F1.c[1]+F1.smer[1]*100],fov:33.35,pomer:1024/683,
+  // den a hodinu F1 neurčuje: dopolední světlo a oblačno jsou režijní volba podle vzhledu snímku
+  utc:Date.UTC(1968,4,15,10,10),pocasi:{cover:3,vis:25000,temp:14,wind:4,smer:250,n:'oblačno'}},
+ zabrana:{p:[bod(-2,25.2)[0],1.65,bod(-2,25.2)[1]],t:[bod(-12,70)[0],.6,bod(-12,70)[1]],fov:46},
+ vypravny:{p:[...bod(8,96).slice(0,1),5.5,bod(8,96)[1]],t:[bod(2,-4)[0],7,bod(2,-4)[1]],fov:38},
+ verejna:{p:[bod(-22,-62)[0],1.7,bod(-22,-62)[1]],t:[bod(-8,-16)[0],6.5,bod(-8,-16)[1]],fov:44},
+}
+// ---- světlo a počasí: nejbližší měření ČHMÚ (data/pocasi.json dodá ROZHRANÍ), tady jen výchozí okamžik prvního vstupu
+export const VYCHOZI={den:'1968-05-02',cas:'17:28',utc:Date.UTC(1968,4,2,16,28)}
