@@ -1,0 +1,18 @@
+[
+  {
+    "id": "il62-19680502",
+    "day": "1968-05-02",
+    "prg_time": "17:52",
+    "time_basis": "Čas uvedený v H1, pásmo v textu neuvedeno. Zobrazení v SEČ je pracovní volba.",
+    "kind": "historical_landing",
+    "equipment": "Il-62",
+    "registration": "CCCP-86666",
+    "operator_context": "První pronajatý Il-62 pro ČSA",
+    "flight": null,
+    "origin": null,
+    "runway": null,
+    "stand": null,
+    "ref": "H1",
+    "url": "https://dspace.cuni.cz/bitstream/handle/20.500.11956/192657/150061615.pdf?isAllowed=y&sequence=1#page=244"
+  }
+]
