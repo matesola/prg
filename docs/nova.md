@@ -102,7 +102,7 @@ Kreslí ji `src/technika.js` jedním voláním (BatchedMesh): tělo, kola a pohy
 `src/denik.js`, klíč `spot1` v localStorage, stejný tvar jako stará verze. Zapsat jde jen živé letadlo, Ukázka ne. Totéž letadlo se znovu počítá až po šesti hodinách.
 
 ## iPhone a sdílení
-`public/manifest.webmanifest`, v `public/nova/` ikony `ikona-*.png` a obrázek pro sdílení `og.jpg` (1200 × 630, záběr z modelu). Velikost obrazu se bere z plátna (`100lvh`), ne z okna, jinak na ploše iPhonu zůstane dole pruh. Kdyby přišla vlastní doména, adresa je v hlavičce `public/index.html`, v `robots.txt` a v `sitemap.xml`. Patička „Matesola, Břevnov, 2026“ je v panelu Více a na konci dialogu.
+`public/manifest.webmanifest`, v `public/nova/` ikony `ikona-*.png` a obrázek pro sdílení `og.jpg` (1200 × 630, záběr z modelu). Velikost obrazu se bere z plátna (`100lvh`), ne z okna, jinak na ploše iPhonu zůstane dole pruh. Kdyby přišla vlastní doména, adresa je v hlavičce `public/index.html`, v `robots.txt` a v `sitemap.xml`. Patička „Matesola, Břevnov, 2027“ je v panelu Více a na konci dialogu.
 
 ## Barva země
 Ze snímku zůstává jas a kresba, zeleň dostává barvu podle roční doby (`ground` v `src/field.js`). Hnědá a suchá místa na letištní ploše se v létě zazelenají, takže odstín trávníku není otisk snímku.
