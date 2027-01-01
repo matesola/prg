@@ -231,13 +231,14 @@ export function safeaero(){
   k.trub(M.kov,[s*1.1,1.5,-3.2],[s*1.1,2.3,-3.2],.02,5);k.trub(M.kov,[s*1.1,1.5,-1.9],[s*1.1,2.3,-1.9],.02,5);k.trub(M.kov,[s*1.1,2.3,-3.2],[s*1.1,2.3,-1.9],.02,5)}
  k.nap([0,240,500,40],0,.52,4.008,2.2,.17);k.nap([0,240,500,40],0,.62,-3.358,2.2,.17,PI)
  // otoč, rameno a hydraulika
- k.cyl(M.tmkov,0,1.62,-2.45,.62,.56,.26,20);k.rb(M.bila,0,2.0,-2.55,.9,.72,.9,.06);k.rb(M.bila,0,2.32,.05,.56,.62,5.5,.05);k.rb(M.seda,0,2.32,2.95,.42,.46,.7,.04);for(const s of[-1,1]){k.trub(M.kov,[s*.36,1.9,-2.1],[s*.36,2.06,-.5],.05,8);k.box(M.tmkov,s*.286,2.32,.05,.012,.05,5.2)}
+ // rameno (r) a kabinka (q) jsou zvláštní díly: osa otoče je v bodě OT, konec ramene v bodě KR od ní
+ const r=new K(),q=new K(),OT=[0,2.15,-2.45],KR=[0,.17,5.75],Y=y=>y-OT[1],Z=z=>z-OT[2];k.cyl(M.tmkov,0,1.62,-2.45,.62,.56,.26,20);r.rb(M.bila,0,Y(2.0),Z(-2.55),.9,.72,.9,.06);r.rb(M.bila,0,Y(2.32),Z(.05),.56,.62,5.5,.05);r.rb(M.seda,0,Y(2.32),Z(2.95),.42,.46,.7,.04);for(const s of[-1,1]){r.trub(M.kov,[s*.36,Y(1.9),Z(-2.1)],[s*.36,Y(2.06),Z(-.5)],.05,8);r.box(M.tmkov,s*.286,Y(2.32),Z(.05),.012,.05,5.2)}
  // ramínko s tryskou podél ramene
- k.trub(cer,[.46,2.50,-.9],[.46,2.52,2.3],.07,8);k.trub(cer,[.46,2.72,-.9],[.46,2.60,1.7],.045,6);k.cyl(M.tmkov,.46,2.52,2.42,.10,.07,.22,10,PI/2)
+ r.trub(cer,[.46,Y(2.50),Z(-.9)],[.46,Y(2.52),Z(2.3)],.07,8);r.trub(cer,[.46,Y(2.72),Z(-.9)],[.46,Y(2.60),Z(1.7)],.045,6);r.cyl(M.tmkov,.46,Y(2.52),Z(2.42),.10,.07,.22,10,PI/2)
  // kabinka: skla dokola, bílý rám
- const cw=.62,cz=3.35,y0=.86,y1=2.86,ys=[y0,y0+.08,1.30,1.36,2.55,2.62,y1];k.obal(ys,y=>({w:cw-(y>2.6?.04:0),zf:cz+.68-(y>1.36?(y-1.36)*.10:0),zr:cz-.62,rf:.10,rr:.06}),[cz-.5,cz-.44,cz+.30,cz+.36],range(1,-1,4),({y,x,z,kde})=>y>1.36&&y<2.55&&(kde==='F'||(kde==='L'||kde==='P')&&z>cz-.44&&z<cz+.30||kde==='B'&&Math.abs(x)<.4)?M.sklo:y<1.30&&y>y0+.08&&kde==='F'?M.sklo:M.bila,{vrch:M.bila,dno:M.pod,nr:3})
- majak(k,0,y1,cz);ridic(k,0,1.16,cz-.05)
- return{k,kola:[[1.095,1.55,.50,.34,1],[1.095,-1.95,.50,.34,0]],kolo:kolo(.50,.34,.60),L:7.45,W:2.5,H:3.02,zp:1.55,zz:-1.95,lampy:[[.9,.56,4.05],[-.9,.56,4.05]]}}
+ const cw=.62,cz=3.35-OT[2]-KR[2],yk=OT[1]+KR[1],y0=.86-yk,y1=2.86-yk,ys=[y0,y0+.08,1.30-yk,1.36-yk,2.55-yk,2.62-yk,y1];q.obal(ys,y=>({w:cw-(y>2.6-yk?.04:0),zf:cz+.68-(y>1.36-yk?(y-1.36+yk)*.10:0),zr:cz-.62,rf:.10,rr:.06}),[cz-.5,cz-.44,cz+.30,cz+.36],range(1,-1,4),({y,x,z,kde})=>y>1.36-yk&&y<2.55-yk&&(kde==='F'||(kde==='L'||kde==='P')&&z>cz-.44&&z<cz+.30||kde==='B'&&Math.abs(x)<.4)?M.sklo:y<1.30-yk&&y>y0+.08&&kde==='F'?M.sklo:M.bila,{vrch:M.bila,dno:M.pod,nr:3})
+ majak(q,0,y1,cz);ridic(q,0,1.16-yk,cz-.05);RIDICI.set(k,[0,1.16,3.30]);q.cyl(M.tmkov,.40,y1+.02,cz+.66,.07,.05,.34,10,PI/2);r.rb(M.seda,0,KR[1],KR[2]-.25,.30,.30,.5,.03)
+ return{k,vylo:r,kos:q,ot:OT,kola:[[1.095,1.55,.50,.34,1],[1.095,-1.95,.50,.34,0]],kolo:kolo(.50,.34,.60),L:7.45,W:2.5,H:3.02,zp:1.55,zz:-1.95,lampy:[[.9,.56,4.05],[-.9,.56,4.05]]}}
 
 // ================= TRANSPORTER T5 =================
 // Hlavní míry modelové řady: délka 4,89 m, šířka 1,904 m, výška 1,97 m, rozvor 3,0 m. Barva provozních vozů podle Dopravního řádu Letiště Praha (žlutá nebo oranžová).

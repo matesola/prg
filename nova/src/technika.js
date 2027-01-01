@@ -83,10 +83,14 @@ function dil(v,n,c=[0,0,0]){const s=v.st,h=s.h||0;switch(n){
  case'skrin':return L.makeTranslation(0,h,0)
  case'ramenoA':case'ramenoB':{const[y,z0,z1]=v.D.nuz,a=Math.asin(clamp(h/(z1-z0),0,.9)),A=n==='ramenoA',z=A?z0:z1;mat(L,0,y,z,A?-a:a);return L.multiply(R.makeTranslation(0,-y,-z))}
  case'opery':return L.makeTranslation(0,-(s.op||0)*.36,0)
+ // odmrazovač: vy zdvih ramene, vo jeho natočení; kabinka na konci zůstává svisle
+ case'vylo':return mat(L,c[0],c[1],c[2],-(s.vy||0),s.vo||0)
+ case'kos':{const[x,y,z]=konecRamene(v,c);return mat(L,x,y,z,0,s.vo||0)}
  case'pas':return mat(L,c[0],c[1],c[2],-(s.u||0))
  case'loze':return L.makeTranslation(0,s.h||0,0)
  case'mustek':return L.makeTranslation(0,s.hm||0,0)
  case'nuzA':case'nuzB':case'nuzC':case'nuzD':{const zad=n<'nuzC',h=zad?s.h||0:s.hm||0,[z0,z1,y]=zad?[-4.0,.7,.33]:[1.35,4.0,1.18],a=Math.asin(clamp(h/(z1-z0),0,.95)),A=n==='nuzA'||n==='nuzC';return mat(L,0,y,A?z0:z1,A?-a:a)}
  case'vlek':case'vlekkola':{const a=s.lom||0;mat(L,0,0,1.2,0,a);return L.multiply(R.makeTranslation(c[0],c[1],c[2]-1.2))}
  }return L.identity()}
+export const konecRamene=(v,c=[0,2.15,-2.45])=>{const a=v.st.vy||0,o=v.st.vo||0,d=5.75*Math.cos(a)-.17*Math.sin(a);return[c[0]+Math.sin(o)*d,c[1]+.17*Math.cos(a)+5.75*Math.sin(a),c[2]+Math.cos(o)*d]}
 export async function park(scene,max){const gl=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/'));const [g,t,J]=await Promise.all([gl.loadAsync('/m4/technika.glb'),new T.TextureLoader().loadAsync('/m4/technika.webp'),dalka]);return new Park(scene,g,t,max,J?.vozy||{})}

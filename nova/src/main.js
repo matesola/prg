@@ -24,6 +24,8 @@ import {buildMarks} from './marks.js'
 import {buildGreen} from './green.js'
 import {park} from './technika.js'
 import {Provoz} from './provoz.js'
+import {rytmus,DEN} from './rytmus.js'
+import {minut} from './slunce.js'
 import {miry,FAZE,svet} from './obsluha.js'
 import {nacti} from './lide.js'
 import {nactiDotyk} from './dotyk.js'
@@ -43,7 +45,7 @@ import {buildRezie} from './rezie.js'
 import {Fotomod} from './fotomod.js'
 import {Zvuk} from './zvuk.js'
 import {teren,MESTO} from './teren.js'
-import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna} from './demo.js'
+import {CAST as FIRST,CASTD,CASTT,LOOP,NOSE,ready,pose,vlecna,odmCas} from './demo.js'
 // ?mereni: skrytá stránka na změření telefonu (public/nova/mereni.js), běží v ní vždycky ukázka
 const mer={};{const q=new URLSearchParams(location.search);if(q.has('mereni')){q.set('stuj','');q.set('mod','ukazka')}mer.Q=q}
 mer.kroky=[];const krok=n=>mer.kroky.push([n,performance.now()]);krok('skript')
@@ -74,7 +76,7 @@ const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||
 let mesic=11;const planes=new Map(),add=async(key,type,air,reg)=>{if(planes.has(key))return;planes.set(key,null);try{const p=await makePlane(type,air,reg);if(!p){return}p.visible=false;p.traverse(o=>o.userData.key=key);S.add(p);planes.set(key,p)}catch(e){console.warn('model',type,e)}}
 const CAST=[...FIRST],cast=async c=>{await add('u'+c.id,c.type,c.air);const p=planes.get('u'+c.id);if(!p)return;ready(c,p.userData.L);c.gear={visible:false}}
 for(const c of FIRST)await cast(c)
-function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0),cas:vlastni}[light],s=sunAt(d||+now()),real=light==='ted';mesic=new Date(d||+now()).getUTCMonth();G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
+let RYT=DEN;function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0),cas:vlastni}[light],s=sunAt(d||+now()),real=light==='ted';mesic=new Date(d||+now()).getUTCMonth();G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];if(extra.trees.userData.w!==(G.season.value>.5)){extra.trees.userData.w=G.season.value>.5;extra.trees.userData.paint(G.season.value);greens(G.season.value)};{const m=minut(new Date(d||+now())),s=light+(light==='cas'?m/30|0:'');RYT={...rytmus(m,real?WX:{}),kl:s,skok:RYT.skok+(s!==RYT.kl?1:0)}}L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:real?WX:{cover:1,vis:9999}});points[0].material.uniforms.haze.value=S.fog.density;sky.set(real?WX:{},L.mood.low,L.mood.night);hud()}
 // ---- pohledy
 const views={letadlo:()=>W<H?[[90,3,-100],[112,7,-62]]:[[92,3.2,-96],[124,5,-50]],prst:()=>W<H?[[214,38,-150],[86,3,-42]]:[[216,21,-113],[88,3,-44]],t1:()=>W<H?[[414,30,-318],[285,13,-286]]:[[370,22.2,-206],[262,14.5,-318]],terminal:()=>W<H?[[640,46.8,-131],[404,17.8,-87]]:[[548,27.8,-138],[404,11.8,-62]],letiste:()=>[[760,330,-760],[150,0,-40]],draha:()=>{const a=run(0,W<H?-44:-52,W<H?-7:-11),b=run(0,W<H?170:290,W<H?1:-1);return[[a[0],W<H?12.5:11,a[1]],[b[0],1,b[1]]]},draha30:()=>{const a=run(1,3241+(W<H?46:54),W<H?8:12),b=run(1,3241-(W<H?170:290),0);return[[a[0],W<H?13:11,a[1]],[b[0],1,b[1]]]}}
 // na výšku kamera couvne, ať se do záběru vejde totéž co na šířku
@@ -160,16 +162,16 @@ function vyska(o,x,z,dx,dz,dt){let y=0;if(!o.gnd){y=o.agl;if((o.vr||0)<300)for(l
 // co se má dít u kterého stání: letadlo, vteřiny od zastavení a případné vytlačování
 let stani={};const tlaky=[]
 function obsluz(c,p,s,t){const u=p.userData,r={klic:'u'+c.id,typ:c.type,L:u.L,SP:u.SP,letadlo:p};if(!c.out){stani[c.stand]={...r,cyklus:true,trvale:true,tau:t+(FAZE[c.stand]||0),kuzely:true};return}
- const[a,b]=c.out,g=c.in[1],tau=t>g-60?t-g:t+LOOP-g;if(t>b+50&&t<g-60)return;const o=stani[c.stand]={...r,cyklus:false,tau,kuzely:s.gear&&tau>14};if(t>a-75&&t<b+50){const n=u.L/2-miry(c.type,u.L).pn;o.tlak={t:t-a,T:b-a,poloha:q=>vlecna(c,q,n),konec:vlecna(c,b-a,n)}}}
+ const[a,b]=c.out,g=c.in[1],tau=t>g-85?t-g:t+LOOP-g;r.odlet=a+LOOP-g;if(t>b+95&&t<g-85)return;const o=stani[c.stand]={...r,cyklus:false,tau,kuzely:s.gear&&tau>14};if(t>a+LOOP-100)t-=LOOP;if(t>a-100&&t<b+95){const n=u.L/2-miry(c.type,u.L).pn;o.tlak={t:t-a,T:b-a,poloha:q=>vlecna(c,q,n),konec:vlecna(c,b-a,n)}}}
 function naStani(o,p,n){const u=p.userData;stani[n]={klic:o.h,typ:o.type,L:u.L,SP:u.SP,letadlo:p,ziv:1,cyklus:true,trvale:!o.jel,tau:o.jel?o.still-22:performance.now()/1000%42000+(FAZE[n]||0),kuzely:o.still>14||!o.jel}}
 // kam živé letadlo teprve zajede: vysílač je o 15 vteřin napřed, takže navigátor může čekat na místě
 function pristi(o,p){const l=o.B?.[o.B.length-1];if(!l?.st||l.x==null)return;let b=o.B.length-1;while(b>0&&o.B[b-1].st)b--;const[x,z]=toScene(l.x,l.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h)),lead=o.B[b].t-(live.now()-15);if(!(lead>0)||dx*dx+dz*dz<.1)return;let n=null
  if(dz>.7&&z>-84&&z<-46)n=Object.entries(STANDS).find(([,u])=>Math.abs(x-u)<9)?.[0];else if(dz<-.7&&z>74&&z<118)n=Object.entries(DSTANDS).find(([,u])=>Math.abs(x-u)<9)?.[0];else for(const[k,q]of Object.entries(T1STANDS)){const a=x-q.x,b=z-q.z,f=-(a*q.dx+b*q.dz);if(dx*q.dx+dz*q.dz>.7&&Math.abs(a*q.dz-b*q.dx)<9&&f>-10&&f<75){n=k;break}}
  if(n&&!stani[n])stani[n]={klic:o.h,typ:o.type,L:p.userData.L,SP:p.userData.SP,letadlo:p,ziv:1,cyklus:true,trvale:false,tau:-22-lead,kuzely:false}}
 function world(dt,t){
- let moved=bridges.step(dt);const night=G.night.value;stani={};tlaky.length=0
+ let moved=bridges.step(dt),odm=null;const night=G.night.value;stani={};tlaky.length=0
  for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(c.run){if(!p)continue;const s=on?roll(c,((t-clock0)/1000)%LOOP):{};if(!s.shown){p.visible=false;p.userData.pauza=1;continue}moved=place(p,s.x,s.y,s.z,s.dx,s.dz)||moved;if(p.userData.krok)ozij(p,dt,{gnd:s.y<.05,drah:!!s.strobe,motory:1,pitch:s.pitch});else p.userData.body.rotation.x=s.pitch;p.userData.blink(t/1000,{nav:true,beacon:true,strobe:s.strobe});p.userData.shine(s.strobe?2:1,C.position,night,C.fov);continue}if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;continue}
-  const s=pose(c,((t-clock0)/1000)%LOOP);if(c.gear.visible!==s.gear){c.gear.visible=s.gear;moved=true}if(!s.shown){p.visible=false;p.userData.pauza=1}else{moved=place(p,s.x,0,s.z,s.dx,s.dz)||moved;ozij(p,dt,{gnd:true,motory:s.beacon?1:0,couva:s.push!=null,vlek:s.push!=null})}dock(c.stand,p,s.dock);p.userData.blink(t/1000,{nav:night>.3||s.beacon,beacon:s.beacon,strobe:false});p.userData.shine(s.lamp?1:0,C.position,night,C.fov)
+  const s=pose(c,((t-clock0)/1000)%LOOP,RYT.mraz);if(c.odmraz&&RYT.mraz){const q=odmCas(c),T=((t-clock0)/1000)%LOOP-q[1];if(T>=0&&T<150){const k=c.pTaxi.c,a=k.getPointAt(c.kOdm),b=k.getTangentAt(c.kOdm),l=p.userData.L/2;odm={tau:T,N:[a.x+b.x*l,a.z+b.z*l],f:[b.x,b.z],L:p.userData.L,SP:p.userData.SP}}}if(c.gear.visible!==s.gear){c.gear.visible=s.gear;moved=true}if(!s.shown){p.visible=false;p.userData.pauza=1}else{moved=place(p,s.x,0,s.z,s.dx,s.dz)||moved;ozij(p,dt,{gnd:true,motory:s.beacon?1:0,couva:s.push!=null,vlek:s.push!=null})}dock(c.stand,p,s.dock);p.userData.blink(t/1000,{nav:night>.3||s.beacon,beacon:s.beacon,strobe:false});p.userData.shine(s.lamp?1:0,C.position,night,C.fov)
   obsluz(c,p,s,((t-clock0)/1000)%LOOP)}
  if(mode==='zivo'){const taken={};for(const o of live.step(dt)){if(!planes.has(o.h)){add(o.h,o.type,(o.f||'').slice(0,3),o.r);continue}const p=planes.get(o.h);if(!p)continue;let [x,z]=toScene(o.x,o.y),h=o.hd*Math.PI/180,[dx,dz]=turn(Math.sin(h),-Math.cos(h));o.st18=0;if((o.v||0)>2)o.jel=true;if(o.gnd&&(o.v||0)>=.6)pristi(o,p)
    // u nového stání se poloha srovná na osu: vysílač má krok stovek centimetrů a směr po jedenácti stupních
@@ -180,7 +182,7 @@ function world(dt,t){
    moved=place(p,x,vyska(o,x,z,dx,dz,dt),z,dx,dz)||moved;{const h=p.position.y,c=o.gnd||h<.15?0:o.vr<-60&&h<1500?(h<12?.085:.042):clamp((o.vr||0)/9000,-.03,.21),q=p.userData;q.naklon=q.naklon==null?c:q.naklon+(c-q.naklon)*(1-Math.exp(-dt/1.5));if(q.krok)ozij(p,dt,{ziv:1,gnd:o.gnd,v:o.v||0,vr:o.vr||0,drah:!!o.rw,stoji:o.still||0,couva:!!o.back,vlek:!!o.back,pitch:q.naklon});else q.body.rotation.x=q.naklon}p.userData.blink(t/1000+parseInt(o.h,16)%7,{nav:night>.3||!o.gnd,beacon:o.v>.5||!o.gnd,strobe:!o.gnd||o.rw});p.userData.shine(!o.gnd||o.rw&&o.v>1?2:o.v>1&&!o.back?1:0,C.position,night,C.fov)}
   for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
- if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved
+ if(provoz){provoz.ryt=RYT;provoz.odm=odm}if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved
  if(lide&&provoz){lide.step(dt,mode==='ukazka'?(t-clock0)/1000:cas(performance.now())/1000,provoz,stani,C.position,C.fov,H,tlaky);if(lide.hybe)moved=true}
  return moved
 }

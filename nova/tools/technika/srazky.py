@@ -1,6 +1,6 @@
 import sys,json
 from playwright.sync_api import sync_playwright
-T0,T1,DT=map(float,sys.argv[1:4])
+T0,T1,DT=map(float,sys.argv[1:4]);DAL=sys.argv[4] if len(sys.argv)>4 else 'svetlo=rano' # třeba cover=4&snih
 JS='''([T0,T1,DT])=>{const n=__n,P=n.provoz.P;window.requestAnimationFrame=()=>0;n.lab.render=()=>{};n.seek(T0);const z=performance.now();const out={},k=(v)=>v.typ+'#'+P.vozy.indexOf(v);
 const obb=(a,b,m)=>{for(const [p,q] of [[a,b],[b,a]]){const s=Math.sin(p.ry),c=Math.cos(p.ry);for(const [ux,uz,h] of [[s,c,p.L/2],[c,-s,p.W/2]]){const d=Math.abs((q.x-p.x)*ux+(q.z-p.z)*uz),qs=Math.sin(q.ry),qc=Math.cos(q.ry);const r=Math.abs(qs*ux+qc*uz)*q.L/2+Math.abs(qc*ux-qs*uz)*q.W/2;if(d>h+r-m)return false}}return true}
 const B=v=>({x:v.x,z:v.z,ry:v.ry,L:v.D.L,W:v.D.W,y:v.y,v});let max=0,ms=0;const vid={};
@@ -11,7 +11,7 @@ for(let t=0;t<T1-T0;t+=DT){const a=Date.now();n.draw(DT,z+t*1000);ms+=Date.now()
  return {out,max,ms:ms/((T1-T0)/DT),vozu:P.vozy.length,inst:P.b.instanceCount}}'''
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.on('pageerror',lambda e:print('ERR',str(e)[:600]));pg.on('console',lambda m:print('LOG',m.text[:400]) if m.type in('error','warning') and '404' not in m.text and 'GPU' not in m.text else 0)
-    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/?mod=ukazka&svetlo=rano&stuj&mp=.2');pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
+    pg.set_default_timeout(900000);pg.goto('http://localhost:3111/?mod=ukazka&stuj&mp=.2&'+DAL);pg.wait_for_function('window.__n&&window.__n.plno',timeout=250000)
     r=pg.evaluate(JS,[T0,T1,DT]);o=r.pop('out');print(r);
     for k,v in sorted(o.items(),key=lambda q:q[1][0]):print(k,v)
     b.close()

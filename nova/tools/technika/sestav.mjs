@@ -26,7 +26,7 @@ for(const t of['auto','kombi'])vlastni(t,V.auto(t));geo('taxi',V.taxi().out())
 geo('hadice',V.hadice().out(),{r1:.3,e1:.06});geo('kuzel',V.kuzel().out(),{r1:.3});geo('klin',V.klin().out())
 // ---- převzaté
 for(const[f,p]of[[0,''],[1,'B']]){const t=V.cisTahac(f),n=V.cisNaves(f);vlastni('cisterna'+p,t,{r0:.62,r1:.10,e1:.06}).hak=t.hak;vlastni('naves'+p,n,{r0:.62,r1:.12,e1:.06})}
-vlastni('safeaero',V.safeaero(),{r0:.62,r1:.10,e1:.06});
+{const r=V.safeaero();vlastni('safeaero',r,{r0:.62,r1:.10,e1:.06}).dily=['vylo','kos'].map(n=>({n,g:geo('safeaero.'+n,r[n].out(),{r0:.62,r1:.14,e1:.06}),p:r.ot}))}
 prevzaty('catering',['zadni',...PRED],null,{o:{H:4.2}});for(const n of['ramenoA','ramenoB','opery'])geo('catering.'+n,dil('catering',n));geo('catering.skrin',spoj(dil('catering','skrin'),V.nater(...NATER).out()));Object.assign(VOZY.catering,{dily:['skrin','ramenoA','ramenoB','opery'].map(n=>({n,g:'catering.'+n})),nuz:[1.27,-4.80,2.40]})
 prevzaty('led',['zadni',...PRED]);prevzaty('pluh',['zadni',...PRED]);{const vl=dil('pluh','vlek');geo('pluh.vlek',vl);const k=kola('pluh',['vlekkola']);VOZY.pluh.dily=[{n:'vlek',g:'pluh.vlek'},{n:'vlekkola',g:'pluh.vlekkola',p:k[0].p}]}
 prevzaty('schopf',['predniL','predniP','zadniL','zadniP']);
