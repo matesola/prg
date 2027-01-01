@@ -110,7 +110,7 @@ function old(k,i){
  // západ: zapuštěný pás nad nízkou budovou u plochy, štíty
  curtain(k,'z',230,-1,c+1.2,d-1.2,10.1,oy(230)-2.4,1.9,1,N.bronze);k.box(N.back,230.6,11.75,m,.1,3.2,L-3);for(let z=c+6;z<d;z+=9.5)k.box(TM.pale,224.2,11.7,z,.3,3.5,.3)
  for(const [z,s] of [[c+1.1,-1],[d-1.1,1]]){s<0?quad(k,M.panel,[230,0,z],[230,oy(230)-2.4,z],[gx,oy(gx)-2.4,z],[gx,0,z]):quad(k,M.panel,[gx,0,z],[gx,oy(gx)-2.4,z],[230,oy(230)-2.4,z],[230,0,z])}
- praha(k,N.letter,N.blue,{x:b-.5,y:oy(b)+.45,z:-285,dir:1,h:2});k.box(TM.navy,b-.3,oy(b)+.36,-285,.2,.18,17)
+ praha(k,N.letter,N.blue,{x:b-.5,y:oy(b)+.45,z:-285,dir:1,h:2,frame:true});k.box(TM.navy,b-.3,oy(b)+.36,-285,.2,.18,17)
  k.zem=i.zem=3.6;panorama(k,i);k.zem=i.zem=0 // vršek 30,2 m nad plochou
 }
 // Panorama po rekonstrukci: zkosené rohy, tmavé hliníkové rámy, úzké a široké tabule, nahoře patro s žaluziemi

@@ -5,11 +5,12 @@ import {Dil,ctverec} from './aviaticka.js'
 import {teren} from './teren.js'
 // Haly na severu, které jsou vidět za každým přistáním: nákladní terminály Menzies Aviation a Skyport, Hangár F a lakovna Czech Airlines Technics (dřív Hangár S).
 // Půdorysy z OpenStreetMap a ortofota, výšky z výškových modelů ČÚZK, průčelí podle panoramat Mapy.com (2023), jejich 3D pohledu a snímku CSAT. Co je odhad, říká docs/nova.md.
-export const SEVER=[3,10,63,65] // čísla půdorysů v okoli.json, které tu mají vlastní model
+export const SEVER=[3,10,63,65,390,391,392] // čísla půdorysů v okoli.json, které tu mají vlastní model
 const Y=V(0,1,0),X=V(1,0,0),Z=V(0,0,1),mX=V(-1,0,0),mZ=V(0,0,-1),std=(c,r,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...o}),UHEL=59.6*Math.PI/180
 const bila=skin(std(0xd6d8d5,.72),{dirt:.07,streak:.05,ribs:[{axis:'y',pitch:1,width:.03,depth:.4,bump:.2}]}),folie=skin(std(0xc3c5c1,.9),{dirt:.26}),sterk=skin(std(0xa9a294,.95),{dirt:.22}),vlna=skin(std(0xa7adb1,.55,.3),{dirt:.10,streak:.10,ribs:[{axis:'x',pitch:.9,width:.06,depth:.3,bump:.3},{axis:'z',pitch:.9,width:.06,depth:.3,bump:.3}]})
 const namor=std(0x17295c,.5),modra=std(0x2458a8,.45,.1),tma=std(0x15181b,.8),svetlik=room(0x9aa6a8,.34,.20),mlecny=room(0xcfd3d0,.5,.16),fv=skin(std(0x10172b,.28,.45),{dirt:.03,ribs:[{axis:'x',pitch:1.14,width:.04,depth:.5,bump:.1}]})
 const krytinaF=skin(std(0x575c60,.82),{dirt:.16,ribs:[{axis:'z',pitch:1.05,width:.05,depth:.3,bump:.3}]}),stenaF=skin(std(0x8a939c,.6,.2),{dirt:.08,streak:.06,ribs:[{axis:'z',pitch:1.1,width:.04,depth:.4,bump:.3},{axis:'x',pitch:1.1,width:.04,depth:.4,bump:.3}]}),vrataF=skin(std(0x46546a,.55,.25),{dirt:.08,streak:.08,ribs:[{axis:'z',pitch:2.2,width:.05,depth:.5,bump:.3}]}),pila=skin(std(0xb3b8ba,.5,.4),{dirt:.12,ribs:[{axis:'z',pitch:.6,width:.07,depth:.3,bump:.5}]})
+const svetla=skin(std(0xb9b7ae,.75),{dirt:.07,streak:.05,ribs:[{axis:'y',pitch:.6,width:.03,depth:.35,bump:.2}]}),antracit=std(0x2e3236,.6,.2),modrosed=skin(std(0x97a3b0,.6,.15),{dirt:.06,ribs:[{axis:'y',pitch:.9,width:.03,depth:.4,bump:.2}]}),tmavaS=skin(std(0x63676b,.9),{dirt:.18})
 const vrataS=skin(std(0xc2c6c8,.8),{dirt:.06,ribs:[{axis:'y',pitch:.9,width:.05,depth:.35,bump:.4}]})
 // tvar s průřezem pts = [napříč, výška], vytažený podél osy od b0 do b1
 const prof=(c,m,pts,b0,b1,osa,stin=true)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(([a,y])=>new T.Vector2(osa==='x'?-a:a,y))),{depth:b1-b0,bevelEnabled:false});if(osa==='x'){g.rotateY(Math.PI/2);g.translate(b0,0,0)}else g.translate(0,0,b0);c.k.add(m,g);if(stin)c.St.add(m,g)}
@@ -53,6 +54,17 @@ function skyport(c){const za=ctverec(.2,31.5,-.2,60.7);dum(c,bila,za,8.4);for(co
  for(const[a,b]of[[31.5,55.4],[62.1,109.3],[116,163.6],[170.4,194.2]]){c.kvadr(bila,a,b,80.4,86,5.2,5.45);for(let x=a+3;x<b-2;x+=5.4)c.J.box(M.steel,x,1.8,80.5,3,3.4,.12)}
  for(const[x,z]of[[134,72],[139,72]])c.k.box(M.hvac,x,13.4,z,4,1.3,2.6)}
 
+// ---- tři domy za prahem dráhy 24, v záběru z valu u Kněževsi při dosednutí. V osách Skyportu. K čemu slouží, nevíme.
+function zaPrahem(c){const ven=(o,d)=>ctverec(o[0][0]-d,o[1][0]+d,o[0][1]-d,o[2][1]+d)
+ // hala z roku 2018: světlé stěny, antracitová atika a sokl, tmavá vrata (panorama Mapy.com z 30. 4. 2023, viděné dvě stěny; zbylé dvě jsou odhad)
+ const A=ctverec(290,326,-56,-16);c.hranol(svetla,A,-1.2,8.2,{strop:folie});c.hranol(antracit,ven(A,.07),6.75,8.45,{strop:null,stin:false});c.hranol(antracit,ven(A,.05),-1.2,.55,{strop:null,stin:false})
+ for(const x of[296.5,307.5,318.5])for(const z of[-38.6,-34.2])c.k.box(mlecny,x,8.4,z,6.4,.4,1.3);c.k.box(antracit,326.1,2.7,-30,.1,5.4,9);c.k.box(antracit,326.1,2.3,-47.5,.1,4.6,5);c.k.box(antracit,320,2.2,-15.9,4.2,4.4,.1);c.k.box(antracit,309,1.05,-15.9,1.1,2.1,.1)
+ // třípatrový dům s vyšším jádrem: modrošedý plášť podle téhož panoramatu, okna jsou odhad
+ const B=ctverec(191,236,-31.5,-18);c.hranol(modrosed,B,-1.2,9,{strop:tmavaS});c.atika(M.white,B,8.96,9.3,.5);c.hranol(modrosed,ctverec(206,222,-31,-26.5),8.9,13,{strop:tmavaS});c.hranol(modrosed,ctverec(211,217,-26.5,-19.5),8.9,13,{strop:tmavaS})
+ for(let j=0;j<3;j++){for(let i=0;i<6;i++){c.sklo(V(193+i*7.1,1.2+2.8*j,-17.94),X,5.2,1.5,0);c.sklo(V(234-i*7.1,1.2+2.8*j,-31.56),mX,5.2,1.5,0)}}
+ // nízká sedlová hala na okraji plochy: tvar ze snímku a výškového modelu, stěny neznáme
+ prof(c,svetla,[[-106,-1.2],[-106,7.4],[-94,8.3],[-82,7.4],[-82,-1.2]],328,362,'x');prof(c,folie,[[-106.3,7.42],[-94,8.38],[-81.7,7.42],[-81.7,7.3],[-94,8.26],[-106.3,7.3]],327.7,362.3,'x',false)}
+
 // ---- Hangár F (Czech Airlines Technics): hala s pultovou střechou stoupající k vratům na východě, na západě pilové světlíky, kanceláře a věž. V osách scény.
 function hangarF(c){const w0=-681,w1=-468.6,R=u=>u<930?10.4+(u-917)*4.2/13:u<950?14.6+(u-930)*3.1/20:17.7+(u-950)*1.3/25
  prof(c,stenaF,[[917,-1.2],[917,10.4],[930,14.6],[950,17.7],[975,19],[975,-1.2]],w0,w1,'z');prof(c,krytinaF,[[916.6,10.58],[930,14.78],[950,17.88],[975.4,19.18],[975.4,19],[950,17.7],[930,14.6],[916.6,10.4]],w0-.3,w1+.3,'z',false)
@@ -87,6 +99,6 @@ function sestav(scene,c,[u,w],rot,stred,jm){const g=new T.Group();g.position.set
 export function buildSever(scene){
  const mista=(u0,w0,x,z)=>[u0+x*Math.cos(UHEL)+z*Math.sin(UHEL),w0-x*Math.sin(UHEL)+z*Math.cos(UHEL)]
  const m=new Dil().na(teren(...mista(379.5,-909.1,98,30)));menzies(m);sestav(scene,m,[379.5,-909.1],UHEL,[90,8,35],'menzies')
- const s=new Dil().na(teren(...mista(514.5,-1152.7,100,40)));skyport(s);sestav(scene,s,[514.5,-1152.7],UHEL,[100,8,40],'skyport')
+ const s=new Dil().na(teren(...mista(514.5,-1152.7,100,40)));skyport(s);s.na(teren(...mista(514.5,-1152.7,300,-45)));zaPrahem(s);sestav(scene,s,[514.5,-1152.7],UHEL,[100,8,40],'skyport')
  const h=new Dil().na(teren(925,-575));hangarF(h);h.na(teren(1069,-538));lakovna(h);sestav(scene,h,[0,0],0,[960,10,-560],'hangary')
 }

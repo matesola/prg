@@ -325,10 +325,28 @@ Ušetřené volání grafiky: vlastní geometrie pro každou skupinu instancí (
 - Dvůr Skyportu a Menzies je ve skutečnosti u ramp o 0,8 m níž, tady je rovný.
 
 ### Co zůstává obecné
-Menší sousedé (čísla 62, 64, 208, 395, 421) a tři domy za prahem dráhy 24 (390, 391, 392; dva z roku 2018, účel neznáme) jsou dál kvádry s kreslenou fasádou. Ty tři jsou v záběru z valu u Kněževsi přesně ve chvíli dosednutí.
+Menší sousedé (čísla 62, 64, 208, 395, 421) jsou dál kvádry s kreslenou fasádou.
 
 ### Stromy
 Výškový model bral za stromy i návěsy na dvoře Skyportu a vozíky pod přístřeškem Menzies. `bezStromu()` je tam vynechá (7 falešných stromů).
 
 ### Výkon
 Každá hala je jedno kreslení zdiva, jedno skel, světlíky a pár nápisů; tabulky nájemců a drobnosti se kreslí jen do 420 m. Pohled od Aviatické k severu: +13 kreslení a +6 tisíc trojúhelníků, z valu u Kněževsi +2 kreslení, u stání beze změny.
+
+## K05: terminály proti panoramatům a tři domy za prahem 24 (1. 1. 2027)
+Terminál 1, Terminál 2, věž a estakádu jsme porovnali s panoramaty Mapy.com ze 4. 5. a 4. 6. 2023 (stanoviště před starou halou, na estakádě a na parkovišti pod ní).
+
+### Co sedí a zůstalo
+- Terminál 1: výška bílé kazetové římsy (2,4 m na panoramatu, 2,5 m v modelu), tmavé sklo pod konzolou, nápisy pod římsou, klenutý skleněný chodník, poloha písmen PRAHA vůči nápisu pod nimi.
+- Terminál 2: příhradové konzoly pod okrajem střechy, šedé vstupní bloky s nápisem, kulaté pilíře estakády, modré zábradlí.
+
+### Co se změnilo
+- Písmena PRAHA směrem k městu mají zezadu podpěry jako ta na Panoramě (dřív stála jen na liště).
+- Pilíře estakády mají průměr 1,6 m (dřív 1,24 m; podle panoramatu jsou zhruba třetinou své výšky).
+- Krychle pod věží: zatažené žaluzie jen na 7 % oken místo 16 %, světlá šachovnice zmizela.
+- Tři domy za prahem dráhy 24 (čísla 390, 391, 392 v `okoli.json`) mají vlastní model v `sever.js` (`zaPrahem`): hala z roku 2018 se světlými stěnami, antracitovou atikou a vraty podle panoramatu z 30. 4. 2023 (viděné jsou dvě stěny, zbylé dvě jsou odhad), třípatrový modrošedý dům s vyšším jádrem (okna jsou odhad) a nízká sedlová hala (stěny neznáme). K čemu domy slouží, jsme nezjistili. Dřív měly kreslenou fasádu s okny, která byla vymyšlená.
+
+### Co jsme neověřili
+- Vstupy Terminálu 1 pod chodníkem (žluté pruhy nad vstupy): z ulice je zakrývá chodník.
+- Prst D zblízka a průčelí prstů A a B k ploše: panoramata tam nejsou.
+- Pozor pro příští měření: `Lok.orto` a `Lok.vys` v pomocném skriptu si pamatují výřez podle jména, pro nový výřez je potřeba nové jméno.
