@@ -65,4 +65,4 @@ Tah k okraji kolečko zasune a nechá tenký lem, ťuknutí kamkoli do scény ne
 
 Barva pásu jde podle výšky slunce nad obzorem, pod mrakem zešedne. Plochý tvar bez lesku a rýhování. Písmo Familjen Grotesk (SIL OFL 1.1), zatím jen u kolečka a názvu. Plátno se kreslí jen při změně, zasouvání je posun hotového obrázku.
 
-Cesta zpátky: Více, Vrátit původní ovládání (pamatuje si volbu v prohlížeči), jednorázově `?stare`. V gitu značka `pred-koleckem`.
+Cesta zpátky: Více, Vrátit původní ovládání (pamatuje si volbu v prohlížeči), jednorázově `?stare`. V gitu je poslední stav bez kolečka `e1d9e71`, samotné kolečko `fce482f`.
