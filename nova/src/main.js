@@ -209,7 +209,9 @@ function draw(dt,t){
  if(fotograf.fronta)fotograf.krok()
  ui.step(C,W,H,planes)
 }
-async function wx(){try{const w=await weather();live.qnh=w.qnh||1013;WX=w;wxOk=true}catch{wxOk=false}if(Q.has('cover'))WX={cover:+Q.get('cover'),vis:+(Q.get('vis')||9999),rain:Q.has('dest'),snow:Q.has('snih'),wind:6};lightNow();setTimeout(wx,6e5)}
+async function wx(){try{const w=await weather();live.qnh=w.qnh||1013;WX=w;wxOk=true}catch{wxOk=false}if(Q.has('cover'))WX={cover:+Q.get('cover'),vis:+(Q.get('vis')||9999),rain:Q.has('dest'),snow:Q.has('snih'),wind:6};lightNow();clearTimeout(wxT);wxT=setTimeout(wx,6e5)}
+// Světlo se řídí skutečným sluncem. Telefon ale časovače na pozadí uspí, takže po návratu na kartu mohlo zůstat světlo z doby, kdy byla otevřená naposled (třeba svítání v poledne). Proto se přepočítá hned při návratu a pak každou minutu.
+let wxT=0;document.addEventListener('visibilitychange',()=>{if(!document.hidden){lightNow();wx()}});setInterval(()=>{if(light==='ted'&&!document.hidden)lightNow()},6e4)
 krok('stavba');lightNow();const programy=Promise.race([lab.priprav(),new Promise(r=>setTimeout(r,9000))]).catch(e=>console.warn('programy',e)).then(()=>krok('programy'));await Promise.race([Promise.all([wx(),live.poll()]),new Promise(r=>setTimeout(r,3500))]);krok('počasí a provoz');await programy;mgr.onLoad=()=>{};setInterval(()=>{if(light==='ted')lightNow();hud()},20000);setInterval(()=>{hud();if(ui.open==='let'&&sel&&sel[0]!=='u')show();ui.tick();if(rezie.on&&!chosen&&mode==='ukazka'&&zivne())setMode('zivo')},2500)
 go('letadlo',true);if(Q.has('kam')){const a=Q.get('kam').split(',').map(Number);C.position.set(a[0],a[1],a[2]);orbit.target.set(a[3],a[4],a[5])}
 // když u prstu C zrovna nikdo nevysílá, otevře se ukázka a řekne to o sobě

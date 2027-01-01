@@ -17,9 +17,14 @@ DESKY={'jih':dict(E=[296,541,-756,-470],R=.125,V='ref/jih.npy',VU=290,VW=-765,os
  'cargo':dict(E=[300,760,-1336,-756],R=.2,V='ref/cargo.npy',VU=294,VW=-1356,osm='ref/osm_cargo.json',seed=223,vedle=('kolem.webp',[-900,1300,-1150,650]),
   # dvory u ramp: Menzies k ulici, Skyport k ulici a na západě
   lot=[mist(*ME,-5,176,73.5,121),mist(*SK,31,200,80.4,119),mist(*SK,0,31,60.7,100)],zel=[],
-  okraj=lambda s,E:np.clip((s.u-E[0])/8,0,1)*np.clip((E[1]-s.u)/8,0,1)*np.clip((s.w-E[2])/8,0,1),najezd=False)}   # na jihu navazují malované desky jih a vychod
+  okraj=lambda s,E:np.clip((s.u-E[0])/8,0,1)*np.clip((E[1]-s.u)/8,0,1)*np.clip((s.w-E[2])/8,0,1),najezd=False),   # na jihu navazují malované desky jih a vychod
+ 'hangar':dict(E=[976,1100,-700,-462],R=.125,V='ref/hangar.npy',VU=846,VW=-726,osm=None,seed=239,vedle=('kolem.webp',[-900,1300,-1150,650]),
+  # plocha mezi Hangárem F, lakovnou a pojezdovou dráhou: beton stání a tmavý asfalt kolem, obojí obkreslené ze snímku; barvy se berou ze snímku
+  beton=[[(997,-681),(1082,-681),(1082,-561),(1025,-561),(1025,-555),(997,-555)]],lot=[[(976,-700),(997,-700),(997,-555),(1042,-555),(1042,-513),(1082,-513),(1082,-468),(976,-468)]],zel=[],ze_snimku=True,bez_car=[[(1040,-512),(1082,-512),(1082,-468),(1040,-468)],[(1018,-553),(1042,-553),(1042,-512),(1018,-512)]],   # technika a vrtulník u lakovny nejsou čáry
+  
+  okraj=lambda s,E:np.clip((s.u-E[0])/8,0,1)*np.clip((E[1]-s.u)/8,0,1)*np.clip((s.w-E[2])/8,0,1)*np.clip((E[3]-s.w)/8,0,1),najezd=False)}
 def deska(jm):
-    C=DESKY[jm];E,R=C['E'],C['R'];OSM=json.load(open(C['osm']));V=np.load(C['V'],mmap_mode='r');VU,VW=C['VU'],C['VW']
+    C=DESKY[jm];E,R=C['E'],C['R'];OSM=json.load(open(C['osm'])) if C['osm'] else {'cesty':[]};V=np.load(C['V'],mmap_mode='r');VU,VW=C['VU'],C['VW']
     s=Sheet(*E,R,C['seed']);rng=np.random.default_rng(47);i0,j0=int((E[2]-VW)*8),int((E[0]-VU)*8);o=np.array(V[i0:i0+int((E[3]-E[2])*8),j0:j0+int((E[1]-E[0])*8)]).astype(np.float32);o=cv2.resize(o,(s.W,s.H),interpolation=cv2.INTER_AREA);print(o.shape,s.H,s.W);px=lambda m:max(3,int(round(m/R))|1)
     # barvy snímku srovnané se sousední deskou ze snímku, aby na hraně nebyl šev
     f,(a0,a1,b0,b1)=C['vedle'];sev=np.array(Image.open(OUT+f).convert('RGB'))[:,:,::-1].astype(np.float32);Hs,Ws=sev.shape[:2];w0=max(E[2],b0);w1=min(E[3],b1);r0,r1=int(round((w0-E[2])/R)),int(round((w1-E[2])/R));ref=cv2.resize(sev[int((w0-b0)/(b1-b0)*Hs):int((w1-b0)/(b1-b0)*Hs),int((E[0]-a0)/(a1-a0)*Ws):int((E[1]-a0)/(a1-a0)*Ws)],(s.W,r1-r0),interpolation=cv2.INTER_AREA);me=o[r0:r1]
@@ -39,18 +44,22 @@ def deska(jm):
             CH=np.maximum(CH,s.poly_mask(p) if uz and t.get('area')=='yes' else pas(p,2.4))
         elif h in('secondary','secondary_link','tertiary','residential','unclassified','service') and not t.get('bridge') and t.get('layer','0') in('0','-1'):
             n=int(t.get('lanes',0) or 0);wd=n*3.5+.8 if n else (4.2 if t.get('oneway')=='yes' else 5.8) if h=='service' else 7;RD=np.maximum(RD,pas(p,wd))
+    BET=np.zeros_like(G)
+    for p in C.get('beton',[]):BET=np.maximum(BET,s.poly_mask(p))
     for p in C['lot']:LOT=np.maximum(LOT,s.poly_mask(p))
     for p in C['zel']:G=np.maximum(G,s.poly_mask(p));LOT*=1-s.poly_mask(p)
     RD*=1-APR;CH*=1-APR;G*=1-APR   # beton plochy zůstává snímek
     pod=pas([(u,w) for w,u in RAMP],9.5) if C['najezd'] else G*0          # násep pod nájezdem na estakádu: na snímku je tu vozovka, kterou model kreslí nahoře
     # barvy ze snímku: tráva ze slunce, asfalt z vozovky
-    sv=o.mean(2);tr=o[(G>.9)&(sv>np.percentile(sv[G>.9],55))];louka=np.median(tr,0);asf=np.median(o[(RD>.9)&(sv<np.percentile(sv[RD>.9],70))],0);print('louka',louka,'asfalt',asf)
+    sv=o.mean(2);stred=lambda m:np.median(o[(m>.9)&(sv>np.percentile(sv[m>.9],35))&(sv<np.percentile(sv[m>.9],75))],0)   # barva plochy bez stínů a bez bílých letadel
     K=np.clip(((s.w-E[2]) if jm=='jih' else (E[3]-s.w))/14,0,1)   # u hrany společné se sousední malovanou deskou velké skvrny utichnou, jinak je na trávě vidět šev
-    grass=np.array((79,114,107),np.float32)[None,None]*(1+K*(.05*s.n1+.045*s.n2)+.05*s.n3+.03*s.g)[...,None];asfalt=lambda c:np.array(c,np.float32)[None,None]*(1+K*(.022*s.n1+.02*s.n2)+.018*s.n3+.02*s.g)[...,None];road=asfalt((110,112,113));lot=asfalt((124,128,131));pav=s.concrete((160,168,175),.8,1.)   # stejné barvy jako za Aviatickou
+    grass=np.array((79,114,107),np.float32)[None,None]*(1+K*(.05*s.n1+.045*s.n2)+.05*s.n3+.03*s.g)[...,None];asfalt=lambda c:np.array(c,np.float32)[None,None]*(1+K*(.022*s.n1+.02*s.n2)+.018*s.n3+.02*s.g)[...,None];road=asfalt((110,112,113));lot=asfalt(tuple(stred(LOT)) if C.get('ze_snimku') else (124,128,131));pav=s.concrete((160,168,175),.8,1.)   # stejné barvy jako za Aviatickou
+    bet=s.concrete(tuple(stred(BET)),.7,7.5) if BET.max()>0 else road
     # čáry: úzké světlé prvky snímku na vozovkách a parkovištích
     L=cv2.GaussianBlur(sv,(0,0),.075/R);th=L-cv2.morphologyEx(L,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(px(1.1),px(1.1))));jas=L-cv2.medianBlur(L.astype(np.uint8),px(3.9)).astype(np.float32)
-    bile=cv2.morphologyEx((sv>200).astype(np.uint8),cv2.MORPH_OPEN,np.ones((px(1.1),px(1.1)),np.uint8));n,lab,st,_=cv2.connectedComponentsWithStats(bile,8);vel=st[:,4]*R*R>7;vel[0]=False;bile=cv2.dilate(vel[lab].astype(np.uint8),np.ones((px(2.4),px(2.4)),np.uint8))   # střechy autobusů a dodávek
-    cary=np.clip((th-14)/16,0,1)*np.clip((jas-10)/14,0,1)*np.clip(np.maximum(RD,LOT)*1.2-.1,0,1);n,lab,st,_=cv2.connectedComponentsWithStats((cary>.35).astype(np.uint8),8);mal=st[:,4]*R*R<.22;cary[mal[lab]]=0;cary*=1-bile
+    bile=cv2.morphologyEx((sv>200).astype(np.uint8),cv2.MORPH_OPEN,np.ones((px(1.1),px(1.1)),np.uint8));n,lab,st,_=cv2.connectedComponentsWithStats(bile,8);vel=st[:,4]*R*R>7;vel[0]=False;voz=vel&(st[:,4]*R*R<600);voz=voz[lab];bile=cv2.dilate(vel[lab].astype(np.uint8),np.ones((px(2.4),px(2.4)),np.uint8))   # střechy autobusů a dodávek
+    cary=np.clip((th-14)/16,0,1)*np.clip((jas-10)/14,0,1)*np.clip(np.maximum(np.maximum(RD,LOT),BET)*1.2-.1,0,1);n,lab,st,_=cv2.connectedComponentsWithStats((cary>.35).astype(np.uint8),8);mal=st[:,4]*R*R<.22;kr=np.maximum(st[:,2],st[:,3])*R<1.2;cary[(mal|kr)[lab]]=0;cary*=1-bile   # drobky a krátké útržky pryč
+    for p in C.get('bez_car',[]):cary*=1-s.poly_mask(p)
     # auta na parkovištích: skvrny jiné barvy než asfalt, velké jako auto
     auta=[];d=np.abs(o-cv2.medianBlur(o.astype(np.uint8),px(5.1)).astype(np.float32)).max(2);b=((d>24)&(LOT>.9)).astype(np.uint8);b=cv2.morphologyEx(cv2.morphologyEx(b,cv2.MORPH_CLOSE,np.ones((px(1.1),px(1.1)),np.uint8)),cv2.MORPH_OPEN,np.ones((px(.9),px(.9)),np.uint8));n,lab,st,ce=cv2.connectedComponentsWithStats(b,8)
     for i in range(1,n):
@@ -63,9 +72,14 @@ def deska(jm):
     # k okrajům, kde sousedí deska ze snímku, malba plynule přechází do snímku; u desky za Aviatickou (u 541) ne, ta je malovaná taky
     F=C['okraj'](s,E);cary*=F
     ro=lambda m,k=.28:cv2.GaussianBlur(m,(0,0),k/R)*F
-    s.put(grass,ro(np.maximum(G,pod*(1-RD)*(1-LOT))));s.put(pav,ro(CH*(1-np.clip(RD+LOT,0,1)),.19));s.put(lot,ro(LOT*(1-RD),.19));s.put(road,ro(RD,.19))
+    s.put(grass,ro(np.maximum(G,pod*(1-RD)*(1-LOT))));s.put(pav,ro(CH*(1-np.clip(RD+LOT,0,1)),.19));s.put(lot,ro(LOT*(1-RD),.19));s.put(bet,ro(BET,.19));s.put(road,ro(RD,.19))
+    # velké bílé věci, které zbyly ve snímku mimo malbu (konce letadel, dodávky), se zatřou okolím
+    mal_=np.clip(np.maximum(np.maximum(np.maximum(G,RD),LOT),np.maximum(CH,BET)),0,1)*F;zb=voz&(mal_<.5)   # střechy hal se nezatírají, ty zakryje model
+    if zb.any():
+        k=.25 if R<.2 else .5;z=cv2.resize(cv2.inpaint(cv2.resize(np.clip(s.base,0,255).astype(np.uint8),None,fx=k,fy=k,interpolation=cv2.INTER_AREA),cv2.resize(cv2.dilate(zb.astype(np.uint8),np.ones((px(1.5),px(1.5)),np.uint8)),None,fx=k,fy=k,interpolation=cv2.INTER_NEAREST),5,cv2.INPAINT_TELEA),(s.W,s.H),interpolation=cv2.INTER_CUBIC).astype(np.float32)*(1+.02*s.g+.02*s.n3)[...,None];s.put(z,cv2.GaussianBlur(cv2.dilate(zb.astype(np.uint8),np.ones((px(1.5),px(1.5)),np.uint8)).astype(np.float32),(0,0),.3/R))
     s.base=s.base*(1-.9*cary[...,None])+np.array((226,229,228),np.float32)*(.9*cary[...,None])
-    s.save(jm,84);json.dump({'auta':auta,'stromy':[]},open(OUT+jm+'.json','w'),separators=(',',':'))
+    s.save(jm,84)
+    if not C.get('ze_snimku'):json.dump({'auta':auta,'stromy':[]},open(OUT+jm+'.json','w'),separators=(',',':'))   # na ploše před hangárem by to byla technika, ne auta
 if __name__=='__main__':
     import sys
     for jm in sys.argv[1:] or DESKY:deska(jm)

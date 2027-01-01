@@ -403,3 +403,8 @@ Deska `cargo.webp` (u 300 až 760, w −1336 až −756, 20 cm na bod) nahrazuje
 - Beton letištní plochy zůstal snímek, i s vozíky a kontejnery před Menzies (jsou ploché).
 - 17 aut na parkovištích přečtených ze snímku (`cargo.json`).
 - Šířky ulic bez údaje o pruzích jsou odhad jako u desky `jih`.
+
+## Plocha před Hangárem F a světlo po návratu na kartu (1. 1. 2027)
+- Deska `hangar.webp` (u 976 až 1100, w −700 až −462, 12,5 cm na bod): beton stání a tmavý asfalt mezi Hangárem F, lakovnou a pojezdovou dráhou jsou obkreslené ze snímku a namalované v barvách ze snímku (`python3 ground10.py hangar`, podklad `fetch_hangar.py`). Pět vyfocených letadel je pryč. Rastr desek betonu 7,5 m je odhad, na snímku spáry vidět nejsou. Na východním okraji zbyly ve snímku konce dvou letadel.
+- `ground10.py` nově zatírá velké bílé věci, které zůstaly ve snímku mimo malbu (dodávky, konce letadel), a nepřenáší krátké útržky čar.
+- **Světlo**: `lightNow()` se dřív volalo jen jednou za deset minut časovačem. Telefon časovače na pozadí uspí, takže po návratu na kartu zůstalo světlo z doby, kdy byla otevřená naposled (svítání v poledne, rozsvícené haly). Teď se světlo přepočítá při návratu na kartu (`visibilitychange`) a každou minutu. Ověřeno posunem hodin: po návratu má scéna stejný jas jako po čerstvém načtení.
