@@ -111,7 +111,7 @@ export function buildUI(w){
  const blizi=()=>{for(const o of w.far().filter(o=>o.vr<200).sort((a,b)=>a.km-b.km).slice(0,5)){const r=route(o,()=>{});if(r?.d.ic==='LKPR')return`Míří sem ${r.iata||o.f}, ${mesto(r.o)}, ${num(o.km)} km od letiště`}return''}
  function cap(o,c,l){if(!vez)return;let a='',b='',s='';ted=null
   if(o.rucne){a='';b='Ruční kamera';s='Za chvíli převezme režie'}
-  else if(o.m){a=o.m.id&&!o.m.run?o.m.id:'PRG';b=o.m.n;s=w.mode()==='zivo'?blizi()||w.cas():''}
+  else if(o.m){a=o.m.id&&!o.m.run?o.m.id:'PRG';b=o.m.n;s=o.m.s||(w.mode()==='zivo'?blizi()||w.cas():'')}
   else{const f=o.st&&o.ph==='stoji'?'Stání '+o.st:o.ph==='jede'&&o.arr?'Jede na stání':FAZE[o.ph]||'';if(c){a=c.flight;b=f;s=TYP[c.type]||c.type}
    else if(l){ted=l;const r=route(l,()=>{});a=r?.iata||l.f||l.r||'?';b=f;s=[r?mesto(r.o)+' → '+mesto(r.d):'',kind(l),(o.ph==='finale'||o.ph==='stoupa')&&(l.vys??l.agl)>5?num(Math.round((l.vys??l.agl)/10)*10)+' m':'',l.v>3&&o.ph!=='stoji'?num(l.v*3.6)+' km/h':''].filter(Boolean).join(', ')}
    if(o.ph==='finale'&&o.tt>4)b+=`, dosedne asi za ${Math.max(5,Math.round(o.tt/5)*5)} s`}

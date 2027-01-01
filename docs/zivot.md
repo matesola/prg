@@ -74,3 +74,17 @@ Technika, lidé a provoz na ploše. Jak to běží uvnitř, popisuje `nova.md` (
 ### Kontrola
 `nova/tools/lide/chovani.py OD DO KROK [parametry] [změny ruchu]` projede smyčku a hlásí člověka ve voze, dva lidi v sobě, zmizení na ploše a příliš rychlý přesun. Výsledek po tomhle kole: ve voze 0. Zůstává pár okamžiků, kdy se dva lidé těsně minou, a technik u vytlačovaného letadla jde až 4 m/s, protože vytlačování je zhuštěné.
 `srazky.py` bere parametry adresy, třeba `"cover=4&snih"`.
+
+## Kolo 3: drobná překvapení (1. 1. 2027)
+Nikde se neohlašují a nic se za ně nesbírá. Tower Mode si na ně přejede, když nic nelétá (každý druhý klidný záběr).
+
+| Co | Kdy | Co je doložené | Co je naše |
+|---|---|---|---|
+| Sokolník s dravcem na ostrůvku mezi pojezdovkami G a J | ve dne za sucha; v Ukázce vždy, naživo jen některé půlhodiny | letiště hlídají sokolníci přes 40 let, jezdí autem s dravcem na ruce, loví ptáky a hlavně zajíce (TN.cz, 8. 12. 2019) | místo, vzhled auta a druh dravce |
+| Tři zajíci na stejném ostrůvku, utíkají před hlukem | když tam není sokolník | zajíci na letišti jsou, viz výš | místo a chování |
+| Psovod s ovčákem v košíku před Terminálem 2 | pořád, kromě bouřky | 13 psovodů, belgičtí a němečtí ovčáci, chodí veřejnými i neveřejnými prostory, mají košík (Novinky.cz 40004648) | trasa, barva vesty |
+| Fotografové na obou valech, dítě zamává | ve dne, za deště jen někdo | valy pro fotografy u Kněževsi a Hostivice (prg.aero, planes.cz) | kdo tam zrovna stojí |
+| Vodní slavobrána | jen Ukázka, jednou za tři smyčky, v mrazu a v noci ne | v Praze vítala například A380 Emirates a první let z Filadelfie (ct24.cz, eurozpravy.cz) | že ji dostane airBaltic, a že zrovna na pojezdovce J |
+| Pilot obejde před odletem letadlo | asi u poloviny stojících letadel v Ukázce a naživo u těch, co stály už při načtení | běžný postup, pražský zdroj k tomu nemáme | trasa jen po levé straně, vpravo se nakládá |
+
+`drobnosti.js` řídí všechno, `zvirata.js` má vlastní tvary psa, zajíce a dravce (každé zvíře jedno volání, dál než pár bodů na obraze se nekreslí). Slavobrána používá stejnou mlhu jako odmrazování (`sprej.js`), obojí naráz nikdy neběží.

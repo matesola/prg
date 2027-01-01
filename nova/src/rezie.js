@@ -61,6 +61,8 @@ export function buildRezie(w){
   if(q.ph==='stoji'){const s=follow(k,STANI);s.stani=1;s.max=34;return s}return follow(k)}
  // když se nic nehýbe: pomalá jízda po místech, občas zblízka u stojícího letadla
  function wide(){wi++;if(wi%3===0){const l=[...TR].filter(([k,q])=>q.ph==='stoji'&&w.stand(k));if(l.length){const s=follow(l[(wi/3|0)%l.length][0],STANI);s.klid=1;s.max=18;return s}}
+  // drobnosti, které se zrovna dějí (drobnosti.js): zblízka, každý druhý klidný záběr
+  if(wi%2){const d=w.deje();if(d.length){const m=d[(wi/2|0)%d.length];return{kind:'dej',m,max:17,min:5}}}
   const L=w.places(),m=L[(wi-(wi/3|0))%L.length],[p,t]=m.v.map(q=>V(...q));return{kind:'misto',m,p,t,max:19,min:3,turn:wi%2?1:-1}}
  const cut=s=>{if(!s)return;want={s,at:T0+(w.still?0:.34)};w.fade(true)}
  function decide(){if(want)return;const l=cast(),b=l[0]?.s>0?l[0]:null,c=shot?.k?l.find(a=>a.k===shot.k):null
@@ -72,6 +74,7 @@ export function buildRezie(w){
   if(!over)return;if(live&&(!b||c.s>=b.s-10))return cut(make(c.k));cut(b&&b.k!==shot.k?make(b.k):wide())}
  function frame(dt){const s=shot,b=w.base();s.age+=dt;let fov=b
   if(s.kind==='misto'){const k=w.still?0:s.turn*(s.age-s.max/2)*.0085;A.copy(s.p).sub(s.t).applyAxisAngle(V(0,1,0),k).multiplyScalar(w.still?1:1.03-.0028*s.age);C.position.copy(s.t).add(A);orbit.target.copy(s.t)}
+  else if(s.kind==='dej'){const m=s.m;C.position.set(...m.p());A.set(...m.t());s.aim=s.aim?s.aim.lerp(A,1-Math.exp(-dt*3)):A.clone();orbit.target.copy(s.aim);fov=m.f*(port()?1.5:1)}
   else{const p=plan(s.k);if(!p?.visible){s.over=true;return}const L=len(p),q=TR.get(s.k);mid(p,P)
    if(s.kind==='jede'){f0.set(0,0,-1).applyQuaternion(p.quaternion);s.f.lerp(f0,1-Math.exp(-dt/1.7)).normalize();if(!w.still)s.o.a+=s.turn*dt;uhel(p,s.o,s.f,C.position);C.position.y=Math.max(C.position.y,1.4);orbit.target.copy(P);if(s.o.s)fov=lens(C.position.distanceTo(P),L*(port()?1.4:s.o.s))
     s.t=(s.t||0)+dt;if(s.t>.4){s.t=0;const bad=H.at(C.position.x,C.position.z)>C.position.y-.8||!vidi(C.position,p,f0);s.bad=bad?(s.bad||0)+1:0;if(s.bad>2)s.over=true;if(H.at(C.position.x,C.position.z)>C.position.y)s.hned=true}}

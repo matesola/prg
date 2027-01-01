@@ -52,6 +52,7 @@ export class Davy{
   g.taska=sl([[obly(.38,.26,.13,.04).translate(0,-.38,0),0,1],[box(-.08,-.16,0,.015,.22,.02),3],[box(.08,-.16,0,.015,.22,.02),3],[box(0,-.055,0,.17,.02,.025),3]])
   g.sluch=sl([[cyl(0,0,0,.042,.045,10).rotateZ(Math.PI/2).translate(.082,.075,.012),6],[cyl(0,0,0,.042,.045,10).rotateZ(Math.PI/2).translate(-.082,.075,.012),6],[new T.TorusGeometry(.098,.010,4,12,Math.PI).translate(0,.112,.012),3]])
   g.kulich=sl([[new T.SphereGeometry(.112,10,6,0,Math.PI*2,0,Math.PI*.52).scale(.86,1.06,1.06).translate(0,.115,.018),0,1]]);g.mobil=sl([[box(0,0,0,.07,.145,.012),3]]);
+  g.fotak=sl([[box(0,0,0,.14,.10,.07),3],[cyl(0,0,0,.045,.17,9).rotateX(Math.PI/2).translate(0,-.005,.11),3],[cyl(0,0,0,.052,.03,9).rotateX(Math.PI/2).translate(0,-.005,.19),11]])
   // deštník: počátek ve špičce, tyč míří dolů k ruce
   g.destnik=sl([[new T.ConeGeometry(.54,.21,9,1,true).translate(0,-.105,0),0,1],[cyl(0,-.62,0,.011,1.24,5),3],[cyl(0,-1.2,0,.02,.12,6),3]])}
  async kosti(D){const J=this.J,n=J.osoby.length,W=n*66,R=D.length/91,pre=this.pre=J.osoby.map(()=>new Float32Array(R*B4.length*12)),half=T.DataUtils.toHalfFloat,tex=new Uint16Array(W*R*4),rb=J.rodic,ib=B4.map(b=>J.kost.indexOf(b)),fi=['LeftFoot','LeftToeBase','RightFoot','RightToeBase'].map(k=>J.kost.indexOf(k)),S=new Float32Array(22*9),X=new Float32Array(66);this.radku=R;const stopy=this.stopy=J.osoby.map(()=>new Float32Array(R*8))
@@ -94,6 +95,7 @@ export class Clovek{
    case'batoh':return X.multiply(this.ruka(1,R0)).multiply(R1.makeTranslation(0,-.02,-.15).scale(sm.set(.9,.9,.9)));
    case'tycka':{this.ruka(v.l?2:3,R0);/* tyčka pokračuje ve směru předloktí */return X.multiply(R0).multiply(this.D.tyc[this.o.i][v.l?0:1])}
    case'destnik':{this.ruka(3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);const y=this.y+2.14*this.vys,x=this.x+(p.x-this.x)*.25,z=this.z+(p.z-this.z)*.25;sm.set(x-p.x,y-p.y,z-p.z).normalize();q.setFromUnitVectors(NAH,sm);return X.compose(p.set(x,y,z),q,s1)}
+   case'fotak':return X.multiply(this.ruka(0,R0)).multiply(R1.makeTranslation(0,.045,.16));
    case'mobil':return X.multiply(this.ruka(3,R0)).multiply(TEL);
    case'taska':{this.ruka(v.l?2:3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);return X.compose(p,q.setFromEuler(e.set(0,this.ry+Math.PI/2,0)),s1)}
    case'kufrik':{/* tažený kufr: madlo v ruce, kolečka na zemi */this.ruka(2,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);const y=Math.max(.3,p.y-this.y-.06),n=clamp(Math.acos(clamp(y/1.0)),.1,.9);if(v.stoji){return X.compose(p.set(p.x+Math.sin(this.ry)*.02,this.y,p.z+Math.cos(this.ry)*.02),q.setFromEuler(e.set(0,this.ry,0)),s1)}const l=Math.sin(n);return X.compose(p.set(p.x-Math.sin(this.ry)*l,this.y+.01,p.z-Math.cos(this.ry)*l),q.setFromEuler(e.set(n,this.ry,0)),s1)}
