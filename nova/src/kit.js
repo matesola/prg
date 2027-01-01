@@ -95,6 +95,8 @@ export function shadows(R){const f=R.shadowMap.render.bind(R.shadowMap),gl=R.get
 export const stinitko=(o,parent)=>{o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);return o}
 // zjednodušené stínítko: hrubá hmota, která jen vrhá stín, a drobnosti kreslené jen zblízka
 export function stinidlo(kit,parent){const P=[...kit.map.values()].flat().map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);return q}),g=mergeGeometries(P,false);g.computeBoundingSphere();const o=new T.Mesh(g,SHADE);o.castShadow=true;o.visible=false;SHADES.push(o);parent.add(o);kit.map.clear()}
+// každá sada instancí chce vlastní obal tvaru: jinak se při každém kreslení znovu nastavují všechny jeho složky
+export const sama=g=>{const o=new T.BufferGeometry();for(const a in g.attributes)o.setAttribute(a,g.attributes[a]);o.setIndex(g.index);o.boundingSphere=g.boundingSphere;o.boundingBox=g.boundingBox;return o}
 export function zblizka(kit,parent,[x,y,z],dal){const l=new T.LOD(),g=new T.Group();kit.build(g,{cast:false});l.position.set(x,y,z);g.position.set(-x,-y,-z);l.addLevel(g,0);l.addLevel(new T.Object3D(),dal);parent.add(l)}
 export class Kit{
  // zem: o kolik se díl zvedne nad letištní plochu; číslo, nebo funkce (u, w), která ho ohne podle terénu

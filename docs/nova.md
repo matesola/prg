@@ -36,12 +36,12 @@ x = u po délce prstu od severozápadního čela k Terminálu 2, z = w kolmo, y 
 - mosty prstů A a B mají tvar mostů od prstu C, vzhled krčků, vnitřky a světla uvnitř obou prstů, haly i Panoramy jsou odhad. Místo nápisů TERMINAL 1 a VÁCLAV HAVEL AIRPORT PRAGUE pod římsou je přibližné, stejně tak lampy před halou
 - ortofoto u Terminálu 1 je starší než snímek drah (Panorama je na něm v lešení). Letadla, mosty a jejich stíny jsme ze země u prstů A a B smazali a obslužné silnice přemalovali
 - povrch úseků B, C, J a L a tráva kolem: ortofoto je z jara 2026, z výluky 06/24, a je na něm staveniště. Dostavěné jsou podle os OpenStreetMap s šířkou 23 až 24 m a krajnicí, skutečný tvar napojení může být jiný. Kříže zavřené dráhy, zábrany a techniku jsme vymazali
-- tvar přibližovacích soustav (příručka uvádí jen typ a délku, rozestupy jsou z předpisu L14), poloha PAPI podle zaměřovacích bodů. Záblesková světla nesvítí
+- tvar přibližovacích soustav (příručka uvádí jen typ a délku, rozestupy jsou z předpisu L14), poloha PAPI je od 1. 1. 2027 odečtená z ortofota a OpenStreetMap (oddíl Okolí drah). Záblesková světla nesvítí
 - přistání a vzlety na dráze 24 v ukázce
 - vzhled čtyř nových mostů a betonových schodišť: fotku hotových jsme nenašli, tvar je podle mostů před přestavbou
 - vnitřek čekáren, technika a její rozestavění, kaluže, rozsvícená okna
 - podvozky letadel: modely FlightGear/FR24 jsou bez nich, rozvory jsou přibližné podle typu
-- letištní plocha a dráhy jsou rovné (y = 0). Ve skutečnosti plocha od Terminálu 1 k prstu D stoupá o 2 až 4 m, strana města má terén podle výškového modelu
+- letištní plocha a dráhy jsou rovné (y = 0), krajina za nimi má od 1. 1. 2027 skutečný tvar vztažený k nejbližší zpevněné ploše (oddíl Okolí drah). Ve skutečnosti plocha od Terminálu 1 k prstu D stoupá o 2 až 4 m, strana města má terén podle výškového modelu
 - strana C2 (stání 22 až 24) nese staré značení, staveniště od října 2026 nemodelujeme
 - imatrikulace na trupu patří textuře
 - Terminál 2: vnitřek haly a prstu D, rozsvícená okna věže
@@ -225,11 +225,12 @@ Zátěž: přímý pohled za Aviatickou stojí asi o 80 % víc než předtím, k
 
 ## Měření na telefonu (K07)
 
-Adresa `/?mereni`, skript `public/nova/mereni.js` (nebalí se, načte se jen s tímhle parametrem). Trvá asi čtyři minuty, nic nikam neposílá.
+Adresa `/?mereni`, skript `public/nova/mereni.js` (nebalí se, načte se jen s tímhle parametrem). Trvá asi pět minut, nic nikam neposílá.
 
-- **Plynulost**: pět scén po 20 s běžného chodu po zahřátí 25 s, na konci první scéna znovu kvůli zpomalení teplem. `95 % ms` je doba, do které se vejde 95 % snímků, `sekne` podíl snímků delších než 1,7násobek mediánu, `kval.` stupeň kvality, na který si `film.js` sám ubral (2 plná, 1 bez stínění v koutech, 0 i bez záře).
+- **Plynulost**: šest scén po 20 s běžného chodu po zahřátí 25 s, na konci první scéna znovu kvůli zpomalení teplem. `95 % ms` je doba, do které se vejde 95 % snímků, `sekne` podíl snímků delších než 1,7násobek mediánu, `kval.` stupeň kvality, na který si `film.js` sám ubral (2 plná, 1 bez stínění v koutech, 0 i bez záře).
 - **Cena**: snímky se kreslí bez čekání na displej v plné kvalitě, po každém se čeká na grafiku (`readPixels`). Stíny se v ceně překreslují pokaždé, v běžném chodu ob snímek.
 - **Co stojí co**: jednotlivé věci se střídavě vypínají a zapínají, uvedený je medián rozdílu a rozptyl.
+- **Co drží plynulost**: celé letiště na nejnižším stupni při běžném chodu, postupně bez stínů, bez stromů, vozů a lidí a nakonec prázdná scéna. Ukáže, kolik snímku spolkne samotný prohlížeč a závěrečné úpravy obrazu.
 - `?mereni=.05` je zkrácená zkouška, `mp=` mění rozlišení.
 
 ## Stíny dotyku (vše na ploše sedí na zemi)
@@ -281,3 +282,27 @@ Po prvním kole iPhone naměřil 35 až 57 snímků za vteřinu, snímek celého
 | za Aviatickou | 418 + 554 tisíc | 307 + 334 tisíc |
 
 Kreslení přibylo o 10 až 20 %, protože velké stavby jsou na kusy. Vzhled porovnán bod po bodu v 11 záběrech na plné kvalitě: liší se jen to, co se hýbe, hrany vzdálených fasád a obrysy stínů vozů.
+
+## Okolí drah a vyhlídky (1. 1. 2027)
+Zadání: precizní okolí obou drah (vyhlídkové plošiny, plot a další) a možnost dívat se na vzlety a přistání z vyhlídek.
+
+### Co je podle čeho
+- **Krajina** (`nova/tools/krajina.py` → `nova/src/krajina_data.js`, `teren.js` `sirsi`): DMR 5G po 25 m, 5,8 × 5,3 km. Od terénu se odečítá výška nejbližší zpevněné plochy, protože dráhy zůstávají v modelu rovné (ve skutečnosti se konce 06/24 liší o 14 m, 12/30 o 23 m). Posledních 600 m u kraje se výška vrací k nule.
+- **Val u Kněževsi** (`valy.js` `VAL.K`, `vyhlidky.js`): výška 4,5 m a leden 2019 podle Letiště Praha, podoba (beton se zídkou, pozinkované zábradlí, dvě ramena schodů, dva koše) podle fotek z otevření (Letiště Praha, airways.cz, Český rozhlas). Poloha, rozměr a natočení z ortofota po 6 cm. Osa dráhy je 207 m daleko, pata valu leží asi 4,7 m pod dráhou.
+- **Val u křížení drah** (`VAL.H`): otevřený 2012, fotky Kudy z nudy, výška 2,6 m z výškového modelu a počtu schodů. Letiště ho chce kvůli novému oplocení zrušit, podle zpráv z dubna 2026 (zdopravy.cz, trendysvet.cz) se práce posunuly na jaro 2027. Až zmizí, smazat i tady.
+- **Louka u prahu 24**: neoficiální místo fotografů z OpenStreetMap, 224 m od osy.
+- **Plot** (`nova/tools/plot.py` → `t/plot.json`, `plot.js`): trasa 27,3 km a 22 bran z OpenStreetMap, podoba (modré sloupky po 3 m, pletivo, sokl, véčko se žiletkovým drátem) podle fotek.
+- **Vybavení drah** (`vybava.js`): směrové a sestupové majáky, PAPI, měřiče dohlednosti, stojany přibližovacích světel, návěstidla, 17 značek u vyčkávacích míst a pět větrných rukávů. Polohy z ortofota a OpenStreetMap. Rukávy se točí podle větru z METAR.
+- **Domy a stromy** (`nova/tools/domy.py` → `t/okoli.json`): výšky 349 domů opravené podle DMP 1G a novějšího DMP ze snímků (medián chyby byl 1,3 m, 118 domů bylo mimo o víc než 2 m), 10 domů, které už nestojí, zmizelo, 109 staveb přibylo (106 z OpenStreetMap, tři haly za D7 z ortofota) a podél drah stojí 506 stromů tam, kde je vidí výškový model.
+- **Dva technické objekty** u stojánky 64 (`domky.js`): hmoty a výšky z ortofota a DMP 1G (dřív byly o polovinu vyšší a měly vymyšlená okna).
+- **Ostrá zem** kolem vyhlídek (`nova/tools/vyhlidky.py`): tři dlaždice 192 × 192 m z ortofota, vyčištěné od aut a balíků slámy.
+
+### Co je naše
+Obsah informačních tabulí a cedulí na plotě, výšky plotu a zařízení (odhad proti lidem na fotce a obvyklým rozměrům), dveře a plechy technických objektů, lidé na valech. Lampy podél obslužných cest u drah zmizely, žádné tam nejsou.
+
+### Pohled z vyhlídky
+`pozorovatel.js`: kamera stojí ve výšce očí u zábradlí a otáčí se za letadlem. Vybírá podle fáze (rozjezd a finále mají přednost před pojížděním), ohnisko drží letadlo v záběru, v malé výšce nechá v obraze i horizont. Když je klid, couvne o metr a půl, aby byla vidět plošina a lidé. Tažení rozhlédne (po 6 s se vrátí k letadlu), štípnutí a dvojí klepnutí přiblíží, klepnutí na letadlo ho zamkne. Vstupy: Místa (tlačítko „Z vyhlídky“ a tři řádky v seznamu), karta letadla na přistání nebo při startu („Z vyhlídky“), místa 24 a 30. V ukázce se čas posune k nejbližšímu přistání nebo vzletu, smyčka má nově pět dějů (přibyl vzlet B77W a přistání A220).
+„Vyfotit“ zastaví čas a zvolí ohnisko nejbližší tomu, jak byl záběr přiblížený (přibylo 400 mm). V dlouhém skle se plot těsně před kamerou rozpustí jako ve skutečném teleobjektivu a sousedé u zábradlí v něm nejsou.
+
+### Výkon
+Ušetřené volání grafiky: vlastní geometrie pro každou skupinu instancí (`sama`), seznamy instancí se nahrávají jen při změně, v noci u stání 18 proto 1600 příkazů místo 1912. Okolí přidalo 45 až 70 tisíc trojúhelníků a 7 až 12 kreslení. Záře má kulaté jádro a hladké zvětšení (dřív byl kolem bodových světel čtverec). Měřicí stránka má navíc scénu z valu a zkoušku „Co drží plynulost“.

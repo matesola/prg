@@ -3,7 +3,7 @@ import {V,clamp} from './kit.js'
 import {podPrstem} from './blizko.js'
 // Foto mód: hledáček dálkoměru. Světelný rámeček ukazuje výřez, okolí zůstává vidět. Ohniska jsou přepočtená na kinofilm přes úhlopříčku,
 // ostří se ťuknutím, rozostření počítá film.js z hloubky scény. Snímek se vykreslí znovu ve vyšším rozlišení, není to výřez z displeje.
-const FORMATY=[['3:2',3/2],['16:9',16/9],['1:1',1],['4:5',4/5],['2:3',2/3],['9:16',9/16]],OHNISKA=[21,28,35,50,75,90,135,200],OSTROST=[['Vše',0],['Portrét',.008],['Model',.022]],BARVY=['Barva','Černobíle','Kinofilm']
+const FORMATY=[['3:2',3/2],['16:9',16/9],['1:1',1],['4:5',4/5],['2:3',2/3],['9:16',9/16]],OHNISKA=[21,28,35,50,75,90,135,200,400],OSTROST=[['Vše',0],['Portrét',.008],['Model',.022]],BARVY=['Barva','Černobíle','Kinofilm']
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}}
 export class Fotomod{
  constructor(w){Object.assign(this,{w,on:false,stoji:null,fov:34,foc:40,m:V(),el:$('#foto'),vysledek:$('#snimek')});let u={};try{u=JSON.parse(keep('ruzyne-foto')||'{}')}catch{}
@@ -14,11 +14,13 @@ export class Fotomod{
   addEventListener('resize',()=>this.on&&this.srovnej());addEventListener('keydown',q=>{if(q.target.closest?.('input,dialog[open]')||q.metaKey||q.ctrlKey||q.altKey)return;if(q.key==='f'||q.key==='F'){q.preventDefault();this.prepni();return}if(!this.on)return
    if(q.key==='Escape'){q.stopImmediatePropagation();this.vysledek.hidden?this.prepni(false):this.zpet()}else if((q.key===' '||q.key==='Enter')&&this.vysledek.hidden&&!q.target.closest?.('button')){q.preventDefault();this.spoust()}else if(q.key==='ArrowLeft'||q.key==='ArrowRight'){const i=OHNISKA.indexOf(this.s.o)+(q.key==='ArrowRight'?1:-1);if(OHNISKA[i]&&this.vysledek.hidden){this.s.o=OHNISKA[i];this.srovnej()}}},true)}
  prepni(b=!this.on){if(b===this.on)return;if(!b&&this.stoji!=null)this.cas();this.on=b;document.body.classList.toggle('foto',b);this.el.hidden=!b;const L=this.w.lab.foto
-  if(b){this.w.vstup();const[W,H]=this.w.rozmer(),na=W<H;if(!this.s.f)this.s.f=na?'4:5':'3:2';if(!this.s.o)this.s.o=35;this.zamek=0;this.hyb=1;this.srovnej();this.zaostri();this.el.querySelector('[data-f=spoust]').focus({preventScroll:true,focusVisible:false})}
-  else{this.zpet();L.coc=0;L.ev=0;L.mono=0;L.kino=0;this.w.vystup()}}
+  if(b){this.w.vstup();const[W,H]=this.w.rozmer(),na=W<H;if(!this.s.f)this.s.f=na?'4:5':'3:2';if(!this.s.o)this.s.o=35;this.zamek=0;this.hyb=1;this.srovnej();if(this.chci)this.zVyhlidky();this.zaostri();this.el.querySelector('[data-f=spoust]').focus({preventScroll:true,focusVisible:false})}
+  else{this.zpet();if(this.puv){this.s.o=this.puv;this.puv=null;keep('ruzyne-foto',JSON.stringify(this.s))}L.coc=0;L.ev=0;L.mono=0;L.kino=0;this.w.vystup()}}
+ // z vyhlídky: sklo, které je nejblíž tomu, jak byl záběr přiblížený, a zastavený čas, letadlo by jinak z rámečku uletělo
+ zVyhlidky(){const f=this.chci;this.chci=0;this.puv=this.s.o;let b=35,bd=9;for(const o of OHNISKA){this.s.o=o;this.srovnej();const d=Math.abs(Math.log(this.fov/f));if(d<bd){bd=d;b=o}}this.s.o=b;this.srovnej();if(this.stoji==null)this.cas()}
  // rozměr rámečku na displeji a úhel kamery, který odpovídá ohnisku
  srovnej(){const[W,H]=this.w.rozmer(),s=this.s,a=FORMATY.find(f=>f[0]===s.f)?.[1]||1.5,lez=H<520,q=n=>this.el.querySelector(n).getBoundingClientRect(),nah=lez?14:q('.h-nad').bottom+12,dol=lez?14:H-q('.h-obj').top+14,bok=lez?Math.max(q('.h-volby').right,W-q('.h-obj').left)+14:14,mw=W-2*bok,mh=H-nah-dol,fw=Math.min(mw,mh*a),fh=fw/a;this.a=a;this.fw=fw;this.fh=fh
-  const x=(W-fw)/2,y=nah+(mh-fh)/2;this.stred=[W/2,y+fh/2];Object.assign(this.r.style,{left:x+'px',top:y+'px',width:fw+'px',height:fh+'px'});this.fov=clamp(2*Math.atan(21.634/s.o/Math.sqrt(1+a*a)*H/fh)*180/Math.PI,4,112);this.posun=H/2-this.stred[1]
+  const x=(W-fw)/2,y=nah+(mh-fh)/2;this.stred=[W/2,y+fh/2];Object.assign(this.r.style,{left:x+'px',top:y+'px',width:fw+'px',height:fh+'px'});this.fov=clamp(2*Math.atan(21.634/s.o/Math.sqrt(1+a*a)*H/fh)*180/Math.PI,2.6,112);this.posun=H/2-this.stred[1]
   for(const b of this.obj.children)b.setAttribute('aria-pressed',+b.dataset.o===s.o);const p=this.obj.querySelector('[aria-pressed=true]');if(p&&this.obj.scrollWidth>this.obj.clientWidth)this.obj.scrollTo({left:p.offsetLeft-this.obj.clientWidth/2+p.offsetWidth/2,behavior:'smooth'})
   const t=(n,v)=>this.el.querySelector(`[data-f=${n}] b`).textContent=v;t('format',s.f);t('ostrost',OSTROST[s.d][0]);t('barvy',BARVY[s.b]);this.el.querySelector('.h-ev').textContent=s.ev?(s.ev>0?'+':'−')+['','⅓','⅔','1','1⅓','1⅔','2'][Math.abs(s.ev)]:'0';this.r.classList.toggle('mriz',!!s.mriz);this.el.querySelector('[data-f=mrizka]').setAttribute('aria-pressed',!!s.mriz)
   const L=this.w.lab.foto;L.coc=OSTROST[s.d][1]*fh/H;L.pocet=28;L.ev=s.ev/3;L.mono=s.b===1?1:0;L.kino=s.b===2?1:0;L.foc=this.foc;keep('ruzyne-foto',JSON.stringify(s))}

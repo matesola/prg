@@ -101,12 +101,12 @@ export function weathered(m,{scale=1,dirt=.35,relief=.5,rough=.18}={}){
 // Záře: stejný výpočet jako UnrealBloomPass z three.js (pět rozostřených vrstev s týmiž váhami), ale nejjemnější vrstva běží ve čtvrtinovém rozlišení
 // a výsledek přičte až závěrečný průchod. Přes celý obraz se tak kvůli ní nekreslí ani jednou navíc.
 function zare(draw,pass,{strength,radius,threshold}){
- const typ={type:T.HalfFloatType,depthBuffer:false},V2=(...a)=>new T.Vector2(...a),DEL=[4,4,8,16,32],JADRO=[2,5,7,9,11],rt=()=>new T.WebGLRenderTarget(1,1,typ),svetla=rt(),H=DEL.map(rt),S=DEL.map(rt),ven=rt()
+ const typ={type:T.HalfFloatType,depthBuffer:false},V2=(...a)=>new T.Vector2(...a),DEL=[4,4,8,16,32],JADRO=[3,5,7,9,11]/* první vrstva má kulaté jádro, jinak je kolem bodového světla vidět čtverec */,rt=()=>new T.WebGLRenderTarget(1,1,typ),svetla=rt(),H=DEL.map(rt),S=DEL.map(rt),ven=rt()
  const vyber=pass(`varying vec2 uvv;uniform sampler2D t;uniform vec2 px;uniform float prah;
  vec3 b(vec2 o){vec3 c=texture2D(t,uvv+o*px).rgb;c=any(isnan(c))||any(isinf(c))?vec3(0.):min(c,vec3(48.));return c*smoothstep(prah,prah+.01,dot(c,vec3(.2126,.7152,.0722)));}
  void main(){gl_FragColor=vec4((b(vec2(-1.))+b(vec2(1.,-1.))+b(vec2(-1.,1.))+b(vec2(1.)))*.25,1.);}`,{t:{value:null},px:{value:V2()},prah:{value:threshold}})
  const jadra=new Map(),jadro=k=>{if(!jadra.has(k))jadra.set(k,pass(`varying vec2 uvv;uniform sampler2D t;uniform vec2 smer;
- void main(){float w=1.;vec3 s=texture2D(t,uvv).rgb;for(int i=1;i<${k};i++){float x=float(i),g=exp(-.5*x*x/${f(k*k)});s+=(texture2D(t,uvv+smer*x).rgb+texture2D(t,uvv-smer*x).rgb)*g;w+=2.*g;}gl_FragColor=vec4(s/w,1.);}`,{t:{value:null},smer:{value:V2()}}));return jadra.get(k)}
+ void main(){float w=1.;vec3 s=texture2D(t,uvv).rgb;for(int i=1;i<${k};i++){float x=float(i),g=exp(-.5*x*x/${f(k===3?.9:k*k)});s+=(texture2D(t,uvv+smer*x).rgb+texture2D(t,uvv-smer*x).rgb)*g;w+=2.*g;}gl_FragColor=vec4(s/w,1.);}`,{t:{value:null},smer:{value:V2()}}));return jadra.get(k)}
  const slozit=pass(`varying vec2 uvv;uniform sampler2D a,b,c,d,e;uniform float sila;void main(){gl_FragColor=vec4(sila*(texture2D(a,uvv).rgb*${f(1+(.2-1)*radius)}+texture2D(b,uvv).rgb*${f(.8+(.4-.8)*radius)}+texture2D(c,uvv).rgb*${f(.6)}+texture2D(d,uvv).rgb*${f(.4+(.8-.4)*radius)}+texture2D(e,uvv).rgb*${f(.2+(1-.2)*radius)}),1.);}`,Object.fromEntries([...'abcde'].map((k,i)=>[k,{value:S[i].texture}]).concat([['sila',{value:strength}]])))
  JADRO.forEach(jadro);return{strength,latky:[vyber,slozit,...jadra.values()],texture:ven.texture,setSize(w,h){const q=d=>[Math.max(1,Math.round(w/d)),Math.max(1,Math.round(h/d))];svetla.setSize(...q(4));ven.setSize(...q(4));DEL.forEach((d,i)=>{H[i].setSize(...q(d));S[i].setSize(...q(d))});vyber.uniforms.px.value.set(1/w,1/h)},
   render(src){vyber.uniforms.t.value=src;draw(vyber,svetla);let t=svetla.texture;DEL.forEach((d,i)=>{const m=jadro(JADRO[i]);m.uniforms.t.value=t;m.uniforms.smer.value.set(1/H[i].width,0);draw(m,H[i]);m.uniforms.t.value=H[i].texture;m.uniforms.smer.value.set(0,1/H[i].height);draw(m,S[i]);t=S[i].texture});slozit.uniforms.sila.value=3*this.strength**2;/* three přičítalo záři ještě jednou násobenou její průhledností, součet vah je 3 */draw(slozit,ven)}}
@@ -187,11 +187,14 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   for(int i=0;i<128;i++){if(float(i)>=pocet)break;float r=sqrt((float(i)+.5)/pocet)*R,a=j+float(i)*2.39996;vec2 u=uvv+r*vec2(cos(a)/aspect,sin(a));if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)continue;
    float q=hloubka(u),c=abs(kruh(q));if(q>z*1.02)c=min(c,abs(c0));float w=smoothstep(r-px.y*1.5,r+px.y*.5,c);s+=min(texture2D(tColor,u).rgb,vec3(14.))*w;k+=w;}
   gl_FragColor=vec4(s/k,1.);}`,{...U,...val({tColor:null,coc:0,foc:40,aspect:1,pocet:28})})
- const print=pass(`varying vec2 uvv;uniform sampler2D tColor,tRay,tGlow,tDepth;uniform mat4 unproject;${KOUTY}uniform float time,grain,aspect,exposure,contrast,saturation,vignette,lift,ink,fringe,mono,kino;uniform vec3 warm,cool;
+ const print=pass(`varying vec2 uvv;uniform sampler2D tColor,tRay,tGlow,tDepth;uniform mat4 unproject;${KOUTY}
+ // záře je ve čtvrtinovém rozlišení: hladké zvětšení čtyřmi vzorky místo kosočtverců a čtverců
+ vec3 zar(vec2 u){vec2 s=vec2(textureSize(tGlow,0)),p=u*s-.5,i=floor(p),e=p-i,a=e*e,b=a*e;vec2 w0=(1.-3.*e+3.*a-b)/6.,w1=(4.-6.*a+3.*b)/6.,w3=b/6.,w2=1.-w0-w1-w3,g0=w0+w1,g1=w2+w3,h0=(i-.5+w1/g0)/s,h1=(i+1.5+w3/g1)/s;return g0.y*(g0.x*texture2D(tGlow,vec2(h0.x,h0.y)).rgb+g1.x*texture2D(tGlow,vec2(h1.x,h0.y)).rgb)+g1.y*(g0.x*texture2D(tGlow,vec2(h0.x,h1.y)).rgb+g1.x*texture2D(tGlow,vec2(h1.x,h1.y)).rgb);}
+ uniform float time,grain,aspect,exposure,contrast,saturation,vignette,lift,ink,fringe,mono,kino;uniform vec3 warm,cool;
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){
   vec2 c=uvv-.5;float r=dot(c*vec2(aspect,1.),c*vec2(aspect,1.))/max(1.,aspect*aspect*.25+.25);vec2 o=c*fringe*r;
-  vec3 x=vec3(texture2D(tColor,uvv+o).r,texture2D(tColor,uvv).g,texture2D(tColor,uvv-o).b);x=any(isnan(x))||any(isinf(x))?vec3(0.):min(x,vec3(48.));if(hasAO>0.)x=kouty(x,texture2D(tDepth,uvv).r);x+=texture2D(tGlow,uvv).rgb+texture2D(tRay,uvv).rgb;
+  vec3 x=vec3(texture2D(tColor,uvv+o).r,texture2D(tColor,uvv).g,texture2D(tColor,uvv-o).b);x=any(isnan(x))||any(isinf(x))?vec3(0.):min(x,vec3(48.));if(hasAO>0.)x=kouty(x,texture2D(tDepth,uvv).r);x+=zar(uvv)+texture2D(tRay,uvv).rgb;
   x*=exposure*(1.-vignette*smoothstep(.10,1.05,r));
   x=mat3(.88,.045,.028,.095,.91,.09,.025,.045,.882)*x;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
   float l=dot(x,vec3(.299,.587,.114));x=mix(vec3(l),x,saturation*mix(1.,1.14,smoothstep(.02,.35,l)));
@@ -231,7 +234,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  const api={
   pred:null,meritko:STUPNE[stupen][1],velikost:null,hlidej:false,set,air,lab,bloom,foto,sun:S,get tier(){return tier},get vzorky(){return samples},
   // jen pro měření: pevná kvalita bez samočinného ubírání
-  pevne(t,s=t>0?4:2){zamek=t!=null;okno=[];if(zamek){tier=t;samples=s;w=0;if(api.meritko!==1){api.meritko=1;api.velikost?.()}}else jdi(stupen,performance.now())},get stupen(){return stupen},
+  pevne(t,s=t>0?4:2,m=1){zamek=t!=null;okno=[];if(zamek){tier=t;samples=s;w=0;if(api.meritko!==m){api.meritko=m;api.velikost?.()}}else jdi(stupen,performance.now())},get stupen(){return stupen},
   // programy pro grafiku se začnou překládat všechny najednou a na pozadí; při prvním kreslení by se na každý čekalo zvlášť
   priprav(){renderer.getDrawingBufferSize(size);fit(size.x,size.y);const st=new T.Scene();for(const m of[shade,blur,shafts,print,...bloom.latky])st.add(new T.Mesh(quad.geometry,m));
    // napřed jen to, co stojí do 330 m od prstu C; hotel, parkovací dům nebo Aviatická počkají, až bude první obraz venku (dopriprav)

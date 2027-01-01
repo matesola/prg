@@ -34,4 +34,4 @@ export class Live{
    if(q.gnd&&v<.4)o.still=(o.still||0)+dt;else o.still=0;o.ext=q.ext;o.rw=q.rw;out.push(o)}return out}
 }
 export async function weather(){const m=await(await fetch('/api/metar')).json(),raw=m.rawOb||'';if(!raw)throw 0;const v=/CAVOK/.test(raw)?9999:(raw.match(/\s(\d{4})(?:\s|NDV)/)||[])[1],vis=v?+v:9999,wx=(m.wxString||'')+' '+raw.split(' ').slice(3).join(' '),cov={FEW:1,SCT:2,BKN:3,OVC:4,VV:4}
- return{raw,vis,cover:Math.max(0,...(m.clouds||[]).map(c=>cov[c.cover]||0)),rain:/(^|[\s+-])(RA|DZ|SHRA|TSRA)/.test(wx),snow:/(^|[\s+-])(SN|SG|SHSN|BLSN)/.test(wx),temp:m.temp,wind:m.wspd,qnh:m.altim}}
+ return{raw,vis,cover:Math.max(0,...(m.clouds||[]).map(c=>cov[c.cover]||0)),rain:/(^|[\s+-])(RA|DZ|SHRA|TSRA)/.test(wx),snow:/(^|[\s+-])(SN|SG|SHSN|BLSN)/.test(wx),temp:m.temp,wind:m.wspd,smer:+m.wdir||null,qnh:m.altim}}

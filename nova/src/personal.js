@@ -1,5 +1,7 @@
 import {teren} from './teren.js'
+import * as T from 'three'
 import {Color} from 'three'
+import {VAL} from './valy.js'
 import {V,clamp} from './kit.js'
 import {svet,STANI} from './obsluha.js'
 import {CESTUJICI} from './lide.js'
@@ -64,7 +66,7 @@ class Most{
  clovek(n,id){let c=this.l.find(q=>q.id===id&&q.uz!==this.tik);if(!c){c=this.l.find(q=>!q.on);if(!c){if(this.l.length>15||this.D.plno()&&this.l.length)return this.l[n%this.l.length];c=this.D.cestujici(this.l.length+this.i*5);this.l.push(c)}c.id=id}return c}
 }
 export class Personal{
- constructor(D,bridges){this.D=D;this.pa=new Map();this.mosty=bridges.list.filter(b=>b.s).map((b,i)=>new Most(D,b,i));this.B=bridges;this.pred=this.predhalim();this.ridici=[]}
+ constructor(D,bridges){this.D=D;this.pa=new Map();this.mosty=bridges.list.filter(b=>b.s).map((b,i)=>new Most(D,b,i));this.B=bridges;this.pred=this.predhalim();this.div=this.divaci();this.ridici=[]}
  // za volant se sadí jen řidiči nejbližších vozů
  rid(t,P,C,k){const l=[];for(const v of P.vozy){const r=v.D.ridic;if(!r||!v.on)continue;const d=Math.hypot(v.x-C.x,v.y+1.5-C.y,v.z-C.z);if(1.8*k/d>15)l.push([d,v])}l.sort((a,b)=>a[0]-b[0]);const chci=l.slice(0,14).map(q=>q[1]);for(const c of this.ridici)if(c.voz&&!chci.includes(c.voz)){c.voz=null;c.ukaz(false)}
   for(const v of chci){let c=this.ridici.find(c=>c.voz===v);if(!c){c=this.ridici.find(c=>!c.voz);if(!c){const i=this.ridici.length;c=this.D.novy(['bunda','vesta','tricko','bunda'][i%4],{r:los(900+i)});this.ridici.push(c)}c.voz=v}const[x,y,z]=v.D.ridic,cs=Math.cos(v.ry),sn=Math.sin(v.ry);c.vys=.94;c.poloz(v.x+cs*x+sn*(z-.08),v.z-sn*x+cs*(z-.08),v.ry,v.y+y-.40).ukaz(true).hraj('sedi',t+c.fz*7)}}
@@ -72,6 +74,8 @@ export class Personal{
  predhalim(){const r=los(4242),l=[],D=this.D;
   for(let i=0;i<13;i++){const c=D.cestujici(200+i),u=332+i*11.2+r()*4;const ceka=i%3!==1;l.push({c,ceka,x:u,z:ceka?-65.4-r()*2.4:-62.4-(i%2)*1.1,ry:r()*TAU,y:DECK+.09+teren(u,-65),v:.9+r()*.4,d:22+r()*20,f:r()*99,k:['ceka','ceka2','telefon','stoj'][r()*4|0]})}
   for(let i=0;i<9;i++){const c=D.cestujici(300+i);l.push({c,ceka:i<7,x:334.7+r()*1.6,z:-291+i*2.1+r(),ry:Math.PI/2+(r()-.5)*1.6,y:.13+teren(335.5,-291+i*2.1),v:1.1,d:34,f:r()*99,k:['ceka','ceka2','telefon','stoj'][r()*4|0],osa:1})}return l}
+ // fanoušci letadel na obou valech a u plotu: stojí u zábradlí a natáčejí se za letadlem, které je zrovna na dráze. V dlouhém skle by soused zakryl celý záběr, tak v něm není.
+ divaci(){const D=this.D,l=[],r=los(777),K=VAL.K,H=VAL.H;[[K,-3.25,.42,0],[K,-2.15,.50,1],[K,-1.35,.36,1],[K,1.75,.46,0],[K,3.0,.44,2],[H,-3.9,.30,0],[H,-1.55,.40,1],[H,2.35,.36,0],[H,3.35,.42,2],[null,443.1,-1434.2,0],[null,442.0,-1435.5,2]].forEach(([v,x,z,n],i)=>{const c=D.novy(CESTUJICI[[0,5,2,7,3,3,4,6,0,2,6][i]],{r});if(i%3===0)c.dej('batoh');if(i%2)c.dej('kulich',new T.Color().setHSL(r(),.35,.22));const[u,w]=v?v.sv(x,z):[x,z],ry=v?Math.atan2(v.n[0],v.n[1]):-.75;l.push({c,x:u,z:w,y:v?v.y:teren(u,w),ry,smer:ry,n,f:r()*60,k:['ceka','stoj','ceka2','telefon'][i%4],r:.9+r()*.8})});return l}
  // naživo jde technik se sluchátky vedle příďového kola, dokud tahač tlačí
  zivytlak(dt,tl,videt){const M=this.zt||(this.zt=new Map());for(const[k,c]of M)if(!tl.some(q=>q.klic===k)){this.D.zrus(c);M.delete(k)}for(const q of tl){let c=M.get(q.klic);if(!c){if(this.D.plno())continue;c=this.D.novy('vesta',{r:los(q.klic.length*77+5)});c.dej('sluch');c.s=0;c.vv=0;M.set(q.klic,c)}const x=q.x-Math.cos(q.ry)*3.1,z=q.z+Math.sin(q.ry)*3.1;if(!videt(x,z)){c.ukaz(false);continue}if(c.on&&dt>0){const d=Math.min(.6,Math.hypot(x-c.x,z-c.z));c.s+=d;c.vv+=(d/dt-c.vv)*Math.min(1,dt*3)}c.poloz(x,z,c.vv>.3?q.ry+Math.PI:q.ry+Math.PI/2).ukaz(true).hraj(c.vv>.3?'chuze2':'pult',c.vv>.3?c.s/KROK.chuze2:c.s+performance.now()/1000)}}
  step(dt,t,provoz,stani,C,fov,H,tlaky=[]){const D=this.D,k=H/(2*Math.tan(fov*Math.PI/360)),videt=(x,z)=>1.8*k/Math.max(1,Math.hypot(x-C.x,C.y,z-C.z))>8.5
@@ -79,5 +83,6 @@ export class Personal{
   for(const[n,ob]of provoz.st){const s=stani[n];if(!s||ob.S.jen)continue;const x=ob.S.N[0]-ob.S.f[0]*18,z=ob.S.N[1]-ob.S.f[1]*18;let p=this.pa.get(n);if(!videt(x,z)){if(p?.on){p.skryj();p.on=false}continue}if(!p){if(D.plno()){/* místo uvolní parta, kterou zrovna nikdo nevidí */const z=[...this.pa].find(([,q])=>!q.on);if(!z)continue;z[1].pryc();this.pa.delete(z[0])}p=new Parta(D,ob,s,n,+n*31+7);this.pa.set(n,p)}p.on=true;p.krok(ob.tau,s)}
   for(const m of this.mosty){const s=stani[m.b.s],P=m.P||(m.P=m.b.root.getWorldPosition(V())),ob=provoz.st.get(String(m.b.s));let tau=s?s.tau:-1;if(s?.cyklus&&tau>=0)tau%=ob?.perioda||420;m.krok(tau,!!s&&videt(P.x,P.z),s?.cyklus?OKNA:KRATCE)}
   for(const q of this.pred){const c=q.c;if(!videt(q.x,q.z)){c.ukaz(false);continue}if(q.ceka){c.poloz(q.x,q.z,q.ry,q.y).ukaz(true).hraj(q.k,t+q.f);for(const v of c.veci)if(v.g==='kufrik')v.stoji=1}else{const T=q.d/q.v,h=mod(t+q.f,2*T),tam=h<T,s=(tam?h:2*T-h)*q.v-q.d/2,ry=(q.osa?0:Math.PI/2)+(tam?0:Math.PI);c.poloz(q.x+(q.osa?0:s),q.z+(q.osa?s:0),ry,q.y).ukaz(true).hraj(c.kl,h*q.v/KROK[c.kl])}}
+  for(const q of this.div){const c=q.c;if(q.n>(this.tma?0:2)||!videt(q.x,q.z)||fov<18&&Math.hypot(q.x-C.x,q.z-C.z)<14){c.ukaz(false);continue}let a=q.smer;if(this.cil&&Math.hypot(this.cil.x-q.x,this.cil.z-q.z)<4200){const b=mod(Math.atan2(this.cil.x-q.x,this.cil.z-q.z)-q.smer+Math.PI,Math.PI*2)-Math.PI;a=q.smer+clamp(b,-1.75,1.75)}const d=a-q.ry,w=clamp(d*1.6,-q.r,q.r);if(Math.abs(d)>.05||Math.abs(q.w||0)>.02){q.w=w;q.ry+=w*Math.min(dt,.1)}c.poloz(q.x,q.z,q.ry,q.y).ukaz(true).hraj(this.cil&&q.k==='telefon'?'stoj':q.k,t+q.f)}
   this.zivytlak(dt,tlaky,videt);this.rid(t,provoz.P,C,k);D.step(dt,C,fov,H);this.hybe=D.blizko}
 }

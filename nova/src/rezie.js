@@ -83,7 +83,7 @@ export function buildRezie(w){
  document.addEventListener('visibilitychange',()=>{if(on)awake()})
  // od záběru k ruční kameře: střed otáčení se vrátí na dosah
  const release=()=>{const d=C.position.distanceTo(orbit.target);if(d>420)orbit.target.sub(C.position).multiplyScalar(420/d).add(C.position)}
- return{get on(){return on},get manual(){return on&&pause>T0},get calm(){return on&&!want&&shot?.kind==='misto'&&pause<=T0},
+ return{kdo(dt){if(!on)track(dt);return[...TR].map(([k,q])=>({k,q}))},get on(){return on},get manual(){return on&&pause>T0},get calm(){return on&&!want&&shot?.kind==='misto'&&pause<=T0},
   async start(){if(on)return;on=true;H||=heights(R,S,new Set([...planes.values()].filter(Boolean)));T0=0;shot=want=guest=null;pause=0;tick=1;wi=Math.floor(Math.random()*6);return awake()},
   stop(){if(!on)return;on=false;want=null;w.fade(false);release();shot=null;lock?.release().catch(()=>{});lock=null},
   touch(){if(!on)return;if(pause<=T0)release();pause=T0+15;want=null;shot=null;w.fade(false);w.cap({rucne:1})},

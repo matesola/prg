@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,Kit,G,MAT as M,reseed,rnd,mix,stinitko} from './kit.js'
+import {V,Kit,G,MAT as M,reseed,rnd,mix,stinitko,sama} from './kit.js'
 import {teren} from './teren.js'
 // Stromy na příjezdu: kmen, větve a koruna z trsů listí. Od listopadu do března místo listí větvičky.
 function sheet(winter){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');reseed(winter?17:23)
@@ -24,7 +24,7 @@ export function buildGreen(scene,list){
  const mk=(geo,mat,listi)=>{const o=new T.InstancedMesh(geo,mat,n);o.instanceMatrix.setUsage(T.DynamicDrawUsage);if(listi){o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);o.instanceColor.setUsage(T.DynamicDrawUsage)}o.receiveShadow=true;o.frustumCulled=false;o.raycast=()=>{};o.count=0;o.visible=false;g.add(o);return o},Z=[mk(crown,leaf,1),mk(tmp.geometry,bark)],D=[mk(ridka,leaf,1),mk(kmen,bark)]
  // stín: řidší tvar po čtvercích 300 m, ať se do stínové mapy nekreslí celý les
  const pole=new Map();for(let i=0;i<n;i++){const c=Math.floor(list[i*3]/300)+','+Math.floor(list[i*3+1]/300);if(!pole.has(c))pole.set(c,[]);pole.get(c).push(i)}
- for(const l of pole.values())for(const[geo,mat]of[[ridka,leaf],[kmen,bark]]){const o=new T.InstancedMesh(geo,mat,l.length);l.forEach((i,j)=>o.setMatrixAt(j,m.fromArray(mats,i*16)));o.computeBoundingSphere();o.raycast=()=>{};stinitko(o,g)}
+ for(const l of pole.values())for(const[geo,mat]of[[ridka,leaf],[kmen,bark]]){const o=new T.InstancedMesh(sama(geo),mat,l.length);l.forEach((i,j)=>o.setMatrixAt(j,m.fromArray(mats,i*16)));o.computeBoundingSphere();o.raycast=()=>{};stinitko(o,g)}
  g.name='stromy';scene.add(g);let kl='',zmena=0;const F=new T.Frustum(),PV=new T.Matrix4()
  const obarvi=w=>{leaf.map=maps[w>.5?1:0];reseed(9);for(let i=0;i<n;i++){w>.5?col.setRGB(.55+.2*rnd(),.52+.15*rnd(),.48+.1*rnd()):col.setRGB(.15+.10*rnd(),.23+.10*rnd(),.085+.04*rnd());col.toArray(barva,i*3)}zmena++}
  obarvi.step=C=>{PV.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);let k=zmena+'';for(const x of PV.elements)k+=','+x.toFixed(5);if(k===kl)return;kl=k;F.setFromProjectionMatrix(PV);let a=0,b=0;for(let i=0;i<n;i++){const s=kul[i];if(!F.intersectsSphere(s))continue;const dal=s.center.distanceToSquared(C.position)>8100,L=dal?D:Z,j=dal?b++:a++,M=mats.subarray(i*16,i*16+16);L[0].instanceMatrix.array.set(M,j*16);L[1].instanceMatrix.array.set(M,j*16);L[0].instanceColor.array.set(barva.subarray(i*3,i*3+3),j*3)}
