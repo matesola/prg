@@ -3,17 +3,20 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as M from './misto.js'
-const B={obklad:0xdedbd0,sklo:0x1d2a31,strecha:0x3b3b38,svetla:0xaaa89d,beton:0xb4b1a5,kov:0x2c3034,drevo:0x5c5347,hangar:0x737a6c,vrata:0x4c5550,cervena:0xb42a20,bila:0xe9e7df,sever:0xc9c7bd}
+const B={obklad:0xdedbd0,sklo:0x1d2a31,strecha:0x3b3b38,svetla:0xaaa89d,beton:0xb4b1a5,kov:0x2c3034,drevo:0x5c5347,hangar:0x737a6c,vrata:0x4c5550,cervena:0xb42a20,bila:0xe9e7df,sever:0xc9c7bd,ram:0xd6d4cb,stin:0x30302e}
 export function postav(D){
  const g=new T.Group(),mista=new T.Group(),texy=[];mista.position.set(M.O[0],0,M.O[1]);mista.rotation.y=M.OTOC;g.add(mista);g.name='ruzyne1968'
  const mat={},m=(k,o={})=>mat[k]||(mat[k]=new T.MeshStandardMaterial({color:B[k],roughness:.82,metalness:0,...o}))
- m('sklo',{roughness:.12,metalness:.55,envMapIntensity:1.4});m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25});m('obklad',{roughness:.55})
+ m('sklo',{roughness:.12,metalness:.55,envMapIntensity:1.4});
+ // obklad: drobné světlé dlaždice (P3, P4), kresba spár se opakuje po metru
+ {const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=128;x.fillStyle='#fff';x.fillRect(0,0,128,128);x.strokeStyle='rgba(96,94,86,.5)';x.lineWidth=1.4;for(let i=0;i<=5;i++){x.beginPath();x.moveTo(i*25.6,0);x.lineTo(i*25.6,128);x.moveTo(0,i*25.6);x.lineTo(128,i*25.6);x.stroke()}const t=new T.CanvasTexture(c);texy.push(t);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;m('obklad',{roughness:.5,map:t})}
+m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25})
  // ---- díly se sbírají podle materiálu a nakonec slijí, ať je kreslení málo
  const dily={},pridej=(k,geo,x=0,y=0,z=0)=>{geo.translate(x,y,z);(dily[k]||(dily[k]=[])).push(geo.index?geo.toNonIndexed():geo)}
- const kvadr=(k,s0,s1,q0,q1,y0,y1)=>pridej(k,new T.BoxGeometry(s1-s0,y1-y0,q1-q0),(s0+s1)/2,(y0+y1)/2,(q0+q1)/2)
+ const kvadr=(k,s0,s1,q0,q1,y0,y1)=>{const w=s1-s0,h=y1-y0,d=q1-q0,g=new T.BoxGeometry(w,h,d),u=g.attributes.uv;for(let i=0;i<24;i++)u.setXY(i,u.getX(i)*(i<8?d:w),u.getY(i)*(i<8||i>15?h:d));pridej(k,g,(s0+s1)/2,(y0+y1)/2,(q0+q1)/2)}
  const valec=(k,s,q,r,y0,y1,n=8,r2=r)=>pridej(k,new T.CylinderGeometry(r2,r,y1-y0,n),s,(y0+y1)/2,q)
  // okna v řadě na stěně q = konst (strana +1 k ploše, −1 k městu) nebo s = konst
- const okna=(s0,s1,q,y0,y1,n,strana,podil=.58)=>{const d=(s1-s0)/n;for(let i=0;i<n;i++){const c=s0+d*(i+.5);kvadr('sklo',c-d*podil/2,c+d*podil/2,q+(strana>0?0:-.06),q+(strana>0?.06:0),y0,y1)}}
+ const okna=(s0,s1,q,y0,y1,n,strana,podil=.58,deleni=3)=>{const d=(s1-s0)/n,z0=q+(strana>0?0:-.1),z1=q+(strana>0?.1:0);for(let i=0;i<n;i++){const c=s0+d*(i+.5),a=c-d*podil/2,b=c+d*podil/2;kvadr('sklo',a,b,q+(strana>0?0:-.06),q+(strana>0?.06:0),y0,y1);for(let j=1;j<deleni;j++){const x=a+(b-a)*j/deleni;kvadr('ram',x-.03,x+.03,z0,z1,y0,y1)}kvadr('ram',a,b,z0,z1,y0+(y1-y0)*.68-.03,y0+(y1-y0)*.68+.03);kvadr('ram',a-.05,b+.05,z0,z1,y0-.07,y0)}}
  const zabradli=(s0,s1,q0,q1,y,v=1)=>{for(const[a,b,c,d]of[[s0,s1,q0,q0],[s0,s1,q1,q1],[s0,s0,q0,q1],[s1,s1,q0,q1]]){kvadr('kov',a-.03,b+.03,c-.03,d+.03,y+v-.05,y+v);kvadr('kov',a-.02,b+.02,c-.02,d+.02,y+v*.5-.02,y+v*.5+.02);const L=Math.hypot(b-a,d-c),k=Math.max(1,Math.round(L/2));for(let i=0;i<=k;i++)kvadr('kov',a+(b-a)*i/k-.025,a+(b-a)*i/k+.025,c+(d-c)*i/k-.025,c+(d-c)*i/k+.025,y,y+v)}}
  const S=M.STAVBY
  // ---- původní budova z roku 1937: dvě podlaží, světlý obklad, plochá střecha s ochozem (P3, P4, P5)
@@ -42,8 +45,15 @@ export function postav(D){
   for(const[z,st]of[[q[1],1],[q[0],-1]]){const sh=new T.Shape();sh.moveTo(s[0]-sc+.5,bok);for(let i=1;i<n;i++){const[x,y]=bodK(i);sh.lineTo(x-sc,y-.35)}sh.lineTo(s[1]-sc-.5,bok);const c=new T.ShapeGeometry(sh);if(st<0)c.rotateY(Math.PI);pridej('sklo',c,sc,0,z+st*.05)
    for(let i=1;i<7;i++)kvadr('bila',s[0]+(s[1]-s[0])*i/7-.09,s[0]+(s[1]-s[0])*i/7+.09,z+st*.04,z+st*.1,bok,cy+Math.sqrt(Math.max(0,Rk*Rk-(s[0]+(s[1]-s[0])*i/7-sc)**2))-.3)}
   okna(s[0]+1,s[1]-1,q[1],.9,3.9,7,1,.8)}
+ // ---- k ploše (P4, P5): přízemní prosklený přístavek s terasou před budovou 1937 a nízká tmavá stříška před halou. Rozměry jsou odhad.
+ {const p=S.pristavek,k=S.striskaPlocha;kvadr('bila',p.s[0],p.s[1],p.q[0],p.q[1],0,p.v);okna(p.s[0]+.4,p.s[1]-.4,p.q[1],.9,p.v-.5,9,1,.86,2);kvadr('beton',p.s[0]-.15,p.s[1]+.15,p.q[0],p.q[1]+.25,p.v,p.v+.16);zabradli(p.s[0],p.s[1],p.q[0]+.1,p.q[1]+.1,p.v+.16)
+  kvadr('strecha',k.s[0],k.s[1],k.q[0],k.q[1],k.v-.28,k.v);for(let x=k.s[0]+.8;x<k.s[1];x+=6.1)kvadr('kov',x-.07,x+.07,k.q[1]-.5,k.q[1]-.36,0,k.v-.28)
+  // dveře haly k letadlům, odsud vede pěší cesta
+  kvadr('stin',-16.2,-11.8,S.zahranicni.q[1],S.zahranicni.q[1]+.07,0,2.6);kvadr('ram',-14.04,-13.96,S.zahranicni.q[1],S.zahranicni.q[1]+.1,0,2.6)}
+ // ---- lampy se dvěma rameny na parkovišti (P3), poloha odhad
+ for(const[x,z]of M.LAMPY){const[ls,lq]=M.sq(x,z);valec('kov',ls,lq,.09,0,8.6,6,.06);kvadr('kov',ls-1.5,ls+1.5,lq-.04,lq+.04,8.5,8.58);for(const e of[-1.5,1.5])kvadr('svetla',ls+e-.32,ls+e+.32,lq-.14,lq+.14,8.36,8.5)}
  // ---- veřejná strana (P3): plochá stříška s přesahem přes halu i kus původní budovy, prosklený vstup, nápis na hraně
- {const{s,q,v}=S.striska,s1=17;kvadr('strecha',s[0],s1,q[0],q[1]+.2,v-.35,v);kvadr('sklo',s[0]+.6,s1-.6,q[1]-.05,q[1],.7,v-.5);kvadr('bila',0,s1,q[1],S.budova1937.q[0],0,v-.35)
+ {const{s,q,v}=S.striska,s1=17;kvadr('strecha',s[0],s1,q[0],q[1]+.2,v-.35,v);okna(s[0]+.6,s1-.6,q[1],.7,v-.5,30,-1,.94,1);kvadr('bila',0,s1,q[1],S.budova1937.q[0],0,v-.35)
   for(let x=s[0]+1;x<s1;x+=7.2)kvadr('beton',x-.14,x+.14,q[0]+.5,q[0]+.78,0,v-.35)
   kvadr('beton',s[0]-2,s1+2,q[0]-1.2,q[1],0,.14)}
  // ---- nízké provizorní stavby na severozápad: jen hmota
@@ -71,6 +81,8 @@ export function postav(D){
  const fg=new T.ShapeGeometry(sh);fg.rotateX(-Math.PI/2);{const p=fg.attributes.position,t=fg.attributes.uv;for(let i=0;i<p.count;i++)t.setXY(i,(p.getX(i)+3000)/6000,1-(p.getZ(i)+3000)/5400)}
  const dal=new T.Mesh(fg,D.ground(tex('/nova/r68/zem.webp',8),{far:true,wild:true,snih:1,kresba:true}));dal.receiveShadow=true;dal.position.y=.02;g.add(dal)
  const ng=new T.PlaneGeometry(J[1]-J[0],J[3]-J[2]);ng.rotateX(-Math.PI/2);const bl=new T.Mesh(ng,D.ground(tex('/nova/r68/jih.webp',12),{near:true,kresba:true}));bl.position.set((J[0]+J[1])/2,.02,(J[2]+J[3])/2);bl.receiveShadow=true;g.add(bl)
+ // jemná kresba tam, kde divák stojí (zábrana, stání A1 a B1): 6 cm na bod, leží těsně nad deskou areálu
+ {const P=M.ZEM.predni,pg=new T.PlaneGeometry(P[1]-P[0],P[3]-P[2]);pg.rotateX(-Math.PI/2);const pr=new T.Mesh(pg,D.ground(tex('/nova/r68/plocha.webp',16),{near:true,kresba:true}));pr.position.set((P[0]+P[1])/2,.034,(P[2]+P[3])/2);pr.receiveShadow=true;g.add(pr)}
  // ---- Sever na dohled: skoro hotová budova a dílenský hangár jako hmoty, dva stožáry podle F1
  const hm=(P,v,k)=>{const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),b=new T.Mesh(new T.BoxGeometry(Math.max(...xs)-Math.min(...xs),v,Math.max(...zs)-Math.min(...zs)),m(k));b.position.set((Math.max(...xs)+Math.min(...xs))/2,v/2,(Math.max(...zs)+Math.min(...zs))/2);b.castShadow=b.receiveShadow=true;g.add(b)}
  hm(M.SEVER.budova,M.SEVER.v,'sever');hm(M.SEVER.hangar,M.SEVER.vh,'hangar')

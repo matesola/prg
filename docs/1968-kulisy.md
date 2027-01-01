@@ -43,6 +43,13 @@ Osa výpraven: `s` podél průčelí k jihovýchodu, `q` od budov na plochu, po�
 - **Sever**: budova a dílenský hangár jako hmoty podle mapy 1966 (tehdy rozestavěné). Bez T2, prstů, mostů, nové věže a hangáru F.
 - **Dráhy**: 07/25, 13/31, 04/22 podle mapy. Zem celého letiště je kresba: z mapy 1966 se bere jen to, kde je beton a jak světlá jsou pole (`nova/tools/ruzyne1968/zem68.py`), fotografie se nezapéká.
 
+## Druhé kolo (1. 1. 2027 večer): fasády a plocha zblízka
+- Obklad z drobných dlaždic (kresba po metru), okna s rámy a příčkou, sokl a římsa budovy 1937.
+- K ploše přízemní prosklený přístavek s terasou (P4) a nízká stříška před halou (P4, P5), dveře haly k letadlům. Rozměry obou jsou odhad.
+- Vstup z města: dělené prosklení pod stříškou, pět lamp se dvěma rameny (P3, místa odhad), šikmá stání na parkovišti (P3, rozteč odhad).
+- Třetí deska země `plocha.webp`: 123 × 123 m kolem zábrany a stání z F1 v kroku 6 cm. Ostré spáry, ošoupané čáry, zrno betonu, bez opakovaného vzoru (základ je zvětšený z hrubé desky, spáry a čáry se kreslí znovu v jemném kroku).
+- Letadla v záběru F1 dodává vlákno LETADLA, stojí na stáních A1 a B1 z `misto.js`.
+
 ## Kamera F1 (`nova/tools/ruzyne1968/f1_kamera.py`)
 Z devíti bodů odečtených na obou letadlech a z jejich skutečných rozměrů: ohnisko 40 mm na kinofilm, **oko 3,55 m nad plochou** (fotograf stál na něčem vyvýšeném, na čem, nevíme, nic tam nestavíme), obě letadla rovnoběžně, 28° od kolmého pohledu, Tu-104A 87 m a Caravelle 61 m od kamery. Střední odchylka 9 bodů obrazu. Směr pohledu vychází 282° (západ), což potvrzují dva stožáry u pravého okraje snímku. Vzdálenost kamery od budovy (20 m) je odhad podle řad stání na mapě 1966.
 Kontrola zadání: příď a vrchol ocasu obou strojů postavených na A1 a B1 vycházejí do 1,1 % šířky obrazu (mez 2 %).
@@ -51,7 +58,7 @@ Kontrola zadání: příď a vrchol ocasu obou strojů postavených na A1 a B1 v
 LETADLA (`data/f1.json`) vyšla na oko 1,86 m, ohnisko 50 mm a kameru zvednutou o 0,9°. Tady vychází oko 3,55 m a ohnisko 40 mm s kamerou vodorovně. Obě řešení dávají stejná místa letadel v obraze. Liší se obzorem: při zvednuté kameře by měl být o 25 bodů níž, než je na snímku vidět, a příčky zábrany by vycházely po 6 cm místo 12. Proto držím 3,55 m, dokud to Máťa nerozhodne.
 
 ## Neověřené a slabiny
-- Fasády jsou hrubé: bez dělení oken, dveří, teras na budově 1937, bez ACC nástavby (G10 se nepodařilo otevřít).
+- Fasády: chybí ACC nástavba (G10 se nepodařilo otevřít), přesné dělení oken a vstupy budovy 1937 k ploše. Čelo klenuté haly z města je jen sklo, na P3 je vidět světlá příhrada.
 - Která část provizorií je původní dřevěná budova z roku 1949, z mapy nepoznám.
 - Tmavý objekt na obzoru mezi letadly na F1 není určený, v modelu chybí.
 - Staré šikmé dráhy uprostřed letiště (na mapě 1966 tmavé pásy) nejsou nakreslené.

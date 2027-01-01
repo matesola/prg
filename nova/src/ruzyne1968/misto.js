@@ -16,6 +16,8 @@ export const STAVBY={
  vez:{s:16,q:1.5,strana:8,v:20.5,stozar:27,jistota:'foto P3, P4, poloha v půdorysu odhad ±4 m'},
  zahranicni:{s:[-28,0],q:[-20,2],bok:5,vrchol:9.5,jistota:'mapa + foto P3, P5',pozn:'zahraniční výpravna, klenutá hala z přístavby 1957 a 1958'},
  striska:{s:[-28,0],q:[-25.5,-20],v:4.2,jistota:'foto P3',napis:'LETIŠTĚ PRAHA'},
+ pristavek:{s:[23,52],q:[0,5.6],v:3.9,jistota:'foto P4, rozměr odhad',pozn:'přízemní prosklený přístavek s terasou k ploše'},
+ striskaPlocha:{s:[-27,-1],q:[2,7.4],v:3.5,jistota:'foto P4, P5, rozměr odhad',pozn:'nízká stříška před halou k ploše'},
  provizoria:{s:[-62,-28],q:[-22,0],v:4.6,jistota:'hmota',pozn:'nízké provizorní stavby na severozápad od haly'},
 }
 // okolní hangáry a dílny: [střed x, z, délka podél průčelí, šířka kolmo, výška]. Jen hmota podle mapy 1966.
@@ -24,6 +26,8 @@ export const HANGARY=[[1906,-316,96,72,14],[2150,-127,62,128,15],[2050,33,84,108
 export const SEVER={budova:[[232,-418],[330,-418],[330,-182],[232,-182]],v:14,hangar:[[828,-702],[902,-702],[902,-452],[828,-452]],vh:22,jistota:'hmota'}
 // dva stožáry vpravo na F1: směr z fotografie, vzdálenost odhad (místo stavby uprostřed letiště na mapě 1966)
 export const STOZARY=[[1267,-130,20],[1267,-160,20]]
+// lampy se dvěma rameny před vstupem (P3): jen že tam stály, místa jsou odhad
+export const LAMPY=[bod(-24,-36),bod(-2,-36),bod(20,-36),bod(-13,-58),bod(9,-58)]
 // ---- stání: N příď, f kam příď míří, rozpeti největší rozpětí. Dvě řady rovnoběžné s výpravnou.
 // A1 a B1 jsou z fotografie F1 (Caravelle a Tu-104A), ostatní podle letadel stojících na mapě 1966. Čísla stání neznáme, značky A, B jsou pracovní.
 const st=(id,s,q,rozpeti,jistota)=>({id,N:bod(s,q),f:[...T],rozpeti,jistota})
