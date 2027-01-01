@@ -32,7 +32,7 @@ a 737-900 odvozené posunem úseků trupu, motor a spodní winglet 737 MAX odvoz
 odstraněné „.com“, nálepky výrobců motorů přemalované. A220-300 má trup z vlastní předlohy a křídla, podvozek, motory a ocas z A220-100,
 u Swiss je odstraněný nápis CSeries a jméno SWISS přepsané čistým písmem na stejném místě (`nova/tools/letadla/swiss_napis.py`), u ostatních jsou červené rámečky východů přebarvené na šedo.
 Širokotrupá letadla (`public/m4/si-*`, `public/m4/l/si-*`), vše GNU GPL v2: 787 z github.com/IskenderWang/787-family, 777 z github.com/franck-vmd/Boeing-777-Flightgear, A330 z github.com/JMaverick16/Airbus_A330,
-A350 z github.com/FGMEMBERS/A350XWB, A380 z github.com/FGMEMBERS/A380-omega, 767 z github.com/FGMEMBERS/767, nátěry A350 z github.com/naviat-dev/FG-Liveries. Úpravy: rozměry podle výrobce, podvozek srovnaný k zemi, nátěry přenesené na jeden arch, smazané imatrikulace, zjednodušená síť (`nova/tools/letadla/siroke*.py`).
+A350 z github.com/FGMEMBERS/A350XWB, A380 z github.com/FGMEMBERS/A380-omega, 767 z github.com/FGMEMBERS/767, ATR 72 a 42 z github.com/FGMEMBERS/ATR72, nátěry A350 z github.com/naviat-dev/FG-Liveries. Úpravy: rozměry podle výrobce, podvozek srovnaný k zemi, nátěry přenesené na jeden arch, smazané imatrikulace, zjednodušená síť (`nova/tools/letadla/siroke*.py`).
 E-Jety: délky, rozvory a rozchody srovnané na rozměry výrobce, okna a podvozek znovu rozestavěné, kryt hlavní nohy vlastní, nápisy LOT přeměřené podle fotografií,
 nápis Austrian pochází z textury v legoboyvdlp/A320-family, nátěr Air Dolomiti je vlastní kresba podle fotografií. Fotografie samy v aplikaci nejsou.
 Nátěry AEE, AFR, CSA, EIN, EZY, FIN, IBE, TAP, VLG a WZZ jsou přenesené z textur v public/m3 (stejná licence).

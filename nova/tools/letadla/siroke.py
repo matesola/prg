@@ -10,7 +10,7 @@ import stavba as B
 from ac import load
 Image.MAX_IMAGE_PIXELS=None
 FG='/tmp/wb/';OUT='/tmp/fg/out/';W,HT,HK,HG=3072,896,640,256;H=HT+HK+HG     # arch nátěru: trup, pod ním kýl a gondoly, dole konce křídel
-K=dict(lak=0,kov=1,guma=4,sklo=5,vetrak=6,vir=7)
+K=dict(lak=0,kov=1,guma=4,sklo=5,vetrak=6,vir=7,vrtule=8)
 VYN=r'light|lamp|lenz|lens|glow|shadow|^(l|r)landlt|turnoff|logolts|winglts|tlight|navlite|beacon|strobe|wiper|flap1_|chock|windows-bright|windows-layer|lltcover\.00|cockpit|interior|RAT|fire|smoke|halo'
 from siroke_cfg import VAR
 # ---- animace předlohy
@@ -166,6 +166,7 @@ def sestav(v):
     def bone(nm,ops):
         key=json.dumps(ops)
         if key=='[]':return 0
+        if nm.startswith('kuzel'):key+=nm
         if key not in kost:
             m=nm
             while any(m==x for x,_ in R.b):m+='_'
@@ -187,7 +188,7 @@ def sestav(v):
         r=ro[n];P=q['P'];ops=[dict(o) for o in RT[n]]
         if 'kosti' in c and n in c['kosti']:ops=c['kosti'][n]
         smysl(n,q,ops,log);sd='L' if q['lo'][0]+q['hi'][0]<0 else 'R';pr=[o['p'] for o in ops]
-        nm=('vetrak' if 'n' in pr else 'kola' if 'w' in pr or 'wn' in pr else 'd_'+re.sub(r'\W','',n))+('N' if 'wn' in pr else sd if 'w' in pr or 'n' in pr else '');b=bone(nm,ops)
+        nm=('kuzel' if re.search(c.get('kuzel','^$'),n) else 'vetrak' if 'n' in pr else 'kola' if 'w' in pr or 'wn' in pr else 'd_'+re.sub(r'\W','',n))+('N' if 'wn' in pr else sd if 'w' in pr or 'n' in pr else '');b=bone(nm,ops)
         if r in('trup','dvere'):
             Cm=P.mean(1);nn=q['N'].mean(1);ven=nn[:,0]*Cm[:,0]+nn[:,1]*(Cm[:,1]-pl.osa(Cm[:,2]))>-.25*np.hypot(Cm[:,0],Cm[:,1]-pl.osa(Cm[:,2])) if r=='trup' else nn[:,0]*Cm[:,0]+nn[:,1]*(Cm[:,1]-pl.osa(Cm[:,2]))>0
             if c.get('bezvnitrku') and (r=='trup' and re.search(c.get('plast','.'),n) or r=='dvere' and not ops):
@@ -220,6 +221,9 @@ def sestav(v):
         else:pridej(n,q,P,'lak',b,tex=q['t'],col=(1,1,1) if q['t'] else q['C'])
     # točící se kotouč větráku a tmavé jádro za ním
     for (x,y,z0,z1) in gm:
+        if c.get('vrtule'):                      # vrtule: průsvitný kotouč, listy se při rychlém otáčení schovají
+            r2,zf=c['vrtule'];an=np.linspace(0,2*np.pi,49);sd='L' if x<0 else 'R';e=lambda r,w:np.stack([x+r*np.cos(w),y+r*np.sin(w),zf+0*w],-1);Q=np.concatenate([np.stack([e(r2*.13,an[:-1]),e(r2,an[1:]),e(r2,an[:-1])],1),np.stack([e(r2*.13,an[:-1]),e(r2*.13,an[1:]),e(r2,an[1:])],1)])
+            pridej('kotouc',dict(N=np.tile([0,0,-1.],(len(Q),3,1)),U=np.zeros((len(Q),3,2))),Q,'vrtule',bone('vir'+sd,[dict(k='r',p='n',c=[x,y,zf],a=[0,0,-1],t=[[0,0],[1,1]]),dict(k='t',p='vir',a=[0,0,1],t=[[0,0],[1,0]])]));c.setdefault('vetrak',[abs(x),y,zf,float(r2)]);continue
         vn_=[n for n in D if ro[n]=='vetrak' and abs((D[n]['lo'][0]+D[n]['hi'][0])/2-x)<1.5]
         vz=D[max(vn_,key=lambda n:D[n]['hi'][1]-D[n]['lo'][1])];r2=(vz['hi'][1]-vz['lo'][1])/2;zf=float(vz['lo'][2])+.06;sd='L' if x<0 else 'R';an=np.linspace(0,2*np.pi,49);e=lambda r,w,z:np.stack([x+r*np.cos(w),y+r*np.sin(w),z+0*w],-1)
         Q=np.concatenate([np.stack([e(r2*.24,an[:-1],zf),e(r2,an[1:],zf),e(r2,an[:-1],zf)],1),np.stack([e(r2*.24,an[:-1],zf),e(r2*.24,an[1:],zf),e(r2,an[1:],zf)],1)]);pridej('kotouc',dict(N=np.tile([0,0,-1.],(len(Q),3,1)),U=np.zeros((len(Q),3,2))),Q,'vir',bone('vir'+sd+('' if len(gm)==2 else str(round(abs(x)))),[dict(k='r',p='n',c=[x,y,zf],a=[0,0,-1],t=[[0,0],[1,1]]),dict(k='t',p='vir',a=[0,0,1],t=[[0,0],[1,0]])]))
@@ -253,9 +257,9 @@ def hlavni(v):
     kl=lambda f:[q for a,q in D.items() if re.search(f,a)];hk=np.concatenate([q['P'] for q in kl(c['kolaH'])]).reshape(-1,3);nk=np.concatenate([q['P'] for q in kl(c['kolaN'])]).reshape(-1,3);kola_=kl(c['kolaH'])
     sp=float(max(q['hi'][1] for q in D.values())-c['HH']-c['zdvih']/2);KL=dict(m=sp,n=sp,rm=float((kola_[0]['hi'][1]-kola_[0]['lo'][1])/2),rn=float((nk[:,1].max()-nk[:,1].min())/2),zm=float((hk[:,2].min()+hk[:,2].max())/2),zn=float((nk[:,2].min()+nk[:,2].max())/2))
     kr=P[np.isin(nm,[a for a in D if re.search(c['kridlo'],a)])].reshape(-1,3);kon=kr[kr[:,0].argmax()];dw=abs(kr[:,0]-(kr[:,0].max()-c.get('svdx',2.5)));w=kr[dw<max(.35,dw.min()+.05)];sv=w[w[:,2].argmin()];ok=P[nm=='okno'];tp=P[T['lak']&(np.isin(nm,[a for a in D if ro[a]=='trup']))].reshape(-1,3);str_=tp[(tp[:,2]>c['bok'][0])&(tp[:,2]<c['bok'][1])]
-    vse=A;J=dict(z0=pl.n0,z1=pl.n1,fin=[float(x) for x in kb],kosti=[dict(n=a,o=b) for a,b in R.b],kola=KL,zadni=KL['zm'],pridove=KL['zn'],vetrak=[float(x) for x in c['vetrak']],bricho=float(str_[:,1].min()),hrbet=float(np.percentile(str_[:,1],99.8)),vyska=float(A[:,1].max()),rozpeti=float(np.ptp(A[:,0])),trupR=pl.rx,konec=[float(x) for x in kon],svetlo=[float(x) for x in(sv[0],sv[1],sv[2]-.03)],L=float(np.ptp(A[:,2])),HH=c['HH'],zdvih=c['zdvih'],okna=[float(ok[:,:,2].min()),float(ok[:,:,2].max())] if len(ok) else c['oknaz'],oknay=[float(ok[:,:,1].min()),float(ok[:,:,1].max())] if len(ok) else c['oknay'],malovana=not len(ok),detail=c['detail'],zad=float(A[:,2].max()),pred=float(A[:,2].min()),stopa=float(abs(np.concatenate([q['P'] for q in kola_]).mean(1)[:,0]).mean()),osa=[[round(float(a),2),round(float(b),3)] for a,b in zip(pl.zs[::10],pl.y[::10])],rx=pl.rx,ry=pl.ry,motory=[[float(x) for x in g] for g in gm])
+    vse=A;J=dict(z0=pl.n0,z1=pl.n1,fin=[float(x) for x in kb],kosti=[dict(n=a,o=b) for a,b in R.b],kola=KL,zadni=KL['zm'],pridove=KL['zn'],vetrak=[float(x) for x in c['vetrak']],bricho=float(str_[:,1].min()),hrbet=float(np.percentile(str_[:,1],99.8)),vyska=float(A[:,1].max()),rozpeti=float(np.ptp(A[:,0])),trupR=c.get('trupR',pl.rx),konec=[float(x) for x in kon],svetlo=[float(x) for x in(sv[0],sv[1],sv[2]-.03)],L=float(np.ptp(A[:,2])),HH=c['HH'],zdvih=c['zdvih'],okna=[float(ok[:,:,2].min()),float(ok[:,:,2].max())] if len(ok) else c['oknaz'],oknay=[float(ok[:,:,1].min()),float(ok[:,:,1].max())] if len(ok) else c['oknay'],malovana=not len(ok),detail=c['detail'],zad=float(A[:,2].max()),pred=float(A[:,2].min()),stopa=float(abs(np.concatenate([q['P'] for q in kola_]).mean(1)[:,0]).mean()),osa=[[round(float(a),2),round(float(b),3)] for a,b in zip(pl.zs[::10],pl.y[::10])],rx=pl.rx,ry=pl.ry,motory=[[float(x) for x in g] for g in gm])
     json.dump(J,open(OUT+n+'.rig.json','w'),separators=(',',':'));np.savez(OUT+n+'.npz',P=P,N=T['N'],U0=T['U'],uv=T['uv'],name=nm,tex=T['tex'].astype(str),k=T['k'],b=T['b'],lak=T['lak'])
-    lak=T['lak'];gr=[('lak',lak),('detail',~lak&(T['k']!=5)),('sklo',T['k']==5)];h=[];C=(np.clip(T['C'],0,1)*255).astype(np.uint8);uv=T['uv']
+    lak=T['lak'];gr=[('lak',lak),('detail',~lak&(T['k']!=5)&(T['k']!=8)),('sklo',T['k']==5)]+([('vrtule',T['k']==8)] if (T['k']==8).any() else []);h=[];C=(np.clip(T['C'],0,1)*255).astype(np.uint8);uv=T['uv']
     with open(OUT+n+'.bin','wb') as f:
         for g,s in gr:x=int(s.sum())*3;h.append((g,x));f.write(P[s].astype('<f4').tobytes());f.write(T['N'][s].astype('<f4').tobytes());f.write(uv[s].astype('<f4').tobytes());f.write(np.repeat(T['b'][s],3).astype('u1').tobytes());f.write(np.repeat(T['k'][s],3).astype('u1').tobytes());f.write(np.repeat(C[s],3,0).tobytes())
     json.dump(h,open(OUT+n+'.head.json','w'));print(n,len(P),'kostí',len(R.b),'délka %.2f'%J['L'],'rozpětí %.2f'%J['rozpeti'],'výška bez stlačení %.2f'%(J['vyska']-KL['m']),'rozvor %.2f'%(KL['zm']-KL['zn']),'rozchod %.2f'%(2*J['stopa']),'R %.2f×%.2f'%(pl.rx,pl.ry),h);print('  obrácený smysl:',' '.join(log));print('  kosti:',' '.join(f"{a}[{','.join(o['p'] for o in b)}]" for a,b in R.b))

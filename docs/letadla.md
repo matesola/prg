@@ -3,10 +3,9 @@
 Soupis modelů s kostmi (`public/m4`), odkud jsou a co je změřené a co odhad. Výroba je v `nova/tools/letadla`.
 
 ## Stav rodin
-- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken).
-- **Zatím starší modely (`public/m3`):** ATR 42, Q400, CRJ900, Citation.
+- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken), ATR 72 a ATR 42.
+- **Zatím starší modely (`public/m3`):** Q400, CRJ900, Citation.
 - **Půjčují si jiný tvar:** 767-200 a 767-400 mají tvar 767-300, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER.
-- **Známé chyby starších:** ATR 72 chybí, ATR 42 nemá skla kabiny.
 
 ## E-Jety (leden 2027)
 Předloha: YV3399/E-jet-family-YV (FlightGear, GPL v2). Stavba: `sh nova/tools/letadla/ejet.sh` (potřebuje předlohy v `/tmp/fg`, viz hlavička).
@@ -54,6 +53,24 @@ U A380 se rozvor a rozchod měří jinak: model průměruje všechny čtyři hla
 **767-300:** předloha měla kratší rozpětí, užší rozchod a příďovou nohu asi o metr moc vpředu, vše je posunuté na míry výrobce. Řada oken je vyrobená znovu (předloha ji měla neúplnou a vedle malovaných oken). Nákladní verze `76F` má okna zaslepená; poznává se podle dopravce a gruzínské značky, protože data z vysílače obě verze nerozlišují. Nátěry: Delta, Austrian a DHL z předlohy, Geosky a Georgian Airlines bílé s nápisem podle fotek 4L-GED a 4L-MLG (bez znaku na kýlu). Odhad: vzdálenost příďové nohy od špičky, výška prahu dveří, dveře šachty příďové nohy. Nákladní vrata vpředu vlevo se neotvírají.
 
 **Nátěry:** na vlastní délce mají nátěr z předlohy: TUI, LOT, KLM, British Airways, Lufthansa, Turkish, Virgin, American, Air Canada (787), Etihad a EVA (787-10), Korean, Delta, Asiana, China Eastern, Qatar, China Airlines, Air China, Air Transat, Hainan, Egyptair, Turkish (A330), Qatar, China Airlines, Delta, Finnair, Air France, Turkish, Singapore (A350), Emirates a Lufthansa (A380), Emirates, KLM, British Airways, Air France (777). Ostatní kombinace jsou přenesené z jiné délky nebo typu (`siroke_prenos.py`), třeba Korean na 787 a 777, Qatar na 787, Etihad na 787-9, Hainan na 787-9. Korean má starší nátěr s taegukem na kýlu. VietJet a Starlux mají jen barvy a jméno bez loga.
+
+## ATR 72 a ATR 42 (leden 2027)
+Předloha: FGMEMBERS/ATR72 (FlightGear, GPL v2), v `/tmp/wb/atr72b`. Staví se stejnou dílnou jako širokotrupá letadla (`siroke.py AT7 AT4`, nátěry `siroke_pec/patr.py` a `patr42.py`).
+
+| typ | délka | rozpětí | rozvor | rozchod |
+|---|---|---|---|---|
+| ATR 72 | 27,17 (27,166) | 27,05 (27,05) | 10,77 (10,77) | 4,10 (4,10) |
+| ATR 42 | 22,67 (22,67) | 24,57 (24,57) | 8,78 (8,78) | 4,10 (4,10) |
+
+V závorce list výrobce (ATR 72-600 Factsheet, ATR 42-600 na skybrary.aero). Vrtule má průměr 3,93 m a motory jsou 8,10 m od sebe, i to sedí.
+
+**Vrtule:** šest skutečných listů, v provozních otáčkách je vystřídá průsvitný kotouč (čtvrtá geometrie `vrtule`, materiál ve `stroj.js`). **Podvozek** se sklápí do boků trupu a vnější kolo zůstává zespodu vidět jako na skutečném letadle.
+
+**ATR 42** je ATR 72 bez dvou kusů trupu (1,99 m před křídlem, 2,506 m za ním) a s kratším křídlem; nátěr se stříhá mezi okny, aby zůstala stejně velká.
+
+**Odhad, ne měření:** vzdálenost příďového kola od špičky (1,70 m), výška prahu dveří, tlumiče hlavní nohy jdou svisle místo po oblouku. Dveře pro cestující jsou vzadu, proto k ATR nepřijíždí nástupní most. Řady 300, 500 a 600 se nerozlišují.
+
+**Nátěry:** Air Serbia, Danish Air Transport a FedEx Feeder (i pro ASL Airlines Ireland) z předlohy, ostatní bílý trup s kýlem a jménem.
 
 ## Pohyb živých letadel (leden 2027)
 Hlášení z vysílače říkají jen **kde a kdy** letadlo bylo. **Jak** se mezi tím pohybuje, počítá `nova/src/pilot.js`. Dřív se poloha mezi hlášeními dopočítávala přímo z nich, takže letadlo trhalo, skákalo a klouzalo bokem.

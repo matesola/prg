@@ -101,3 +101,35 @@ def okna767(D):                                  # předloha má sklo jen v čá
     T=np.array(T);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);n/=np.linalg.norm(n,axis=1,keepdims=True);f=n[:,0]*T[:,:,0].mean(1)<0;T[f]=T[f][:,::-1];n[f]*=-1
     D['okna']=dict(P=T,N=np.repeat(n[:,None],3,1),U=np.zeros((len(T),3,2)),lo=T.reshape(-1,3).min(0),hi=T.reshape(-1,3).max(0),t='',C=np.ones((len(T),3)),mat=['']*len(T),jm='okna',rodic=None)
 VAR.update({'763':b767('767-300.ac',(okna767,)),'76F':b767('767-300.ac',oknaz=[-20.1,14],oknay=[-1.3,-.9])})   # Boeing D6-58328: 54,94 m, rozpětí 47,57, rozvor 22,76, rozchod 9,30, výška 15,85; 76F = nákladní, bez oken
+
+# ATR 72 a 42: turbovrtulová letadla. Hlavní noha má v předloze vlečené rameno, tady se zdvihne celá naráz.
+def dratky(D,K=13.62):                                   # statické vybíječe za ocasem by prodloužily letadlo
+    for n in D:
+        q=D[n];m=q['P'][:,:,2].max(1)<K
+        if not m.all():
+            for k in('P','N','U','C'):q[k]=q[k][m]
+            q['mat']=[a for a,b in zip(q['mat'],m) if b]
+    for n in [n for n in D if not len(D[n]['P'])]:del D[n]
+    for q in D.values():q['lo'],q['hi']=q['P'].reshape(-1,3).min(0),q['P'].reshape(-1,3).max(0)
+def okna_atr(D):                                 # okna jsou v předloze zapuštěná o centimetr a půl, vyrovnají se s pláštěm a stěny výklenků zmizí
+    from scipy.spatial import cKDTree
+    q=D['fuselage'];P=q['P'].copy();V=P.reshape(-1,3);i=np.flatnonzero((V[:,1]>.55)&(V[:,1]<1.08)&(abs(V[:,0])>.95))
+    for s in(-1,1):
+        j=i[np.sign(V[i,0])==s];t=cKDTree(V[j,1:]);V[j,0]=s*np.array([abs(V[j[k],0]).max() for k in t.query_ball_point(V[j,1:],.02)])
+    P=V.reshape(-1,3,3);b=(P[...,1]>.5).all(1)&(P[...,1]<1.12).all(1);n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);l=np.linalg.norm(n,axis=1);m=~(b&((l<1e-4)|(abs(n[:,0])<.5*l)|(q['N'].mean(1)[:,0]*P.mean(1)[:,0]<0))|(q['N'].mean(1)[:,0]*P.mean(1)[:,0]<-.5)&(abs(P[...,0]).min(1)>1.1))   # i vnitřní obložení
+    for k in('N','U','C'):q[k]=q[k][m]
+    q['P']=P[m];q['mat']=[a for a,c in zip(q['mat'],m) if c]
+    for k in('cargodr',):                       # nákladní dveře: normály podle pláště, ať se na nich neláme světlo
+        C=D[k]['P'];y=np.clip(C[...,1]-.48,-2,2);N=np.stack([C[...,0]/1.43**2,y/1.32**2,0*y],-1);D[k]['N']=N/np.linalg.norm(N,axis=-1,keepdims=True)
+MA='atr72b/Models/'
+Z72=mezi([-12.837,-11.6,-10.8,-.6,.5,14.31],[-13.583,-12.283,-11.483,-1.753,-.653,13.583]);XA=mezi([0,1.43,1.58,2.32,2.6,4.05,13.484],[0,1.43,1.68,2.42,2.68,4.05,13.525])
+def atr(**k):
+    return dict(dict(ac=[MA+'ATR72-500.ac'],xml=[MA+'ATR72-500.xml'],tex=['atr72b/Models'],jmena=lambda n:n.rstrip("'"),zf=Z72,xf=XA,doplnky=(dratky,okna_atr),vel={'ATR-wings.png':1400,'ATR-gears.png':600,'ATR72-pax.png':300},dvys=2048,
+     anim=[('translate',['lgear.wheels','lgear.axle','lgear.comp','rgear.wheels','rgear.axle','rgear.comp'],'noha/compression',{},dict(x=0,y=0,z=1),[(0,0),(1,.25)],1.,0.)],
+     prop={r'gear\[0\]/compression':'cn',r'gear\[0\]/rollspeed':'wn',r'gear\[[12]\]/compression':None,r'^noha/compression':'cm',r'prop_pitch|wingflex|trim':None},
+     vyn=r'^[lr]propblur|^tailsupport|^nav\d|^nose?gear$',bok=(-6,5),HH=7.65,Lc=27.166,detail='si-atr',zdvih=.25,trupR=1.43,motory=[(-4.05,1.46),(4.05,1.46)],gmin=0.,vrtule=(1.965,-4.86),kuzel=r'^nosecone',kolaH=r'^[lr]gear\.wheels',kolaN=r'^ngear\.wheels',kridlo=r'^wing|^aileron',svdx=.35,oknaz=[-7.3,5.4],oknay=[.72,1.12],nahore=r'bellyfairing|wingroot',
+     role=dict(trup=r"^(fuselage|bellyfairing|wingroot|cargodr)|^cylinder'*\|ATR72-pax.png\|fuselage",dvere=r"^([lr]geardoor[.'\d]*|box'*)\|ATR72-pax",kyl=r'^(vstab|rudder)$',gondola=r"^engine[01]|^cylinder'*\|ATR72-pax.png\|wing",tmave=r'^rudder\.glass',sklo=r'^windshield|^glass',vetrak=r'^[lr]prop\d')),**k)
+VAR.update({'AT7':atr()})   # ATR: 27,166 m, rozpětí 27,05, rozvor 10,77, rozchod 4,10, výška 7,65, vrtule 3,93, motory 8,10 od sebe
+# ATR 42: o 1,99 m kratší před křídlem, o 2,506 m za ním a o 1,24 m kratší každé křídlo; vyjme se jen stálý průřez
+Z42=lambda z:mezi([-13.583,-9.7,-5.,1.8,4.7,13.583],[-11.335,-7.452,-4.742,2.058,2.452,11.335])(Z72(z));X42=lambda x:mezi([0,5.0,9.8,13.525],[0,5.0,8.56,12.285])(XA(x))
+VAR.update({'AT4':atr(doplnky=(lambda D:dratky(D,11.37),okna_atr),zf=Z42,xf=X42,HH=7.59,Lc=22.67,bok=(-4.5,2),vrtule=(1.965,-4.6),oknaz=[-5.,2.9])})   # ATR: 22,67 m, rozpětí 24,57, rozvor 8,78, výška 7,59

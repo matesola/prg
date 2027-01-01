@@ -1,5 +1,5 @@
 # Nátěry širokotrupých letadel: textura předlohy se přenese na arch 3072 × 1792 (trup podle úhlu, kýl, gondoly, konce křídel). Spouští se po siroke.py.
-import sys,os,json
+import sys,os,json,re
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as nd
@@ -32,7 +32,7 @@ def raster(dst,Ud,Us,src):                       # bilineární vzorek, souřadn
         q=(src[j0,i0]*(1-fu)+src[j0,i1]*fu)*(1-fv)+(src[j1,i0]*(1-fu)+src[j1,i1]*fu)*fv;yy,xx=np.nonzero(m);dst[yy+y0,xx+x0,:3]=q;dst[yy+y0,xx+x0,3]=255
 def vypln(d):i=nd.distance_transform_edt(d[...,3]==0,return_distances=False,return_indices=True);return d[i[0],i[1],:3]
 def pec(v,mapa,casti=None):                      # mapa: název textury předlohy -> soubor nátěru
-    z=zdroj(v);d=np.zeros((H*SS,W*SS,4),np.float32);rad=np.argsort(np.where(z['name']=='fuselage',1,0)+np.where(np.char.find(np.char.lower(z['name']),'door')>=0,2,0),kind='stable')
+    z=zdroj(v);d=np.zeros((H*SS,W*SS,4),np.float32);rad=np.argsort(np.where(z['name']=='fuselage',1,0)+np.where(np.char.find(np.char.lower(z['name']),'door')>=0,2,0)+(np.array([3 if re.search(VAR[v]['nahore'],n) else 0 for n in z['name']]) if 'nahore' in VAR[v] else 0),kind='stable')
     for t in np.unique(z['tex']):
         m=(z['tex'][rad]==t);f=mapa.get(t) or mapa.get('*');
         if not m.any():continue
