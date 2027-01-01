@@ -65,7 +65,7 @@ def nohy(c,D,R):                                  # tlumič každé nohy chodí 
             for o in r:
                 if o.get('q')==q:o['t']=[[0,round(z/o['a'][1],5)],[1,round((z+zd)/o['a'][1],5)]];del o['q']
 def retezy(c,D):                                 # díl -> seznam pohybů od vnějšího k vnitřnímu
-    A=[a for f in c['xml'] for a in cti_xml(FG+f)];sk=dict(c['_rodic']);R={};skx=set()
+    A=[a for f in c['xml'] for a in cti_xml(FG+f)]+c.get('anim',[]);sk=dict(c['_rodic']);R={};skx=set()
     for a in A:
         if a[0]=='sk':
             for o in a[2]:sk[o]=a[1];skx.add(o)
@@ -73,7 +73,7 @@ def retezy(c,D):                                 # díl -> seznam pohybů od vn�
     for a in A:
         if a[0]=='sk':continue
         for o in a[1]:L.setdefault(o,[]).append(a)
-    mp=c.get('prop',{});zf=c.get('zf',lambda z:z)
+    mp=c.get('prop',{});zf=c.get('zf',lambda z:z);xf=c.get('xf',lambda x:x)
     kf={}
     for a in A:
         if a[0]=='translate':
@@ -93,7 +93,7 @@ def retezy(c,D):                                 # díl -> seznam pohybů od vn�
             k=prop(p,n,z,mp);mer=1.
             if isinstance(k,tuple):k,mer=k
             if not k or re.search(c.get('pevne','^$'),n):continue
-            C,d=osa_(ce,ax);C=C.copy();C[2]=zf(C[2]-c.get('dz',0))
+            C,d=osa_(ce,ax);C=C.copy();C[2]=c.get('zfo',zf)(C[2]-c.get('dz',0));C[0]=xf(C[0])
             if k=='f' and ('slat' in n.lower() or 'kflap' in n.lower() or re.search(c.get('sloty','^$'),n)):k='s'
             if k=='a':k='a'+sd
             if k in('w','wn','n'):
@@ -109,6 +109,7 @@ def retezy(c,D):                                 # díl -> seznam pohybů od vn�
                 if k=='t':d=np.array([0,1.,0]);tb_=[(-1,75),(0,0),(1,-75)]
                 ops.append(dict(k='r',p=k,c=C.round(5).tolist(),a=(d/np.linalg.norm(d)).round(6).tolist(),t=[[round(x,4),round(y*B.deg,5)] for x,y in tb_]))
             else:l=np.linalg.norm(d);ops.append(dict(k='t',p=k,a=(d/l).round(6).tolist(),t=[[round(x,4),round(y*l,5)] for x,y in tb_],**(dict(q=p) if k in('cm','cn') else {})))
+        if c.get('kolauto') and (re.search(c['kolaH'],n) or re.search(c['kolaN'],n) or re.search(c['kolauto'],n)):ops.append(dict(k='r',p='wn' if re.search('ose',n) else 'w',c=((q['lo']+q['hi'])/2).round(5).tolist(),a=[-1,0,0],t=[[0,0],[1,1]]))   # předloha kola netočí
         R[n]=ops
     nohy(c,D,R);return R
 def smysl(n,q,ops,log):                          # zkontroluje a srovná směr pohybu na odtokové hraně
@@ -118,20 +119,20 @@ def smysl(n,q,ops,log):                          # zkontroluje a srovná směr p
         p=te if o['p']!='s' else le;M=B.ev(o,1.);v=B.ap(M,p)-p;ch={'f':(1,-1),'s':(1,-1),'b':(1,1),'al':(1,1),'ar':(1,1),'e':(1,1),'r':(0,1)}[o['p']];x=v[ch[0]]
         if abs(x)>.01 and x*ch[1]<0:o['t']=[[a,-b] for a,b in o['t']];log.append(f"{n}:{o['p']}")
 def nacti(c):
-    D={};c['_rodic']={};vid=set();dz=c.get('dz',0);zf=c.get('zf',lambda z:z)
+    D={};c['_rodic']={};vid=set();dz=c.get('dz',0);zf=c.get('zf',lambda z:z);xf=c.get('xf',lambda x:x);jm=c.get('jmena',lambda n:n)
     for f in c['ac']:
         m,o=load(FG+f)
         for q in o:
-            if q['parent'] and q['parent']!='world' and q['name']!=q['parent']:c['_rodic'].setdefault(q['name'],q['parent'])
+            if q['parent'] and q['parent']!='world' and q['name']!=q['parent']:c['_rodic'].setdefault(jm(q['name']),jm(q['parent']))
         for q in o:
             if not q['surfs'] or re.search(VYN,q['name'],re.I) or re.search(c.get('vyn','^$'),q['name']):continue
             r=B.rohy(q,m)
-            if r is None:continue
+            if r is None or not len(r[0]):continue
             P,N,U,mi,_=r;n=q['name'];rd=q['parent'] if q['parent'] and q['parent'] not in('world',n) else None;ot=(n,rd,len(P),tuple(P.reshape(-1,3).min(0).round(3)))
             if ot in vid:continue                # předloha A380 má motory dvakrát
-            vid.add(ot);P=P.copy();P[...,2]=zf(P[...,2]-dz)
+            vid.add(ot);P=P.copy();P[...,2]=zf(P[...,2]-dz);P[...,0]=xf(P[...,0])
             while n in D:n+="'"
-            D[n]=dict(P=P,N=N,U=U,lo=P.reshape(-1,3).min(0),hi=P.reshape(-1,3).max(0),t=(q['tex'] or '').split('/')[-1],C=np.array([m[i][1] for i in mi]),mat=[m[i][0] for i in mi],jm=q['name'],rodic=rd)
+            D[n]=dict(P=P,N=N,U=U,lo=P.reshape(-1,3).min(0),hi=P.reshape(-1,3).max(0),t=(q['tex'] or '').split('/')[-1],C=np.array([m[i][1] for i in mi]),mat=[m[i][0] for i in mi],jm=jm(n),rodic=jm(rd) if rd else rd)
     for f in c.get('doplnky',()):f(D)
     return D
 # ---- plášť trupu kolem osy

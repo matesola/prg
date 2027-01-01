@@ -3,9 +3,9 @@
 Soupis modelů s kostmi (`public/m4`), odkud jsou a co je změřené a co odhad. Výroba je v `nova/tools/letadla`.
 
 ## Stav rodin
-- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER.
+- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken).
 - **Zatím starší modely (`public/m3`):** ATR 42, Q400, CRJ900, Citation.
-- **Půjčují si jiný tvar:** 767 má tvar 787-8, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER.
+- **Půjčují si jiný tvar:** 767-200 a 767-400 mají tvar 767-300, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER.
 - **Známé chyby starších:** ATR 72 chybí, ATR 42 nemá skla kabiny.
 
 ## E-Jety (leden 2027)
@@ -43,12 +43,15 @@ Naměřeno na hotovém modelu, v závorce příručka výrobce:
 | A380-800 | 72,68 (72,72) | 79,78 (79,75) | 29,88 (31,88 (trupové nohy)) | 7,63 (14,34 (vnější kola)) |
 | 777-200ER | 63,73 (63,73) | 60,72 (60,93) | 25,83 (25,88) | 11,24 (10,97) |
 | 777-300ER | 73,86 (73,86) | 64,80 (64,80) | 31,13 (31,22) | 11,24 (10,97) |
+| 767-300 | 54,94 (54,94) | 47,57 (47,57) | 22,73 (22,76) | 9,30 (9,30) |
 
 U A380 se rozvor a rozchod měří jinak: model průměruje všechny čtyři hlavní nohy.
 
 **Výška nad zemí:** kola každé nohy jsou srovnaná tak, že ocas má výšku z typového listu. Předlohy A330 a A350 měly špatně vysoký kýl (poznalo se podle motorů 1,7 m a 0,4 m nad zemí), kýl je proto upravený a motory mají pod sebou asi 0,8 m.
 
 **Odhad, ne měření:** A350-1000 je prodloužený A350-900 a má jen dvě osy na hlavní noze (skutečný má tři), výška prahů dveří, světla na křídle, motor u A330 je vždy Trent 700, u 787 GEnx, u A380 Trent 900.
+
+**767-300:** předloha měla kratší rozpětí, užší rozchod a příďovou nohu asi o metr moc vpředu, vše je posunuté na míry výrobce. Řada oken je vyrobená znovu (předloha ji měla neúplnou a vedle malovaných oken). Nákladní verze `76F` má okna zaslepená; poznává se podle dopravce a gruzínské značky, protože data z vysílače obě verze nerozlišují. Nátěry: Delta, Austrian a DHL z předlohy, Geosky a Georgian Airlines bílé s nápisem podle fotek 4L-GED a 4L-MLG (bez znaku na kýlu). Odhad: vzdálenost příďové nohy od špičky, výška prahu dveří, dveře šachty příďové nohy. Nákladní vrata vpředu vlevo se neotvírají.
 
 **Nátěry:** na vlastní délce mají nátěr z předlohy: TUI, LOT, KLM, British Airways, Lufthansa, Turkish, Virgin, American, Air Canada (787), Etihad a EVA (787-10), Korean, Delta, Asiana, China Eastern, Qatar, China Airlines, Air China, Air Transat, Hainan, Egyptair, Turkish (A330), Qatar, China Airlines, Delta, Finnair, Air France, Turkish, Singapore (A350), Emirates a Lufthansa (A380), Emirates, KLM, British Airways, Air France (777). Ostatní kombinace jsou přenesené z jiné délky nebo typu (`siroke_prenos.py`), třeba Korean na 787 a 777, Qatar na 787, Etihad na 787-9, Hainan na 787-9. Korean má starší nátěr s taegukem na kýlu. VietJet a Starlux mají jen barvy a jméno bez loga.
 

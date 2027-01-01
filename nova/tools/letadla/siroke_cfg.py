@@ -1,3 +1,4 @@
+import re
 import numpy as np
 # Nastavení jednotlivých širokotrupých typů pro siroke.py. Rozměry v komentářích jsou z příruček výrobce.
 M7='b787/Models/'
@@ -62,3 +63,41 @@ def b777(d,f,x,L,HH,**k):
      prop={r'float\[(0|3)\]':'cn',r'float\[[12]\]':'cm',r'float\[4[78]\]':'w',r'float\[49\]':'wn',r'float\[(6|76)\]':('v',1.),r'float\[(50|51|60|61)\]':('b',50),r'aileron/final':('a',22),r'elevator/final':('e',25),r'rudder/final':('r',27),r'stabilizer|maingear-steering|float\[5[3-7]\]|float\[1\d\]':None},
      role=dict(trup=r'^Fuselage(\.00[23])?$|^Fuselageraccord',dvere=r'^Apu[DG]|^entry\d[lr](\.001)?$|^[LR][FR]door|main\.geardoor|^Fuselage\.00[458]|^queu',kyl=r'^(Tail|L?Rudder)$',gondola=r'^moteur|^Reversers\d(\.00[12])?$',okno=r'^glassehublot',sklo=r'^sklokabiny',vetrak=r'^[LR]fan',chrom=r'^LHEngChrome$'),**k)
 VAR.update({'77W':b777('300ER','777-300.ac','777-300ER-v2.xml',73.86,18.5,zf=obe(-.40,-16,-6,-.49,12,26)),'772':b777('200ER','777-200.ac','777-200ER-v2.xml',63.73,18.5,zf=obe(-.35,-13,-4,-.37,12,22))})   # Boeing D6-58329: rozpětí 64,80 a 60,93, rozvor 31,22 a 25,88, rozchod 10,97
+
+def mezi(X,Y):return lambda v:np.sign(v)*np.interp(abs(v),X,Y) if X[0]==0 else np.interp(v,X,Y)
+# 767: předloha má úzký rozchod a kratší rozpětí, proto se posouvá po úsecích (kolem kol a gondol beze změny měřítka); příďová noha je o metr moc vpředu, posune se celá
+X7=mezi([0,2.55,3.35,5.1,6.4,9.25,23.155],[0,2.55,3.77,5.52,6.53,9.38,23.785]);Z7=mezi([-27.046,-23.1,-22.1,-.3,2.55,28.468],[-27.47,-23.524,-22.524,-.732,2.118,27.47])
+ZIVE=r'^(left_gear2?|right_gear2?|nose_gear|VRudder|[LR]Helev|aileron_(int|ext)_[LR]|flap[lr]|[LR]gomoWing(Int|\db)|flap_ext_[LR]|speedbrake[lr]|speedbrake_[LR]E|[LR]Fflapwing\d|fan[lr]|reverser|GD[LR])\.\d+$'
+J7=lambda n:re.sub(r'\.\d+$','',n) if re.search(ZIVE,n) else n
+G7=lambda k,n,f=.45:('translate',n,f'gear/gear[{k}]/compression-norm',{},dict(x=0,y=0,z=1),[(0,0),(1,f)],1.,0.)
+M6='b767b/Models/'
+def noha767(D):
+    for n in list(D):
+        if re.search(r'barNG|oseGear|^GDR',n):
+            q=D[n]
+            if re.search(r'^LdoorNoseGear|^GDR',n):D[n.replace('GDR','krytN').replace('LdoorNoseGear','krytL')]=dict(q,jm='kryt',rodic=None)   # původní šachta zůstane zavřená
+            P=q['P']=q['P']+[0,-.10 if re.search('door|GDR',n) else 0,.98];q['lo'],q['hi']=P.reshape(-1,3).min(0),P.reshape(-1,3).max(0)
+def cista767(D):                                 # podvozek a vnitřek motoru mají v předloze souřadnice textur naplano: dostanou jen barvu
+    for n,q in D.items():
+        u=q['U']-np.floor(q['U'].min(1,keepdims=True)+1e-4)
+        if (u.max((1,2))>1.05).mean()>.05 or 'Tire' in n or 'Whell' in n:q['t']='';q['C']=np.ones((len(q['P']),3))*((.045,)*3 if 'Tire' in n else (.60,.61,.62) if 'Whell' in n else (.70,.71,.72) if re.search('barNG|ixo|trimpiece',n) else (.30,.30,.31))
+        else:b=u.max((1,2))>1.05;u[b]=np.clip(u[b].mean(1,keepdims=True)%1,.02,.98);q['U']=u
+def b767(f,dalsi=(),**k):
+    return dict(ac=[M6+f],xml=[M6+'767-300ER.xml'],tex=['b767b/Models'],texf={'DAL.png':'template.png'},vel={'Wings.png':1880,'DAL.png':200},jmena=J7,xf=X7,zf=Z7,zfo=lambda z:Z7(z)+(.98 if z<-20 else 0),kolauto=r'(trimWhell|WhellnoseGear)',sloty='Fflapwing',doplnky=(noha767,cista767)+dalsi,
+     anim=[('rotate',['nose_gear'],'gear/gear[0]/steering',{'x-m':-22.6,'y-m':0,'z-m':-5.},dict(x=0,y=0,z=1),None,1.,0.),G7(0,['nose_gear']),G7(1,['left_gear2','right_gear2']),
+      ('rotate',['GDL'],'gear/gear[0]/position-norm',{'x-m':-22.9,'y-m':-.56,'z-m':-3.95},dict(x=1,y=0,z=0),[(0,0),(.12,-88),(1,-88)],1.,0.),('rotate',['GDR'],'gear/gear[0]/position-norm',{'x-m':-22.9,'y-m':.55,'z-m':-3.95},dict(x=1,y=0,z=0),[(0,0),(.12,88),(1,88)],1.,0.)],
+     vyn=r'^Orelinhas',bok=(-15,9),HH=15.85,Lc=54.94,detail='si-767',zdvih=.45,motory=[(-7.92,-4.43),(7.92,-4.43)],kolaH=r'^[LR][BF]trimTire',kolaN=r'^[LR]TirenoseGear',kridlo=r'^[LR]Wing',svdx=1.2,
+     role=dict(trup=r'^Fuselage|^kryt[LN]|^Glass_Fuselage',dvere=r'^LdoorNoseGear|^GDR',kyl=r'^(VStab|VRudder)',gondola=r'^[LR]Capaturbofan[^|]*\|(DAL|template)',okno=r'^okna$',sklo=r'^Glass_Front',vetrak=r'^[LR](diskFan\.003|middlefan)',chrom=r'^[LR]Fflapwing|^[LR]fConeTurbofan',kov=r'^[LR]bConeTurbofan'),**k)
+OKNA767=[-20.11,-19.55,-18.97,-18.40,-17.27,-16.67,-16.08,-15.53,-14.95,-14.40,-13.83,-13.27,-12.70,-12.09,-11.50,-10.95,-10.36,-9.58,-8.98,-7.84,-6.69,-6.13,-5.53,-4.95,-4.10,-2.96,-2.25,-1.66,-1.10,-.53,.04,.64,1.20,1.77,2.32,2.90,3.46,4.02,4.60,5.19,5.75,6.32,6.87,7.43,7.99,8.56,9.12,9.72,10.31,10.85,11.42,11.98,12.53,13.09,13.66]   # odečteno z malovaných oken čistého nátěru
+def okna767(D):                                  # předloha má sklo jen v části řady a vedle malovaných oken: otvory se zaslepí a řada se vyrobí znovu na plášti
+    P=np.concatenate([D[n]['P'] for n in D if re.search('^Fuselage|^Glass_Fuselage',n)]);P=P[abs(P[...,0]).mean(1)>1.6];T=[];w=np.linspace(0,2*np.pi,11)[:-1]+np.pi/10;tv=np.stack([.135*np.sign(np.cos(w))*abs(np.cos(w))**.7,.19*np.sign(np.sin(w))*abs(np.sin(w))**.7],1)
+    for s in(-1,1):
+        Q=P[np.sign(P[...,0]).mean(1)==s];z,y=Q[...,2],Q[...,1];e=(z[:,1]-z[:,0])*(y[:,2]-y[:,0])-(z[:,2]-z[:,0])*(y[:,1]-y[:,0]);e[abs(e)<1e-9]=1e-9
+        def x(a,b):
+            u=((a-z[:,0])*(y[:,2]-y[:,0])-(z[:,2]-z[:,0])*(b-y[:,0]))/e;v=((z[:,1]-z[:,0])*(b-y[:,0])-(a-z[:,0])*(y[:,1]-y[:,0]))/e;i=(u>-.01)&(v>-.01)&(u+v<1.01);h=Q[i,0,0]*(1-u[i]-v[i])+Q[i,1,0]*u[i]+Q[i,2,0]*v[i];return s*abs(h).max() if i.any() else s*2.45
+        for c in OKNA767:
+            b=[(x(c+p,-1.09+q),-1.09+q,c+p) for p,q in tv]
+            for i in range(1,9):t=[b[0],b[i],b[i+1]];T.append(t if s<0 else t[::-1])
+    T=np.array(T);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);n/=np.linalg.norm(n,axis=1,keepdims=True);f=n[:,0]*T[:,:,0].mean(1)<0;T[f]=T[f][:,::-1];n[f]*=-1
+    D['okna']=dict(P=T,N=np.repeat(n[:,None],3,1),U=np.zeros((len(T),3,2)),lo=T.reshape(-1,3).min(0),hi=T.reshape(-1,3).max(0),t='',C=np.ones((len(T),3)),mat=['']*len(T),jm='okna',rodic=None)
+VAR.update({'763':b767('767-300.ac',(okna767,)),'76F':b767('767-300.ac',oknaz=[-20.1,14],oknay=[-1.3,-.9])})   # Boeing D6-58328: 54,94 m, rozpětí 47,57, rozvor 22,76, rozchod 9,30, výška 15,85; 76F = nákladní, bez oken
