@@ -1,0 +1,27 @@
+{
+ "popis": "Poloha podle F1. Kamera v počátku, x doprava, z k divákovi, plocha y = 0. sklon kladný = nahoru, naklon = camera.rotateZ po lookAt, oba v radiánech. hd: otočení skupiny kolem svislé osy, příď míří do −z.",
+ "sirka": 1024,
+ "vyska": 683,
+ "fov": 27.23,
+ "oko": 1.861,
+ "sklon": 0.01529,
+ "naklon": -0.02039,
+ "letadla": [
+  {
+   "k": "Tu-104A|ČSA|OK-LDC",
+   "x": -19.45,
+   "z": -114.27,
+   "hd": -4.0969
+  },
+  {
+   "k": "SE-210|Air France|F-BHRN",
+   "x": 11.41,
+   "z": -83.61,
+   "hd": 2.0438
+  }
+ ],
+ "kontrola": {
+  "body": "příď 26,340; ocas 463,251; příď 458,359; ocas 892,252",
+  "odchylka_px": 4.77
+ }
+}
