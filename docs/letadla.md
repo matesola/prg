@@ -3,9 +3,10 @@
 Soupis modelů s kostmi (`public/m4`), odkud jsou a co je změřené a co odhad. Výroba je v `nova/tools/letadla`.
 
 ## Stav rodin
-- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2.
-- **Zatím starší modely (`public/m3`):** 787, 777, A330, A350, A380, ATR 42, Q400, CRJ900, Citation.
-- **Známé chyby starších:** 787-9 má 65,7 m místo 62,8 m a půjčuje se i 787-10 a 767, ATR 72 chybí, ATR 42 nemá skla kabiny.
+- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER.
+- **Zatím starší modely (`public/m3`):** ATR 42, Q400, CRJ900, Citation.
+- **Půjčují si jiný tvar:** 767 má tvar 787-8, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER.
+- **Známé chyby starších:** ATR 72 chybí, ATR 42 nemá skla kabiny.
 
 ## E-Jety (leden 2027)
 Předloha: YV3399/E-jet-family-YV (FlightGear, GPL v2). Stavba: `sh nova/tools/letadla/ejet.sh` (potřebuje předlohy v `/tmp/fg`, viz hlavička).
@@ -25,6 +26,32 @@ Rozměry jsou z příruček výrobce (Airport Planning Manual APM-1901, 2259 a 5
 
 **Nátěry:** KLM Cityhopper (PH-EXB, PH-NXH), LOT (SP-LNQ, SP-LEA, SP-LIC), Helvetic (HB-AZD), Air Dolomiti (I-ADJS, I-JENK), Austrian (OE-LWD), Finnair, BA Cityflyer, SAS. V závorce letadla, podle jejichž fotografií se kontrolovalo. Air France a Lufthansa mají jen kýl a jméno, ostatní bílý trup s imatrikulací.
 
+## Širokotrupá letadla (leden 2027)
+Předlohy FlightGear, všechny GPL v2, seznam v hlavičce `nova/tools/letadla/siroke.sh`, kterým se vše vyrobí. Nastavení typů je v `siroke_cfg.py`. Závěsy klapek, spoilerů, kormidel a podvozku se čtou přímo z animačních souborů předloh a smysl pohybu se kontroluje na geometrii.
+
+Naměřeno na hotovém modelu, v závorce příručka výrobce:
+
+| typ | délka | rozpětí | rozvor | rozchod |
+|---|---|---|---|---|
+| 787-8 | 56,97 (56,72) | 59,54 (60,12) | 22,72 (22,78) | 9,66 (9,80) |
+| 787-9 | 62,75 (62,81) | 59,54 (60,12) | 25,96 (25,83) | 9,66 (9,80) |
+| 787-10 | 68,30 (68,28) | 59,54 (60,12) | 28,98 (28,88) | 9,66 (9,80) |
+| A330-200 | 58,82 (58,82) | 59,91 (60,30) | 22,26 (22,18) | 10,01 (10,68) |
+| A330-300 | 63,66 (63,66) | 59,91 (60,30) | 25,15 (25,38) | 10,01 (10,68) |
+| A350-900 | 67,02 (66,80) | 64,75 (64,75) | 28,80 (28,66) | 10,80 (10,60) |
+| A350-1000 | 73,80 (73,79) | 64,75 (64,75) | 32,48 (32,48) | 10,80 (10,73) |
+| A380-800 | 72,68 (72,72) | 79,78 (79,75) | 29,88 (31,88 (trupové nohy)) | 7,63 (14,34 (vnější kola)) |
+| 777-200ER | 63,73 (63,73) | 60,72 (60,93) | 25,83 (25,88) | 11,24 (10,97) |
+| 777-300ER | 73,86 (73,86) | 64,80 (64,80) | 31,13 (31,22) | 11,24 (10,97) |
+
+U A380 se rozvor a rozchod měří jinak: model průměruje všechny čtyři hlavní nohy.
+
+**Výška nad zemí:** kola každé nohy jsou srovnaná tak, že ocas má výšku z typového listu. Předlohy A330 a A350 měly špatně vysoký kýl (poznalo se podle motorů 1,7 m a 0,4 m nad zemí), kýl je proto upravený a motory mají pod sebou asi 0,8 m.
+
+**Odhad, ne měření:** A350-1000 je prodloužený A350-900 a má jen dvě osy na hlavní noze (skutečný má tři), výška prahů dveří, světla na křídle, motor u A330 je vždy Trent 700, u 787 GEnx, u A380 Trent 900.
+
+**Nátěry:** na vlastní délce mají nátěr z předlohy: TUI, LOT, KLM, British Airways, Lufthansa, Turkish, Virgin, American, Air Canada (787), Etihad a EVA (787-10), Korean, Delta, Asiana, China Eastern, Qatar, China Airlines, Air China, Air Transat, Hainan, Egyptair, Turkish (A330), Qatar, China Airlines, Delta, Finnair, Air France, Turkish, Singapore (A350), Emirates a Lufthansa (A380), Emirates, KLM, British Airways, Air France (777). Ostatní kombinace jsou přenesené z jiné délky nebo typu (`siroke_prenos.py`), třeba Korean na 787 a 777, Qatar na 787, Etihad na 787-9, Hainan na 787-9. Korean má starší nátěr s taegukem na kýlu. VietJet a Starlux mají jen barvy a jméno bez loga.
+
 ## Smysl pohybů
 Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoilery 0 až 1 nahoru. Platí vlevo i vpravo. U 737 bylo pravé křídlo a pravá výškovka do ledna 2027 opačně (pravá klapka jela nahoru), opravuje to `zrcadli()` ve `stavba.py`.
 
@@ -32,3 +59,13 @@ Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoiler
 1. `npm run nova`
 2. `PORT=3111 node dev.mjs`, pak `python3 nova/tools/dalka/export.py` a `node nova/tools/dalka/dalka.mjs` (tvar do dálky sedí jen na přesně tentýž střední tvar)
 3. `python3 nova/tools/dotyk/podhled.py` a `python3 nova/tools/dotyk/dotyk.py` (stín pod letadlem)
+
+## Zvuk letadel
+`nova/src/zvuk_letadel.js`, střih `nova/tools/zvuk/letadla.py` (základní sada `strih.py`), licence `public/ac/LICENSE.md`. Od ledna 2027 patří k letadlům, zbytek zvuku (`zvuk.js`) k životu letiště.
+
+- Typ rozhoduje o třech věcech: která nahrávka hraje, jak je hlasitá a jak vysoko zní. Samotné nahrávky nejsou z konkrétních typů, to u nich nevíme. Výjimka je vzlet A380: hraje ho skutečná čtyřmotorová Boeing 747.
+- Smyčky: svist (starší motory), pískot (neo, MAX, A220, E2, 787, A350), vrtule (ATR, Q400), hukot tahu. Svist jde víc dopředu, hukot víc dozadu, obraceč ho zesílí.
+- Celé nahrávky vzletů a přeletů se spouštějí tak, aby vrchol sedl na okamžik, kdy letadlo mine kameru. Úzkotrupá střídají tři vzlety a dva přelety, velká a vrtulová mají vlastní a ty se stahují, až když takové letadlo jede v doslechu.
+- Hlasitost typů je odhad v decibelech proti A320 (neo o 5 dB tišší, 777 a A380 o 6 dB hlasitější).
+- Vrtule: z průletu je odečtený Dopplerův posun (vyšlo 114 Hz, 78,5 m/s, 331 m od mikrofonu), zbyl ustálený tón. Pro Q400 a ATR se přeladí podle otáček vrtule.
+- Chybí: dosednutí pneumatik, pomocná jednotka na stání.

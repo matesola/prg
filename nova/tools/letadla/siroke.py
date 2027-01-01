@@ -48,6 +48,22 @@ def prop(p,ob,z,mapa={}):                        # vlastnost simulátoru -> naš
     if 'revers' in p:return 'v'
     if re.search(r'/n1|/n2|rpm',p):return 'n'
     return None
+def nohy(c,D,R):                                  # tlumič každé nohy chodí přesně o c['zdvih'] metrů a v polovině stojí kola na zemi tak, že ocas je v typové výšce
+    zem=max(q['hi'][1] for q in D.values())-c['HH'];zd=c['zdvih']
+    for n in R:
+        for o in R[n]:
+            if o['k']=='r' and o['p'] in('cm','cn'):m=max(x for x,_ in o['t']);o['t']=[[round(x*.35/m,4),y] for x,y in o['t']] if m>0 else o['t']   # vahadlo se srovná hned po dosednutí
+    for q in {o['q'] for r in R.values() for o in r if 'q' in o}:
+        kolo=[n for n in R if re.search(c['kolaH'],n) or re.search(c['kolaN'],n)];kolo=[n for n in kolo if any(o.get('q')==q for o in R[n])];spod=[]
+        for n in kolo:
+            M=np.eye(4)
+            for o in R[n]:M=M@np.asarray(B.ev(o,1. if o['p']=='g' else .5 if o['p'] in('cm','cn') and 'q' not in o else 0.)) if 'q' not in o else M
+            P=D[n]['P'].reshape(-1,3);spod.append((P@M[1,:3]+M[1,3]).min())
+        z=zem-min(spod)-zd/2 if spod else 0.
+        if spod:print('  noha',q[-26:],'posun %.2f'%(z+zd/2),[round(float(s-min(spod)),2) for s in spod])
+        for r in R.values():
+            for o in r:
+                if o.get('q')==q:o['t']=[[0,round(z/o['a'][1],5)],[1,round((z+zd)/o['a'][1],5)]];del o['q']
 def retezy(c,D):                                 # díl -> seznam pohybů od vnějšího k vnitřnímu
     A=[a for f in c['xml'] for a in cti_xml(FG+f)];sk=dict(c['_rodic']);R={};skx=set()
     for a in A:
@@ -92,9 +108,9 @@ def retezy(c,D):                                 # díl -> seznam pohybů od vn�
             if ty=='rotate':
                 if k=='t':d=np.array([0,1.,0]);tb_=[(-1,75),(0,0),(1,-75)]
                 ops.append(dict(k='r',p=k,c=C.round(5).tolist(),a=(d/np.linalg.norm(d)).round(6).tolist(),t=[[round(x,4),round(y*B.deg,5)] for x,y in tb_]))
-            else:l=np.linalg.norm(d);ops.append(dict(k='t',p=k,a=(d/l).round(6).tolist(),t=[[round(x,4),round(y*l-(c.get('vysun',0)*(1 if d[1]>0 else -1) if k in('cm','cn') else 0),5)] for x,y in tb_]))
+            else:l=np.linalg.norm(d);ops.append(dict(k='t',p=k,a=(d/l).round(6).tolist(),t=[[round(x,4),round(y*l,5)] for x,y in tb_],**(dict(q=p) if k in('cm','cn') else {})))
         R[n]=ops
-    return R
+    nohy(c,D,R);return R
 def smysl(n,q,ops,log):                          # zkontroluje a srovná směr pohybu na odtokové hraně
     V=q['P'].reshape(-1,3);z=V[:,2];te=V[z>z.max()-.08*np.ptp(z)-.02].mean(0);le=V[z<z.min()+.08*np.ptp(z)+.02].mean(0)
     for o in ops:
@@ -234,7 +250,7 @@ def detail(c,T,jm):
 def hlavni(v):
     c,D,ro,R,T,pl,kb,kob,gm,log=sestav(v);n='si-'+v;detail(c,T,n);P=T['P'];A=P.reshape(-1,3);nm=T['name'].astype(str)
     kl=lambda f:[q for a,q in D.items() if re.search(f,a)];hk=np.concatenate([q['P'] for q in kl(c['kolaH'])]).reshape(-1,3);nk=np.concatenate([q['P'] for q in kl(c['kolaN'])]).reshape(-1,3);kola_=kl(c['kolaH'])
-    ex=c.get('vysun',0);KL=dict(m=float(hk[:,1].min())-ex,n=float(nk[:,1].min())-ex,rm=float((kola_[0]['hi'][1]-kola_[0]['lo'][1])/2),rn=float((nk[:,1].max()-nk[:,1].min())/2),zm=float((hk[:,2].min()+hk[:,2].max())/2),zn=float((nk[:,2].min()+nk[:,2].max())/2))
+    sp=float(max(q['hi'][1] for q in D.values())-c['HH']-c['zdvih']/2);KL=dict(m=sp,n=sp,rm=float((kola_[0]['hi'][1]-kola_[0]['lo'][1])/2),rn=float((nk[:,1].max()-nk[:,1].min())/2),zm=float((hk[:,2].min()+hk[:,2].max())/2),zn=float((nk[:,2].min()+nk[:,2].max())/2))
     kr=P[np.isin(nm,[a for a in D if re.search(c['kridlo'],a)])].reshape(-1,3);kon=kr[kr[:,0].argmax()];dw=abs(kr[:,0]-(kr[:,0].max()-c.get('svdx',2.5)));w=kr[dw<max(.35,dw.min()+.05)];sv=w[w[:,2].argmin()];ok=P[nm=='okno'];tp=P[T['lak']&(np.isin(nm,[a for a in D if ro[a]=='trup']))].reshape(-1,3);str_=tp[(tp[:,2]>c['bok'][0])&(tp[:,2]<c['bok'][1])]
     vse=A;J=dict(z0=pl.n0,z1=pl.n1,fin=[float(x) for x in kb],kosti=[dict(n=a,o=b) for a,b in R.b],kola=KL,zadni=KL['zm'],pridove=KL['zn'],vetrak=[float(x) for x in c['vetrak']],bricho=float(str_[:,1].min()),hrbet=float(np.percentile(str_[:,1],99.8)),vyska=float(A[:,1].max()),rozpeti=float(np.ptp(A[:,0])),trupR=pl.rx,konec=[float(x) for x in kon],svetlo=[float(x) for x in(sv[0],sv[1],sv[2]-.03)],L=float(np.ptp(A[:,2])),HH=c['HH'],zdvih=c['zdvih'],okna=[float(ok[:,:,2].min()),float(ok[:,:,2].max())] if len(ok) else c['oknaz'],oknay=[float(ok[:,:,1].min()),float(ok[:,:,1].max())] if len(ok) else c['oknay'],malovana=not len(ok),detail=c['detail'],zad=float(A[:,2].max()),pred=float(A[:,2].min()),stopa=float(abs(np.concatenate([q['P'] for q in kola_]).mean(1)[:,0]).mean()),osa=[[round(float(a),2),round(float(b),3)] for a,b in zip(pl.zs[::10],pl.y[::10])],rx=pl.rx,ry=pl.ry,motory=[[float(x) for x in g] for g in gm])
     json.dump(J,open(OUT+n+'.rig.json','w'),separators=(',',':'));np.savez(OUT+n+'.npz',P=P,N=T['N'],U0=T['U'],uv=T['uv'],name=nm,tex=T['tex'].astype(str),k=T['k'],b=T['b'],lak=T['lak'])

@@ -13,7 +13,7 @@ const W=3072,HT=896,HK=640,HG=256,H=HT+HK+HG
 export const SI={b788:['788',6.5,4.4],b789:['789',6.5,4.4],b78x:['78X',6.5,4.4],a332:['332',5.75,4.6],a333:['333',5.75,4.6],a359:['359',6.9,4.95],a35k:['35K',6.9,4.95],a380:['388',6.7,5.1],b772:['772',6.45,4.9],b773:['77W',6.45,4.9]}
 const plocha=m=>{const o=new T.CanvasTexture(m);o.flipY=false;o.colorSpace=T.SRGBColorSpace;o.anisotropy=12;return o}
 function jmeno(c,sc){if(!sc.n)return;c.fillStyle=sc.c||'#333';c.textBaseline='middle';c.textAlign='left';let f=100;const F=()=>c.font=`700 ${f}px Helvetica,Arial,sans-serif`;F();while(c.measureText(sc.n).width>760&&f>40){f-=4;F()}const w=c.measureText(sc.n).width
- c.save();c.translate(520,352);c.scale(1,-1);c.fillText(sc.n,0,0);c.restore();c.save();c.translate(520+w,HT-352);c.scale(-1,1);c.fillText(sc.n,0,0);c.restore()}
+ c.save();c.translate(520,318);c.scale(1,-1);c.fillText(sc.n,0,0);c.restore();c.save();c.translate(520+w,HT-318);c.scale(-1,1);c.fillText(sc.n,0,0);c.restore()}
 // kýl linky, která tu má skutečný nátěr na jiném typu
 async function kyl(c,air,tex,sc){
  const s=Object.keys(NATSI).find(k=>k.endsWith('-'+air));if(s){c.drawImage((await tex(`/m4/l/si-${s}.webp`)).image,0,HT,1920,HK,0,HT,1920,HK);return}

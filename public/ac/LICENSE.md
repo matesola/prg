@@ -31,6 +31,8 @@ Zdrojová data jsou v uvedených repozitářích, převodní skripty v `nova/too
 a 737-900 odvozené posunem úseků trupu, motor a spodní winglet 737 MAX odvozené z 737-800, imatrikulace z předloh vymazané, u easyJetu
 odstraněné „.com“, nálepky výrobců motorů přemalované. A220-300 má trup z vlastní předlohy a křídla, podvozek, motory a ocas z A220-100,
 u Swiss je odstraněný nápis CSeries a jméno SWISS přepsané čistým písmem na stejném místě (`nova/tools/letadla/swiss_napis.py`), u ostatních jsou červené rámečky východů přebarvené na šedo.
+Širokotrupá letadla (`public/m4/si-*`, `public/m4/l/si-*`), vše GNU GPL v2: 787 z github.com/IskenderWang/787-family, 777 z github.com/franck-vmd/Boeing-777-Flightgear, A330 z github.com/JMaverick16/Airbus_A330,
+A350 z github.com/FGMEMBERS/A350XWB, A380 z github.com/FGMEMBERS/A380-omega, nátěry A350 z github.com/naviat-dev/FG-Liveries. Úpravy: rozměry podle výrobce, podvozek srovnaný k zemi, nátěry přenesené na jeden arch, smazané imatrikulace, zjednodušená síť (`nova/tools/letadla/siroke*.py`).
 E-Jety: délky, rozvory a rozchody srovnané na rozměry výrobce, okna a podvozek znovu rozestavěné, kryt hlavní nohy vlastní, nápisy LOT přeměřené podle fotografií,
 nápis Austrian pochází z textury v legoboyvdlp/A320-family, nátěr Air Dolomiti je vlastní kresba podle fotografií. Fotografie samy v aplikaci nejsou.
 Nátěry AEE, AFR, CSA, EIN, EZY, FIN, IBE, TAP, VLG a WZZ jsou přenesené z textur v public/m3 (stejná licence).
@@ -54,12 +56,16 @@ fotografie samy v aplikaci nejsou.
 
 ## Zvuky (public/zvuk)
 
-Terénní nahrávky z mapy radio aporee, stažené z archive.org. Úpravy: výřezy, smyčky, vyrovnání hlasitosti, převod na mono nebo menší datový tok (`nova/tools/zvuk/strih.py`).
+Terénní nahrávky z mapy radio aporee, stažené z archive.org. Úpravy: výřezy, smyčky, vyrovnání hlasitosti, převod na mono nebo menší datový tok (`nova/tools/zvuk/strih.py` a `letadla.py`).
 
 - plocha.mp3: odbavovací plocha, letiště Porto, maciej janasik, volné dílo, https://archive.org/details/aporee_20036_23331
 - svist.mp3: letištní plocha, Poznań Ławica, maciej janasik, volné dílo, https://archive.org/details/aporee_64532_74475
 - tah.mp3, start1.mp3: konec dráhy, letiště Mnichov, Jan Krtička, volné dílo, https://archive.org/details/aporee_70347_82011
 - prelet1.mp3, prelet2.mp3: pod sestupovou rovinou dráhy 12R, Minneapolis, Matt Todd, volné dílo, https://archive.org/details/aporee_57444_65740
+- piskot.mp3, vrtule.mp3, start2.mp3, start3.mp3, preletV.mp3: Spotter Park u dráhy 30L, Minneapolis, 7. 2. 2023, Matt Todd, volné dílo, https://archive.org/details/aporee_55938_68200
+- startT.mp3: vzlet u letiště Taoyuan, Wu Tsan-Cheng, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), výřez, filtr proti cikádám, https://archive.org/details/aporee_37365_42790
+- preletT.mp3: přistání u letiště Taoyuan, Wu Tsan-Cheng, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), výřez, https://archive.org/details/aporee_37614_43061
+- startC.mp3: vzlet nákladního Boeingu 747, Liège Bierset, fotoralf, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), výřez, soubor je dál pod stejnou licencí, https://archive.org/details/aporee_4239_5604
 - motor.mp3: autobus, Poznań Górczyn, maciej janasik, volné dílo, https://archive.org/details/aporee_19056_22101
 - pas.mp3: zavazadla na pásu, Letiště Praha, 3. 5. 2023, Piotrek Zyla, volné dílo, https://archive.org/details/aporee_63549_73140
 - hlaseni1.mp3, hlaseni2.mp3: hlášení odletů, Letiště Praha, 3. 5. 2023, Piotrek Zyla, volné dílo, https://archive.org/details/aporee_63549_73139
