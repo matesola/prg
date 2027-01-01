@@ -1,0 +1,36 @@
+/* Kolečko voleb. Platí jen s body.kolo, bez něj běží původní dok beze změny. Písmo Familjen Grotesk, SIL OFL 1.1. */
+@font-face{font-family:Familjen;src:url(/nova/familjen-latin-ext.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+100-17F,U+2C7,U+2D9}
+@font-face{font-family:Familjen;src:url(/nova/familjen-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-FF,U+2002-2026,U+20AC,U+2190-2193,U+2212}
+#kolo,#popisek{display:none}
+.kolo #dok,.kolo>header{display:none}
+.kolo #kolo{display:block;position:fixed;inset:0;z-index:3;pointer-events:none;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) 0;font-family:Familjen,"Helvetica Neue",Arial,sans-serif;color:#fff;opacity:0;transition:opacity var(--c4),visibility 0s}
+.kolo.hotovo #kolo{opacity:1}
+/* jemné ztmavení pod písmem, aby se četlo na betonu i na obloze */
+#kolo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--kl-v) + 150px);background:linear-gradient(#0000,#0003 45%,#0007 70%);opacity:.7;transition:opacity var(--c4)}#kolo.cte::before{opacity:1}#kolo.bokem::before{left:auto;right:calc(var(--kl-v) - 90px);bottom:auto;top:calc(63% - 130px);height:340px;width:460px;background:radial-gradient(closest-side,#0008,#0005 45%,#0000)}.zas #kolo::before{opacity:0}
+.kl-tel{position:absolute;inset:0;will-change:transform}.kl-tel canvas{position:absolute;touch-action:none;inset:auto;opacity:1;transition:none}
+.kl-hit{position:absolute;pointer-events:auto;touch-action:none;cursor:grab}.kl-hit:active{cursor:grabbing}
+#kolo input{position:absolute;right:50%;bottom:4px;width:1px;height:1px;opacity:0;pointer-events:none}#kolo:has(input:focus-visible) canvas{outline:2px solid #fff;outline-offset:-3px}
+#kolo button{pointer-events:auto;color:#fff;-webkit-user-select:none;user-select:none}
+.kl-l,.kl-p{position:absolute;width:92px;height:44px;padding:0;font-size:16px;font-weight:500}
+.kl-s{position:absolute;padding:0;border-radius:50%;background:#fff!important;box-shadow:0 0 0 4px #16181d,0 0 0 6px #fff}#kolo .kl-s:focus-visible{outline-offset:9px}
+.kl-rez{position:absolute;display:flex;justify-content:center;gap:4px;text-shadow:0 0 3px #0007,0 1px 12px #000b}.kl-rez button{min-height:44px;padding:0 12px;font-size:16px;font-weight:500;color:#ffffffd9}.kl-rez button[aria-pressed=true]{font-weight:700;color:#fff}.kl-rez [data-r=zpet]{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}.kl-rez [hidden]{display:none}
+.kl-hod{position:absolute;display:grid;justify-items:center;gap:1px;text-shadow:0 0 4px #0006,0 1px 14px #000a;opacity:0;transition:opacity var(--c3)}.cte .kl-hod{opacity:var(--d,1)}.bokem .kl-hod{justify-items:end}
+.kl-hod b{font-size:46px;font-weight:500;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.kl-hod span{font-size:16px;line-height:1.3}
+.kolo #popisek{position:fixed;z-index:3;left:max(18px,env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:grid;justify-items:start;gap:1px;max-width:calc(100vw - 92px);padding:0;text-align:left;color:#fff;font-family:Familjen,"Helvetica Neue",Arial,sans-serif;text-shadow:0 0 3px #0008,0 1px 12px #000a;opacity:0;transition:opacity var(--c4)}.kolo.hotovo #popisek{opacity:1}
+#popisek b{font-size:21px;font-weight:600;line-height:1.15;letter-spacing:-.01em}#popisek span{font-size:16px;line-height:1.25}#popisek small{font-size:14px;line-height:1.3}#popisek small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 6px 1px 0;background:#6fe08f}[data-mod=ukazka] #popisek small::before{background:none;box-shadow:inset 0 0 0 1.5px #fff}.bezdat #popisek small::before{background:var(--chy)}
+.kolo.hotovo::before{content:"";position:fixed;z-index:1;inset:0 0 auto;height:130px;pointer-events:none;background:linear-gradient(#0006,#0000);transition:opacity var(--c4)}
+.kolo #zvuk{background:none;right:max(10px,env(safe-area-inset-right));filter:drop-shadow(0 0 3px #0008)}.kolo #zvuk[aria-pressed=true]{color:#fff}
+/* kdy uhne */
+.kolo.klid #kolo,.kolo.klid::before,.kolo #kolo.pryc,.kolo.vez #kolo,.kolo.vez::before,.kolo.vyhlidka #kolo,.kolo.vyhlidka::before,.kolo.foto #kolo,.kolo.foto::before,.kolo.chyba #kolo{opacity:0}
+.kolo #kolo.pryc,.kolo.vez #kolo,.kolo.vyhlidka #kolo,.kolo.foto #kolo,.kolo.chyba #kolo{visibility:hidden;transition:opacity var(--c2),visibility 0s var(--c2)}
+.kolo.klid #kolo *{pointer-events:none!important}
+.kolo.vez #popisek,.kolo.vyhlidka #popisek,.kolo.foto #popisek,.kolo.chyba #popisek{opacity:0;visibility:hidden;pointer-events:none}
+.kolo.klid #popisek b,.kolo.klid #popisek span,.kolo.zas #popisek b,.kolo.zas #popisek span{opacity:0}.kolo.klid[data-mod=zivo] #popisek,.kolo.zas[data-mod=zivo] #popisek{opacity:0}#popisek b,#popisek span{transition:opacity var(--c4)}.kolo.klid #popisek,.kolo.zas #popisek{pointer-events:none}
+.kolo.zas #znacky,.kolo.zas #zvuk{opacity:0;pointer-events:none}
+@media(max-width:759px){.kolo.s-kartou #kolo{opacity:0;visibility:hidden}.kolo.s-kartou #popisek{opacity:0;pointer-events:none}}@media(max-height:480px){.kolo.s-kartou #kolo{opacity:0;visibility:hidden}}
+/* panely: dok pod nimi už není */
+.kolo #panel{bottom:calc(14px + var(--b))}
+@media(min-width:760px) and (min-height:481px){.kolo #panel:not([data-co=uvod]){top:calc(92px + env(safe-area-inset-top));bottom:auto;max-height:calc(100vh - 106px - var(--b) - env(safe-area-inset-top))}}
+@media(max-width:759px) and (min-height:481px){.kolo #panel[data-co=mista]{max-height:min(calc(100dvh - 120px - env(safe-area-inset-top) - var(--b)),680px)}}
+@media(prefers-reduced-motion:reduce){#kolo *{transition:none!important}}
+@media(max-height:480px){.kolo #zvuk{right:calc(var(--kl-v) + 8px)}}

@@ -3,7 +3,8 @@ import {V,clamp} from './kit.js'
 import {podPrstem} from './blizko.js'
 // Foto mód: hledáček dálkoměru. Světelný rámeček ukazuje výřez, okolí zůstává vidět. Ohniska jsou přepočtená na kinofilm přes úhlopříčku,
 // ostří se ťuknutím, rozostření počítá film.js z hloubky scény. Snímek se vykreslí znovu ve vyšším rozlišení, není to výřez z displeje.
-const FORMATY=[['3:2',3/2],['16:9',16/9],['1:1',1],['4:5',4/5],['2:3',2/3],['9:16',9/16]],OHNISKA=[21,28,35,50,75,90,135,200,400],OSTROST=[['Vše',0],['Portrét',.008],['Model',.022]],BARVY=['Barva','Černobíle','Kinofilm']
+export const OHNISKA=[21,28,35,50,75,90,135,200,400]
+const FORMATY=[['3:2',3/2],['16:9',16/9],['1:1',1],['4:5',4/5],['2:3',2/3],['9:16',9/16]],OSTROST=[['Vše',0],['Portrét',.008],['Model',.022]],BARVY=['Barva','Černobíle','Kinofilm']
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}}
 export class Fotomod{
  constructor(w){Object.assign(this,{w,on:false,stoji:null,fov:34,foc:40,m:V(),el:$('#foto'),vysledek:$('#snimek')});let u={};try{u=JSON.parse(keep('ruzyne-foto')||'{}')}catch{}
