@@ -431,3 +431,11 @@ Znovu proti panoramatům Mapy.com (30. 4. a 4. 6. 2023, stanoviště na parkovi�
 - Chybí a je vidět na panoramatech: vyšší příčná klenba nad přechodem k hlavnímu vstupu, sloupky s řetězy mezi parkovištěm a silnicí, žluté platební automaty, reklamní panely a označník zastávky pod přístřeškem. Polohy z jednoho šikmého záběru nejdou určit spolehlivě, proto zatím nestojí.
 - Samotné dveře z ulice vidět nejsou ani po přiblížení (auta, lavičky, potisk skla).
 - Prst D zblízka a průčelí prstů A a B k ploše zůstávají neověřené: panoramata tam nevidí (od severu kryje prst A zeď, plot a stromy) a Wikimedia Commons z pracovního prostředí odmítla dotazy. Potřebujeme fotky z plochy.
+
+## Střechy domů v okolí (1. 1. 2027)
+Střechy obecných domů (víka v `around.js`) braly barvu ze země pod sebou: z desky okolí (75 cm na bod) nebo z krajiny (2 m na bod). Vedle ostré země byly rozmazané.
+- `nova/tools/strechy.py` vyřízne pro 346 domů střechu z Ortofota ČR 12,5 cm (© ČÚZK, CC BY 4.0), srovná barvy s deskou okolí a složí výřezy do `public/nova/t/strechy.webp` (2048 × 1913, 30 cm na bod, 0,47 MB). Do `okoli.json` zapíše u domu `s=[x,y,u0,w0]` a nahoře `sR`, `sW`, `sH`.
+- `around.js`: dům se `s` má víko ve vlastní síti s materiálem `field.strM`, ostatní jako dřív. Domy u terminálů a za Aviatickou (ostrá deska) a domy s vlastním modelem se neberou, domy nad 6000 m² taky ne.
+- Po novém běhu `around.py` nebo `domy.py` je potřeba `strechy.py` pustit znovu, jinak se domy vrátí k rozmazané střeše (nic se nerozbije).
+- Cena: 0,47 MB ke stažení, asi 16 MB paměti grafiky, jedno kreslení navíc.
+- Slabina: snímek není překreslený na výšku střechy, u vysokých domů je střecha proti půdorysu o metr až dva posunutá a na kraji víka je vidět proužek fasády nebo stínu. Šikmé střechy jsou dál ploché víko s vyfocenou střechou.
