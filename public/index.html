@@ -112,8 +112,7 @@ header p{margin:2px 0 0;font-size:var(--f1);line-height:1.25;color:#fffc}
 .k-podklad{position:absolute;inset:0;background:radial-gradient(120% 74% at 50% 30%,#ffffff3d,#fff0 60%),linear-gradient(#0000 42%,#000000a8 74%)}
 .k-folie{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--plan) center/100% 100%;mask:var(--plan) center/100% 100%;mix-blend-mode:color-dodge;opacity:.86}
 .k-folie i{position:absolute;inset:-30% -110%;background:repeating-linear-gradient(112deg,#ff5f8f 0 4%,#ffb35c 8%,#f6ff7a 12%,#5dffb0 16%,#58c9ff 20%,#a57bff 24%,#ff5f8f 28%);opacity:.8;transform:translate3d(calc(var(--x,0)*-24%),calc(var(--y,0)*-12%),0)}
-#karta canvas{position:absolute;left:-7%;top:12.5%;width:114%;height:auto;opacity:0;transition:opacity .45s;filter:drop-shadow(0 14px 12px #0007);transform:translate3d(calc(var(--x,0)*7px),calc(var(--y,0)*5px),0)}#karta .ma canvas{opacity:1}
-.k-lesk{position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(105deg,#fff0 30%,#ff8fb526 37%,#ffd98f2e 41%,#fff8a333 44%,#ffffff57 48%,#a3ffd933 52%,#9fd4ff2e 56%,#c9a8ff26 60%,#fff0 67%);transform:translate3d(calc(var(--x,0)*46%),0,0);mix-blend-mode:screen}
+#karta .k-lic canvas{position:absolute;left:-7%;top:12.5%;width:114%;height:auto;opacity:0;transition:opacity .45s;filter:drop-shadow(0 14px 12px #0007);transform:translate3d(calc(var(--x,0)*7px),calc(var(--y,0)*5px),0)}#karta .ma .k-lic canvas{opacity:1}
 .k-t{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--w)*.05) calc(var(--w)*.058) calc(var(--w)*.046);font-size:calc(var(--w)*.0475);line-height:1.2;text-shadow:0 1px 2px #0006}
 .k-hl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.k-hl .cedule{font-size:1.36em;text-shadow:none}.k-hl span:last-child{text-align:right;font-size:1.02em}
 .k-tr{display:flex;align-items:center;gap:.28em;font-size:2.75em;font-weight:800;letter-spacing:-.03em;line-height:1}.k-tr b{padding-top:.12em}
@@ -173,6 +172,7 @@ dialog .pata{margin-bottom:30px!important}.pata{margin:14px 0 2px;text-align:cen
 </style>
 <link rel="stylesheet" href="/nova/sbirka.css">
 <link rel="stylesheet" href="/nova/osa-dne.css">
+<link rel="stylesheet" href="/nova/karta-rub.css">
 </head>
 <body data-mod="zivo">
 <canvas aria-label="Trojrozměrný model Letiště Václava Havla Praha. Tažením se otáčí, štípnutím přibližuje."></canvas>
@@ -188,7 +188,7 @@ dialog .pata{margin-bottom:30px!important}.pata{margin:14px 0 2px;text-align:cen
 </nav></div>
 <button id="fotit" aria-label="Fotit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500c0-1 .7-1.700 1.700-1.700h2.600L9 4.500h6l1.700 2.300h2.600c1 0 1.700.7 1.700 1.700v9c0 1-.7 1.700-1.700 1.700H4.700c-1 0-1.700-.7-1.700-1.700z"/><circle cx="12" cy="12.700" r="3.600"/></svg></button>
 <section id="panel" role="dialog" aria-labelledby="panelH" hidden><div class="hl"><h2 id="panelH"></h2><button class="x" aria-label="Zavřít"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div><div class="t"></div></section>
-<section id="karta" role="dialog" aria-labelledby="kNaz" hidden><div class="k-plocha"><button class="uchyt" data-a="dolu" aria-label="Stáhnout kartu dolů"></button><article class="k"><div class="k-podklad"></div><div class="k-folie"><i></i></div><canvas aria-hidden="true"></canvas><div class="k-t"></div><div class="k-lesk"></div></article></div><div class="k-akce"></div></section>
+<section id="karta" role="dialog" aria-labelledby="kNaz" hidden><div class="k-plocha"><button class="uchyt" data-a="dolu" aria-label="Stáhnout kartu dolů"></button><article class="k"><div class="k-stin"></div><div class="k-l k-lic"><div class="k-podklad"></div><div class="k-folie"><i></i></div><canvas aria-hidden="true"></canvas><div class="k-t"></div><div class="k-lesk"></div></div><div class="k-l k-rub" aria-hidden="true"></div></article></div><div class="k-akce"></div></section>
 <section id="album" role="dialog" aria-label="Sbírka letadel" hidden><div class="a-hl"><h2>Sbírka</h2><div class="volba" role="group" aria-label="Řazení"><button data-raz="datum" aria-pressed="true">Nejnovější</button><button data-raz="linka" aria-pressed="false">Aerolinky</button></div><button class="x" data-al="zavrit" aria-label="Zavřít sbírku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div><div class="a-sc"><div class="a-desky"></div></div><div class="a-pata"><button data-al="zpet" aria-label="Předchozí list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="a-cis" aria-live="polite"></span><button data-al="dal" aria-label="Další list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>
 <div id="strih"></div>
 <section id="vyh" aria-label="Vyhlídka" hidden><div class="co" aria-live="polite"></div><div class="vy-r"><div class="vy-m" role="group" aria-label="Odkud se díváš"></div><button data-y="foto">Vyfotit</button><button data-y="konec">Konec</button></div></section>

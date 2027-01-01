@@ -59,3 +59,11 @@ Zelená je skutečné, šedomodrá odhad, oranžová (`--rez`) naše režie. Pla
 Vzor je osa let z lanovka.app (`nova/src/osaDne.js`, `public/nova/osa-dne.css`). Letadlo stojí v čase, který je ve scéně, tažením se posune světlo, přehrání projede 24 hodin za 36 vteřin a skončí v přítomnosti. Barvy pruhu se počítají z výšky slunce (`nebeDne`), body jsou východ a západ (`vychody`). Levé ouško říká Teď nebo období a čas a otevře volbu Teď, Dnes, Léto, Zima. Pravé osu sklopí, prohlížeč si to pamatuje.
 
 Zavržené 1. 1. 2027: kruhové kolečko voleb dole (`fce482f`). Zabíralo pětinu displeje a nahrazovalo to, co lidé hledají nejčastěji.
+
+## Holo karta: rohy, rub, stažení
+- **Rohy.** Fólie a lesk se posouvají pozadím (`background-position`), ne vlastní vrstvou. Posouvanou vrstvu uvnitř zaoblené karty iPhone v rohu neořízl, a vzniknul barevný čtvereček. Zaoblení má každá vrstva sama (`clip-path`) a je zapečené i do vzoru fólie.
+- **Rub** (`nova/src/rub.js`, `public/nova/karta-rub.css`): ťuknutí kartu otočí. Nahoře volací znak, jak ho říká rádio, s tlačítkem na přečtení počítačovým hlasem. U letu se známou trasou mapa (do asi 2 500 km rovná, dál koule) se stínem skutečné noci, jinak půdorys modelu s kótami a tramvají T3 ve stejném měřítku. Mapa se stahuje až při prvním otočení (`public/nova/svet.json`, 14 kB, Natural Earth přes world-atlas, volné dílo).
+- **Zdroje údajů:** volací znaky Wikipedia List of airline codes a FlightAware; roky prvních letů Airbus, Embraer, Wikipedia, Flightglobal, AIN; T3 14 × 2,5 m. Co zdroj nemá, rub neukáže. Hlas je počítačový, ne nahrávka.
+- **Stažení:** tah dolů kartu schová celou, na liště zůstane ouško s číslem letu v barvě aerolinky.
+- **Foto:** střed záběru se zvedá na střed rámečku (`foto.posun`), do 1. 1. 2027 se posouval na opačnou stranu a fotka byla o dvojnásobek vedle.
+- **Osa dne** je ve výchozím stavu sklopená (`ruzyne-osa2`).

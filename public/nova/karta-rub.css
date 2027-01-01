@@ -1,0 +1,28 @@
+/* holo karta: líc a rub. Každá vrstva je zaoblená sama za sebe: Safari na iPhonu skládá posouvané vrstvy zvlášť a zaoblení rodiče na ně neplatí, odtud byly vidět ostré rohy. */
+#karta .k{--r:calc(var(--w)*.078);background:none;box-shadow:none;overflow:visible;border-radius:var(--r)}
+.k-stin{position:absolute;inset:0;border-radius:var(--r);box-shadow:0 22px 50px #0009,0 4px 12px #0006}
+.k-l{position:absolute;inset:0;overflow:hidden;border-radius:var(--r);-webkit-clip-path:inset(0 round var(--r));clip-path:inset(0 round var(--r));isolation:isolate}
+.k-lic{background:var(--c,#16202c)}.k-podklad,.k-folie,.k-lesk{border-radius:var(--r);overflow:hidden;-webkit-clip-path:inset(0 round var(--r));clip-path:inset(0 round var(--r))}
+/* fólie a lesk se posouvají pozadím, ne vlastní vrstvou: vrstva posouvaná uvnitř zaoblené karty na iPhonu z rohu vylézala */
+.k-folie i{display:none}.k-folie{opacity:.69;background:repeating-linear-gradient(112deg,#ff5f8f 0 4%,#ffb35c 8%,#f6ff7a 12%,#5dffb0 16%,#58c9ff 20%,#a57bff 24%,#ff5f8f 28%) calc(50% + var(--x,0)*34.9%) calc(50% + var(--y,0)*32%)/320% 160%}
+.k-lesk{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(105deg,#fff0 30%,#ff8fb526 37%,#ffd98f2e 41%,#fff8a333 44%,#ffffff57 48%,#a3ffd933 52%,#9fd4ff2e 56%,#c9a8ff26 60%,#fff0 67%) calc(50% - var(--x,0)*103.5%) 50%/180% 180% no-repeat}
+#karta .k-lic canvas{transform:translate(calc(var(--x,0)*7px),calc(var(--y,0)*5px))}
+.k-l::after{content:"";position:absolute;inset:0;border-radius:var(--r);box-shadow:0 1px 0 #ffffff59 inset,0 0 0 1px #ffffff2b inset;pointer-events:none}
+.k-rub{visibility:hidden}.zada>.k-rub{visibility:visible}.zada>.k-lic{visibility:hidden}.k-rub{transform:scaleX(-1)}.bezpohybu .k-rub{transform:none}
+.k-rub{display:flex;flex-direction:column;padding:calc(var(--w)*.06) calc(var(--w)*.062) calc(var(--w)*.045);background:radial-gradient(110% 80% at 30% 10%,#fdf8ec,#f1e7d0);color:#231f20;font-size:calc(var(--w)*.0475);line-height:1.2}
+.k-rub::before{content:"";position:absolute;inset:0;-webkit-mask:var(--plan) center/100% 100%;mask:var(--plan) center/100% 100%;background:var(--c);opacity:.07}
+.k-rub::after{box-shadow:0 0 0 1px #00000014 inset,0 0 0 5px #fdf8ec inset,0 0 0 6px color-mix(in srgb,var(--c) 38%,#0000) inset}
+.k-rub>*{position:relative}
+.r-hl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.r-hl p{margin:0;min-width:0}.r-hl small,.k-rub dt{display:block;font-size:max(12px,.84em);opacity:.72}.r-hl b{display:block;font-size:1.86em;font-weight:800;letter-spacing:-.025em;line-height:1.08;margin-top:.1em;color:var(--c)}
+.r-hl button{display:flex;align-items:center;gap:7px;min-height:44px;margin:-.5em 0 -.35em;padding:0;text-align:left;font-weight:600;color:#231f20}.r-hl button svg{flex:none;width:21px;height:21px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.r-hl em{font-style:normal;font-weight:600}
+/* fólie s pečetí: duha se točí s náklonem */
+.r-pec{flex:none;width:calc(var(--w)*.155);height:calc(var(--w)*.155);border-radius:50%;background:radial-gradient(circle,#fff0 54%,#ffffffb3 55% 58%,#fff0 59%),conic-gradient(from calc(var(--x,0)*150deg + var(--y,0)*60deg),#ffc2d6,#ffe3b0,#f7ffc0,#b9ffe0,#bfe4ff,#dccbff,#ffc2d6);box-shadow:0 0 0 1px #00000026 inset,0 1px 2px #0003;display:grid;place-items:center}.r-pec svg{width:54%;fill:#231f20b8}
+#karta .k-rub canvas{position:relative;left:auto;top:auto;inset:auto;flex:1;width:100%;height:0;min-height:0;margin:.55em 0 .5em;opacity:1;filter:none;transform:none;transition:none}
+.k-rub dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.5em .7em;margin:0}.k-rub dd{margin:0;font-weight:700;font-size:1.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-pa{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:1.3em;margin-top:.5em}.r-pa small{font-size:max(12px,.84em);opacity:.72}
+.ot{position:relative;flex:none;width:44px;height:44px;min-height:0;margin:-13px -11px -12px auto;padding:0;display:grid;place-items:center}.k-pa .ot+button{margin-left:-6px}.ot svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.k-rub .ot svg{stroke:var(--c)}
+/* kapsy ve sbírce */
+.mk{border-radius:calc(var(--w)*.07);-webkit-clip-path:inset(0 round calc(var(--w)*.07));clip-path:inset(0 round calc(var(--w)*.07));isolation:isolate}.mf{border-radius:inherit}.kapsa{border-radius:calc(var(--w)*.075)}
+/* stažená karta zmizí celá, na liště po ní zůstane ouško s číslem letu */
+#karta.dole{translate:0 70px!important;opacity:0;visibility:hidden;pointer-events:none;transition:translate var(--c2) ease-in,opacity var(--c2),visibility 0s var(--c2)}#karta.dole *{pointer-events:none!important}
+#dok .k-cip{display:block;position:absolute;min-width:0;right:84px;top:-27px;height:27px;min-height:0;padding:3px 12px 0;border-radius:12px 12px 0 0;background:var(--c,#3a3433);color:#fff;font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 0 #ffffff47 inset,0 0 0 1px #ffffff1f inset}#dok .k-cip::before{content:"";position:absolute;inset:-16px -6px 0}#dok .k-cip[hidden]{display:none}
