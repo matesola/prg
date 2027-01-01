@@ -6,7 +6,7 @@ export function chovani(s,z){
  const S=s.st,m={prvni:true,rpm:0,cas:0,pritah:0,stup:0,prist:false,dosed:0,vz:0,sN:0,hd:null,tz:0,vM:0,vN:0,xM:z.stoj[0],xN:z.stoj[1]}
  Object.assign(S,{g:1,cm:z.stoj[0],cn:z.stoj[1]})
  return Object.assign(m,{krok(dt,o){ // o: y výška kol, gnd, v (m/s), vr (stopy/min), hd (rad), couva, drah, stoji (s), motory (0/1/null), pitch
-  m.cas+=dt;const vzduch=!o.gnd&&o.y>.6,dolu=o.vr<-120,nahoru=o.vr>250
+  m.cas+=dt;m.zem=!!o.gnd;m.stoji=o.stoji;m.S=S;m.zr=vyhlad(m.zr||0,dt>0&&m.v0!=null?clamp((o.v-m.v0)/dt,-4,4):0,dt,.8);const vzduch=!o.gnd&&o.y>.6,dolu=o.vr<-120,nahoru=o.vr>250
   if(m.prvni){m.prvni=false;m.let=vzduch?9:0;m.dosed=0;m.bylVzduch=vzduch;m.pristava=vzduch&&!nahoru;S.g=vzduch&&(nahoru?o.y>25:o.y>650)?0:1;S.f=S.s=vzduch?(nahoru?(o.y<350?.28:0):o.y<450?1:o.y<650?.7:o.y<950?.35:0):o.drah&&o.v>15?.28:0;S.s=S.f>0?1:0;m.rpm=vzduch||o.v>.4||o.motory?1:0;if(vzduch){m.xM=m.xN=0}m.hd=o.hd}
   // dosednutí a odlepení
   if(vzduch&&o.v>35)m.let=(m.let||0)+dt;if(m.bylVzduch&&!vzduch&&(m.let||0)<4){m.dosed=0}
@@ -30,5 +30,5 @@ export function chovani(s,z){
   // tlumiče: pružina, dosednutí je opravdu stlačí
   const cil=vzduch?0:1,brzd=clamp((m.v0-o.v)/Math.max(dt,.001)/3,-.5,1.2)||0;m.v0=o.v;m.zb=vyhlad(m.zb||0,brzd,dt,.6);const prM=cil*z.stoj[0]*(1-.25*clamp((o.pitch||0)*8)),prN=cil*clamp(z.stoj[1]+.16*m.zb*(o.v>1?1:0)+(o.pitch>.01?-z.stoj[1]:0),0,.8),krokP=Math.min(dt,.05);m.vM+=((prM-m.xM)*46-m.vM*7.5)*krokP;m.xM=clamp(m.xM+m.vM*krokP,0,1);m.vN+=((prN-m.xN)*40-m.vN*8)*krokP;m.xN=clamp(m.xN+m.vN*krokP,0,1);S.cm=m.xM;S.cn=m.xN
   // motory: náběh asi čtvrt minuty, doběh po odstavení přes minutu
-  const bezi=vzduch||o.v>.4&&!o.vlek||o.motory===1||o.motory==null&&(m.rpm>.2&&o.stoji<75);m.rpm=k(m.rpm,bezi?1:0,dt,bezi?16:55);const tah=vzduch?(m.pristava?.6:1):o.drah&&o.v>20&&!m.prist?1:S.v>.5?.8:.35;m.tah=vyhlad(m.tah||.35,tah,dt,1.6);S.vir=m.rpm>.42?1:0;S.n=(S.n+dt*(S.vir?3.2+m.tah*2:Math.max(.12,m.rpm*26)))%6.28318
+  const bezi=vzduch||o.v>.4&&!o.vlek||o.motory===1||o.motory==null&&(m.rpm>.2&&o.stoji<75);m.rpm=k(m.rpm,bezi?1:0,dt,bezi?16:55);const naplno=o.drah&&!m.prist&&(o.v>20||o.v>1&&m.zr>.8||o.chce>1.1),tah=vzduch?(m.pristava?(o.y<7?.37:.6):o.y>450?.9:1):naplno?1:S.v>.5?.8:.35+.1*clamp(o.couva?0:m.zr*2);m.tah=vyhlad(m.tah||.35,tah,dt,naplno?2.4:1.5);S.vir=m.rpm>.42?1:0;S.n=(S.n+dt*(S.vir?3.2+m.tah*2:Math.max(.12,m.rpm*26)))%6.28318
  }})}

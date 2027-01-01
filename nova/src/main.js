@@ -176,7 +176,7 @@ function world(dt,t){
    const[x,z]=toScene(o.x,o.y),[dx,dz]=smerScena(o.hd*Math.PI/180);o.st18=0;if((o.v||0)>2)o.jel=true;if(o.gnd&&(o.v||0)>=.6)pristi(o,p)
    if(o.gnd&&(o.v||0)<.6){const s=staniKde(p.userData.L,x,z,dx,dz);if(s){o.st18=s.n;taken[s.n]=[p,o]}}
    if(o.back&&o.gnd){const u=p.userData,n=u.L/2-miry(o.type,u.L).pn;tlaky.push({klic:o.h,x:x+dx*n,z:z+dz*n,ry:Math.atan2(dx,dz),velky:u.SP>45})}
-   moved=place(p,x,o.z,z,dx,dz)||moved;if(p.userData.krok)ozij(p,dt,{ziv:1,gnd:o.gnd,v:o.v||0,vr:o.vr||0,drah:!!o.rw,stoji:o.still||0,couva:!!o.back,vlek:!!o.back,pitch:o.pitch,klon:o.ba});else{p.userData.body.rotation.x=o.pitch;p.userData.body.rotation.z=-o.ba}p.userData.blink(t/1000+parseInt(o.h,16)%7,{nav:night>.3||!o.gnd,beacon:o.v>.5||!o.gnd,strobe:!o.gnd||o.rw});p.userData.shine(!o.gnd||o.rw&&o.v>1?2:o.v>1&&!o.back?1:0,C.position,night,C.fov)}
+   moved=place(p,x,o.z,z,dx,dz)||moved;if(p.userData.krok)ozij(p,dt,{ziv:1,gnd:o.gnd,v:o.v||0,vr:o.vr||0,drah:!!o.rw,chce:o.rw&&o.v<25?live.trend(o):0,stoji:o.still||0,couva:!!o.back,vlek:!!o.back,pitch:o.pitch,klon:o.ba});else{p.userData.body.rotation.x=o.pitch;p.userData.body.rotation.z=-o.ba}p.userData.blink(t/1000+parseInt(o.h,16)%7,{nav:night>.3||!o.gnd,beacon:o.v>.5||!o.gnd,strobe:!o.gnd||o.rw});p.userData.shine(!o.gnd||o.rw&&o.v>1?2:o.v>1&&!o.back?1:0,C.position,night,C.fov)}
   for(const n in taken)naStani(taken[n][1],taken[n][0],n)
   for(const {s:n} of bridges.list){if(!n)continue;const q=taken[n];if(q)dock(n,q[0],q[1].still>25);else if(docks[n]){docks[n]='';bridges.aim(n,null)}}}
  if(provoz){provoz.ryt=RYT;provoz.odm=odm}if(provoz)moved=provoz.step(dt,stani,tlaky,C.position,C.fov,H,night,L.state,mode==='ukazka'?((t-clock0)/1000)%LOOP:cas(performance.now())/1000,mode==='ukazka')||moved

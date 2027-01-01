@@ -56,16 +56,9 @@ fotografie samy v aplikaci nejsou.
 
 ## Zvuky (public/zvuk)
 
-Terénní nahrávky z mapy radio aporee, stažené z archive.org. Úpravy: výřezy, smyčky, vyrovnání hlasitosti, převod na mono nebo menší datový tok (`nova/tools/zvuk/strih.py` a `letadla.py`).
+Terénní nahrávky z mapy radio aporee, stažené z archive.org. Úpravy: výřezy, smyčky, vyrovnání hlasitosti, převod na mono nebo menší datový tok (`nova/tools/zvuk/strih.py`). Letadla nahrávky nemají, jejich zvuk se počítá (`nova/src/zvuk_letadel.js`).
 
 - plocha.mp3: odbavovací plocha, letiště Porto, maciej janasik, volné dílo, https://archive.org/details/aporee_20036_23331
-- svist.mp3: letištní plocha, Poznań Ławica, maciej janasik, volné dílo, https://archive.org/details/aporee_64532_74475
-- tah.mp3, start1.mp3: konec dráhy, letiště Mnichov, Jan Krtička, volné dílo, https://archive.org/details/aporee_70347_82011
-- prelet1.mp3, prelet2.mp3: pod sestupovou rovinou dráhy 12R, Minneapolis, Matt Todd, volné dílo, https://archive.org/details/aporee_57444_65740
-- piskot.mp3, vrtule.mp3, start2.mp3, start3.mp3, preletV.mp3: Spotter Park u dráhy 30L, Minneapolis, 7. 2. 2023, Matt Todd, volné dílo, https://archive.org/details/aporee_55938_68200
-- startT.mp3: vzlet u letiště Taoyuan, Wu Tsan-Cheng, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), výřez, filtr proti cikádám, https://archive.org/details/aporee_37365_42790
-- preletT.mp3: přistání u letiště Taoyuan, Wu Tsan-Cheng, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), výřez, https://archive.org/details/aporee_37614_43061
-- startC.mp3: vzlet nákladního Boeingu 747, Liège Bierset, fotoralf, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), výřez, soubor je dál pod stejnou licencí, https://archive.org/details/aporee_4239_5604
 - motor.mp3: autobus, Poznań Górczyn, maciej janasik, volné dílo, https://archive.org/details/aporee_19056_22101
 - pas.mp3: zavazadla na pásu, Letiště Praha, 3. 5. 2023, Piotrek Zyla, volné dílo, https://archive.org/details/aporee_63549_73140
 - hlaseni1.mp3, hlaseni2.mp3: hlášení odletů, Letiště Praha, 3. 5. 2023, Piotrek Zyla, volné dílo, https://archive.org/details/aporee_63549_73139

@@ -174,13 +174,13 @@ Podle obrazového auditu, kroky K00 až K02.
 - Střed mapy se posouvá po celých bodech (`shine` ve `film.js`) a drží se letadla i ve vzduchu. Přepínání rozsahů má rezervu, aby na hranici nepřeskakovalo.
 
 ## Zvuk
-`nova/src/zvuk.js`, tlačítko vpravo nahoře nebo klávesa M. Po otevření stránky je vždy vypnutý, soubory (2,1 MB) se stahují až po zapnutí.
+`nova/src/zvuk.js`, tlačítko vpravo nahoře nebo klávesa M. Po otevření stránky je vždy vypnutý, soubory (1,2 MB) se stahují až po zapnutí.
 
-- Smyčky: svist podle otáček a hukot podle tahu z `chovani.js` u čtyř nejhlasitějších letadel, motor u tří nejbližších vozů, které jely v posledních 14 s, pípání při couvání, pás u trupu, ruch plochy, skřivani od března do července ve dne bez deště.
-- Celé nahrávky: přelet při přistání a vzlet. Spouští se tak, aby jejich vrchol sedl na okamžik, kdy letadlo míjí kameru; rychlost přehrávání se podle skutečného pohybu dolaďuje o 14 až 16 %. Hlášení z haly hraje do 170 m od terminálu zhruba jednou za minutu a půl.
+- Letadla mají zvuk počítaný za běhu (`zvuk_letadel.js`, popis v letadla.md). Smyčky: motor u tří nejbližších vozů, které jely v posledních 14 s, pípání při couvání, pás u trupu, ruch plochy, skřivani od března do července ve dne bez deště.
+- Hlášení z haly hraje do 170 m od terminálu zhruba jednou za minutu a půl.
 - Zvuk ke kameře letí 340 m/s, s dálkou ztrácí výšky, letadla mají Dopplerův posun.
 - Zastavený čas ve foto módu zvuk umlčí, otevřená sbírka ho ztlumí.
-- Nahrávky a licence: `public/ac/LICENSE.md`, střih `nova/tools/zvuk/strih.py`. Motory a vozy jsou nahrané jinde než v Praze.
+- Nahrávky a licence: `public/ac/LICENSE.md`, střih `nova/tools/zvuk/strih.py`. Vozy jsou nahrané jinde než v Praze.
 
 ## Terén na straně města (31. 12. 2026)
 

@@ -1,13 +1,13 @@
 import {V,G,clamp} from './kit.js'
-import {letadla,DEL as DL} from './zvuk_letadel.js'
-// Zvuk ze skutečných nahrávek (nova/tools/zvuk/strih.py), ve výchozím stavu vypnutý. Nahrávky jsou odjinud, skutečné je jen to, co je spouští:
-// tah a otáčky z chovani.js, jízda a couvání vozů, pás, vzdálenost kamery. Zvuk k ní letí 340 m/s a s dálkou ztrácí výšky.
-const U='/zvuk/',OKRAJ=.25,DEL={...DL,plocha:18.5,motor:13.5,pas:12.5,skrivan:41,pipa:2.9618}
+import {ZvukLetadel} from './zvuk_letadel.js'
+// Ruch letiště ze skutečných nahrávek (nova/tools/zvuk/strih.py), ve výchozím stavu vypnutý. Nahrávky jsou odjinud, skutečné je jen to, co je spouští:
+// jízda a couvání vozů, pás, vzdálenost kamery. Letadla mají zvuk počítaný, viz zvuk_letadel.js.
+const U='/zvuk/',OKRAJ=.25,DEL={plocha:18.5,motor:13.5,pas:12.5,skrivan:41,pipa:2.9618}
 const BEZ=new Set(['klec','plosinak','kuzel','agregat','schody'])// nemají vlastní motor
-const PORADI=['plocha','svist','tah','motor','pipa','pas','prelet1','start1','piskot','prelet2','hlaseni1','hlaseni2','skrivan']
+const PORADI=['plocha','motor','pipa','pas','hlaseni1','hlaseni2','skrivan']
 const SMYCKA=(c,buf,n)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=OKRAJ;s.loopEnd=OKRAJ+DEL[n];return s}
 export class Zvuk{
- constructor(w){this.w=w;this.on=false;this.b={};this.hlasy=new Map();this.vozy=new Map();this.pohyb=new WeakMap();this.klipy=new Map();this.v=V();this.t=0;this.hl=0
+ constructor(w){this.w=w;this.on=false;this.b={};this.hlasy=new Map();this.vozy=new Map();this.pohyb=new WeakMap();this.v=V();this.t=0;this.hl=0
   document.addEventListener('visibilitychange',()=>{if(!this.c||!this.on)return;document.hidden?this.c.suspend():this.c.resume()})}
  async prepni(b=!this.on){if(b===this.on)return b;this.on=b;if(b){if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A){this.on=false;return false}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
     const c=this.c=new A({latencyHint:'playback'});this.m=c.createGain();this.m.gain.value=0;const k=c.createDynamicsCompressor();k.threshold.value=-15;k.knee.value=12;k.ratio.value=5;k.attack.value=.012;k.release.value=.3;this.m.connect(k).connect(c.destination);this.konec=k;this.nacti()}
@@ -22,7 +22,7 @@ export class Zvuk{
  smer(x,y,z){const C=this.w.C,v=this.v.set(x,y,z).sub(C.position),d=Math.max(1,v.length()),e=C.matrixWorld.elements;return[d,clamp((v.x*e[0]+v.y*e[1]+v.z*e[2])/d*.85,-.85,.85)]}
  // t je čas snímku, podle něj se počítala poloha letadel i vozů; hodiny v okamžiku volání by při nízké frekvenci snímků zkreslily rychlost
  krok(dt,t){if(!this.c||!this.on&&this.g===0)return;const T=t/1000,h=T-(this.t||T-.1);if(h<.09)return;this.t=T;if(h>2){this.c0=null;return}this.hlavni();if(!this.on||this.c.state!=='running')return;const p=this.w.C.position,skok=!this.c0||this.c0.distanceTo(p)>Math.max(28,h*90),stoji=this.c0&&this.c0.distanceTo(p)<h*4;this.kl=stoji?(this.kl||0)+h:0;this.c0=p.clone()
-  this.pozadi(p,h,skok);this.letadla(p,h,skok);this.technika(p,h,skok);this.halo(p,skok)}
+  this.pozadi(p,h,skok);(this.let||(this.let=new ZvukLetadel(this.c,this.m,this.w))).krok(p,this.w.C.matrixWorld.elements,h,skok);this.technika(p,h,skok);this.halo(p,skok)}
  // ---- ruch na ploše blízko stání, skřivani jen v sezóně, ve dne a dál od betonu
  pozadi(p,h,skok){if((this.tb=(this.tb||0)+h)<.4&&!skok)return;this.tb=0;let d=1e9;for(const s of this.w.stani())d=Math.min(d,Math.hypot(s[0]-p.x,s[1]-p.z));this.beton=d;const n=(j,g,fc)=>{let x=this[j+'H'];if(g<.002&&!x)return;if(!x){if(!this.b[j])return;x=this[j+'H']=this.hlas([j]);x.r=1}this.ladi(x,j,g,0,fc,1,0,.5,false)};n('plocha',.30*Math.exp(-Math.max(0,d-25)/150)*Math.exp(-Math.max(0,p.y-10)/170),clamp(9000*Math.exp(-d/260),700,9000))
   const m=this.w.mesic(),z=this.w.slunce()>2&&m>=2&&m<=6&&!this.w.prsi();n('skrivan',z?.27*(1-Math.exp(-Math.max(0,d-40)/160))*Math.exp(-p.y/140):0,12000)}
@@ -36,4 +36,3 @@ export class Zvuk{
  halo(p){const t=this.c.currentTime,x=this.hal;if(x&&t<x.do){const d=Math.min(...this.w.haly().map(a=>Math.hypot(a[0]-p.x,a[1]-p.y,a[2]-p.z)));x.g.gain.setTargetAtTime(d>330?0:.95*(55/(55+d))**1.1,t,.2);return}if(t<this.hl)return;let b=null,bd=170;for(const a of this.w.haly()){const d=Math.hypot(a[0]-p.x,a[1]-p.y,a[2]-p.z);if(d<bd){bd=d;b=a}}if(!b){this.hl=t+2;return}
   const n=this.kt?'hlaseni2':'hlaseni1',u=this.b[n];if(!u)return;this.kt=!this.kt;const c=this.c,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=u;f.type='lowpass';f.frequency.value=3200;g.gain.value=.95*(55/(55+bd))**1.1;s.connect(f).connect(g).connect(this.m);s.start();this.hal={g,do:t+u.duration};this.hl=t+u.duration+55+Math.random()*40}
 }
-Zvuk.prototype.letadla=letadla

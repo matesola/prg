@@ -4,7 +4,7 @@ import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,G,clamp,lit,Kit,MAT as M,PRO_STIN} from './kit.js'
 import {PL3,LIV,ACM,LALIAS} from './livery.js'
-import {hrdina,umi} from './letadlo.js'
+import {hrdina,umi,podoba} from './letadlo.js'
 import {NATERY} from './natery.js'
 import {chovani} from './chovani.js'
 // Modely FlightGear / FR24 (GPL v2) z public/m3. Nos míří do −z, kola stojí na y = 0.
@@ -103,7 +103,7 @@ async function pohyblive(type,code,air,reg){
  const h=await hrdina(type,code,air,reg),{s,z}=h;PRO_STIN.push(z=>s.stin(z));const root=new T.Group(),body=new T.Group();body.rotation.order='YXZ';root.add(body);body.add(s.g);const box=new T.Mesh(new T.BoxGeometry(h.R*2,h.FT-h.FB,h.L*.94),new T.MeshBasicMaterial({visible:false}));box.position.y=(h.FT+h.FB)/2;root.add(box)
  const ball=(m,p,q=1)=>{const o=new T.Mesh(BALL,m);o.position.set(...p);o.scale.setScalar(q);s.g.add(o);return o},v=h.svetla,lights={l:ball(NAV.l,v.l,.6),r:ball(NAV.r,v.r,.6),t:ball(NAV.t,v.t,.6),b:ball(NAV.b,v.b),b2:ball(NAV.b,v.b2),s1:ball(NAV.s,v.s1),s2:ball(NAV.s,v.s2)},beams=h.lampy.map(p=>beam(s.g,...p)),q=new T.Vector3(),c=h.chovani
  const usad=(pitch,gnd,klon=0)=>{const S=s.st,ym=z.yM(S.cm),yn=z.yN(S.cn),t=(gnd?(ym-yn)/(z.zM-z.zN):0)+pitch;body.rotation.x=t;const cs=Math.cos(t),sn=Math.sin(t);/* náklon se točí kolem osy trupu, ne kolem země */const yc=(h.FT+h.FB)/2;body.rotation.z=-klon;body.position.set(-yc*Math.sin(klon),yc*(1-Math.cos(klon))-(ym*cs-z.zM*sn),z.posz+z.zM-(ym*sn+z.zM*cs))}
- usad(0,true);const ud=root.userData={feet:null,tpl:{L:h.L,SP:h.SP,HH:h.HH,FT:h.FT,FB:h.FB,R:h.R},body,lights,code,typ:type,L:h.L,SP:h.SP,door:h.door,stroj:s,chovani:c}
+ usad(0,true);const ud=root.userData={feet:null,tpl:{L:h.L,SP:h.SP,HH:h.HH,FT:h.FT,FB:h.FB,R:h.R},body,lights,code,typ:type,mot:podoba(type,code,air).v,L:h.L,SP:h.SP,door:h.door,stroj:s,chovani:c}
  ud.krok=(dt,o,cam,fov,H)=>{c.krok(dt,o);if(c.kour){c.kour=0;zakour(root,z)}dymy(dt);s.pose();usad(o.pitch||0,o.y<.6,o.klon||0);const d=q.copy(cam).sub(root.position).length(),px=h.L/(d*2*Math.tan(fov*Math.PI/360))*H;ud.px=px;if(px>(s.lod===0?300:380)&&s.detailne())s.setLod(0);else s.setLod(s.geos[2]&&px<(s.lod===2?125:110)?2:1)}
  zaridSvetla(root,lights,beams);root.userData.blink(0,{});return root}
 // obláček z pneumatik při dosednutí

@@ -77,11 +77,11 @@ Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoiler
 3. `python3 nova/tools/dotyk/podhled.py` a `python3 nova/tools/dotyk/dotyk.py` (stín pod letadlem)
 
 ## Zvuk letadel
-`nova/src/zvuk_letadel.js`, střih `nova/tools/zvuk/letadla.py` (základní sada `strih.py`), licence `public/ac/LICENSE.md`. Od ledna 2027 patří k letadlům, zbytek zvuku (`zvuk.js`) k životu letiště.
+`nova/src/zvuk_letadel.js`. Od ledna 2027 bez nahrávek: zvuk se počítá ve Web Audio za běhu. Dřívější smyčky a střihy z terénních nahrávek byly tupé (nic nad 4 kHz), opakovaly se a neseděly na pohyb.
 
-- Typ rozhoduje o třech věcech: která nahrávka hraje, jak je hlasitá a jak vysoko zní. Samotné nahrávky nejsou z konkrétních typů, to u nich nevíme. Výjimka je vzlet A380: hraje ho skutečný čtyřmotorový Boeing 747.
-- Smyčky: svist (starší motory), pískot (neo, MAX, A220, E2, 787, A350), vrtule (ATR, Q400), hukot tahu. Svist jde víc dopředu, hukot víc dozadu, obraceč ho zesílí.
-- Celé nahrávky vzletů a přeletů se spouštějí tak, aby vrchol sedl na okamžik, kdy letadlo mine kameru. Úzkotrupá střídají tři vzlety a dva přelety, velká a vrtulová mají vlastní a ty se stahují, až když takové letadlo jede v doslechu.
-- Hlasitost typů je odhad v decibelech proti A320 (neo o 5 dB tišší, 777 a A380 o 6 dB hlasitější).
-- Vrtule: z průletu je odečtený Dopplerův posun (vyšlo 114 Hz, 78,5 m/s, 331 m od mikrofonu), zbyl ustálený tón. Pro Q400 a ATR se přeladí podle otáček vrtule.
-- Chybí: dosednutí pneumatik, pomocná jednotka na stání.
+- **Zdroje:** šum proudu podle tahu, spalování, šum větráku, tón lopatek a jeho násobky, zubatý bzukot při vzletovém tahu (nadzvukové špičky lopatek), kompresor na volnoběh, drak s klapkami a podvozkem, obraceč, gumy při dosednutí, pomocná jednotka po zastavení. Každý motor je o půl procenta rozladěný. Vrtule mají tón listů a sekaný šum.
+- **Typ motoru** (tabulka `E`): počet lopatek a otáčky dávají skutečný kmitočet tónu. LEAP-1A (3 856/min), LEAP-1B (4 397/min) a CFM56-7B (5 175/min) jsou z typových listů EASA a CAA, PW1100G je dopočtený z převodovky 1 : 3,0625. Ostatní otáčky, počty lopatek a všechny hlasitosti jsou zaokrouhlené obvyklé hodnoty, ne ověřené.
+- **Cesta ke kameře:** zpoždění o vzdálenost (340 m/s) udělá Dopplerův posun samo. Druhý paprsek odražený od země vytváří klouzavé pruhy, vzduch ubírá výšky a poryvy čechrají hlasitost. Vpředu je víc slyšet větrák, vzadu proud.
+- **Tah** řídí `chovani.js`: plný už před rozjezdem (z plánu letu), ve stoupání o něco menší, na sestupu kolísá jako s automatem, v podrovnání volnoběh, po dosednutí obraceč.
+- Hrají tři nejhlasitější letadla. Nic se nestahuje (dřív asi 2,8 MB).
+- **Vzor a zkouška:** `nova/tools/zvuk/letadla/zkouska.js` vykreslí zvuk do souboru přes skutečné `chovani.js`. Spektrum po oktávách a v čase je srovnané se skutečnými přelety (Minneapolis a Taoyuan, archive.org `aporee_55938_68200`, `aporee_37365_42790`, `aporee_37614_43061`). Rozdíl v pásmech 250 Hz až 4 kHz je při nejbližším průletu zhruba do 7 dB. Poslechem to ověřit umí jen člověk.
