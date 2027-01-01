@@ -21,15 +21,18 @@ Použité textury: A319-111/EZY, A319-111/AFR, A320-231/WZZ, A320-211/VLG (A320 
 ERJ190/KLC, ERJ170/LOT (E-jety).
 
 ## Pohyblivé modely (nová verze, public/m4)
-Rodiny A320, 737 a A220 jsou převedené z modelů FlightGear, licence GNU GPL v2:
+Rodiny A320, 737, A220 a E-Jet jsou převedené z modelů FlightGear, licence GNU GPL v2:
 - https://github.com/legoboyvdlp/A320-family (draci, podvozek, motory CFM56, LEAP-1A, V2500, PW1100G, nátěry AUA, BAW, DLH, QTR, SAS, SWR)
 - https://github.com/YV3399/737-800YV (737-800 a nátěry 737)
 - https://github.com/GodBoyBr/CSeries (A220-100 a A220-300, nátěry Swiss a airBaltic)
+- https://github.com/YV3399/E-jet-family-YV (E170, E175, E190, E195 a E2, nátěry KLM Cityhopper, LOT, Helvetic, Finnair, British Airways, SAS)
 Zdrojová data jsou v uvedených repozitářích, převodní skripty v `nova/tools/letadla`, výsledek je šířen pod GNU GPL v2.
 Úpravy: osy závěsů přepsané z animačních souborů, sloučení a zjednodušení geometrie, nátěr na jednom archu, délky A319, A321, 737-700
 a 737-900 odvozené posunem úseků trupu, motor a spodní winglet 737 MAX odvozené z 737-800, imatrikulace z předloh vymazané, u easyJetu
 odstraněné „.com“, nálepky výrobců motorů přemalované. A220-300 má trup z vlastní předlohy a křídla, podvozek, motory a ocas z A220-100,
 u Swiss je odstraněný nápis CSeries a jméno SWISS přepsané čistým písmem na stejném místě (`nova/tools/letadla/swiss_napis.py`), u ostatních jsou červené rámečky východů přebarvené na šedo.
+E-Jety: délky, rozvory a rozchody srovnané na rozměry výrobce, okna a podvozek znovu rozestavěné, kryt hlavní nohy vlastní, nápisy LOT přeměřené podle fotografií,
+nápis Austrian pochází z textury v legoboyvdlp/A320-family, nátěr Air Dolomiti je vlastní kresba podle fotografií. Fotografie samy v aplikaci nejsou.
 Nátěry AEE, AFR, CSA, EIN, EZY, FIN, IBE, TAP, VLG a WZZ jsou přenesené z textur v public/m3 (stejná licence).
 Condor, Air Arabia, Eurowings, ASL Airlines a další bez předlohy mají jen barvy a jméno obyčejným písmem, bez loga.
 

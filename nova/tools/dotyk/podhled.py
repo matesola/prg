@@ -3,7 +3,7 @@
 import json,base64,sys
 import numpy as np
 from playwright.sync_api import sync_playwright
-LET={'a319':'A319','a320':'A320','a321':'A321','b737':'B737','b738':'B738','b739':'B739','cs100':'BCS1','cs300':'BCS3','e170':'E170','e190':'E190','atr42':'AT45','q400':'DH8D','crj900':'CRJ9','b788':'B788','b789':'B789','b772':'B772','b773':'B77W','a332':'A332','a333':'A333','a359':'A359','a380':'A388','citation':'C56X'}
+LET={'a319':'A319','a320':'A320','a321':'A321','b737':'B737','b738':'B738','b739':'B739','cs100':'BCS1','cs300':'BCS3','e170':'E170','e175':'E175','e17l':'E75L','e190':'E190','e195':'E195','e290':'E290','e295':'E295','atr42':'AT45','q400':'DH8D','crj900':'CRJ9','b788':'B788','b789':'B789','b772':'B772','b773':'B77W','a332':'A332','a333':'A333','a359':'A359','a380':'A388','citation':'C56X'}
 JS="""()=>{const n=__n,T=n.T,R=n.R,gl=R.getContext();window.requestAnimationFrame=()=>0;n.mer.stop=true;
  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D d;void main(){gl_FragColor=vec4(texture2D(d,u).r,0.,0.,1.);}',uniforms:{d:{value:null}},depthTest:false,depthWrite:false})),sc=new T.Scene(),fl=new T.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;sc.add(q);
  // vrátí Float32 pole výšek nad zemí po řádcích z od z0, x od x0; prázdno je 99

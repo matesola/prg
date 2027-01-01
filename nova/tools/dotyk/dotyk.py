@@ -44,9 +44,11 @@ X,Z,l,h=pole(8,8,1/16);pridej(l,h,(np.abs(X)<.5)&(np.abs(Z)<.5),0,1);dil['blok']
 X,Z,l,h=pole(8,40,1/8);pridej(l,h,np.abs(X)<.35,0,1);a=dlazba(l,h,-4,-20,1/8,2.4,1,1/12,6,1.2);dil['zed']=(2.4,1.0,np.repeat(a[len(a)//2][None],8,0))
 R={}
 import re
-T=open('nova/src/planes.js').read();LG=eval('{'+re.sub(r"(\b[a-z]+\d*\b):",r"'\1':",re.search(r'const LEGS=\{(.*?)\}',T,re.S)[1])+'}')
+T=open('nova/src/planes.js').read();LG=eval('{'+re.sub(r"(\b[a-z]\w*):",r"'\1':",re.search(r'const LEGS=\{(.*?)\}',T,re.S)[1])+'}')
 from scipy import ndimage as nd
+STARA,STOBR=json.load(open('public/nova/t/dotyk.json')),np.asarray(Image.open('public/nova/t/dotyk.webp').convert('L')).astype(float)/255
 for k,m in M.items():
+    if (D[k+'|lo']>90).all():continue           # nevyfocené (vozy) se převezmou z dosavadního archu
     t,n=k.split(':');lo=D[k+'|lo'].astype(float);hi=D[k+'|hi'].astype(float);sp=lo<-.05;lo[sp]=99 if sp.sum()<4 else 0;hi[hi>90]=-1
     kr,x0,z0=m['krok'],m['x0'],m['z0'];jj,ii=np.nonzero(lo<90)
     if t=='L':
@@ -63,6 +65,11 @@ for k,m in M.items():
         if n in('kuzel','klin'):hx=hz=.7
         hx,hz=min(hx,-x0),min(hz,-z0);dil[k]=(hx,hz,dlazba(lo,hi,x0,z0,kr,hx,hz,.03 if n in('kuzel','klin') else .09,8,.35 if n in('kuzel','klin') else 1.6))
     print(k,dil[k][2].shape,'%.2f'%dil[k][2].max(),flush=True)
+maji={k.split(':')[-1] for k in dil}
+for k,q in STARA['d'].items():
+    if k in maji:continue
+    x_,y_,w_,h_=q['r'];dil[k]=(*q['h'],STOBR[y_:y_+h_,x_:x_+w_]);print('převzato',k)
+    if 'k' in q:R[k]=q['k']
 # složení do archu po policích; kolem každé dlaždice bod okraje
 W=1024;x=y=v=0;kam={}
 for k in sorted(dil,key=lambda k:-dil[k][2].shape[0]):
