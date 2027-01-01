@@ -8,6 +8,7 @@ import fs from 'fs';import {execSync} from 'child_process';import {fileURLToPath
 const K=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),tmp=path.join(K,'node_modules/.po-betonu.mjs')
 fs.writeFileSync(tmp.replace('.mjs','-in.mjs'),`export {CAST,PERIODA,ready,pose,zMapy} from '${K}/nova/src/demo.js';export {toScene} from '${K}/nova/src/kit.js';export {off} from '${K}/nova/src/runway.js'`)
 execSync(`npx esbuild ${tmp.replace('.mjs','-in.mjs')} --bundle --format=esm --platform=node --log-level=error --outfile=${tmp}`,{cwd:K,stdio:'inherit'})
+globalThis.document??={createElementNS:()=>({addEventListener(){},removeEventListener(){}})} // demo.js přes runway.js a field.js táhne mraky.js, které hned načítají obrázek oblaků, a v node žádný dokument není
 const {CAST,PERIODA,ready,pose,zMapy,toScene,off}=await import(tmp),g=JSON.parse(fs.readFileSync(path.join(K,'public/geo.json')))
 const L=p=>{const o=[];for(let i=0;i<p.length;i+=2)o.push(toScene(p[i],p[i+1]));return o},TW=g.taxiway.map(t=>L(t.p)),AP=g.apron.map(t=>L(t.p)),RW=g.runway.map(t=>L(t.p))
 const ds=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)},kCare=(x,z,S)=>{let b=1e9;for(const p of S)for(let i=1;i<p.length;i++)b=Math.min(b,ds(x,z,p[i-1],p[i]));return b}
