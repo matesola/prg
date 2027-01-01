@@ -96,6 +96,8 @@ class Letadlo(Dil):
         an=np.linspace(0,2*np.pi,49);e=lambda r,w:np.stack([C[0]+r*np.cos(w),C[1]+r*np.sin(w),C[2]+0*w],-1);P=np.stack([e(rs*.9,an),e(R,an)]);s.sit('kotouc',P,np.broadcast_to([0,0,-1.],P.shape),tuv(P,'lak'),mat='vrtule',b=s.kost('vir'+jm,[toc('n',C,(0,0,-1)),t_('vir',(0,0,1),[(0,0),(1,0)])]))
     def vytok(s,x,y,r,s1,hl=.5,**k):              # výtoková tryska zevnitř
         C=np.array([x,y,0]);s.ro('vytok',C,[0,0,1],[(s1,r),(s1+.02,r*.955),(s1-.25,r*.90),(s1-1.0,r*.85)],t='ocel',n=32,col=(.28,.26,.25));s.ro('vytok',C,[0,0,1],[(s1-1.0,r*.85),(s1-1.0,r*hl),(s1-1.0,r*hl),(s1-.15,.02),(s1-.14,0)],t='ocel',n=26,col=(.16,.15,.15))
+    def nosnik(s,z,x,rezy,t='kov',col=(.73,.74,.76),**k):   # svislý závěs motoru pod křídlem: řezy (výška, náběžka, odtokovka, tloušťka/hloubka)
+        K=Kridlo([(y,a,b,0,tt) for y,a,b,tt in rezy],0.,svisle=True,zaklad=(z*x,0));K.kus(s,'nosnik',rezy[0][0],rezy[-1][0],0,1,uv=lambda X,U,z_,P:tuv(P,t),col=col,**k)
     # ---- kola
     def kolo(s,jm,c,r,w,b,col=(.47,.52,.47),naboj=.56):
         c=np.array(c,float);e=w/2;R=r

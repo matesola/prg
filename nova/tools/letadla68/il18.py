@@ -89,7 +89,15 @@ def aeroflot():                                   # Aeroflot Ilyushin Il-18 McKn
     a.text('АЭРОФЛОТ',M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'),11.1,1.06,.36,(40,52,74),sirka=8.0,mez=1.55)
     for st in(-1,1):d(a.mnoh([(10.2,1.22),(10.75,1.22),(10.75,1.25),(10.2,1.25)],st),(40,52,74),0,.4);d(a.mnoh([(19.5,1.22),(20.1,1.22),(20.1,1.25),(19.5,1.25)],st),(40,52,74),0,.4)
     a.text('Ил-18',M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'),3.0,-.60,.19,(60,60,66),sirka=1.0);a.kmnoh;a.kdej(1+0*a.KS,(184,187,189),.80,.34);a.kdej(a.kmnoh([(33.0,4.75),(34.25,4.75),(34.4,5.45),(33.25,5.45)]),(190,34,36),0,.42);hotovo(a,'il18-AFL')
-NAT=dict(CSA=csa,LOT=lot,ROT=tarom,LZB=balkan,AFL=aeroflot)
+def malev():                                      # Malev Ilyushin Il-18D Söderström.jpg (HA-MOC) a HA-MOA LHR 03.07.65; znak na kýlu je nahrazený jednoduchým klínem
+    SM,TM=(104,160,208),(26,36,74);a=zaklad(gl([(1.06,-.30),(3.2,-.62),(5.4,-.40),(9,-.34),(30,-.34),(33,-.16),(35.9,.15)]));S,Y,hr,d=a.S,a.Y,a.hr,a.dej
+    d(a.mnoh([(1.3,.0),(2.2,-.12),(3.15,-.02),(3.22,.30),(1.75,.30)]),SM,0,.38);d(hr(Y-gl([(1.7,.50),(2.05,.66),(3.1,.68),(3.35,.90),(3.8,1.25),(4.6,1.50),(5.9,1.72)])(S),.02)*hr(S-1.72)*hr(5.9-S)*np.maximum(hr(Y-.66),hr(S-3.16)),SM,0,.38)
+    d(a.mnoh([(3.18,-.01),(3.18,.62),(3.45,.60),(4.3,.80),(5.85,1.06),(4.95,.58),(4.2,.28)]),SM,0,.38)
+    d(a.mnoh([(1.06,.02),(1.5,-.16),(2.3,-.22),(3.3,-.10),(4.3,.13),(5.10,.47),(4.15,-.22),(6.0,-.06),(9.0,-.02),(30.0,-.02),(34.3,.18),(30.0,-.26),(9.0,-.26),(6.0,-.31),(3.25,-.58),(4.05,-.03),(3.3,-.17),(2.3,-.30),(1.5,-.25),(1.06,-.08)]),TM,0,.36)
+    d(hr(.018-np.abs(Y-gl([(5.6,.0),(9,.055),(30,.055),(34,.21)])(S)))*hr(S-5.5)*hr(34-S),SM,0,.4);d(hr(.018-np.abs(Y-gl([(3.3,-.66),(6,-.39),(9,-.335),(30,-.335),(34,.08)])(S)))*hr(S-3.0)*hr(33.6-S),SM,0,.4)
+    a.text('MALÉV',M.pis('biorhyme',800),10.15,.90,.38,TM,sirka=3.3,mez=.62);a.text('HUNGARIAN AIRLINES',M.pis('josefin-sans',600),13.95,.95,.24,TM,sirka=6.3,mez=.42,sklon=.05)
+    a.kdej(hr(a.KY-5.08)*hr(5.38-a.KY),(190,42,40),0,.4);a.kdej(hr(a.KY-4.50)*hr(4.80-a.KY),(44,98,62),0,.4);a.kdej(a.kmnoh([(30.9,1.95),(32.2,2.55),(33.1,3.5),(33.85,5.35),(33.75,3.6),(33.0,2.45),(31.9,1.95)]),(72,116,172),0,.4);hotovo(a,'il18-MAH')
+NAT=dict(MAH=malev,CSA=csa,LOT=lot,ROT=tarom,LZB=balkan,AFL=aeroflot)
 def detaily(at):
     for n in('kh','kd'):
         at.plechy(n,KR,(1.85,3.9,5.1,7.0,8.6,9.6,11.25,13.5,15.8,18.1),(.13,.30,.48,.64),.022,seed=7);at.nabezka(n,KR,.05)

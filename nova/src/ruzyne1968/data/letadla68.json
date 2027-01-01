@@ -638,5 +638,413 @@
     ]
    ]
   }
+ },
+ "r68-b707": {
+  "typ": "707",
+  "delka": 46.61,
+  "rozpeti": 43.41,
+  "vyska": 12.93,
+  "zmereno": {
+   "delka": 46.61,
+   "rozpeti": 43.41,
+   "vyska": 12.93
+  },
+  "podvozek": {
+   "prid": 5.74,
+   "hlavni": 23.72,
+   "rozvor": 17.98,
+   "rozchod": 6.73
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 5.71,
+    "prah": 3.16,
+    "sirka": 0.86,
+    "vyska": 1.66
+   },
+   {
+    "k": "zadni",
+    "s": 34.58,
+    "prah": 3.42,
+    "sirka": 0.76,
+    "vyska": 1.5
+   }
+  ],
+  "motory": [
+   {
+    "x": 9.25,
+    "od": 15.95,
+    "do": 21.1
+   },
+   {
+    "x": 15.55,
+    "od": 21.05,
+    "do": 26.200000000000003
+   }
+  ],
+  "pramen": "Rozměry: Boeing 707-420. Tvar: třípohledový výkres 707 na airwar.ru, polohy ověřené proti modelu FlightGear 707. Nátěr: snímek Air-India 707-400 na Commons.",
+  "odhad": [
+   "řád uvádí jen Boeing 707; Air-India měla v roce 1968 verze -437 i -337, tvar je -437",
+   "gondoly Conway a tlumič výtoku podle snímku",
+   "spodní kýl podle výkresu řady 320",
+   "znak lučištníka na kýlu vynechán"
+  ],
+  "kontakt": {
+   "typ": "707",
+   "L": 46.61,
+   "S": 43.41,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.6272846552485152,
+     "b": 5.71,
+     "prah": 3.16,
+     "schody": "nizke"
+    },
+    {
+     "k": "zadni",
+     "a": -1.6781632095853491,
+     "b": 34.58,
+     "prah": 3.42,
+     "schody": "vysoke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 9.6,
+    "prah": 1.7
+   },
+   "kola": [
+    [
+     0,
+     5.74,
+     0.64
+    ],
+    [
+     -3.365,
+     23.72,
+     1.29
+    ],
+    [
+     3.365,
+     23.72,
+     1.29
+    ]
+   ],
+   "motor": [
+    [
+     -9.25,
+     15.95,
+     1.18
+    ],
+    [
+     9.25,
+     15.95,
+     1.18
+    ],
+    [
+     -15.55,
+     21.05,
+     1.18
+    ],
+    [
+     15.55,
+     21.05,
+     1.18
+    ]
+   ]
+  }
+ },
+ "r68-dc8": {
+  "typ": "DC-8",
+  "delka": 45.87,
+  "rozpeti": 43.41,
+  "vyska": 12.91,
+  "zmereno": {
+   "delka": 45.87,
+   "rozpeti": 43.41,
+   "vyska": 12.91
+  },
+  "podvozek": {
+   "prid": 4.7,
+   "hlavni": 22.15,
+   "rozvor": 17.45,
+   "rozchod": 6.34
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 8.25,
+    "prah": 2.77,
+    "sirka": 0.88,
+    "vyska": 1.83
+   },
+   {
+    "k": "zadni",
+    "s": 32.05,
+    "prah": 2.83,
+    "sirka": 0.86,
+    "vyska": 1.78
+   }
+  ],
+  "motory": [
+   {
+    "x": 8.1,
+    "od": 14.3,
+    "do": 21.1
+   },
+   {
+    "x": 14.4,
+    "od": 18.25,
+    "do": 25.05
+   }
+  ],
+  "pramen": "Rozměry: Douglas DC-8 řady 10 až 50. Tvar: bokorys SE-DBA na Commons, půdorys podle měr modelu FlightGear DC-8-63 bez vložek trupu. Nátěr: SE-DBA a SE-DBB, 1966 až 1967.",
+  "odhad": [
+   "řád uvádí jen DC-8; SAS měla v roce 1968 řady -33, -55 i -62, tvar je -33",
+   "levé dveře podle pravých",
+   "výška motorů nad zemí",
+   "tvar lapačů vzduchu pod přídí"
+  ],
+  "kontakt": {
+   "typ": "DC-8",
+   "L": 45.87,
+   "S": 43.41,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.8599459672474528,
+     "b": 8.25,
+     "prah": 2.77,
+     "schody": "nizke"
+    },
+    {
+     "k": "zadni",
+     "a": -1.8420198933909597,
+     "b": 32.05,
+     "prah": 2.83,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 11.2,
+    "prah": 2.07
+   },
+   "kola": [
+    [
+     0,
+     4.7,
+     0.6
+    ],
+    [
+     -3.17,
+     22.15,
+     1.26
+    ],
+    [
+     3.17,
+     22.15,
+     1.26
+    ]
+   ],
+   "motor": [
+    [
+     -8.1,
+     14.3,
+     1.22
+    ],
+    [
+     8.1,
+     14.3,
+     1.22
+    ],
+    [
+     -14.4,
+     18.25,
+     1.22
+    ],
+    [
+     14.4,
+     18.25,
+     1.22
+    ]
+   ]
+  }
+ },
+ "r68-dc9": {
+  "typ": "DC-9",
+  "delka": 36.37,
+  "rozpeti": 28.47,
+  "vyska": 8.38,
+  "zmereno": {
+   "delka": 36.37,
+   "rozpeti": 28.47,
+   "vyska": 8.38
+  },
+  "podvozek": {
+   "prid": 2.42,
+   "hlavni": 18.61,
+   "rozvor": 16.19,
+   "rozchod": 4.98
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 4.85,
+    "prah": 2.32,
+    "sirka": 0.86,
+    "vyska": 1.83
+   }
+  ],
+  "motory": [
+   {
+    "x": 2.58,
+    "od": 21.95,
+    "do": 26.65
+   }
+  ],
+  "pramen": "Rozměry: Douglas DC-9 řada 30. Tvar: bokorys PH-DNN na Commons (26. 6. 1968), křídlo a ocasní plochy podle měr modelu FlightGear 717-200 bez prodloužení trupu. Nátěr: tentýž snímek.",
+  "odhad": [
+   "řád uvádí jen DC-9; KLM měla na jaře 1968 řadu 15 i 30, tvar je řada 30",
+   "levé dveře podle pravých",
+   "bílý kruh na kýlu je bez znaku"
+  ],
+  "kontakt": {
+   "typ": "DC-9",
+   "L": 36.37,
+   "S": 28.47,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.657351295391651,
+     "b": 4.85,
+     "prah": 2.32,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.35,
+    "b": 9.6,
+    "prah": 1.43
+   },
+   "kola": [
+    [
+     0,
+     2.42,
+     0.48
+    ],
+    [
+     -2.49,
+     18.61,
+     0.5
+    ],
+    [
+     2.49,
+     18.61,
+     0.5
+    ]
+   ],
+   "motor": [
+    [
+     -2.58,
+     21.95,
+     1.18
+    ],
+    [
+     2.58,
+     21.95,
+     1.18
+    ]
+   ]
+  }
+ },
+ "r68-il14": {
+  "typ": "Il-14",
+  "delka": 21.31,
+  "rozpeti": 31.7,
+  "vyska": 7.9,
+  "zmereno": {
+   "delka": 21.31,
+   "rozpeti": 31.7,
+   "vyska": 7.9
+  },
+  "podvozek": {
+   "prid": 2.88,
+   "hlavni": 8.28,
+   "rozvor": 5.4,
+   "rozchod": 7.7
+  },
+  "dvere": [
+   {
+    "k": "zadni",
+    "s": 13.75,
+    "prah": 2.95,
+    "sirka": 0.85,
+    "vyska": 1.45
+   }
+  ],
+  "motory": [
+   {
+    "x": 3.85,
+    "od": 3.7,
+    "do": 10.2
+   }
+  ],
+  "pramen": "Rozměry: Il-14P. Tvar: třípohledový výkres Il-14M na airwar.ru bez metrové vložky před křídlem. Nátěr: HA-MAD na Commons (Liverpool, 9. 3. 1966).",
+  "odhad": [
+   "řád uvádí jen Il-14, tvar je verze P jako HA-MAD",
+   "okna na levém boku podle výkresu",
+   "znak na kýlu je nahrazený jednoduchým klínem"
+  ],
+  "kontakt": {
+   "typ": "Il-14",
+   "L": 21.31,
+   "S": 31.7,
+   "dvere": [
+    {
+     "k": "zadni",
+     "a": 1.2890571739809522,
+     "b": 13.75,
+     "prah": 2.95,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": -1.1,
+    "b": 15.3,
+    "prah": 2.92
+   },
+   "kola": [
+    [
+     0,
+     2.88,
+     0.53
+    ],
+    [
+     -3.85,
+     8.28,
+     0.42
+    ],
+    [
+     3.85,
+     8.28,
+     0.42
+    ]
+   ],
+   "motor": [
+    [
+     -3.85,
+     4.2,
+     2.4
+    ],
+    [
+     3.85,
+     4.2,
+     2.4
+    ]
+   ]
+  }
  }
 }

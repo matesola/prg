@@ -25,7 +25,13 @@ export const LETADLA68={
  'Tu-124|ČSA':{tvar:'r68-tu124',nater:'tu124-CSA',znacka:''},
  'Comet 4C|United Arab Airlines':{tvar:'r68-comet',nater:'comet-MSR',znacka:''},
  'SE-210|JAT':{tvar:'r68-caravelle',nater:'caravelle-JAT',znacka:'',odhad:'nátěr podle snímků ze začátku 70. let'},
- 'Tu-104A|Aeroflot':{tvar:'r68-tu104',nater:'tu104-AFL',znacka:''}
+ 'Tu-104A|Aeroflot':{tvar:'r68-tu104',nater:'tu104-AFL',znacka:''},
+ '707|Air-India':{tvar:'r68-b707',nater:'b707-AIC',znacka:''},
+ 'DC-8|SAS':{tvar:'r68-dc8',nater:'dc8-SAS',znacka:''},
+ 'DC-9|KLM':{tvar:'r68-dc9',nater:'dc9-KLM',znacka:''},
+ 'Il-14|Malév':{tvar:'r68-il14',nater:'il14-MAH',znacka:''},
+ 'Il-18|Malév':{tvar:'r68-il18',nater:'il18-MAH',znacka:''},
+ 'SE-210|Sabena':{tvar:'r68-caravelle',nater:'caravelle-SAB',znacka:'',odhad:'tvar verze III, Sabena létala verzi 6N; nátěr podle snímku z roku 1964'}
 }
 export const vyrobniList=id=>LISTY[id]||null
 const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/')),TX=new T.TextureLoader(),P=new Map(),mem=(k,f)=>{if(!P.has(k))P.set(k,f().catch(e=>{P.delete(k);throw e}));return P.get(k)},B='/m68/'

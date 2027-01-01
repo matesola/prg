@@ -29,10 +29,13 @@ Naměřené body fotografie sedí v průměru na 2 px, nejvíc o 5 px z 1024 (do
 KULISY později našly řešení, které obzor vysvětlí i s rovnou plochou (oko 3,55 m, ohnisko 40 mm, `docs/1968-kulisy.md`). V epoše platí jejich kamera, `f1.json` zůstává jako nezávislá kontrola.
 
 ## Letadla v epoše
-`epocha.js` vytvoří `Letadla68` a v každém kroku mu předá okamžik epochy `E.cas`. Co je na ploše, se počítá z řádu vrstvy A (`rad.js`) a volných stání (`misto.js`). Záběr F1 má vlastní doloženou dvojici. Ručně: `__n.e68.letadla.nastav([['Il-62|ČSA|CCCP-86666','B2']])`.
-Ze 335 pobytů v květnu má model 322. Chybí DC-8 SAS (9) a Il-14 Malév (4): `klicPro` pro ně vrací null a stroj zůstane jen na tabuli.
-Zatím se jen stojí. Přistání, pojíždění a vzlety čekají, až v epoše poběží čas.
-`kontakty68()` se při vstupu do epochy předá do `nastavKontakt`, obsluha tedy počítá se změřenými dveřmi, koly a motory.
+Žádné přehrávání řádu. Po ploše jede nekonečná smyčka všeho, co sem na jaře 1968 doloženě létalo: přiblížení, přistání, pojíždění, stání, rolování, vzlet. Řád (`data/pohyby.json`) dokládá jen to, kdo a na čem přilétal.
+- `provoz68.js` je čistý výpočet bez three.js: `stav(j, t, L)` vrátí polohu letu `j` v čase `t`. Co 150 s jeden přistane a mezi dvěma přistáními jeden odletí. Kdo kde stojí, určuje `KDO`, odstavené stroje u hangárů `ODSTAVENE`.
+- `letadla.js`, třída `Letadla68`, podle toho posílá modely, vrtule, podvozek, světla i zvuk. Nátěry a tvary, které nikdo na ploše nemá, pouští z paměti. Na telefonu mají nátěry poloviční hranu.
+- Pro ostatní: `E.letadla.seznam()` vrací, co je právě vidět, kde a co to dělá (`misto`, `co`, `stoji`, `odjezd`). Čas `E.cas` řídí už jen světlo.
+- Kontrola rozestupů: `node nova/tools/letadla68/provoz.mjs`. Nejtěsnější je dvojice A1 a B1 (3,5 m), ta je daná záběrem F1.
+
+**Režie, ne doklad:** používá se dráha 04/22 směrem 22, pořadí strojů, doby stání a dvě stání posunutá o 45 m k jihovýchodu. Která dráha byla kdy v provozu, nevíme.
 
 ## Výrobní listy (metry, s od přídě; celé v `data/letadla68.json`)
 | Typ | Délka × rozpětí × výška | Kola: příď, hlavní, rozchod | Dveře (práh nad zemí) | Motory od osy |
@@ -43,10 +46,16 @@ Zatím se jen stojí. Přistání, pojíždění a vzlety čekají, až v epoše
 | Il-18D | 35,90 × 37,42 × 10,17 | 3,54 / 16,54 / 8,98 | 9,27 a 24,58 (3,1) | 4,49 a 9,09 |
 | Tu-124V | 30,58 × 25,55 × 8,08 | 3,91 / 14,50 / 9,00 | 5,88 a 20,24 (2,5) | 1,97 |
 | Comet 4C | 35,97 × 35,00 × 8,84 | 2,44 / 18,71 / 8,56 | 25,47 (2,81) | 2,12 a 3,54 |
+| Boeing 707-437 | 46,61 × 43,41 × 12,93 | 5,74 / 23,72 / 6,73 | 5,71 a 34,58 (3,2 a 3,4) | 9,25 a 15,55 |
+| DC-8-33 | 45,87 × 43,41 × 12,91 | 4,70 / 22,15 / 6,34 | 8,25 a 32,05 (2,8) | 8,10 a 14,40 |
+| DC-9-32 | 36,37 × 28,47 × 8,38 | 2,42 / 18,61 / 4,98 | 4,85 (2,3) | 2,58 |
+| Il-14P | 21,31 × 31,70 × 7,90 | 2,88 / 8,28 / 7,70 | 13,75 vpravo (2,9) | 3,85 |
 
 **Rozpor v podkladech: Il-18D.** `data/rozmery.csv` má délku 37,40 a rozpětí 35,90, tedy prohozené. Výkres, airwar.ru i další prameny uvádějí délku 35,90 a rozpětí 37,42. Model drží správné hodnoty.
 
-Prameny tvarů: třípohledové výkresy na airwar.ru (`tu104-1`, Caravelle 3, Il-62, `il18-3`, `tu124-1`, `comet-3`). Comet je nakreslený jako 4B, verze 4C má stejný trup, konce křídla jsou o 1,07 m delší a na náběžné hraně jsou nádrže. Cizí modely v letadlech nejsou, geometrie i nátěry jsou vlastní.
+Prameny tvarů: třípohledové výkresy na airwar.ru (`tu104-1`, Caravelle 3, Il-62, `il18-3`, `tu124-1`, `comet-3`). Comet je nakreslený jako 4B, verze 4C má stejný trup, konce křídla jsou o 1,07 m delší a na náběžné hraně jsou nádrže. Boeing 707 podle výkresu `b707-1`, Il-14 podle `il14-1` (kreslí verzi M, verze P je o metr kratší). DC-8 a DC-9 použitelný výkres nemají, jejich bokorys je z téměř kolmých snímků SE-DBA (1966) a PH-DNN (26. 6. 1968). Půdorys křídla a ocasních ploch u 707, DC-8 a DC-9 je změřený na otevřených modelech FlightGear 707, DC-8-63 a 717-200 (po odečtení vložek trupu); převzaté jsou jen míry, ne sítě. Cizí modely v letadlech nejsou, geometrie i nátěry jsou vlastní.
+
+**Verze, které řád neuvádí (odhad):** DC-8 je řada 33 (SAS měla i 55 a 62), DC-9 řada 30 (KLM měla i 15), 707 je verze 437 (Air-India měla i 337), Il-14 verze P.
 
 ## Nátěry
 Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich v nátěru není.
@@ -64,7 +73,13 @@ Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich 
 | Tu-124 ČSA | OK-TEA, OK-TEB | |
 | Comet 4C UAA | SU-ALC, Londýn, květen 1963, a SU-ALL | |
 | Caravelle JAT | YU-AHA, YU-AHD (1972 až 1973) | snímek z roku 1968 nemáme, celý nátěr je odhad; ovál na kýlu bez nápisu. Tvar je verze III, JAT létala VI-N |
+| Boeing 707 Air-India | 707-400 (Manteufel) | lučištník na kýlu chybí, rok snímku neznáme |
+| DC-8 SAS | SE-DBA a SE-DBB, 1966 až 1967 | nápisy jiným písmem než originál |
+| DC-9 KLM | PH-DNN, Liverpool 26. 6. 1968 | bílý kruh na kýlu je bez znaku |
+| Il-14 Malév | HA-MAD, Liverpool 9. 3. 1966 | znak na kýlu nahrazuje jednoduchý klín |
+| Il-18 Malév | HA-MOC a HA-MOA (1965) | totéž |
+| Caravelle Sabena | OO-SRC, Liverpool 26. 11. 1964 | S na kýlu a znak na gondole chybí; tvar je verze III, Sabena létala VI-N |
 
 Imatrikulaci nesou jen tři doložené stroje. Ostatní ji mají prázdnou.
 
-Písma nápisů (Bio Rhyme, Archivo, Roboto Flex, Yellowtail, Josefin Sans, Aref Ruqaa) jsou pod licencí OFL, FreeSerif pod GPL s výjimkou pro vložení. Ve stránce jsou jen jako obraz v nátěru.
+Písma nápisů (Bio Rhyme, Archivo, Roboto Flex, Yellowtail, Josefin Sans, Aref Ruqaa, Krona One, Noto Sans Devanagari) jsou pod licencí OFL, FreeSerif pod GPL s výjimkou pro vložení. Ve stránce jsou jen jako obraz v nátěru.

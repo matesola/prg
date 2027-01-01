@@ -118,6 +118,24 @@ def jat():
     a.gond();a.gdej(1+0*a.GQ,(184,187,189),.86,.30);a.gtext('Caravelle',M.pis('yellowtail',400),1.5,-.16,5.25,4.2,.34,(40,48,62),sirka=2.2)
     for q in(.04,.24,.46,.68,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001)*.5,(130,128,118))
     a.gdej(np.clip((a.GQ-.90)/.10,0,1)*.7,(120,112,102),.4,.5);a.uloz(OUT+'l68-caravelle-JAT')
+def sabena():
+    # OO-SRC SE.210 Caravelle 6 Sabena LPL 26NOV64 (Commons). Sabena létala verzi 6N, silueta trupu a křídla je stejná; tvar zůstává III. Písmeno S na kýlu a znak na gondole vynechány, imatrikulace prázdná.
+    BI,NA=(241,240,235),(24,42,98);PC=__import__('scipy.interpolate',fromlist=['x']).PchipInterpolator;gl=lambda B:(lambda f:(lambda s:f(np.clip(s,B[0][0],B[-1][0]))))(PC(*zip(*B)));a=M.Arch(TR_,BI);S,Y=a.S,a.Y;hr,d=a.hr,a.dej
+    bot=gl([(.55,-1.05),(1.0,-.97),(1.8,-.78),(3.0,-.46),(4.4,-.16),(6.0,-.05),(25.5,-.05),(28.5,.34),(31.0,.70)]);top=gl([(.45,.10),(1.0,.08),(1.6,.11),(2.3,.18),(3.4,.36),(4.6,.50),(6.0,.55),(25.5,.55),(28.5,.66),(31.0,.76)])
+    d(hr(bot(S)-.075-Y),STR,.88,.28);d(hr(top(S)-Y)*hr(Y-bot(S))*hr(S-.5)*hr(31.0-S),NA,0,.34);d(hr(.020-np.abs(Y-top(S)-.055))*hr(S-2.6)*hr(30.6-S),NA,0,.4);d(hr(.66-S),(24,25,28),0,.5)
+    a.text('SABENA',M.pis('archivo',700),9.75,.84,.44,NA,sirka=5.5,mez=1.05);a.text('BELGIAN WORLD AIRLINES',M.pis('archivo',600),3.3,.13,.115,BI,sirka=1.75,mez=.1)
+    for st in(-1,1):
+        for i,c in enumerate(((28,28,30),(238,200,48),(206,36,44))):s0=7.5+i*.33 if st<0 else 7.5+(2-i)*.33;d(a.mnoh([(s0,1.32),(s0+.33,1.32),(s0+.33,.90),(s0,.90)],st),c,0,.4)
+    for s in OKN:a.okraj(s,OY,TVO,.026,(196,190,160),0)
+    for s,y,w,h in DV:a.dvere(s,y,w,h,.10)
+    a.dvere(5.55,.40,.70,1.15,.10,1)
+    for s in(7.25,12.86,14.62,16.47):a.dvere(s,.24,.50,.84,.10,0,c=.80,sir=.012)
+    a.dvere(9.2,-1.05,1.1,.72,.1,1,c=.72);a.dvere(20.6,-.95,.9,.65,.1,1,c=.72);a.plechy([2.0,3.6,5.15,6.15,8.6,10.5,12.4,14.2,16.0,18.0,20.0,22.3,23.5,25.9,28.9],(-.45,-1.15),.03);a.spina(np.clip((-1.1-Y)/.3,0,1)*hr(S-9)*hr(26-S),(70,66,60),.16)
+    a.kyl(KB);a.kdej(1+0*a.KS,BI,0,.40);hrana=lambda y:np.interp(y,[1.60,1.90,2.10,2.42,2.70,3.41,4.22,5.03,5.50,6.01],[22.9,24.2,25.0,25.9,26.35,26.95,27.72,28.50,28.98,29.52]);a.kdej(hr(a.KY-1.62)*hr(a.KS-hrana(a.KY)-.17),NA,0,.36);a.ktext('Caravelle',M.pis('yellowtail',400),27.95,1.86,.36,BI,sirka=1.9)
+    a.kcara((29.05,1.62),(30.12,5.48),.60,.028);a.kcara((29.05,1.62),(30.5,1.62),.6,.02);a.kcara((30.12,5.48),(31.0,5.48),.6,.02)
+    a.gond();a.gdej(1+0*a.GQ,(226,227,224),.15,.38);w=np.minimum(np.abs(a.GW-.25),np.abs(a.GW-.75));a.gdej(hr((.15*np.clip(1-(a.GQ-.05)/.62,0,1)**.8-w),.004)*hr(a.GQ-.045,.004),NA,0,.38);a.gdej(hr(.0045-np.abs(w-.15*np.clip(1-(a.GQ-.05)/.62,0,1)**.8-.014),.003)*hr(a.GQ-.045,.004)*hr(.70-a.GQ),NA,0,.4)
+    for q in(.04,.24,.46,.68,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001)*.5,(130,128,118))
+    a.gdej(np.clip((a.GQ-.88)/.12,0,1)*.7,(120,112,102),.4,.5);a.uloz(OUT+'l68-caravelle-SAB')
 def detaily(at):
     for n in('kh','kd'):
         at.plechy(n,KR,(3.0,4.9,6.4,8.0,9.6,11.2,12.9,14.6,16.45),(.14,.34,.55,.70),.022,seed=7);at.nabezka(n,KR,.05)
@@ -134,4 +152,5 @@ def list_():
 if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
-    if 'nater' in a:nater();jat();print('nátěr')
+    if 'nater' in a:nater();jat();sabena();print('nátěr')
+    if 'SAB' in a:sabena()
