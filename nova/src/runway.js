@@ -61,20 +61,3 @@ export function buildLights(scene,geo,lines,lampy=[]){
  const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=3;scene.add(o);return o
 }
 const MIDB=a=>.6-(a-24)/3663*.3
-// ---- ukázka: přistání a vzlet na dráze 24, naše režie
-const line=p=>{const c=new T.CatmullRomCurve3(p.map(q=>new T.Vector3(q[0],0,q[1])),false,'centripetal');c.arcLengthDivisions=5000;return{c,L:c.getLength()}},go=(p,s)=>{const k=Math.max(0,Math.min(1,s/p.L)),a=p.c.getPointAt(k),t=p.c.getTangentAt(k);return[a.x,a.z,t.x,t.z]}
-let EXIT,ENTRY
-export const CASTR=[{id:'EZS',type:'A320',air:'EZY',flight:'easyJet',run:'pristani',t0:4},{id:'RYR',type:'B738',air:'RYR',flight:'Ryanair',run:'vzlet',t0:22},{id:'DL2',type:'A320',air:'DLH',flight:'Lufthansa',run:'pristani',t0:222},{id:'UA2',type:'B77W',air:'UAE',flight:'Emirates',run:'vzlet',t0:228},{id:'BT2',type:'BCS3',air:'BTI',flight:'airBaltic',run:'pristani',t0:352}]
-export function runwayPaths(geo){const D=geo.taxiway.filter(t=>t.ref==='D').map(t=>{const o=[];for(let i=0;i<t.p.length;i+=2)o.push(toScene(t.p[i],t.p[i+1]));return o}).find(o=>o.some(q=>Math.abs(off(0,...q)[1])<3)&&o.length>10);if(Math.abs(off(0,...D[0])[1])>Math.abs(off(0,...D.at(-1))[1]))D.reverse()
- const a0=off(0,...D[0])[0];EXIT=line([...Array.from({length:Math.floor((a0-60-420)/50)},(_,i)=>run(0,420+i*50,.4)),...D]);ENTRY=line([[-197,-345],...[[919.7,-204.9],[904.3,-197.7],[889.7,-192.4],[875.4,-190.2]/* oblouk z G na A podle osy z mapy, dřív jedna přímka přes okraj trávy */,[760,-190],[500,-190],[237,-190],[72,-190],[44,-188],[19,-162],[9,-131],[12.5,-99.5],[31,-62],[59,-28],[87.5,-12],[131,-1],[190,.55],[230,.55]].map(q=>run(0,...q))])}
-const PRES={pristani:170,vzlet:0} // přistání, které začne na konci smyčky, v další doběhne
-export function roll(c,t){
- const s={shown:false,y:0,pitch:0,beacon:true,strobe:true};t-=c.t0;if(t<0&&t+420<PRES[c.run])t+=420;if(t<0)return s;s.shown=true
- if(c.run==='pristani'){const v0=70,TA=44,A=1.32,vx=20,dist=EXIT.L
-  if(t<TA){const x=(TA-t)*v0,[u,w]=run(0,420-x,.5),[p,q]=run(0,421-x,.5);return{...s,x:u,z:w,dx:p-u,dz:q-w,y:x>260?x*.0524-6.8:Math.max(0,6.8*Math.pow(x/260,1.7)),pitch:x>260?.045:.045+.05*(1-x/260),v:v0}}
-  const e=t-TA,t1=(v0-vx)/A,d1=(v0*v0-vx*vx)/(2*A);let d,v;if(e<t1){d=v0*e-A*e*e/2;v=v0-A*e}else{const f=e-t1,t2=(vx-9)/.55,d2=(vx*vx-81)/1.1;if(f<t2){d=d1+vx*f-.275*f*f;v=vx-.55*f}else{d=d1+d2+9*(f-t2);v=9}}
-  if(d>dist-6)return{...s,shown:false};const [x,z,dx,dz]=go(EXIT,d);return{...s,x,z,dx,dz,v,pitch:Math.max(0,.095*(1-e/3.2)),strobe:Math.abs(off(0,x,z)[1])<30}}
- const TX=ENTRY.L/10.5+6;if(t<TX){const k=t/TX,q=k<.9?k/.95:1-(1-k)*(1-k)/.19,[x,z,dx,dz]=go(ENTRY,ENTRY.L*Math.min(1,q)*.985);return{...s,x,z,dx,dz,v:9,strobe:Math.abs(off(0,x,z)[1])<30}}
- const e=t-TX-7,[x0,z0]=go(ENTRY,ENTRY.L*.985),a0=off(0,x0,z0)[0],acc=2.05,tr=37;const d=e<0?0:e<tr?acc*e*e/2:acc*tr*tr/2+76*(e-tr)+.25*(e-tr)*(e-tr),h=e-tr-3;if(h>48)return{...s,shown:false};const [x,z]=run(0,a0+d,.55),[p,q]=run(0,a0+d+1,.55)
- return{...s,x,z,dx:p-x,dz:q-z,v:e<0?0:Math.min(80,acc*e),y:h<0?0:Math.min(12*h,1.4*h*h),pitch:e<tr?0:Math.min(.24,(e-tr)*.055)}
-}

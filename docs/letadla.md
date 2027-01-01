@@ -105,3 +105,19 @@ Kormidlo +1 znamená odtokovou hranu nahoru, klapky a sloty 0 až 1 ven, spoiler
 - **Tah** řídí `chovani.js`: plný už před rozjezdem (z plánu letu), ve stoupání o něco menší, na sestupu kolísá jako s automatem, v podrovnání volnoběh, po dosednutí obraceč.
 - Hrají tři nejhlasitější letadla. Nic se nestahuje (dřív asi 2,8 MB).
 - **Vzor a zkouška:** `nova/tools/zvuk/letadla/zkouska.js` vykreslí zvuk do souboru přes skutečné `chovani.js`. Spektrum po oktávách a v čase je srovnané se skutečnými přelety (Minneapolis a Taoyuan, archive.org `aporee_55938_68200`, `aporee_37365_42790`, `aporee_37614_43061`). Rozdíl v pásmech 250 Hz až 4 kHz je při nejbližším průletu zhruba do 7 dB. Poslechem to ověřit umí jen člověk.
+
+## Ukázka: jedna cesta od stání po stání
+
+Změněno 1. 1. 2027 na zadání ROZHRANÍ. Dřív jezdily dvě nezávislé sady letadel, jedna od stání a druhá jen na dráze, a na křižovatkách mizely.
+
+- **Perioda** je 21 minut, tedy tři kola po 420 s (`LOOP`, `KOLA`, `PERIODA` v `demo.js`). Obsluha, technika a lidé dál žijí v kole po 420 s, jejich časy se nezměnily.
+- **Obsazení:** na stání 19 se střídá airBaltic, easyJet a Lufthansa, na stání 20 KLM, Ryanair a Smartwings. Pořadí je `poradi` v `CAST`. Letadlo odletí ve svém kole a vrátí se na konci druhého dalšího, mezitím na stání stojí ostatní dvě. Kdo je u stání na řadě, říká `uStani(c,T)`.
+- **Čas letadla:** `cas(c,T)` je čas od začátku kola, ve kterém letadlo odlétá. Stání 19: vytlačení 150 s, start 401 s, dosednutí 987 s, zastavení 1252 s. Stání 20: 62, 306, 913 a 1182 s.
+- **Jízda** (`jizda`): z trasy se spočítá rychlost podle oblouků, rozjezd nejvýš 0,8 m/s², brzdění 0,7 m/s², po dosednutí 1,85 m/s². Pojíždí se nejvýš 13 m/s, na stání 19 po D 14,5 m/s. Jsou to naše volby, ne naměřené hodnoty.
+- **Trasa na stání:** z dráhy výjezdem D, po D kolem dráhy 06/24 k terminálu, obloukem na J a spojkou na J BLUE. Osy jsou z `geo.json`. Skutečné pojíždění se může řídit jinak, tahle cesta jen nikde nekřižuje dráhu a vede celá po betonu.
+- **Mraz:** ze stání 20 se jede přes odmrazení (`odmCas`), takže teď mrznou všechna tři letadla z tohoto stání, ne jen KLM. Letadlo ze stání 19 počká u dráhy, dokud to před ním neodstartuje (`VOLNO`).
+- **Mizí a objevuje se** pět kilometrů od terminálu ve vzduchu.
+- Emirates a Lufthansa, které v ukázce dřív létaly jen na dráze: Lufthansa teď jezdí na stání 19, Emirates stojí u Terminálu 1 a nelétá.
+- `runway.js` už žádná letadla neřídí, jen dráhu a světla.
+- **Tahač na stání 19** je u letadla o 9 s dřív (`ck` v `provoz.js`), jinak se u A320 potkal s odjíždějícím pásem na kufry. `srazky.py 0 1260 .25` normálně i v mrazu (`snih&cover=4`, bez `svetlo`, to mráz vypne): 0 střetů.
+- Otevřený seznam Letadla se v Ukázce obnoví, když se některému letadlu změní stav.

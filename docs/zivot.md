@@ -84,7 +84,7 @@ Nikde se neohlašují a nic se za ně nesbírá. Tower Mode si na ně přejede, 
 | Tři zajíci na stejném ostrůvku, utíkají před hlukem | když tam není sokolník | zajíci na letišti jsou, viz výš | místo a chování |
 | Psovod s ovčákem v košíku před Terminálem 2 | pořád, kromě bouřky | 13 psovodů, belgičtí a němečtí ovčáci, chodí veřejnými i neveřejnými prostory, mají košík (Novinky.cz 40004648) | trasa, barva vesty |
 | Fotografové na obou valech, dítě zamává | ve dne, za deště jen někdo | valy pro fotografy u Kněževsi a Hostivice (prg.aero, planes.cz) | kdo tam zrovna stojí |
-| Vodní slavobrána | jen Ukázka, jednou za tři smyčky, v mrazu a v noci ne | v Praze vítala například A380 Emirates a první let z Filadelfie (ct24.cz, eurozpravy.cz) | že ji dostane airBaltic, a že zrovna na pojezdovce J |
+| Vodní slavobrána | jen Ukázka, při každém příletu airBalticu (jednou za 21 minut), v mrazu a v noci ne | v Praze vítala například A380 Emirates a první let z Filadelfie (ct24.cz, eurozpravy.cz) | že ji dostane airBaltic, a že zrovna na pojezdovce J |
 | Pilot obejde před odletem letadlo | asi u poloviny stojících letadel v Ukázce a naživo u těch, co stály už při načtení | běžný postup, pražský zdroj k tomu nemáme | trasa jen po levé straně, vpravo se nakládá |
 
 `drobnosti.js` řídí všechno, `zvirata.js` má vlastní tvary psa, zajíce a dravce (každé zvíře jedno volání, dál než pár bodů na obraze se nekreslí). Slavobrána používá stejnou mlhu jako odmrazování (`sprej.js`), obojí naráz nikdy neběží.
