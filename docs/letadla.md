@@ -62,7 +62,7 @@ Hlášení z vysílače říkají jen **kde a kdy** letadlo bylo. **Jak** se mez
 
 Obraz běží **30 vteřin** pozadu (`ZPOZDENI` v `live.js`, dřív 15), aby plán věděl, kde letadlo dosedne a kam odbočí.
 
-**Co hlášení umí za vylomeniny:** při rozjezdu a dojezdu nad 80 uzlů tvrdí vysílač, že letí (pozná se podle výšky, která se nemění; ta je zároveň chyba tlakoměru). Směr i rychlost bývají starší než poloha. Poloha na zemi chodí po 2 až 50 vteřinách. Zdroj adsb.fi občas odmítne dotaz (429) a celá scéna je 20 až 50 vteřin bez dat: pojíždějící letadlo pak jede dál po čarách a zpomalí, rozjíždějící se letadlo dokončí vzlet, a až data přijdou, plynule se srovná.
+**Co hlášení umí za vylomeniny:** při rozjezdu a dojezdu nad 80 uzlů tvrdí vysílač, že letí (pozná se podle výšky, která se nemění; ta je zároveň chyba tlakoměru). Směr i rychlost bývají starší než poloha. Poloha na zemi chodí po 2 až 50 vteřinách. Zdroj adsb.fi občas 20 až 50 vteřin odmítá dotazy (429). Proxy (`api/traffic.js`) proto sáhne po adsb.lol, které ukazuje stejná letadla (odpověď má v poli `z` jméno zdroje). Kdyby mlčely oba: pojíždějící letadlo pak jede dál po čarách a zpomalí, rozjíždějící se letadlo dokončí vzlet, a až data přijdou, plynule se srovná.
 
 **Zkouška:** `python3 nova/tools/pohyb/nahraj.py zaznam.jsonl 60`, pak `sh nova/tools/pohyb/zkouska.sh zaznam.jsonl 20 1001`. Na půlhodinové nahrávce z 1. 1. 2027 (18 letadel, 6 přistání, 10 vzletů): žádný skok, střední odchylka od hlášení 0,5 až 3,5 m, zrychlení při rozjezdu kolem 2,5 m/s², po výpadku dat nejvýš 5.
 
