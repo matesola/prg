@@ -137,3 +137,9 @@ Rozložený iPhone Duo, 951 × 537 bodů: noc 56, déšť 56, Aviatická 42, val
 - Měření tehdy nemělo záběr zblízka u terminálu. Přibyly scény `U skla` a `Hala T2` a cena lidí za sklem.
 - Lidé pod střechou nevrhají stín (`bez` v `davka.js`) a za sklem mají hrubší tvar. U skla čekárny 0,88 M trojúhelníků → 0,67 M (před životem v terminálech 0,65 M), kreslení 200 → 178.
 - `volno()` v `provoz.js` se ptá jen na okolí vozu, předpověď poloh se v Ukázce nepočítá a naživo jen každý třetí snímek. Výpočet provozu na zemi klesl zhruba o 40 %.
+
+### Druhé měření na iPhonu (1. 1. 2027 v 15.55, otisk 0a3f806, na výšku 669 × 819)
+- U skla 44, hala Terminálu 2 40, celé letiště shora 38 snímků za vteřinu. Lidé za sklem 0,2 ± 1,7 ms, tedy pod hranicí měření. Vozy 1,7 ± 0,7 ms, mosty 0,7 ± 0,3 ms.
+- S prvním měřením se dá srovnat jen cena při pevné kvalitě: celé letiště 44,3 → 42,1 ms. Snímky za vteřinu srovnat nejdou: poprvé běželo celé letiště na stupni 2, teď na stupni 4 (nejnižší), a displej byl otočený jinak.
+- Úspora ve výpočtu provozu se na telefonu neprojevila čitelně: měří se po celých milisekundách.
+- Řádek `a bez země, zbývá obloha` (24,5 ms) není skutečná cena oblohy. Když zmizí zem, počítají se kopce na obzoru i pod ním, kde je jinak zakrývá zem. Skutečná cena oblohy je 1,3 ms.
