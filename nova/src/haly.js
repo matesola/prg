@@ -107,7 +107,7 @@ export class Haly{
   for(const z of this.zony){const[a,b,c,d]=z.box,co=Math.cos(z.r),si=Math.sin(z.r),q=z.f,X=q?(C.x-q.x)*co-(C.z-q.z)*si:C.x,Z=q?(C.x-q.x)*si+(C.z-q.z)*co:C.z,dx=Math.max(a-X,0,X-b),dz=Math.max(c-Z,0,Z-d),dd=Math.hypot(dx,dz);
    // shora přes střechu ani zezadu přes zeď dovnitř vidět není
    z.on=z.skrz(X,Z)&&1.8*k/Math.max(1,Math.hypot(dd,C.y-z.y))>this.prah&&(C.y-z.strop)<dd*1.5+1;if(z.o)z.o.visible=z.on;if(!z.on)continue
-   if(z.sedadla)for(let i=0;i<z.sedadla.length;i++)if(this.stali(z,i)){const s=z.sedadla[i];const[x,y]=z.w(s.x,s.z);this.clovek(z.id+i,x,y,s.ry+z.r,z.y,['sedim','ctu','sedim'][i%3],t+i*3.1,2,los2(i,7))}}
+   if(z.sedadla){const n=z.drzi?.size||0;if(z.lp!==p||z.ln!==n){z.lp=p;z.ln=n;z.ls=[];z.sedadla.forEach((s,i)=>{if(this.stali(z,i))z.ls.push([i,...z.w(s.x,s.z),s.ry+z.r,los2(i,7),z.id+i])})}for(const[i,x,y,r,h,k]of z.ls)this.clovek(k,x,y,r,z.y,i%3===1?'ctu':'sedim',t+i*3.1,2,h)}}
   if(this.T2.on)for(const q of this.rady2)this.rada(q,t,'t',p,this.T2);if(this.T1.on)for(const q of this.rady1)this.rada(q,t,'o',p,this.T1)
   if(this.T2.on)this.stoji('T2',this.T2,t,p,10,i=>[[316,333,357,379,394,411,426,441,459,467][i],i%2?-16.5-los2(i,1)*3:-54.6+los2(i,1)*1.6,i%2?0:PI*(los2(i,2)-.5)])
   if(this.T1.on)this.stoji('T1',this.T1,t,p,8,i=>[i%2?249.5+los2(i,1)*2:282.9,2+i*11.5+los2(i,2)*2,i%2?-PI/2:los2(i,3)*6])

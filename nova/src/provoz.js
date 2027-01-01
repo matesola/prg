@@ -39,7 +39,7 @@ class Linka{ // vůz jedoucí po trase; brzdí před tím, co má před sebou
  // slot: vteřina společných hodin, kdy vůz vyjíždí; bez slotu čeká náhodnou dobu
  krok(dt,ost,duchy,hod,pevne){const v=this.voz[0];if(this.slot!=null&&!v.on){if(this.faze(hod)>1.5||this.smi&&!this.smi())return false;this.ceka=.01}
   if(this.ceka>0){this.ceka-=dt;if(this.ceka<=0){if(this.slot==null&&this.smi&&!this.smi()){this.ceka=this.nah(4,9);return false}this.c.at(0,o3);const x=o3[0],z=o3[1];if(!pevne&&ost.some(q=>Math.abs(q.x-x)<26&&Math.abs(q.z-z)<26&&!this.voz.includes(q))||!pevne&&duchy.some(q=>Math.hypot(q[0]-x,q[1]-z)<22)){this.ceka=1.5;return false}this.s=this.start;this.v=this.vmax*.8;this.zs=0;for(const q of this.voz){q.ukaz(true);q.s=null}this.umisti();ost.push(...this.voz)}return false}
-  const dal=clamp(this.v*this.v/2.2+7,7,46),d=pevne?dal:this.volno(ost.filter(q=>!this.voz.includes(q)&&(q.x-v.x)**2+(q.z-v.z)**2<3600),duchy,dal);let cil=this.vmax*(this.tempo?.()||1);for(let k=0;k<dal;k+=3){const r=this.c.polomer(this.s+k);if(r<200)cil=Math.min(cil,Math.sqrt(1.5*r+2*1.1*Math.max(0,k-3)))}
+  const dal=clamp(this.v*this.v/2.2+7,7,46),d=pevne?dal:this.volno(ost.filter(q=>!this.voz.includes(q)&&(q.x-v.x)**2+(q.z-v.z)**2<3600),duchy.filter(q=>(q[0]-v.x)**2+(q[1]-v.z)**2<4500),dal);let cil=this.vmax*(this.tempo?.()||1);for(let k=0;k<dal;k+=3){const r=this.c.polomer(this.s+k);if(r<200)cil=Math.min(cil,Math.sqrt(1.5*r+2*1.1*Math.max(0,k-3)))}
   if(d<dal)cil=Math.min(cil,Math.sqrt(Math.max(0,2*1.5*(d-2.6))));if(this.zast&&!this.zs){const z=this.zast[0]-this.s;if(z<.4){this.zs=this.zast[1]}else cil=Math.min(cil,Math.sqrt(2*.9*Math.max(.02,z)))}
   if(this.zs>0){this.zs-=dt;cil=0;if(this.zs<=0)this.zs=-1}const was=this.v;this.v=Math.max(0,this.v+clamp(cil-this.v,-3.4*dt,this.a*dt));this.s+=this.v*dt;v.sviti(this.bity|(this.v<was-.25*dt||this.v<.05?SV.brzda:0)|(this.zs>0?SV.pravy:0));this.umisti();
   if(this.s>this.c.L+this.delka+4){for(const q of this.voz)q.ukaz(false);this.v=0;this.ceka=this.slot!=null?0:this.nah(...this.pauza)}return this.v>0}
@@ -91,13 +91,13 @@ export class Provoz{
   for(const [n,o] of this.st)if(!stani[n]||stani[n].klic!==o.klic){o.pryc();this.st.delete(n);ch=true}
   for(const n in stani){const s=stani[n];if(!STANI[n])continue;let o=this.st.get(n);if(!o){o=new Obsluha(this.P,this.puj,n,s);o.klic=s.klic;this.st.set(n,o)}o.tau=s.tau;ch=o.krok(s.tau,s.kuzely,this.ryt)||ch;if(s.tlak)ch=this.tahac(n,o,s)||ch;else if(o.tl){o.tl.ukaz(false)}}
   // ruční předpověď poloh pro průjezdní provoz
-  const du=this.duchy;du.length=0;for(const[,o]of this.st)for(const a of o.ta?[...o.akce,o.ta.A,o.ta.B]:o.akce){if(o.klid&&!a.last&&o.akce.includes(a))continue;let t=o.tau;if(o.ta&&(a===o.ta.A||a===o.ta.B))t=stani[o.n].tlak?.t??1e9;else t=o.cas(a,t);for(const k of [.7,1.5,2.5,3.5,4.7,6,7.5,10,13]){const p=a.poloha(t+k,[0,0,0]);if(!p)continue;const q=a.poloha(t+k+.3,[0,0,0])||p,l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<.05)continue;du.push([p[0],p[1],0,(q[0]-p[0])/l,(q[1]-p[1])/l,k])}}
+  /* v Ukázce jezdí vozy podle hodin a neuhýbají, naživo stačí předpověď obnovit každý třetí snímek */const du=this.duchy;if(ukazka)du.length=0;else if((this.duch=(this.duch||0)+1)%3===1||!du.length){du.length=0;for(const[,o]of this.st)for(const a of o.ta?[...o.akce,o.ta.A,o.ta.B]:o.akce){if(o.klid&&!a.last&&o.akce.includes(a))continue;let t=o.tau;if(o.ta&&(a===o.ta.A||a===o.ta.B))t=stani[o.n].tlak?.t??1e9;else t=o.cas(a,t);for(const k of [.7,1.5,2.5,3.5,4.7,6,7.5,10,13]){const p=a.poloha(t+k,[0,0,0]);if(!p)continue;const q=a.poloha(t+k+.3,[0,0,0])||p,l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<.05)continue;du.push([p[0],p[1],0,(q[0]-p[0])/l,(q[1]-p[1])/l,k])}}}
   // mráz: Safeaera čekají u pojezdovky J; jinak stojí jedno odstavené u prstu C
   ch=this.odmraz.krok(this.ryt.mraz,this.odm)||ch;this.safe.ukaz(!this.ryt.mraz)
   // vytlačování naživo
   const T=this.tlaci||(this.tlaci=new Map());for(const [k,v] of T)if(!tlaky.some(t=>t.klic===k)){this.puj.vrat(v);T.delete(k);ch=true}
   for(const t of tlaky){let v=T.get(t.klic);if(!v){v=this.puj.vezmi(t.velky?'schopf':'tbl');T.set(t.klic,v)}postav(v,t);v.ukaz(true);v.sviti(SV.svetla|SV.majak);ch=true}
-  const ost=this.P.vozy.filter(v=>v.on&&!v.parkuje);if(dt>0)for(const l of this.linky)if(l.plocha)l.podleHodin(Math.min(dt,.5),ost,du,hod,ukazka);else for(let z=Math.min(dt,1);z>1e-4;z-=.1)l.krok(Math.min(z,.1),ost,du)
+  const ost=this.P.vozy.filter(v=>v.on&&!v.parkuje);if(dt>0)for(const l of this.linky)if(l.plocha)l.podleHodin(Math.min(dt,.5),ost,du,hod,ukazka);else for(let z=Math.min(dt,1);z>1e-4;z-=.1)l.krok(Math.min(z,.1),ost,NIC)
   // sníh od radlice
   for(const l of this.linky)if(l.pluh){const v=l.voz[0],s=Math.sin(v.ry),c=Math.cos(v.ry),r=v.D.L/2-.5;/* pod střechou terminálu a prstu žádný sníh neleží */const venku=v.z<-46||v.z>23&&v.z<35&&v.x<192;this.sprej.dej(l.pluh,v.on&&l.v>2&&venku?{o:[v.x+s*r-c*.8,.25,v.z+c*r+s*.8],d:[s*l.v*.55-c*3.4,1.5,c*l.v*.55+s*3.4],pad:2.4,zivot:.9,rozptyl:1.5,velikost:.8,sila:.5}:null)}
   this.sprej.krok(H,fov)
@@ -111,4 +111,5 @@ export class Provoz{
    const [ex,ez,er]=q.konec,dx=Math.sin(er),dz=Math.cos(er),zp=(l,k)=>[ex+dx*l+dz*k,ez+dz*l-dx*k],p0=zp(1.55+D.zz-.0,0),p1=zp(13,0),K=W([S.kor2,o.r.L+14,12],...o.zpet(o.brana())),c=cesta([p0,[p1[0],p1[1],12],...K]),B=new Akce([v],q.T+3.5);B.jed(c,0,c.L+4,{v:6,a:1.1});o.ta=a={A,B}}
   const t=q.t;if(t<0)return a.A.krok(t);if(t<q.T+3.5){const[x,z,ry]=q.poloha(Math.min(t,q.T));const ch=postav(v,{x,z,ry});v.ukaz(true);v.sviti(SV.svetla|SV.majak);a.A.last=a.B.last=null;return ch}return a.B.krok(t)}
 }
+const NIC=[] // na veřejných silnicích technika z plochy nepřekáží
 const postav=(v,t)=>{const z=v.D.cep??-4.9;if(v.typ==='schopf'&&!v.tycka)v.tycka=v.nalozi('tyc',[0,0,-5.2,Math.PI]);const x=t.x-Math.sin(t.ry)*z,zz=t.z-Math.cos(t.ry)*z;if(v.on)v.ujel+=Math.hypot(x-v.x,zz-v.z)*-1;return v.poloz(x,zz,t.ry)}

@@ -130,3 +130,10 @@ V noci je skoro prázdno (`ryt.p`), za bouřky a v klidu na stání se nenastupu
 - Když naživo letadlo odjede, čekající u jeho východu zmizí naráz s ním.
 - Při největším náporu (kamera přímo mezi dvěma nastupujícími lety) zásoba postav krátce dojde a někdo se objeví až kousek za průchodem.
 - Dětí je málo a nikdo netlačí vozík.
+
+### Měření na iPhonu a co z něj vzešlo (1. 1. 2027, otisk 75946eb)
+Rozložený iPhone Duo, 951 × 537 bodů: noc 56, déšť 56, Aviatická 42, val 44, přelet 35, celé letiště shora 32 snímků za vteřinu. Lidé 1,2 ± 1,1 ms, vozy 1,8 ± 0,4 ms, mosty 1,5 ± 0,6 ms ze 44 ms.
+- Celé letiště shora je nejhorší záběr, ale život za to nemůže: kreslení 270 před ním (b3899d1), 279 dnes, trojúhelníků méně (emulace, stejný záběr). Z tohohle pohledu se žádný člověk nekreslí.
+- Měření tehdy nemělo záběr zblízka u terminálu. Přibyly scény `U skla` a `Hala T2` a cena lidí za sklem.
+- Lidé pod střechou nevrhají stín (`bez` v `davka.js`) a za sklem mají hrubší tvar. U skla čekárny 0,88 M trojúhelníků → 0,67 M (před životem v terminálech 0,65 M), kreslení 200 → 178.
+- `volno()` v `provoz.js` se ptá jen na okolí vozu, předpověď poloh se v Ukázce nepočítá a naživo jen každý třetí snímek. Výpočet provozu na zemi klesl zhruba o 40 %.
