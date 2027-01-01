@@ -8,13 +8,14 @@ import {NATEJ} from './natery_ej.js'
 import {PL3,LIV} from './livery.js'
 import {chovani} from './chovani.js'
 import {dalka,sdileny} from './dalka.js'
+import {SI,siroke} from './siroka.js'
 // Rodiny A320 a 737 z FlightGearu (GPL v2): délka podle typu, motor a konec křídla podle typu a aerolinky, nátěr, imatrikulace, pohyb.
 const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/')),TX=new T.TextureLoader(),W=2048,HT=704,mem=(m,k,f)=>{if(!m.has(k))m.set(k,f());return m.get(k)}
 const A={p:[-9.6,-6.1],z:[4.85,9.8]},B={p:[-11,-7],z:[4.5,9]},Z={a319:{...A,a:1.6,b:2.13},a321:{...A,a:-4.27,b:-2.67},b737:{...B,a:3.05,b:2.79},b739:{...B,a:-1.37,b:-1.27}}
 // rozměry z typových listů: délka, výška ocasu, dveře (od nosu, výška prahu)
 const TYP={a319:[33.84,11.76,5,3.4],a320:[37.57,11.76,5,3.4],a321:[44.51,11.76,5,3.4],b737:[33.63,12.5,4.4,2.7],b738:[39.47,12.5,4.4,2.7],b739:[42.11,12.5,4.4,2.7],cs100:[35.02,11.6,4.96,3.1],cs300:[38.17,11.6,5.18,3.1],e170:[29.9,9.85,5.4,2.55],e175:[31.68,9.86,5.4,2.55],e17l:[31.68,9.86,5.4,2.55],e190:[36.24,10.57,5.4,2.6],e195:[38.65,10.55,5.4,2.6],e290:[36.33,10.85,5.4,2.85],e295:[41.6,10.7,5.4,2.7]}
 const NEO={A19N:1,A20N:1,A21N:1,B38M:1,B39M:1},PW=new Set('WZZ DLH SWR AUA CFG AEE THY'.split(' ')),IAE=new Set('WZZ BAW QTR AEE'.split(' ')),PLOT=new Set('DLH BAW AFR SWR AUA FIN TAP IBE AEE EIN'.split(' ')),SPLIT=new Set('RYR TOM EXS'.split(' '))
-export const umi=(type,code)=>!!TYP[code]
+export const umi=(type,code)=>!!TYP[code]||!!SI[code]
 export function podoba(type,code,air){if(code[0]==='e')return{m:'ej',neo:code[1]==='2',v:code.slice(1).toUpperCase(),konec:''};if(code[0]==='c')return{m:'bcs',neo:true,v:code==='cs100'?'100':'300',konec:''};const m=code[0]==='a'?'a320':'b738',neo=!!NEO[type];return{m,neo,v:m==='b738'?(neo?'leap':'cfm'):neo?(PW.has(air)?'pw':'leap'):IAE.has(air)?'iae':'cfm',konec:m==='b738'?(neo||SPLIT.has(air)?'split':'vlnka'):!neo&&(code==='a319'||PLOT.has(air))?'plot':'sharklet'}}
 const RIG=new Map(),GEO=new Map(),GEO2=new Map(),TEX=new Map(),ARCH=new Map(),DET=new Map()
 const glb=(n,l)=>mem(GEO,n+l,()=>GL.loadAsync(`/m4/${n}-${l}.glb`).then(g=>{const o={};g.scene.traverse(x=>{if(x.isMesh)o[x.name]=x.geometry});return o}))
@@ -63,6 +64,7 @@ const arch=(m,code,air,rig)=>m==='bcs'?arch220(code,air):m==='ej'?archEJ(code.sl
 // skutečná imatrikulace z vysílače, napsaná tam, kde ji linka má
 function znacka(text,r,barva){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*(r[3]-r[1])/(r[2]-r[0]));const q=c.getContext('2d');q.fillStyle=barva;q.textAlign='center';q.textBaseline='middle';let f=c.height*1.32;const F=()=>q.font=`700 ${f}px "Helvetica Neue",Helvetica,Arial,sans-serif`;F();const w=q.measureText(text).width;q.translate(256,c.height*.54);q.scale(Math.min(1.25,506/w),1);q.fillText(text,0,0);const t=new T.CanvasTexture(c);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 export async function hrdina(type,code,air,reg){
+ if(SI[code])return siroke(code,air,reg,{mem,RIG,GEO,GEO2,DET,ARCH,glb,tex,schema,znacka})
  const f=podoba(type,code,air),n=f.m+'-'+f.v,base=await mem(RIG,n,()=>fetch(`/m4/${n}.json`).then(r=>r.json())),d=Z[code],a=await arch(f.m,code,air,base),rig=pripravRig(base,d),vl=!!a.vl
  const [g1,dt]=await Promise.all([geo(n,1,code,vl),tex(`/m4/${f.m==='b738'?'b738-cfm':f.m==='bcs'||f.m==='ej'?f.m:n}.webp`)]),sc=a.sc,barvy={gondola:sc?.e,winglet:sc?.wl||sc?.w}
  const c=f.m==='bcs',ej=f.m==='ej',H=f.m==='b738'?1600:ej?1472:1216,okna=ej?[1.02,1.60,base.okna[0]-.3,base.okna[1]+.3]:c?[.34,.92,f.v==='100'?-13.2:-13,f.v==='100'?8.4:10]:f.m==='a320'?[.05,'DLH SWR AUA SAS QTR BAW'.includes(air)&&air?1.02:1.42,-13.2+(d?.a||0),10.4-(d?.b||0)]:[.95,1.75,-14.6+(d?.a||0),12.2-(d?.b||0)],r4=r=>new T.Vector4(r[0]/W,r[1]/H,(r[2]-r[0])/W,(r[3]-r[1])/H)

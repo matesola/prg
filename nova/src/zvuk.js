@@ -1,19 +1,19 @@
 import {V,G,clamp} from './kit.js'
+import {letadla,DEL as DL} from './zvuk_letadel.js'
 // Zvuk ze skutečných nahrávek (nova/tools/zvuk/strih.py), ve výchozím stavu vypnutý. Nahrávky jsou odjinud, skutečné je jen to, co je spouští:
 // tah a otáčky z chovani.js, jízda a couvání vozů, pás, vzdálenost kamery. Zvuk k ní letí 340 m/s a s dálkou ztrácí výšky.
-const U='/zvuk/',OKRAJ=.25,DEL={plocha:18.5,svist:11,tah:10.3,motor:13.5,pas:12.5,skrivan:41,pipa:2.9618},VRCHOL={prelet1:16.04,prelet2:14.27,start1:18.91},C0=340
+const U='/zvuk/',OKRAJ=.25,DEL={...DL,plocha:18.5,motor:13.5,pas:12.5,skrivan:41,pipa:2.9618}
 const BEZ=new Set(['klec','plosinak','kuzel','agregat','schody'])// nemají vlastní motor
-const PORADI=['plocha','svist','tah','motor','pipa','pas','prelet1','start1','prelet2','hlaseni1','hlaseni2','skrivan']
+const PORADI=['plocha','svist','tah','motor','pipa','pas','prelet1','start1','piskot','prelet2','hlaseni1','hlaseni2','skrivan']
 const SMYCKA=(c,buf,n)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=OKRAJ;s.loopEnd=OKRAJ+DEL[n];return s}
-// za jak dlouho letadlo mine kameru; při rozjezdu zrychluje zhruba o 2 m/s za vteřinu, tak vychází i rozjezd v ukázce
-const ZA=(tc,v,roz)=>roz&&tc>0?(Math.sqrt(v*v+4*tc*v)-v)/2:tc
 export class Zvuk{
  constructor(w){this.w=w;this.on=false;this.b={};this.hlasy=new Map();this.vozy=new Map();this.pohyb=new WeakMap();this.klipy=new Map();this.v=V();this.t=0;this.hl=0
   document.addEventListener('visibilitychange',()=>{if(!this.c||!this.on)return;document.hidden?this.c.suspend():this.c.resume()})}
  async prepni(b=!this.on){if(b===this.on)return b;this.on=b;if(b){if(!this.c){const A=window.AudioContext||window.webkitAudioContext;if(!A){this.on=false;return false}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
     const c=this.c=new A({latencyHint:'playback'});this.m=c.createGain();this.m.gain.value=0;const k=c.createDynamicsCompressor();k.threshold.value=-15;k.knee.value=12;k.ratio.value=5;k.attack.value=.012;k.release.value=.3;this.m.connect(k).connect(c.destination);this.konec=k;this.nacti()}
    clearTimeout(this.sp);this.c.resume();this.hl=this.c.currentTime+7;this.c0=null}else{this.sp=setTimeout(()=>{if(!this.on)this.c.suspend()},900)}this.hlavni();return b}
- async nacti(){for(const n of PORADI)try{const r=await fetch(U+n+'.mp3');if(!r.ok)throw r.status;this.b[n]=await this.c.decodeAudioData(await r.arrayBuffer())}catch(e){console.warn('zvuk',n,e)}}
+ async nacti(){for(const n of PORADI)await this.chci(n)}
+ async chci(n){if((this.chteny||(this.chteny=new Set())).has(n))return;this.chteny.add(n);try{const r=await fetch(U+n+'.mp3');if(!r.ok)throw r.status;this.b[n]=await this.c.decodeAudioData(await r.arrayBuffer())}catch(e){console.warn('zvuk',n,e)}}
  hlavni(){if(!this.c)return;const t=this.c.currentTime,g=this.on?this.w.ztlum():0;if(g===this.g)return;this.g=g;this.m.gain.cancelScheduledValues(t);this.m.gain.setTargetAtTime(g*.95,t,g?.35:.18)}
  // hlas: smyčky přes společný filtr a stranu; n = {název: hlasitost}
  hlas(jm){const c=this.c,f=c.createBiquadFilter(),p=c.createStereoPanner?c.createStereoPanner():null,h={f,p,g:{},s:{},r:.95+Math.random()*.1};f.type='lowpass';f.frequency.value=8000;f.Q.value=.3;(p?f.connect(p):f).connect(this.m);for(const n of jm)if(this.b[n]){const g=c.createGain();g.gain.value=0;const s=SMYCKA(c,this.b[n],n);s.playbackRate.value=h.r;s.connect(g).connect(f);s.start(0,OKRAJ+Math.random()*DEL[n]);h.g[n]=g;h.s[n]=s}return h}
@@ -26,15 +26,7 @@ export class Zvuk{
  // ---- ruch na ploše blízko stání, skřivani jen v sezóně, ve dne a dál od betonu
  pozadi(p,h,skok){if((this.tb=(this.tb||0)+h)<.4&&!skok)return;this.tb=0;let d=1e9;for(const s of this.w.stani())d=Math.min(d,Math.hypot(s[0]-p.x,s[1]-p.z));this.beton=d;const n=(j,g,fc)=>{let x=this[j+'H'];if(g<.002&&!x)return;if(!x){if(!this.b[j])return;x=this[j+'H']=this.hlas([j]);x.r=1}this.ladi(x,j,g,0,fc,1,0,.5,false)};n('plocha',.30*Math.exp(-Math.max(0,d-25)/150)*Math.exp(-Math.max(0,p.y-10)/170),clamp(9000*Math.exp(-d/260),700,9000))
   const m=this.w.mesic(),z=this.w.slunce()>2&&m>=2&&m<=6&&!this.w.prsi();n('skrivan',z?.27*(1-Math.exp(-Math.max(0,d-40)/160))*Math.exp(-p.y/140):0,12000)}
- // ---- letadla: svist větráku podle otáček, hukot podle tahu; čtyři nejhlasitější
- letadla(p,h,skok){const l=[],t=this.c.currentTime;for(const[k,q]of this.w.planes){if(!q?.visible)continue;const c=q.userData.chovani;if(!c)continue;const x=q.position,m=this.pohyb.get(q)||{x:x.clone(),v:V(),r:[]};const s=x.distanceTo(m.x);if(s>150*h+20){m.v.set(0,0,0);m.r.length=0}m.r.push([this.t,x.clone()]);while(m.r.length>2&&this.t-m.r[1][0]>1.1)m.r.shift();const j=m.r[0];m.o=this.t-j[0];if(m.o>.05)m.v.copy(x).sub(j[1]).divideScalar(m.o);m.x.copy(x);this.pohyb.set(q,m)
-    const[d,pan]=this.smer(x.x,x.y+3,x.z),r=c.rpm||0,o=c.rpm?clamp((c.tah-.35)/.65,0,1):0,sv=r*.62*(42/(42+d))**1.25,tu=r*(.05+.95*o**1.25)*1.25*(170/(170+d))**1.55;if(sv+tu>.0025)l.push({k,q,m,d,pan,sv,tu,o,c})}
-  l.sort((a,b)=>b.sv+b.tu-a.sv-a.tu);const top=new Set(l.slice(0,4).map(q=>q.k));for(const[k,x]of this.hlasy)if(!top.has(k)){this.pust(x);this.hlasy.delete(k)}
-  for(const a of l.slice(0,4)){let x=this.hlasy.get(a.k);if(!x){if(!this.b.tah||!this.b.svist)break;x=this.hlas(['svist','tah']);this.hlasy.set(a.k,x)}const vr=(a.d-(x.d??a.d))/h;x.vr=skok||Math.abs(vr)>160?0:(x.vr||0)*.7+vr*.3;x.d=a.d;const dop=clamp(1/(1+x.vr/C0),.72,1.4),kl=this.klipy.has(a.k)?.3:1,za=skok?0:Math.min(5,a.d/C0),fc=clamp(15000*Math.exp(-a.d/750),420,15000);this.ladi(x,'svist',a.sv*kl,a.pan,fc,dop*(.80+.32*a.o+.12*(a.c.rpm||0)),za,.18,skok);this.ladi(x,'tah',a.tu*kl,a.pan,fc,dop*(.86+.2*a.o),za,.18,skok)}
-  // přelet a vzlet: celá nahrávka, spuštěná tak, aby její vrchol sedl na okamžik největšího přiblížení
-  for(const[k,x]of this.klipy)if(x.do<t||skok&&t>x.od+.3){if(x.do>=t){x.g.gain.cancelScheduledValues(t);x.g.gain.setTargetAtTime(0,t,.12);x.s.stop(t+.7)}this.klipy.delete(k)}
-  for(const a of l){const x=this.klipy.get(a.k);const v=a.m.v,vv=v.lengthSq();if(x){x.p?.pan.setTargetAtTime(a.pan,t+Math.min(4,a.d/C0),.15);x.poz+=(t-x.t)*x.r;x.t=t;const zb=VRCHOL[x.n]-x.poz;if(zb>.8&&vv>900&&a.m.o>.6){const r=this.v.copy(a.m.x).sub(p),tl=Math.max(0,-r.dot(v)/vv),dm=r.addScaledVector(v,tl).length(),tc=ZA(tl,Math.sqrt(vv),a.o>.75&&v.y<1);x.r=clamp(zb/Math.max(.5,tc+dm/C0),.86,1.16);x.tc=tc;x.dm=dm}else x.r+=(1-x.r)*.08;x.s.playbackRate.setTargetAtTime(x.r,t,.25);x.do=t+(x.dl-x.poz)/x.r;continue}if(this.kl<.7&&!skok||a.m.o<.9||vv<1400||(this.byl?.[a.k]||0)>t)continue;const r=this.v.copy(a.m.x).sub(p),tl=-r.dot(v)/vv,tc=ZA(tl,Math.sqrt(vv),a.o>.75&&v.y<1);if(tc<1.5||tc>26)continue;const dm=r.addScaledVector(v,tl).length()+4;if(dm>800)continue
-   const st=v.y>1.5||a.o>.75,n=st?'start1':(this.str=!this.str)?'prelet1':'prelet2',b=this.b[n];if(!b)continue;const od=VRCHOL[n]-tc-dm/C0;if(od<0)continue;const c=this.c,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter(),q=c.createStereoPanner?.();s.buffer=b;f.type='lowpass';f.frequency.value=clamp(17000*Math.exp(-dm/700),900,17000);g.gain.value=0;g.gain.setTargetAtTime(.95*(120/(120+dm))**1.05,t,.5);s.connect(f).connect(g);(q?g.connect(q):g).connect(this.m);if(q)q.pan.value=a.pan;s.start(t,Math.min(od,b.duration-1));(this.byl||(this.byl={}))[a.k]=t+45;this.klipy.set(a.k,{s,g,p:q,od:t,do:t+b.duration-od,n,tc,dm,poz:Math.min(od,b.duration-1),t,r:1,dl:b.duration})}}
+ // ---- letadla: nova/src/zvuk_letadel.js
  // ---- vozy: motor tří nejbližších, které jedou nebo před chvílí jely; couvající vůz pípá; běžící pás
  technika(p,h,skok){const l=[],t=this.c.currentTime;for(const v of this.w.vozy()){if(!v.on||v.parkuje||BEZ.has(v.typ))continue;const dx=v.x-p.x,dz=v.z-p.z;if(dx*dx+dz*dz>14400)continue;const m=this.pohyb.get(v)||{x:v.x,z:v.z,v:0,c:0,j:-99};const x=v.x-m.x,z=v.z-m.z,s=Math.hypot(x,z)/h;if(s<30){m.v+=(s-m.v)*.4;const w=s>.12?(x*Math.sin(v.ry)+z*Math.cos(v.ry))/h/s:0;m.c+=((w<-.5?1:0)-m.c)*.5;if(s>.12)m.j=t}m.x=v.x;m.z=v.z;this.pohyb.set(v,m);if(t-m.j>14)continue;const[d,pan]=this.smer(v.x,v.y+1,v.z);l.push({v,m,d,pan,g:.55*(9/(9+d))**1.35*(m.v>.2?1:.55)})}
   l.sort((a,b)=>b.g-a.g);const top=new Set(l.slice(0,3).map(q=>q.v));for(const[k,x]of this.vozy)if(!top.has(k)){this.pust(x,.3);this.vozy.delete(k)}
@@ -44,3 +36,4 @@ export class Zvuk{
  halo(p){const t=this.c.currentTime,x=this.hal;if(x&&t<x.do){const d=Math.min(...this.w.haly().map(a=>Math.hypot(a[0]-p.x,a[1]-p.y,a[2]-p.z)));x.g.gain.setTargetAtTime(d>330?0:.95*(55/(55+d))**1.1,t,.2);return}if(t<this.hl)return;let b=null,bd=170;for(const a of this.w.haly()){const d=Math.hypot(a[0]-p.x,a[1]-p.y,a[2]-p.z);if(d<bd){bd=d;b=a}}if(!b){this.hl=t+2;return}
   const n=this.kt?'hlaseni2':'hlaseni1',u=this.b[n];if(!u)return;this.kt=!this.kt;const c=this.c,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=u;f.type='lowpass';f.frequency.value=3200;g.gain.value=.95*(55/(55+bd))**1.1;s.connect(f).connect(g).connect(this.m);s.start();this.hal={g,do:t+u.duration};this.hl=t+u.duration+55+Math.random()*40}
 }
+Zvuk.prototype.letadla=letadla
