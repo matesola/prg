@@ -160,7 +160,8 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
     if(mk.x>.01){float n=mrN(p),m2=mrN(p+sl),dk=smoothstep(.7,.95,mk.x),l=mix(.86+(n-m2)*1.25-(n-1.+mk.x)*.75,.42+(n-.5)*.5+(n-m2)*.3,dk);c=mix(c,mix(st,sv,clamp(l,0.,1.)),mrA(n)*od);}}
    if(starry>0.){vec2 q=vec2(atan(v.x,v.z)*170.,asin(clamp(v.y,-1.,1.))*170.),i=floor(q);float k=hh(i);vec2 o=fract(q)-.5-.35*(vec2(hh(i+7.),hh(i+13.))-.5);c+=vec3(.9,.95,1.)*step(.985,k)*smoothstep(.16,.02,length(o))*starry*smoothstep(.04,.3,v.y)*(.4+1.4*fract(k*917.));}
   c=mix(ground,c,smoothstep(-.02,.004,v.y));
-  if(ridges>0.&&v.y<ridges*.19+summit*1.4+.01){vec2 a=normalize(v.xz);float across=dot(a,vec2(peak.z,-peak.x)),front=step(0.,dot(a,peak.xz)),tilt=dot(vec2(peak.z,-peak.x),sunD.xz);vec3 air=low+flare*(pow(s,4.)*.34);
+  if(ridges>0.&&v.y<-.02){vec2 a=normalize(v.xz);vec3 air=low+flare*(pow(s,4.)*.34);float lit=.62+.62*max(0.,dot(vec3(-a.x,0.,-a.y),sunD));c=mix(mix(hill*max(lit,.18)*(1.+flare*.9*max(lit-.7,0.)),air,.2),air,.55);}/* pod obzorem je vidět jen výplň hor, čtyři vrstvy šumu se tam nepočítají */
+   else if(ridges>0.&&v.y<ridges*.19+summit*1.4+.01){vec2 a=normalize(v.xz);float across=dot(a,vec2(peak.z,-peak.x)),front=step(0.,dot(a,peak.xz)),tilt=dot(vec2(peak.z,-peak.x),sunD.xz);vec3 air=low+flare*(pow(s,4.)*.34);
    for(int i=0;i<4;i++){float j=float(i),q=5.+j*2.6;vec2 p=a*q+j*11.3;
     float top=ridges*(.115-.026*j)*(.35+1.1*fbm(p)),e=fwidth(v.y)*1.1;
     if(i==0){float u=across+.02*(vn(a*40.)-.5);top+=front*summit*(.80*exp(-abs(u)/.062)+.42*exp(-pow((u-.13)/.07,2.))+.36*exp(-pow((u+.15)/.09,2.)))*(.80+.42*(1.-abs(2.*fbm(a*31.)-1.)));}

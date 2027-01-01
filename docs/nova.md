@@ -470,3 +470,9 @@ Dřív měly stromy a tráva jen dva stavy (léto a zima podle `G.season`). Při
 - Tráva (`ground()` ve `field.js`): jaro světlejší svěží zeleň skoro bez suché trávy, podzim víc suché trávy a hnědší tón. Jen posun barvy nad snímkem, žádný vzor navrch.
 - Podíly kvetoucích a zbarvených stromů jsou odhad, ne sčítání. Který strom kvete, je náhodné, druhy stromů neznáme.
 - Zkoušení bez panelu: v testu se posune hodiny stránky o počet dní (jaro 109, léto 171, podzim 282 od 1. 1.).
+
+## Třetí kolo zrychlení: zem a obloha (1. 1. 2027 večer)
+Podle měření v 18:18 (celé letiště na nejnižším stupni 30,9 ms: země a obloha 7,9, prázdný snímek 7,5, stavby letiště 7,0, okolí a haly 2,9, stíny 2,4, stromy, vozy a lidé 2,0, letadla 1,2).
+- Zem (`ground()`): jemná kresba (`jem`, šum v měřítku 7,3) se čte jen do 140 m a drobné zvlnění normály (`gN`, dvě čtení) jen do 220 m. Dál se jejich příspěvek stejně násobil nulou nebo splýval pod velikost bodu. Čte se přes `textureGrad`, protože čtení textury uvnitř podmínky nemá jinak určenou úroveň zmenšení. Z výšky tak ubyla tři čtení textury na každý bod země. Vzhled beze změny: proti snímkům před změnou je rozdíl stejný jako mezi dvěma běhy téhož sestavení.
+- Obloha: pod obzorem (v.y < −0,02) se nepočítají čtyři vrstvy hor se šumem, jen jejich výplň. V běžném záběru tam leží zem, ale v měření (prázdná scéna, krok bez země) to dělalo 24 ms a zkreslovalo řádky Prázdná scéna, a bez země i zápornou cenu země. Další měření už bude v těchhle řádcích pravdivé.
+- Neměřeno na telefonu. Očekávaný zisk na zemi je malý (desetiny až jedna ms), hlavní přínos je, že další měření ukáže skutečný základ.
