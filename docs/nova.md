@@ -375,3 +375,12 @@ Beze změny, popsáno výš: ortofoto je z jara 2026 z výluky 06/24 (úseky B, 
 
 ### Mimo kulisy
 Délka A220-300 (38,17 m v modelu proti 38,70 m podle Airbusu) patří k letadlům, tady se neřešila.
+
+## Vizuální perimetr (1. 1. 2027)
+Domy a stromy stojí ve 3D jen do 900 m od os drah a od jádra letiště (obdélník u −300 až 1150, w −1500 až 350: terminály, plochy, cargo, hangáry, Aviatická). Dál je jen krajina se snímkem, opar a obzor. Pravidlo je v `around.js` (`PERIMETR`, `odLetiste`), data v `okoli.json` zůstala celá, aby šla hranice posunout.
+
+Proč 900 m: dřív stály ve 3D i vsi dva až tři kilometry daleko (Hostivice, Přední Kopanina, okraj Prahy). Z běžných pohledů jsou to tečky v oparu, z vyhlídek s dlouhým sklem byl jediný rozdíl řada hal a stromů u Hostivic nad valem u křížení drah. Kněževes, domy za prahem 24 a všechno u plotu uvnitř hranice zůstává.
+
+Čísla: z 553 domů zůstává 388, z 1 740 stromů 1 344.
+
+Vyzkoušení jiné hranice: `?perim=600` nebo `?perim=99999` (vše jako dřív).

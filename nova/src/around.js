@@ -5,6 +5,7 @@ import {vVY} from './field.js'
 import {DOMY} from './aviaticka.js'
 import {TECH} from './domky.js'
 import {SEVER,bezStromu} from './sever.js'
+import {AXIS} from './runway.js'
 import {naMoste} from './nadjezd.js'
 import {bezRubu} from './green.js'
 // Zbytek letiště: hrubší kulisa kolem prstu C a Terminálu 2. Výšky z výškového modelu ČÚZK, půdorysy z ortofota a OpenStreetMap.
@@ -29,12 +30,15 @@ class Walls{constructor(){this.p=[];this.w=[]}
   for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],L=Math.hypot(q[0]-p[0],q[1]-p[1]),H=y1-y0;for(const [r,x,y] of [[p,0,0],[p,0,1],[q,L,1],[p,0,0],[q,L,1],[q,L,0]]){this.p.push(r[0],y0+y*H,r[1]);this.w.push(len+x,y*H,kind,H)}len+=L}}
  mesh(mat){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('wall',new T.Float32BufferAttribute(this.w,4));g.computeVertexNormals();const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}}
 function lid(list,uv,mat){const P=[],U=[];for(const {pts,h} of list){const s=new T.ShapeGeometry(new T.Shape(pts.map(p=>new T.Vector2(p[0],-p[1])))).toNonIndexed(),a=s.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=-a.getY(i);P.push(x,h,z);U.push(...uv(x,z))}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeVertexNormals();const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;return o}
+// Vizuální perimetr: domy a stromy stojí ve 3D jen do této vzdálenosti od drah a od jádra letiště (terminály, plochy, cargo, hangáry). Dál už je jen krajina se snímkem, opar a obzor.
+export const PERIMETR=+(new URLSearchParams(location.search).get('perim')||900),JADRO=[-300,1150,-1500,350]
+export const odLetiste=(u,w)=>{let d=Math.hypot(Math.max(JADRO[0]-u,0,u-JADRO[1]),Math.max(JADRO[2]-w,0,w-JADRO[3]));AXIS.forEach(([a,b,t],n)=>{const c=Math.cos(t),s=Math.sin(t),x=Math.min(Math.max((u-a)*c+(w-b)*s,0),n?3240:3709);d=Math.min(d,Math.hypot(u-a-x*c,w-b-x*s))});return d}
 export function buildAround(scene,data,field){
  const W=new Walls(),near=[],far=[],vych=[],kol=[],K=[[421.6,-230.9],[399.9,-365.6]],ma=b=>K.some(q=>Math.hypot(b.p[0]-q[0],b.p[1]-q[1])<1.5) // hotel a parkovací dům C mají vlastní modely, poznají se podle prvního bodu půdorysu
- for(const [n,b] of data.b.entries()){const pts=[];if(!b.h||DOMY.includes(n)||TECH.includes(n)||SEVER.includes(n)||ma(b)||b.p[0]>310&&b.p[0]<350&&b.p[1]>-142&&b.p[1]<-100)continue;for(let i=0;i<b.p.length;i+=2)pts.push([b.p[i],b.p[i+1]]);const z0=pata(pts),z1=Math.max(...pts.map(p=>teren(...p))),h=(z1-z0<1.2?z1:(z0+z1)/2)+b.h;W.ring(pts,z0,h,b.k);const inMid=pts.every(p=>p[0]>-118&&p[0]<558&&p[1]>-418&&p[1]<238);(inMid?near:pts.every(p=>vVY(...p))?vych:pts.every(p=>field.vKO(...p))?kol:far).push({pts,h})}
+ for(const [n,b] of data.b.entries()){const pts=[];if(!b.h||odLetiste(b.p[0],b.p[1])>PERIMETR||DOMY.includes(n)||TECH.includes(n)||SEVER.includes(n)||ma(b)||b.p[0]>310&&b.p[0]<350&&b.p[1]>-142&&b.p[1]<-100)continue;for(let i=0;i<b.p.length;i+=2)pts.push([b.p[i],b.p[i+1]]);const z0=pata(pts),z1=Math.max(...pts.map(p=>teren(...p))),h=(z1-z0<1.2?z1:(z0+z1)/2)+b.h;W.ring(pts,z0,h,b.k);const inMid=pts.every(p=>p[0]>-118&&p[0]<558&&p[1]>-418&&p[1]<238);(inMid?near:pts.every(p=>vVY(...p))?vych:pts.every(p=>field.vKO(...p))?kol:far).push({pts,h})}
  scene.add(W.mesh(facade()),lid(near,field.midUV,field.midM),lid(vych,field.vyUV,field.vyM),lid(kol,field.koUV,field.koM),lid(far,field.farUV,field.farM))
  // lesy: koruny stromů jako instance
- const t=[];for(let i=0;i<data.t.length;i+=3)if(!(data.t[i]>404&&data.t[i]<560&&data.t[i+1]>-516&&data.t[i+1]<-200)&&!vVY(data.t[i],data.t[i+1])&&!naMoste(data.t[i],data.t[i+1])&&!bezStromu(data.t[i],data.t[i+1]))t.push(data.t[i],data.t[i+1],data.t[i+2]) // u hotelu, parkovacího domu a za Aviatickou jsou stromy podle snímku
+ const t=[];for(let i=0;i<data.t.length;i+=3)if(!(data.t[i]>404&&data.t[i]<560&&data.t[i+1]>-516&&data.t[i+1]<-200)&&!vVY(data.t[i],data.t[i+1])&&!naMoste(data.t[i],data.t[i+1])&&!bezStromu(data.t[i],data.t[i+1])&&odLetiste(data.t[i],data.t[i+1])<=PERIMETR)t.push(data.t[i],data.t[i+1],data.t[i+2]) // u hotelu, parkovacího domu a za Aviatickou jsou stromy podle snímku
  // koruna z patnácti trsů s listovým obrysem místo hladké koule: z dálky má stejnou kresbu jako stromy u silnic. V zimě totéž v barvě větviček.
  const N=t.length/3,ge=(()=>{const P=[],O=[],U=[],B=[],q=new T.Quaternion(),e=new T.Euler();reseed(4);for(let i=0;i<15;i++){const a=i*2.4,h=1-2*(i+.5)/15,o=Math.sqrt(1-h*h),d=V(Math.cos(a)*o,h,Math.sin(a)*o),c=V(d.x*.24,.60+d.y*.25,d.z*.24),s=rnd(.24,.31);q.setFromEuler(e.set(rnd(-.45,.45),a+rnd(-.6,.6),rnd(-.5,.5)));const X=V(s,0,0).applyQuaternion(q),Y=V(0,s,0).applyQuaternion(q);for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){P.push(c.x+X.x*x+Y.x*y,c.y+X.y*x+Y.y*y,c.z+X.z*x+Y.z*y);O.push(d.x,d.y*.8+.35,d.z);U.push((x+1)/2,(y+1)/2)}}
   for(const r of[0,Math.PI/2]){const x=Math.cos(r)*.022,z=Math.sin(r)*.022;for(const[a,b]of[[-1,0],[1,0],[1,.5],[-1,0],[1,.5],[-1,.5]]){P.push(x*a,b,z*a);O.push(0,.3,1);U.push(.5,.5)}}
