@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {V,Kit,MAT as M,G as GL,mix,ease,clamp} from './kit.js'
-import {zdivo,sklo} from './zdivo.js'
+import {zdivo,sklo,paletaStin} from './zdivo.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {STUBS} from './pier.js'
 import {DSTANDS} from './terminal.js'
 import {T1BRIDGES} from './t1.js'
@@ -17,7 +18,7 @@ function shell(k,z0,z1,w,h,y,truss=2.3){ // skleněný tunel podél osy z
 }
 export class Bridges{
  constructor(scene,PM,F){this.F=F
-  const k=new Kit(),g=new T.Group();this.list=[];this.tvary=new Map();this.dily=[];this.B=[]
+  const k=new Kit(),g=new T.Group();this.list=[];this.tvary=new Map();this.dily=[]
   for(const q of STUBS){const {u}=q
    // krček: prosklená chodba s oblou stříbrnou střechou, mírně klesá od budovy
    const y=4.62,L=13.4,z=-18.7,a=.045,b=(yy,m,sx,sy,dx=0,sz=L)=>k.box(m,u+dx,yy,z,sx,sy,sz,0,-a)
@@ -40,9 +41,12 @@ export class Bridges{
  }
  // díl mostu: stejné tvary se sdílejí, každý most má jen vlastní polohu
  dil(k,g,n){let t=this.tvary.get(n);if(!t){this.tvary.set(n,t=k.tvary());if(k.map.size)console.warn('most: povrch mimo zdivo',n)}k.map.clear();this.dily.push([g,t])}
- // až jsou všechny mosty hotové, vzniknou z nich dvě kreslení: neprůhledné díly a skla
- slozit(scene){for(const s of[0,1]){const G=[...this.tvary.values()].map(t=>t[s]).filter(Boolean),n=this.list.reduce((a,b)=>a+b.dily.filter(d=>d[1][s]).length,0),B=new T.BatchedMesh(n,G.reduce((a,g)=>a+g.attributes.position.count,0),0,s?sklo(GL):zdivo(GL)),id=new Map(G.map(g=>[g,B.addGeometry(g)]));B.castShadow=!s;B.receiveShadow=true;B.frustumCulled=false;B.sortObjects=!!s;if(s)B.renderOrder=4;B.raycast=()=>{};B.name='mosty';for(const b of this.list)for(const d of b.dily)if(d[1][s])(d[2]||(d[2]=[]))[s]=B.addInstance(id.get(d[1][s]));scene.add(B);this.B[s]=B}for(const b of this.list)this.zapis(b)}
- zapis(b){if(!this.B[0])return;for(const g of[b.root,b.legs,b.bogie])g.updateWorldMatrix(true,true);for(const[g,,i]of b.dily)for(const s of[0,1])if(i[s]!=null)this.B[s].setMatrixAt(i[s],g.matrixWorld)}
+ // až jsou všechny mosty hotové: každý prst má všechny své mosty ve dvou kresleních (díly a skla), poloha dílů je v paletě
+ slozit(scene){const n=this.list.reduce((a,b)=>a+b.dily.length,0),pal=this.pal=new T.DataTexture(new Float32Array(n*16),4,n,T.RGBAFormat,T.FloatType),sk=new Map();let i=0
+  for(const b of this.list){const k=b.frame||(b.f<0?'D':'C');if(!sk.has(k))sk.set(k,[]);sk.get(k).push(b);for(const d of b.dily)d[2]=i++}
+  const stin=paletaStin(pal);for(const l of sk.values())for(const s of[0,1]){const P=[],bb=new T.Box3();for(const b of l){b.root.updateWorldMatrix(true,true);bb.expandByPoint(new T.Vector3().setFromMatrixPosition(b.root.matrixWorld));for(const[,t,j]of b.dily)if(t[s]){const g=new T.BufferGeometry(),c=t[s].attributes.position.count;for(const a in t[s].attributes)g.setAttribute(a,t[s].attributes[a]);g.setAttribute('dil',new T.BufferAttribute(new Uint16Array(c).fill(j),1));P.push(g)}}
+   const g=mergeGeometries(P,false);g.boundingSphere=bb.getBoundingSphere(new T.Sphere());g.boundingSphere.radius+=34;const o=new T.Mesh(g,s?sklo(GL,pal):zdivo(GL,pal));o.castShadow=!s;o.receiveShadow=true;if(s)o.renderOrder=4;else o.customDepthMaterial=stin;o.raycast=()=>{};o.name='mosty';scene.add(o)}for(const b of this.list)this.zapis(b)}
+ zapis(b){if(!this.pal)return;for(const g of[b.root,b.legs,b.bogie])g.updateWorldMatrix(true,true);for(const[g,,i]of b.dily)g.matrixWorld.toArray(this.pal.image.data,i*16);this.pal.needsUpdate=true}
  make(scene,q){
   q={f:1,z:OUT,y:FLOOR,...q};const far=q.s===19||q.s===18,L=q.L||(far?19.5:11.2),A=new T.Group(),B=new T.Group(),C=new T.Group(),D=new T.Group(),legs=new T.Group(),root=new T.Group(),fin=(k,g,n)=>this.dil(k,g,n+(n==='A'||n==='B'?L:''));root.position.set(q.u,q.y,q.z);root.rotation.order='YXZ'
   let k=new Kit();shell(k,1.7,1.7+L,2.55,2.75,.12);fin(k,A,'A');k=new Kit();shell(k,-L,0,3.05,3.1,-.06);k.box(M.steel,0,-.42,-L*.42,3.4,.3,.5);fin(k,B,'B')

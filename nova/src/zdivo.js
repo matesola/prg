@@ -12,8 +12,13 @@ export function povrch(m){
   else{r.push(m.color.r,m.color.g,m.color.b,m.roughness,m.metalness,k?k.dirt:0,k?k.streak/Math.max(k.dirt,.01):0,k?k.rough:0);if(u.glow)r.push(m.emissive.r,m.emissive.g,m.emissive.b,u.glow);else r.push(0,0,0,0);r.push(k?k.scale:1,k?1:0,0,0);for(const{axis,pitch,width=.05,depth=.4,at=0,bump=.6}of k?.ribs||[])r.push(OSA[axis]+1,pitch,width,depth,at,bump,0,0)}
   data.set(r,i*S*4);tab.needsUpdate=true}
  cis.set(m,i);return i}
-let radku=0,mat=null
-export function zdivo(G){if(mat)return mat;mat=new T.MeshStandardMaterial({roughness:1,metalness:0});mat.onBeforeCompile=s=>{s.uniforms.tN=G.noise;s.uniforms.noc=G.night;s.uniforms.tab={value:tab}
+let radku=0;const hotove=new Map()
+// paleta: díly, které se hýbou (mosty), mají polohu v textuře a vrchol ví, ke kterému dílu patří; celá skupina se tak nakreslí najednou
+const PAL_N='#include <beginnormal_vertex>\nobjectNormal=mat3(texelFetch(pal,ivec2(0,int(dil+.5)),0).xyz,texelFetch(pal,ivec2(1,int(dil+.5)),0).xyz,texelFetch(pal,ivec2(2,int(dil+.5)),0).xyz)*objectNormal;',
+ PAL_P='{int i=int(dil+.5);transformed=(mat4(texelFetch(pal,ivec2(0,i),0),texelFetch(pal,ivec2(1,i),0),texelFetch(pal,ivec2(2,i),0),texelFetch(pal,ivec2(3,i),0))*vec4(position,1.)).xyz;}'
+const naPaletu=(s,pal)=>{if(!pal)return;s.uniforms.pal={value:pal};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float dil;uniform highp sampler2D pal;').replace('#include <beginnormal_vertex>',PAL_N).replace('#include <begin_vertex>','#include <begin_vertex>\n'+PAL_P)}
+export function paletaStin(pal){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.onBeforeCompile=s=>naPaletu(s,pal);m.customProgramCacheKey=()=>'paleta';return m}
+export function zdivo(G,pal=null){if(hotove.has(pal))return hotove.get(pal);const mat=new T.MeshStandardMaterial({roughness:1,metalness:0});hotove.set(pal,mat);mat.onBeforeCompile=s=>{naPaletu(s,pal);s.uniforms.tN=G.noise;s.uniforms.noc=G.night;s.uniforms.tab={value:tab}
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float ma;varying vec3 vO,vON;flat varying int vMa;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;vMa=int(ma+.5);')
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;flat varying int vMa;uniform highp sampler2D tab;uniform sampler2D tN;uniform float noc;uniform mat3 normalMatrix;float gR=.5;vec3 bend=vec3(0.);vec4 P0,P1,P2,P3;')
   .replace('#include <color_fragment>',`#include <color_fragment>
@@ -29,10 +34,10 @@ export function zdivo(G){if(mat)return mat;mat=new T.MeshStandardMaterial({rough
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(P3.y==1.)normal=normalize(normal+normalMatrix*bend);')
   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=P2.rgb*P2.a*mix(.05,2.6,noc);')
   .replace('#include <opaque_fragment>','if(P3.y==2.)outgoingLight=P2.rgb*mix(P3.z,P3.w,noc);else if(P3.y==1.){float l=dot(outgoingLight,vec3(.3,.6,.1)),k=max(l-.42,0.);outgoingLight*=mix(1.,(min(l,.42)+k/(1.+2.1*k))/max(l,.001),noc);}\n#include <opaque_fragment>')
- };mat.customProgramCacheKey=()=>'zdivo';return mat}
+ };mat.customProgramCacheKey=()=>'zdivo'+(pal?'p':'');return mat}
 // obyčejné sklo z glass() v kit.js, parametry tabulí z téže tabulky
-let msk=null
-export function sklo(G){if(msk)return msk;msk=new T.MeshStandardMaterial({roughness:1,metalness:0,transparent:true,premultipliedAlpha:true,depthWrite:false});msk.onBeforeCompile=s=>{s.uniforms.tab={value:tab};s.uniforms.noc=G.night
+const skla=new Map()
+export function sklo(G,pal=null){if(skla.has(pal))return skla.get(pal);const msk=new T.MeshStandardMaterial({roughness:1,metalness:0,transparent:true,premultipliedAlpha:true,depthWrite:false});skla.set(pal,msk);msk.onBeforeCompile=s=>{naPaletu(s,pal);s.uniforms.tab={value:tab};s.uniforms.noc=G.night
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float ma;varying vec3 vO,vON;flat varying int vMa;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vON=normal;vMa=int(ma+.5);')
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vON;flat varying int vMa;uniform highp sampler2D tab;uniform float noc;vec4 P0,P1;')
   .replace('#include <color_fragment>','#include <color_fragment>\nP0=texelFetch(tab,ivec2(0,vMa),0);P1=texelFetch(tab,ivec2(1,vMa),0);vec3 P2=texelFetch(tab,ivec2(2,vMa),0).xyz;diffuseColor.rgb=P0.rgb;')
@@ -40,7 +45,7 @@ export function sklo(G){if(msk)return msk;msk=new T.MeshStandardMaterial({roughn
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {vec2 q=floor(vec2(abs(vON.x)>abs(vON.z)?vO.z:vO.x,vO.y)/P1.yz);vec2 h=fract(sin(vec2(dot(q,vec2(12.98,78.23)),dot(q,vec2(39.34,11.13))))*43758.5)-.5;normal=normalize(normal+vec3(h*P2.x,0.));}`)
   .replace('#include <opaque_fragment>','float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),5.);float a=mix(P1.x,1.,fr);gl_FragColor=vec4((totalDiffuse+totalEmissiveRadiance)*a+totalSpecular*P1.w,a);').replace('#include <premultiplied_alpha_fragment>','')
- };msk.customProgramCacheKey=()=>'sklo';return msk}
+ };msk.customProgramCacheKey=()=>'sklo'+(pal?'p':'');return msk}
 function tabule(m){if(ciss.has(m))return ciss.get(m);const q=m.userData.sklo;let i=-1;if(q&&q.f===m.onBeforeCompile&&!m.map&&m.side===T.FrontSide&&radku<N){i=radku++;const g=m.userData.glow||0;data.set([m.color.r,m.color.g,m.color.b,m.roughness,q.base,q.cell[0],q.cell[1],q.shine,q.vlna,m.metalness,g,0,...(g?m.emissive.toArray():[0,0,0]),0],i*S*4);tab.needsUpdate=true}ciss.set(m,i);return i}
 const ciss=new Map()
 // z mapy materiál → tvary vyzvedne všechno, co se do zdiva a skla vejde, a vrátí dva tvary (nebo null)

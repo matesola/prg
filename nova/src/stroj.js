@@ -16,13 +16,13 @@ function posunMat(m,s){q.set(m[3],m[4],m[5],m[6]);p.set(0,0,-s).applyQuaternion(
 export function pripravGeo(g,d){const P=g.attributes.position,B=g.attributes.uv1,n=P.count,I=new Uint16Array(n*4),W=new Float32Array(n*4),k=new Float32Array(n);if(d)for(let i=0;i<n;i++)P.setZ(i,posun(P.getZ(i),d));for(let i=0;i<n;i++){I[i*4]=Math.round(B.getX(i));W[i*4]=1;k[i]=Math.round(B.getY(i))}g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W,4));g.setAttribute('druh',new T.BufferAttribute(k,1));g.deleteAttribute('uv1');g.boundingSphere=new T.Sphere(V(0,0,0),30);return g}
 const NC=['g','f','s','b','v','e','r','aL','aR','al','ar','cn','cm','t'],nic=()=>{}
 export class Stroj{
- constructor(rig,mats,geos){this.rig=rig;this.g=new T.Group();this.st={g:1,f:0,s:0,b:0,v:0,e:0,r:0,al:0,ar:0,cn:.1,cm:.42,t:0,w:0,wn:0,n:0,vir:0};this.bones=rig.K.map(()=>new T.Bone());this.sk=new T.Skeleton(this.bones,this.bones.map(()=>new T.Matrix4()));this.key='';this.lod=-1;this.pryc=new Set()
+ constructor(rig,mats,geos){this.rig=rig;this.g=new T.Group();this.st={g:1,f:0,s:0,b:0,v:0,e:0,r:0,al:0,ar:0,cn:.1,cm:.42,t:0,w:0,wn:0,n:0,vir:0};this.bones=rig.K.map(()=>new T.Bone());this.sk=new T.Skeleton(this.bones,this.bones.map(()=>new T.Matrix4()));this.key='';this.tocka='';this.zmena=true;{const u=this.sk.update;this.sk.update=()=>{if(this.zmena){this.zmena=false;u.call(this.sk)}}}this.lod=-1;this.pryc=new Set()
   this.m=mats.map((m,i)=>{const o=new T.SkinnedMesh(geos[1]?.[i]||geos[0][i],m);o.bindMode='detached';o.bind(this.sk,new T.Matrix4());o.castShadow=i<2;o.receiveShadow=true;o.frustumCulled=true;o.boundingSphere=new T.Sphere(V(0,0,0),32);o.raycast=nic;this.g.add(o);return o});this.geos=geos;this.pose(true)}
  skryj(l){this.pryc=new Set(l);this.pose(true)}
  // do stínové mapy stačí hrubší tvar i u letadla, které je na obraze zblízka
  stin(z){if(this.lod===0&&this.geos[1])this.m.forEach((o,i)=>o.geometry=this.geos[z?1:0][i])}
  setLod(l){if(l===this.lod||!this.geos[l])return;this.lod=l;this.m.forEach((o,i)=>o.geometry=this.geos[l][i])}
- pose(force){const s=this.st;let k='';for(const n of NC)k+=(s[n]||0).toFixed(3)+',';const cele=force||k!==this.key;this.key=k
+ pose(force){const s=this.st;let k='';for(const n of NC)k+=(s[n]||0).toFixed(3)+',';const cele=force||k!==this.key,o=(s.w||0).toFixed(3)+','+(s.wn||0).toFixed(3)+','+(s.n||0).toFixed(3)+','+(s.vir||0);if(!cele&&o===this.tocka)return;this.key=k;this.tocka=o;this.zmena=true
   this.rig.K.forEach((b,i)=>{const toci=b.n.startsWith('kola')||b.n.startsWith('vetrak')||b.n.startsWith('vir')||b.n.startsWith('kuzel');if(!cele&&!toci)return;const W=this.bones[i].matrixWorld;if(this.pryc.has(b.n)){W.copy(NULA);return}if(b.n.startsWith('vir')&&s.vir<.5||b.n.startsWith('vetrak')&&s.vir>=.5&&1){W.copy(NULA);return}W.identity();for(const o of b.o)W.multiply(krok(o,s[o.p]||0,Mq))})}
 }
 // ---- povrchy. Druhy: 1 kov, 2 gondola motoru, 3 winglet, 4 guma, 5 sklo, 6 lopatky, 7 točící se větrák

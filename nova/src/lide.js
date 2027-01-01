@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {V,G,clamp} from './kit.js'
+import {Davka} from './davka.js'
 // Lidé: všichni na letišti se kreslí jedním voláním (BatchedMesh), kosti počítá grafická karta z předpočítané textury pohybů.
 // Těla a oblečení MakeHuman (CC0, přes humanforge), chůze a postoje jsou skutečně nahraní lidé z CMU Motion Capture. Výroba: nova/tools/lide.
 const M=new T.Matrix4(),M2=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),p=V(),s1=V(1,1,1),sm=V(),B4=['Head','Spine2','LeftHand','RightHand']
@@ -38,7 +39,7 @@ export class Davy{
   this.tOs=new T.DataTexture(new Float32Array(4*4*max),4,max,T.RGBAFormat,T.FloatType);const U=this.U={tPoh:{value:null},tOs:{value:this.tOs},night:G.night}
   const b=this.b=new T.BatchedMesh(max,nv,ni,latka(tex,U,false));b.customDepthMaterial=latka(tex,U,true);b.sortObjects=false;b.perObjectFrustumCulled=true;b.castShadow=b.receiveShadow=true;b.frustumCulled=false;b.raycast=()=>{};this.g={}
   for(const k in g){const d=g[k];d.computeBoundingBox();d.boundingSphere=/^[a-z]+\d?[012]$/.test(k)?new T.Sphere(V(0,.95,0),1.5):null;if(!d.boundingSphere)d.computeBoundingSphere();const s=d.boundingSphere.clone(),i=this.g[k]=b.addGeometry(d);b.getBoundingSphereAt?.(i,new T.Sphere())?.copy(s);const gi=b._geometryInfo?.[i];if(gi)gi.boundingSphere=s}
-  b.visible=false;b.name='lide';scene.add(b)}
+  scene.add(b);this.davka=new Davka(scene,b,b.material,b.customDepthMaterial,true)}
  // zavazadla, tyčky a sluchátka: malé tvary z barevných vzorků na konci archu
  doplnky(g){const vz=this.J.vz,dv=this.J.dvz,u=i=>[vz[0]+(i%4+.5)*dv[0],vz[1]+((i>>2)+.5)*dv[1]],sl=(l)=>{const P=[],N=[],U=[],S=[],W=[],Mt=[],I=[];let o=0;for(const[d,c,m=0]of l){const x=d.index?d.toNonIndexed():d,a=x.attributes,n=a.position.count,[uu,vv]=u(c);for(let i=0;i<n;i++){P.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));U.push(uu*65535,vv*65535);S.push(0,0,0,0);W.push(255,0,0,0);Mt.push(m*10);I.push(o++)}}
    const d=new T.BufferGeometry();d.setAttribute('position',new T.Float32BufferAttribute(P,3));d.setAttribute('normal',new T.Float32BufferAttribute(N,3));d.setAttribute('uv',new T.BufferAttribute(new Uint16Array(U),2,true));d.setAttribute('aS',new T.BufferAttribute(new Uint8Array(S),4));d.setAttribute('aW',new T.BufferAttribute(new Uint8Array(W),4,true));d.setAttribute('aM',new T.Float32BufferAttribute(Mt,1));d.setIndex(I);return d}
@@ -68,7 +69,7 @@ export class Davy{
  cestujici(n){let a=Math.imul(n+7,2654435761)>>>0;const r=()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const c=this.novy(CESTUJICI[r()*CESTUJICI.length|0],{r}),z=r(),b=lin(KUFR[r()*KUFR.length|0]);c.kl=['chuze','chuze2','chuze2'][r()*3|0];if(z<.42){c.dej('kufrik',b).l=1}else if(z<.66)c.dej('batoh',b);else if(z<.84){c.dej('taska',b)}if(r()<.22)c.dej('kulich',VRCH[r()*VRCH.length|0]);return c}
  zrus(c){c.ukaz(false);this.b.deleteInstance(c.i);for(const v of c.veci)this.b.deleteInstance(v.i);const i=this.vsichni.indexOf(c);if(i>=0)this.vsichni.splice(i,1)}
  // po posunu všech: podrobnost podle velikosti na obraze, snímek pohybu a doplňky do rukou
- step(dt,cam,fov,H){const k=H/(2*Math.tan(fov*Math.PI/360));let n=0,b=0;for(const c of this.vsichni)if(c.on){n++;c.krok(dt,cam,k);if(c.lod<2)b++}this.blizko=b;this.b.visible=n>0;this.pocet=n;if(n)this.tOs.needsUpdate=true}
+ step(dt,cam,fov,H){const k=H/(2*Math.tan(fov*Math.PI/360));let n=0,b=0;for(const c of this.vsichni)if(c.on){n++;c.krok(dt,cam,k);if(c.lod<2)b++}this.blizko=b;this.davka.g.visible=n>0;this.pocet=n;if(n)this.tOs.needsUpdate=true}
 }
 const KDE={tycka:1,taska:1,mobil:1}
 export class Clovek{
