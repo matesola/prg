@@ -34,6 +34,13 @@ Každý stroj i člověk má svoje odstavné místo a po práci se tam vrátí, 
 
 Na A1 a B1 k tomu patří dvojice souprav z fotografie: jedna odváží kufry z Caravelly, druhá čeká naložená na Tupolev. U Tu-104 na B1 je i vysokozdvižný vozík a světlý vůz.
 
+## Veřejná strana (`mesto.js` výpočet, `auta68.js` modely)
+Autobus linky 119 objede každých 7 minut: přijede od města, vystoupí z něj 8 lidí, nastoupí 9 předními dveřmi po jednom, odjede. Před výpravnou stojí 25 aut, další občas přijede nebo projede, u vchodu čeká tmavý sedan.
+
+- **Doložené:** linka 119 tu měla v květnu 1968 konečnou (na novou odbavovací budovu jezdí až od 4. 7. 1968, dopravniwebovka.cz). Karosa ŠM 11 č. 5035, tabule „Stanice autobusů“ na červeném sloupku, široké dlážděné nástupiště a vůz čelem k městu: snímek z Archivu DP, asi 1966. Na něm jsou i rozmístění dveří, trojdílný transparent a dělené čelní sklo. Rozměry vozu 10 985 × 2 500 × 2 985 mm (imhd.sk). Auta a jejich šikmé stání: snímek výpravny ze 60. let (Škoda 1000 MB, Octavia, Tatra 603, malý Fiat nebo Zastava, tmavý velký sedan u vchodu).
+- **Odhad:** rozvor autobusu 5,55 m, přesná poloha zastávky, tmavý sedan jako Volha, rozměry Tatry 603, Fiatu a Volhy (katalogové, neověřené), barvy aut (snímek je černobílý), druhá řada stání. Tvary aut jsou zjednodušené, poznat má být typ na dálku, ne detail zblízka.
+- **Režie:** interval 7 minut (jízdní řád z května 1968 nemáme), počty lidí a aut, jejich cesty a časy. Značky aut z fotografií nepřenášíme. Nákladní Praga ze snímku chybí.
+
 ## Co je doložené, co odhad a co režie
 - **Z fotky F1:** co u letadel stálo, kde zhruba, tvar a barvy. GSE06 je zřetelně vysokozdvižný vozík. Stroje u zavazadel jsou plošinové vozíky se stojícím řidičem. Skříně GSE07 a GSE08 vypadají na jeden typ, maják na střeše ukazuje na vlastní pojezd.
 - **Odhad:** rozměry techniky, vlastní pojezd schodů a skříně, zvedání ramene schodů.
@@ -41,14 +48,15 @@ Na A1 a B1 k tomu patří dvojice souprav z fotografie: jedna odváží kufry z 
 - Tahač, cisterna a autobus na ploše nejsou, podklad k nim pro tuhle plochu nemáme.
 
 ## Zvuk
-V epoše je slyšet jen to, co je vidět: letadla (LETADLA) a stroje, které jedou. Žádný dnešní ruch, hlášení ani pípání při couvání. Plošinové vozíky mají spočítaný elektrický hukot, ostatní dnešní nahrávku motoru. Schody motor slyšet nemají, pohon z fotky nepoznáme. Hrom k bleskům platí pro obě epochy (`zvuk.js`, `hrom`).
+V epoše je slyšet jen to, co je vidět: letadla (LETADLA) a stroje, které jedou. Žádný dnešní ruch, hlášení ani pípání při couvání. Plošinové vozíky mají spočítaný elektrický hukot, ostatní dnešní nahrávku motoru. Schody motor slyšet nemají, pohon z fotky nepoznáme. Autobus a projíždějící auta mají dnešní nahrávku motoru, dobovou nemáme. Hrom k bleskům platí pro obě epochy (`zvuk.js`, `hrom`).
 
 ## Zkoušky
 - `node nova/tools/ruzyne1968/plocha.mjs 42`: dvakrát všechny kombinace typů (7 hodin provozu po půl vteřině). Hlídá srážky strojů mezi sebou, s lidmi, s podvozkem, s vrtulemi a s jedoucími letadly, lícování schodů, skoky, otočky na místě a nástup až po výstupu. S druhým číslem jde krok zjemnit: `21 .25`.
+- `node nova/tools/ruzyne1968/mesto.mjs`: veřejná strana, srážky autobusu a aut mezi sebou, se stojícími auty, lampami, stromy a lidmi, skoky a otočky na místě, lidé v sobě.
 - `node nova/tools/ruzyne1968/rad.mjs`: zkoušky řádu ze zadání.
 
 ## Otevřené
 - Il-14 má nákladový prostor vlevo, zatím stojí bez vozíků.
 - Oblečení obsluhy je z dnešních střihů obarvených do šeda a bíla, chce to vlastní kombinézu a boty.
-- Karosa ŠM 11 patří před budovu (T2, T3), chybí. Široké schody pro Il-62 podle P11 jsou zjednodušené.
+- Široké schody pro Il-62 podle P11 jsou zjednodušené.
 - Na telefonu neměřeno.

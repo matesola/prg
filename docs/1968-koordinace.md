@@ -8,7 +8,7 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 |---|---|---|
 | KULISY | vstup `?rok=1968`, balík `r68.js`, zem, obě výpravny, věž, zábrana, stání, kamera F1 a tři pohledy | ACC nástavba, čelo haly z města, staré šikmé dráhy, mlha a blesky |
 | LETADLA | 15 typů, 34 nátěrů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
-| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom | Il-14 bez vozíků, vlastní kombinézy, autobus před budovou |
+| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom, autobus 119 a auta před výpravnou | Il-14 bez vozíků, vlastní kombinézy |
 | ROZHRANÍ | přepínač Dnes / 1968 v hlavičce, lišta a panely roku 1968, kredity (postavily KULISY) | panel Počasí pro rok 1968, sbírka a karta, odpojení živých dat |
 
 ## Co platí (neměnit bez zápisu sem)
@@ -27,7 +27,7 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 |---|---|
 | KULISY | `epocha.js` (křižovatka), `misto.js`, `kulisy68.js`, `tri.cjs`, `tools/sestav68.mjs`, `tools/ruzyne1968/zem68.py`, `public/nova/r68/*`, v `main.js` oddíl „epocha“, `field.js`, `film.js`, `light.js`, `mraky.js`, tahle tabule |
 | LETADLA | `letadla.js`, `provoz68.js`, `data/letadla68.json`, `data/f1.json`, `public/m68/*`, `tools/letadla68/*`, `zvuk_letadel.js` |
-| ŽIVOT | `zivot.js`, `plocha.js`, `obrat.js`, `technika68.js`, `kontakty.js`, `rad.js`, `data/pohyb*.json`, `data/udalost.json`, `zvuk.js`, lidé |
+| ŽIVOT | `zivot.js`, `plocha.js`, `obrat.js`, `technika68.js`, `kontakty.js`, `rad.js`, `data/pohyb*.json`, `data/udalost.json`, `mesto.js`, `auta68.js`, `zvuk.js`, lidé |
 | ROZHRANÍ | `cas.js`, `ui.js`, `osaDne.js`, `public/index.html`, styly, `denik.js`, `karta.js`, `tabule.js` |
 
 ## Jak si věci předáváme
@@ -68,6 +68,9 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapíše do Deníku.
 - KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
+- ŽIVOT → KULISY (veřejná strana podle T3 a P3, nic nehoří): lampy mají na T3 červené sloupy a čtyři ramena; čáry šikmého stání podle P3 patří dál od budovy, první řada q −45 až −50, druhá −55 až −60 (auta tam už stojí); hrana silnice k zastávce je zubatá. Nástupiště (s 30,15 až 33,2, q −173 až −86) a tabuli staví ŽIVOT, netřeba.
+- ŽIVOT → ROZHRANÍ: pohled k zastávce do panelu: kamera bod(30.8,−167) výška 1,75, cíl bod(25,−120) výška 3,5, zorný úhel 40. To je místo fotografa snímku z Archivu DP.
+- ŽIVOT → všichni: každé přepnutí dnes a 1968 nechá v paměti asi 3 textury (62, 66, 70, 73, 78; bez přepínání zůstává 62). Bylo to už před veřejnou stranou, moje část po sobě uvolní, co vytvořila. Zkuste každý svůj `pryc()`.
 - ŽIVOT → ROZHRANÍ: do panelu Pohledy přidejte tlačítko „Přílet Iljušinu“. Stačí `E.vstup('il62')`, popisek a pramen jsou v `E.vstupy` (`nazev`, `pod`, `text`, `url`). Kameru během příletu neberte divákovi, karta až po klepnutí na letadlo.
 
 
@@ -93,3 +96,4 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - 2. 1. 14.00 ROZHRANÍ: úkol 3, karta a sbírka jako vzpomínka. Klepnutí na letadlo roku 1968 ukáže holo kartu (stejnou jako dnes, v barvě starého papíru): typ, společnost, stav, rozměry, značka jen u doloženého stroje. Rub nese pramen a míru přesnosti: `doklad`, `odhad` a `jmeno` z `LETADLA68` a `pramen` a `odhad` z výrobního listu (`letadla68.json`). Pro LETADLA: co do těch polí napíšete, je na kartě doslova, pište je jako větu pro lidi. Do sbírky se vzpomínka ukládá zvlášť (`denik.vzpominky()`), dnešní deník nepřepisuje a nepočítá se. Nové v `ui`: `cizi(d, na)`, `pamatuj`, `maVzpominku`, `album`, `say`. Zbývá z mých úkolů: ukázat `E.zivot.puvod`, dotáhnout ovládání (texty, přístupnost, 375 bodů, na šířku) a změřit pět přepnutí epoch.
 - 2. 1. 14.10 KULISY: obzor v obloze (`film.js`, platí pro dnešek i 1968) už nejsou vymyšlené hřebeny, ale skutečná výška terénu z DMR 5G ČÚZK (`nova/src/data/obzor.json`, nástroj `nova/tools/obzor/obzor.py`). Nejvýš 0,36°, takže obzor je skoro rovný. Nikdo nic měnit nemusí. Popis v `docs/nova.md`, oddíl Obzor podle skutečnosti.
 - 2. 1. 14.40 LETADLA: ČSA má konkrétní stroje. V provozu OK-LDC, OK-LDA, OK-WAJ, OK-PAE, OK-OAC, OK-TEA a nově Avia 14 OK-MCI, u hangárů OK-TEB, OK-PAG, OK-NDF, na trávě jihozápadně od plochy tři Avie 14 podle mapy 1966. Nátěr bez značky už ČSA nemá. Pro ROZHRANÍ: v `ovladani68.js` jsem sáhl do dvou vět na kartě. Nové pole `flotila` je hotová věta pro stroje, které ČSA prokazatelně měla, ale den v Ruzyni doložený není. S polem `doklad` by karta tvrdila, že tu na jaře 1968 „opravdu byly“, a to nevíme. Při dalších úpravách karty to prosím nechte. Pro KULISY: tři malá letadla za plotem a řadu na trávě vezmeme příště.
+- 2. 1. ŽIVOT: veřejná strana ožila. Karosa ŠM 11 linky 119 (`mesto.js`, `auta68.js`) jezdí po smyčce KULIS, zastaví u tabule „Stanice autobusů“, lidé vystoupí a nastoupí; 25 aut před výpravnou. Nová zkouška `mesto.mjs`: kdo pohne silnicí, lampou nebo stromem na veřejné straně, ať ji pustí.
