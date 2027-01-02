@@ -12,17 +12,28 @@ let V,G,clamp,pripravRig,pripravGeo,pocitejOkna,Stroj,lak,detail,sklo,chovani,po
 export function napoj(d){({V,G,clamp}=d.kit);({pripravRig,pripravGeo,pocitejOkna,Stroj,lak,detail,sklo}=d.stroj);({chovani}=d.chovani);({pohyblive}=d.planes)}
 // ---- kdo na čem létal. Klíč: typ|společnost. znacka jen u doložených strojů, jinak zůstává prázdná.
 // nater: soubor nátěru; doklad: odkud je; kryty: červené kryty vstupů na stání
+// flotila: stroj prokazatelně patřil společnosti, ale že v Ruzyni na jaře 1968 stál, doložené není. Věta jde na kartu doslova.
+const FLOTILA='ČSA tenhle stroj v květnu 1968 opravdu měla ve flotile. Že stál zrovna tady na ploše, doložené není.' // planes.cz, článek 100026, a další seznamy v docs/1968-letadla.md
 export const LETADLA68={
  'Tu-104A|ČSA|OK-LDC':{tvar:'r68-tu104',nater:'tu104-CSA',znacka:'OK-LDC',doklad:'F1',kryty:true},
- 'Tu-104A|ČSA':{tvar:'r68-tu104',nater:'tu104-CSA0',znacka:''},
+ 'Tu-104A|ČSA|OK-LDA':{tvar:'r68-tu104',nater:'tu104-CSA-LDA',znacka:'OK-LDA',jmeno:'Praha',flotila:FLOTILA},
+ 'Tu-104A|ČSA|OK-NDF':{tvar:'r68-tu104',nater:'tu104-CSA-NDF',znacka:'OK-NDF',jmeno:'České Budějovice',flotila:FLOTILA,kryty:true},
  'SE-210|Air France|F-BHRN':{tvar:'r68-caravelle',nater:'caravelle-AFR',znacka:'F-BHRN',jmeno:'Gascogne',doklad:'F1'},
  'Il-62|ČSA|CCCP-86666':{tvar:'r68-il62',nater:'il62-CSA',znacka:'CCCP-86666',doklad:'H1, H2, P11'},
- 'Il-18|ČSA':{tvar:'r68-il18',nater:'il18-CSA',znacka:''},
+ 'Il-18|ČSA|OK-WAJ':{tvar:'r68-il18',nater:'il18-WAJ',znacka:'OK-WAJ',flotila:FLOTILA},
+ 'Il-18|ČSA|OK-PAE':{tvar:'r68-il18',nater:'il18-PAE',znacka:'OK-PAE',jmeno:'Karlovy Vary',flotila:FLOTILA},
+ 'Il-18|ČSA|OK-OAC':{tvar:'r68-il18',nater:'il18-OAC',znacka:'OK-OAC',jmeno:'Sliač',flotila:FLOTILA},
+ 'Il-18|ČSA|OK-PAG':{tvar:'r68-il18',nater:'il18-PAG',znacka:'OK-PAG',flotila:FLOTILA},
+ 'Il-14|ČSA|OK-MCI':{tvar:'r68-il14',nater:'il14-MCI',znacka:'OK-MCI',flotila:FLOTILA+' Nátěr je podle jeho snímku z Ruzyně z roku 1969 (planes.cz 1183732).'},
+ 'Il-14|ČSA|OK-MCU':{tvar:'r68-il14',nater:'il14-MCU',znacka:'OK-MCU',flotila:FLOTILA},
+ 'Il-14|ČSA|OK-MCX':{tvar:'r68-il14',nater:'il14-MCX',znacka:'OK-MCX',flotila:FLOTILA},
+ 'Il-14|ČSA|OK-MCY':{tvar:'r68-il14',nater:'il14-MCY',znacka:'OK-MCY',flotila:FLOTILA},
  'Il-18|LOT':{tvar:'r68-il18',nater:'il18-LOT',znacka:''},
  'Il-18|TAROM':{tvar:'r68-il18',nater:'il18-ROT',znacka:''},
  'Il-18|Bulgarian Air Transport|LZ-BEL':{tvar:'r68-il18',nater:'il18-LZB',znacka:'LZ-BEL',doklad:'planes.cz 1007221'},
  'Il-18|Aeroflot':{tvar:'r68-il18',nater:'il18-AFL',znacka:''},
- 'Tu-124|ČSA':{tvar:'r68-tu124',nater:'tu124-CSA',znacka:''},
+ 'Tu-124|ČSA|OK-TEA':{tvar:'r68-tu124',nater:'tu124-TEA',znacka:'OK-TEA',jmeno:'Mělník',flotila:FLOTILA},
+ 'Tu-124|ČSA|OK-TEB':{tvar:'r68-tu124',nater:'tu124-TEB',znacka:'OK-TEB',flotila:FLOTILA},
  'Comet 4C|United Arab Airlines':{tvar:'r68-comet',nater:'comet-MSR',znacka:''},
  'SE-210|JAT':{tvar:'r68-caravelle',nater:'caravelle-JAT',znacka:'',odhad:'nátěr podle snímků ze začátku 70. let'},
  'Tu-104A|Aeroflot':{tvar:'r68-tu104',nater:'tu104-AFL',znacka:''},
@@ -77,7 +88,7 @@ const STAV={'po přistání':'pojíždí na stání','k odletu':'pojíždí ke s
 export class Letadla68{
  constructor(D,group){napoj(D.dnes);/* místa pro obsluhu změřená na modelech místo odhadů */{const k=kontakty68();k['Tu-104']=k['Tu-104A'];for(const t in k)nastavKontakt(t,k[t])}
   this.D=D;this.g=new T.Group();this.g.name='letadla1968';group.add(this.g);this.l=new Map();this.t=Pr.VSTUP;this.cas=null;this.stoji=[]
-  Pr.ODSTAVENE.forEach(([k,s,q],i)=>{if(je(k))this.pridej('o'+i,k,g=>{const L=g.userData.L/2,n=bod(s,q),z=bod(s,q+1),f=[n[0]-z[0],n[1]-z[1]];g.position.set(n[0]-f[0]*L,0,n[1]-f[1]*L);g.rotation.y=Math.atan2(-f[0],-f[1]);g.visible=true})})}
+  Pr.ODSTAVENE.forEach(([k,s,q,smer],i)=>{if(je(k))this.pridej('o'+i,k,g=>{const L=g.userData.L/2,n=smer?[s,q]:bod(s,q),z=bod(s,q+1),f=smer||[n[0]-z[0],n[1]-z[1]];g.position.set(n[0]-f[0]*L,0,n[1]-f[1]*L);g.rotation.y=Math.atan2(-f[0],-f[1]);g.visible=true})})}
  pridej(id,k,po){const o={k,g:null};this.l.set(id,o);letadlo68(k).then(g=>{if(this.l.get(id)!==o)return uvolni(this.l);g.visible=false;g.userData.motor=MOTOR[LETADLA68[k].tvar]||MOTOR[LISTY[LETADLA68[k].tvar].typ];g.userData.klic68=k;this.g.add(g);this.D.planes.set('r'+id,g);o.g=g;po?.(g);this.zmena=1},e=>{console.warn('letadlo 1968',k,e);this.l.delete(id)})}
  uber(id){const o=this.l.get(id);if(!o)return;this.l.delete(id);this.D.planes.delete('r'+id);o.g?.removeFromParent();uvolni(this.l);this.zmena=1}
  // co je právě vidět: [{id, klic, co, stav, misto, g, stoji, odjezd}] pro obsluhu, popisky a kameru. stav je věta pro lidi.

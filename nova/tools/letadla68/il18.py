@@ -55,12 +55,12 @@ def hotovo(a,jm,ram=(165,168,170)):
     a.plechy([3.25,4.9,7.1,8.6,10.1,12.1,14.2,16.2,18.2,20.3,22.9,23.9,25.9,28.9,31.0,33.2],(1.05,-.45,-1.15),.026);a.spina(np.clip((-1.1-a.Y)/.3,0,1)*a.hr(a.S-12)*a.hr(30-a.S),(70,66,60),.18);a.kcara((33.06,1.36),(34.42,6.45),.45,.03);a.kcara((33.06,1.36),(35,1.36),.5,.02);a.kcara((34.42,6.45),(35.1,6.45),.5,.02)
     for q in((30.9,2.6,33.0,6.5),(32.0,1.5,33.6,6.5)):a.kcara((q[0],q[1]),(q[2],q[3]),.88,.012)
     a.uloz(OUT+'l68-'+jm)
-def csa():                                        # CSA Ilyushin Il-18 Robbins-1.jpg (OK-PAF nebo podobný stroj, 60. léta); stejný znak jako na Tu-104A
+def csa(zn='OK-WAJ'):                                        # CSA Ilyushin Il-18 Robbins-1.jpg (OK-PAF nebo podobný stroj, 60. léta); stejný znak jako na Tu-104A
     spod=gl([(1.06,-.22),(3.0,-.40),(5.0,-.72),(6.4,-.94),(7.6,-.94),(8.7,-.70),(9.6,-.22),(10.3,-.06),(28,-.06),(31,.10),(34,.34),(35.9,.55)]);a=zaklad(spod);S,Y,hr,d=a.S,a.Y,a.hr,a.dej
     kl=hr(Y-spod(S)-.03)*hr(np.interp(S,[1.06,3,5.2],[-.16,-.16,-.12])-Y)*hr(S-1.06)*hr(5.9-S);vr=a.mnoh([(5.25+.14*(1-math.cos(t)),.27-.14*(1-math.sin(t))) for t in np.linspace(0,np.pi/2,8)]+[(31.0,.27),(34.6,.52),(34.6,.44),(31.0,.10),(28,.02),(10.0,.02),(9.5,-.18),(8.6,-.62),(7.6,-.86),(6.4,-.88),(5.25,-.66)])*hr(Y-spod(S)-.03);cv=np.maximum(kl,vr);d(cv,CER,0,.38)
     for s0,s1,y in((6.1,9.9,-.07),(6.25,9.3,-.33),(6.4,8.7,-.58)):d(a.mnoh([(s0,y-.03),(s0+.05,y+.03),(s1,y+.03),(s1,y-.03)])*cv,BIL,0,.42)
     d(a.pas(.555,.585,5.4,28.6),CER,0,.4);a.text('ČESKOSLOVENSKÉ AEROLINIE',M.pis('biorhyme',800),11.6,1.0,.34,(112,18,24),sirka=8.9,mez=.06,tuk=.02);a.text('Ил-18',M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'),3.25,-.72,.16,(150,30,30),sirka=.85)
-    a.kdej(hr(a.KY-6.52),CER,0,.4);a.kdej(hr(a.KY-6.38)*hr(6.44-a.KY),CER,0,.4);a.vlajka(33.25,4.35,1.05,.70);hotovo(a,'il18-CSA')
+    a.kdej(hr(a.KY-6.52),CER,0,.4);a.kdej(hr(a.KY-6.38)*hr(6.44-a.KY),CER,0,.4);a.vlajka(33.25,4.35,1.05,.70);a.ktext(zn,M.pis('roboto-flex',700),32.76,3.10,.34,(38,40,44),sirka=1.45);hotovo(a,'il18-'+zn[3:])
 def lot():                                        # SP-LSB Ilyushin IL-18V LOT Polish Airlines FRA 08DEC67.jpg
     MO=(28,66,128);spod=lambda s:0*s-.05;a=zaklad(gl([(1.06,-.06),(20,-.06),(33,-.06),(35.9,.1)]));S,Y,hr,d=a.S,a.Y,a.hr,a.dej
     d(a.pas(-.02,.20,2.0,31.9),MO,0,.36);d(a.mnoh([(1.9,-.02),(2.0,.30),(3.2,.92),(4.6,1.02),(7.0,1.02),(6.55,.92),(6.1,.66),(5.75,.20),(5.6,-.02)]),MO,0,.36);d(a.mnoh([(3.95,.62),(4.95,.62),(4.95,.42),(3.95,.42)]),(238,238,234),0,.4);d(a.mnoh([(3.95,.42),(4.95,.42),(4.95,.22),(3.95,.22)]),(206,44,52),0,.4)
@@ -97,7 +97,7 @@ def malev():                                      # Malev Ilyushin Il-18D Söder
     d(hr(.018-np.abs(Y-gl([(5.6,.0),(9,.055),(30,.055),(34,.21)])(S)))*hr(S-5.5)*hr(34-S),SM,0,.4);d(hr(.018-np.abs(Y-gl([(3.3,-.66),(6,-.39),(9,-.335),(30,-.335),(34,.08)])(S)))*hr(S-3.0)*hr(33.6-S),SM,0,.4)
     a.text('MALÉV',M.pis('biorhyme',800),10.15,.90,.38,TM,sirka=3.3,mez=.62);a.text('HUNGARIAN AIRLINES',M.pis('josefin-sans',600),13.95,.95,.24,TM,sirka=6.3,mez=.42,sklon=.05)
     a.kdej(hr(a.KY-5.08)*hr(5.38-a.KY),(190,42,40),0,.4);a.kdej(hr(a.KY-4.50)*hr(4.80-a.KY),(44,98,62),0,.4);a.kdej(a.kmnoh([(30.9,1.95),(32.2,2.55),(33.1,3.5),(33.85,5.35),(33.75,3.6),(33.0,2.45),(31.9,1.95)]),(72,116,172),0,.4);hotovo(a,'il18-MAH')
-NAT=dict(MAH=malev,CSA=csa,LOT=lot,ROT=tarom,LZB=balkan,AFL=aeroflot)
+NAT=dict(MAH=malev,WAJ=csa,PAE=lambda:csa('OK-PAE'),OAC=lambda:csa('OK-OAC'),PAG=lambda:csa('OK-PAG'),LOT=lot,ROT=tarom,LZB=balkan,AFL=aeroflot)
 def detaily(at):
     for n in('kh','kd'):
         at.plechy(n,KR,(1.85,3.9,5.1,7.0,8.6,9.6,11.25,13.5,15.8,18.1),(.13,.30,.48,.64),.022,seed=7);at.nabezka(n,KR,.05)

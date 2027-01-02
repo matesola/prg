@@ -33,7 +33,7 @@ KULISY později našly řešení, které obzor vysvětlí i s rovnou plochou (ok
 - `provoz68.js` je čistý výpočet bez three.js: `stav(j, t, L)` vrátí polohu letu `j` v čase `t`. Co 150 s jeden přistane a mezi dvěma přistáními jeden odletí. Kdo kde stojí, určuje `KDO`, odstavené stroje u hangárů `ODSTAVENE`.
 - `letadla.js`, třída `Letadla68`, podle toho posílá modely, vrtule, podvozek, světla i zvuk. Nátěry a tvary, které nikdo na ploše nemá, pouští z paměti. Na telefonu mají nátěry poloviční hranu.
 - Pro ostatní: `E.letadla.seznam()` vrací, co je právě vidět, kde a co to dělá (`misto`, `co`, `stav`, `stoji`, `odjezd`). `stav` je věta pro lidi: stojí, čeká na odlet, pojíždí na stání, pojíždí ke startu, přistává, vzlétá, odstavené stranou.
-- Cena: po vstupu se stáhne deset letadel ve střední podrobnosti, dohromady 1,6 MB (měřeno 2. 1. 2027 na šířku telefonu). Podrobný tvar (asi 120 až 170 kB) se stahuje až zblízka. Čas `E.cas` řídí už jen světlo.
+- Cena: po vstupu se stáhne deset letadel ve střední podrobnosti, dohromady 2,05 MB i s odstavenými stroji a třemi Aviemi na trávě (měřeno 2. 1. 2027 na šířku telefonu). Podrobný tvar (asi 120 až 170 kB) se stahuje až zblízka. Čas `E.cas` řídí už jen světlo.
 - Kontrola rozestupů: `node nova/tools/letadla68/provoz.mjs`. Nejtěsnější je dvojice A1 a B1 (3,5 m), ta je daná záběrem F1.
 
 **Režie, ne doklad:** používá se dráha 04/22 směrem 22, pořadí strojů, doby stání a dvě stání posunutá o 45 m k jihovýchodu. Která dráha byla kdy v provozu, nevíme.
@@ -79,20 +79,37 @@ Všechno Míla Daniel na planes.cz, místo Praha-Ruzyně. Snímky jsou jen před
 
 **Hledané, ale pro jaro 1968 nedoložené, proto v provozu chybí:** Interflug (snímek jen z května 1965), Swissair (květen 1965), Iraqi Airways (1966), Austrian a Alitalia (snímek z doby kolem května 1968 jsme nenašli). KLM Viscount PH-VIB je doložený až v srpnu 1968. Neznamená to, že nelétali, jen to nemáme čím doložit.
 
+## Stroje ČSA ze seznamu flotily
+V květnu 1968 je ČSA prokazatelně měla. **Že stály v Ruzyni zrovna v květnu 1968, doložené není** a karta to říká (pole `flotila` místo `doklad`).
+| Stroj | Kde je | Pramen |
+|---|---|---|
+| Tu-104A OK-LDA „Praha“ | provoz, B1 | planes.cz článek 100026, valka.cz (do 14. 9. 1973) |
+| Tu-104A OK-NDF „České Budějovice“ | odstavený u hangárů, kryty vstupů | totéž |
+| Il-18 OK-WAJ | provoz, A2 | planes.cz článek 100026 (u ČSA od 21. 7. 1967) |
+| Il-18 OK-PAE „Karlovy Vary“, OK-OAC „Sliač“ | provoz, A2 | planes.cz článek 100026, cs.wikipedia Iljušin Il-18 |
+| Il-18 OK-PAG | odstavený u hangárů | totéž |
+| Tu-124 OK-TEA „Mělník“ | provoz, A1 | planes.cz článek 100026, snímky z července 1967 a 1968 mimo Prahu |
+| Tu-124 OK-TEB | odstavený u hangárů | planes.cz článek 100026 a 1266977 |
+| Avia 14 OK-MCI | provoz, A1 | planes.cz článek 100026 a snímek 1183732 |
+| Avia 14 OK-MCU, OK-MCX, OK-MCY | na trávě jihozápadně od plochy | planes.cz článek 100026 (1958 až 1974/75) |
+
+Klíč typu je `Il-14`, Avia 14 je licenční stavba téhož stroje a tvar sdílí s Il-14 Malév. Místa a natočení tří strojů na trávě jsou odečtené z mapy 1966, že tam stávaly i na jaře 1968, ukazuje pozadí snímku LZ-BEL (planes.cz 1007221). **Které to byly, nevíme, značky na těch místech jsou volba.** OK-LCD vypadla, byla to nákladní přestavba.
+
 ## Nátěry
 Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich v nátěru není.
 | Stroj | Předloha | Co je odhad nebo chybí |
 |---|---|---|
 | Tu-104A ČSA OK-LDC, Caravelle F-BHRN | F1 | znak na gondole Caravelly je tmavý kruh |
-| Tu-104A ČSA bez značky | stejný nátěr | značka prázdná, pro lety z řádu |
+| Tu-104A ČSA OK-LDA, OK-NDF | stejný nátěr jako OK-LDC | jen jiná značka |
 | Il-62 CCCP-86666 | H1, P11 | pravý bok |
-| Il-18 ČSA | Robbins-1 | pravý bok |
+| Il-18 ČSA | Robbins-1, značka na kýlu podle planes.cz 1242217 (na kýlu se čte OK-PAE, 60. léta) | pravý bok; stejný nátěr na všech čtyřech strojích |
+| Il-14 ČSA (Avia 14) | OK-MCI, planes.cz 1183732, Ruzyně 1969 | stejný nátěr na všech čtyřech strojích, pravý bok |
 | Il-18 LOT | SP-LSB, Frankfurt 8. 12. 1967 | kruh na kýlu je bez znaku |
 | Il-18 TAROM | YR-IME (Manteufel) | pták na přídi zjednodušený, rok snímku neznáme |
 | Il-18 Bulgarian Air Transport LZ-BEL | značka a rozvržení LZ-BEL v Ruzyni, barvy LZ-BEK (Manchester 10. 6. 1968) | pták zjednodušený |
 | Il-18 Aeroflot | CCCP-75880, černobílý | odstín modré podle barevného Tu-104A |
 | Tu-104A Aeroflot | CCCP-42463, Stockholm, červenec 1966 | kulatý znak Tu a okřídlený znak chybí |
-| Tu-124 ČSA | OK-TEA, OK-TEB | |
+| Tu-124 ČSA | OK-TEA, OK-TEB, značka před kormidlem podle planes.cz 1266977 | |
 | Comet 4C UAA | SU-ALC, Londýn, květen 1963, a SU-ALL | |
 | Caravelle JAT | YU-AHA, YU-AHD (1972 až 1973) | snímek z roku 1968 nemáme, celý nátěr je odhad; ovál na kýlu bez nápisu. Tvar je verze III, JAT létala VI-N |
 | Boeing 707 Air-India | 707-400 (Manteufel) | lučištník na kýlu chybí, rok snímku neznáme |
@@ -103,6 +120,6 @@ Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich 
 | Il-18 Malév | HA-MOC a HA-MOA (1965) | totéž |
 | Caravelle Sabena | OO-SRC, Liverpool 26. 11. 1964 | S na kýlu a znak na gondole chybí; tvar je verze III, Sabena létala VI-N |
 
-Imatrikulaci nese jen dvanáct doložených strojů. Ostatní ji mají prázdnou.
+Imatrikulaci nese dvanáct strojů doložených snímkem nebo pramenem a dvanáct strojů ČSA ze seznamu flotily. Ostatní ji mají prázdnou.
 
 Písma nápisů (Bio Rhyme, Archivo, Roboto Flex, Yellowtail, Josefin Sans, Aref Ruqaa, Krona One, Noto Sans Devanagari) jsou pod licencí OFL, FreeSerif pod GPL s výjimkou pro vložení. Ve stránce jsou jen jako obraz v nátěru.

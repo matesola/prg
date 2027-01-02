@@ -128,7 +128,7 @@ def nater(zn='OK-LDC'):                            # zn prázdná: stroj z řád
     r=(slice(HT+HK,H),slice(0,800));a.dej(np.ones((HG,800)),(186,188,188),.5,.4,r)
     for i,x in enumerate((0,400) if zn else ()):
         m,cp,pad=M.napis(zn[-3:],M.pis('roboto-flex',700));im=Image.fromarray(m).resize((int(m.shape[1]*33/cp),int(m.shape[0]*33/cp)),Image.LANCZOS);im=im if i==0 else im.transpose(Image.FLIP_LEFT_RIGHT);q=np.asarray(im).astype(np.float32)/255;x0=x+150;y0=HT+HK+10;a.dej(q,(36,38,42),0,.45,(slice(y0,y0+q.shape[0]),slice(x0,x0+q.shape[1])))
-    a.uloz(OUT+'l68-tu104-CSA'+('' if zn else '0'));return a
+    a.uloz(OUT+'l68-tu104-CSA'+('' if zn=='OK-LDC' else '-'+zn[3:] if zn else '0'));return a
 def aeroflot():
     # Aeroflot Tu-104A CCCP-42463 ARN Jul 1966.png (Commons). Kulatý znak Tu na přídi a okřídlený znak u dveří nejsou, imatrikulace zůstává prázdná.
     MD,TM=(120,168,166),(44,58,84);a=M.Arch(TR_,(238,238,234));S,Y=a.S,a.Y;hr,d=a.hr,a.dej;sp=lambda s:np.interp(s,[25.6,26.6],[0,-.30]);F_=M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf')
@@ -167,3 +167,5 @@ if __name__=='__main__':
     d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
     if 'nater' in a:nater();nater('');aeroflot();print('nátěr')
+    for z in a:
+        if z[:3]=='OK-':nater(z);print('nátěr',z)

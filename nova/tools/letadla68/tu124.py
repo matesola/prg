@@ -53,7 +53,7 @@ def tvar():
     for s0,h in((3.1,.25),(8.9,.18)):d.val('antena',(0,1.1 if s0<4 else 1.43,s0),(0,(1.1 if s0<4 else 1.43)+h+.1,s0+h*.5),.018,.010,t='ocel',col=(.25,.25,.26),n=6)
     return d
 BIL,STR,CER=(240,238,230),(178,181,183),(178,40,34)
-def csa():                                         # CSA Tupolev Tu-124 Soderstrom-1/2.jpg (OK-TEB, OK-TEA)
+def csa(zn='OK-TEA'):                                         # CSA Tupolev Tu-124 Soderstrom-1/2.jpg (OK-TEB, OK-TEA)
     a=M.Arch(TR_,BIL);S,Y,hr,d=a.S,a.Y,a.hr,a.dej
     B=[(0,-.62),(1.0,-.60),(2.4,-.66),(3.5,-.86),(4.6,-1.03),(5.8,-1.03),(6.9,-.80),(7.9,-.42),(8.7,-.33),(20,-.33),(24,-.18),(27.5,.20),(29,.45)];f=PI(*zip(*B));spod=lambda s:f(np.clip(s,0,29));d(hr(spod(S)-.045-Y),STR,.85,.33)
     kl=a.mnoh([(.92,-.44),(3.5,-.17),(3.5,-.80),(2.4,-.62),(.92,-.50)]);vr=a.mnoh([(3.42+.12*(1-math.cos(t)),.06-.12*(1-math.sin(t))) for t in np.linspace(0,np.pi/2,8)]+[(20,.06),(24,.10),(28.6,.48),(28.6,.44),(24,-.06),(20,-.17),(8.3,-.17),(7.9,-.30),(6.9,-.74),(5.8,-.97),(4.6,-.97),(3.42,-.78)]);cv=np.maximum(kl,vr);d(cv,CER,0,.38)
@@ -65,10 +65,10 @@ def csa():                                         # CSA Tupolev Tu-124 Soderstr
     for q in DV:a.dvere(*q);a.dvere(*q,strana=1,c=.72)
     for s in(11.59,12.56):a.dvere(s,.36,.56,.86,.12,0,c=.80,sir=.012)
     a.plechy([1.85,3.6,5.1,6.73,8.3,9.7,11.6,14.4,16.6,18.5,21.95,25.0,27.9],(.95,-.1,-.95),.035);a.spina(np.clip((-.9-Y)/.3,0,1)*hr(S-9)*hr(24-S),(70,66,60),.2)
-    a.kyl(KB);a.kdej(1+0*a.KS,BIL,0,.42);a.kdej(hr(a.KY-4.90),CER,0,.4);a.kdej(hr(a.KY-4.80)*hr(4.845-a.KY),CER,0,.4);a.vlajka(28.00,3.18,.95,.63);a.kcara((27.05,1.48),(29.48,4.77),.45,.03);a.kcara((27.05,1.48),(28.7,1.48),.5,.02);a.kcara((29.48,4.77),(30.3,4.77),.5,.02);a.kcara((25.9,2.1),(28.7,4.9),.88,.012);a.kcara((24.9,2.0),(24.9,1.4),.8,.012)
+    a.kyl(KB);a.kdej(1+0*a.KS,BIL,0,.42);a.kdej(hr(a.KY-4.90),CER,0,.4);a.kdej(hr(a.KY-4.80)*hr(4.845-a.KY),CER,0,.4);a.vlajka(27.55,3.18,.95,.63);a.ktext(zn,M.pis('roboto-flex',700),26.82,2.06,.33,(38,40,44),sirka=1.26);a.kcara((27.05,1.48),(29.48,4.77),.45,.03);a.kcara((27.05,1.48),(28.7,1.48),.5,.02);a.kcara((29.48,4.77),(30.3,4.77),.5,.02);a.kcara((25.9,2.1),(28.7,4.9),.88,.012);a.kcara((24.9,2.0),(24.9,1.4),.8,.012)
     a.gond();a.gdej(1+0*a.GQ,(184,187,189),.85,.32)
     for q in(.06,.2,.42,.66,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001),(120,122,124))
-    a.gdej(np.clip((a.GQ-.84)/.16,0,1)*.6,(112,104,96),.7,.45);a.uloz(OUT+'l68-tu124-CSA')
+    a.gdej(np.clip((a.GQ-.84)/.16,0,1)*.6,(112,104,96),.7,.45);a.uloz(OUT+'l68-tu124-'+zn[3:])
 def detaily(at):
     for n in('kh','kd'):
         at.plechy(n,KR,(2.68,4.0,5.0,6.2,7.4,8.6,10.0,11.2,12.2),(.13,.30,.50,.66),.022,seed=3);at.nabezka(n,KR,.045)
@@ -85,4 +85,5 @@ def list_():
 if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
-    if 'nater' in a:csa();print('nátěr')
+    for z in a:
+        if z[:3]=='OK-':csa(z);print('nátěr',z)

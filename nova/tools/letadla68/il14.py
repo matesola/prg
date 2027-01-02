@@ -75,6 +75,27 @@ def malev():
     a.gond();a.gdej(1+0*a.GQ,(184,187,189),.86,.28)
     for q in(.08,.45,.80):a.gdej(hr(.003-np.abs(a.GQ-q),.002)*.7,(118,120,122))
     a.uloz(OUT+'l68-il14-MAH')
+def csa(zn='OK-MCI'):   # Avia 14-32A ČSA OK-MCI, Praha-Ruzyně 1969, planes.cz 1183732 (černobílý, jen předloha k pohledu); červená podle Il-18 a Tu-124 téže společnosti
+    CER=(178,40,34);a=M.Arch(TR_,BIL);S,Y,hr,d=a.S,a.Y,a.hr,a.dej
+    ple=gl([(0,-.16),(1.5,-.14),(3.0,-.16),(4.2,-.15),(16,-.15),(19,-.16),(21.3,-.10)]);d(hr(ple(S)-Y),STR,.87,.27)
+    # tmavá brada přídě přechází obloukem do širokého pruhu pod okny
+    brada=gl([(0,-.25),(.5,-.20),(1.5,-.12),(2.2,-.06),(21.3,-.06)]);spod=gl([(0,-.9),(1.0,-1.12),(2.0,-1.12),(3.0,-.92),(3.9,-.55),(4.7,-.27),(5.6,-.17),(16,-.17),(19,-.16),(21.3,-.12)])
+    pruh=np.maximum(hr(brada(S)-Y),a.mnoh([(2.10+.12*(1-math.cos(t)),.07-.12*(1-math.sin(t))) for t in np.linspace(0,np.pi/2,8)]+[(18.0,.07),(21.15,-.10),(21.15,-.2),(2.10,-.3)]))*hr(Y-spod(S))*hr(21.1-S);d(pruh,CER,0,.38)
+    d(a.mnoh([(2.5,-.19),(2.5,-.15),(4.6,-.15),(4.6,-.19)]),BIL,0,.42)
+    d(a.pas(.325,.365,3.35,15.6),CER,0,.4);al=np.abs(np.arctan2(a.X,Y-TR_.ym(S)))/deg;d(hr(S-.22)*hr(1.06-S)*hr((np.interp(S,[.22,1.05],[24,46])-al)*.02),(40,42,46),0,.7)
+    a.text('ČESKOSLOVENSKÉ AEROLINIE',M.pis('biorhyme',800),5.15,.72,.27,CER,sirka=7.6,mez=.10,sklon=.26,tuk=.045)
+    for s in OKN+[13.3]:
+        for st in(-1,1):
+            if s==13.3 and st>0:continue
+            a.okraj(s,OY,OK_,.030,(186,188,188),st)
+    for q in DV:a.dvere(*q,r=.10,strana=1)
+    a.dvere(15.3,-.20,.78,.66,.06,-1);a.dvere(4.35,.15,.55,.95,.08,1,c=.75)
+    a.plechy([.55,1.5,2.5,5.05,7.0,8.6,10.0,11.5,12.6,14.9,16.5,18.2,19.4],(.95,-.55,-1.05),.03);a.spina(np.clip((-.9-Y)/.3,0,1)*hr(S-7)*hr(17-S),(70,66,60),.2)
+    a.kyl(KB);a.kdej(1+0*a.KS,(196,198,200),.55,.40);a.kdej(hr(a.KY-4.16),CER,0,.4);a.kdej(hr(a.KY-4.02)*hr(4.07-a.KY),CER,0,.4);a.vlajka(18.15,3.05,.80,.53);a.ktext(zn,M.pis('roboto-flex',700),17.62,1.86,.34,(38,40,44),sirka=1.5)
+    for p,q,c,si in(((18.36,1.12),(19.33,4.0),.48,.026),((18.36,1.12),(21.05,1.12),.5,.02),((19.33,4.0),(20.68,4.0),.5,.018)):a.kcara(p,q,c,si)
+    a.gond();a.gdej(1+0*a.GQ,(184,187,189),.86,.28)
+    for q in(.08,.45,.80):a.gdej(hr(.003-np.abs(a.GQ-q),.002)*.7,(118,120,122))
+    a.uloz(OUT+'l68-il14-'+zn[3:])
 def detaily(at):
     for n in('kh','kd'):
         at.plechy(n,KR,(1.85,3.1,4.62,6.8,9.2,11.5,13.4,15.0),(.13,.32,.52),.025,seed=17);at.nabezka(n,KR,.05,c=(168,170,172),kov=.7,dr=.4)
@@ -91,3 +112,5 @@ if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
     if 'nater' in a:malev();print('nátěr')
+    for z in a:
+        if z[:3]=='OK-':csa(z);print('nátěr',z)

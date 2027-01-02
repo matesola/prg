@@ -53,12 +53,14 @@ export function stav(j,t,L){const f=let68(j,L),r=f.r;if(t<f.dos-NA_PRISTANI||t>f
 // A2 má dvakrát tolik položek co B2, takže se potkávají pořád stejné dvojice: obsluha An-24 by se Il-62 nebo DC-8 na B2 pletla do cesty.
 // Doklad je řád z léta 1968, nebo snímek z Ruzyně z jara 1968 (sloupec doklad v letadla.js). Kdo doložený není (Interflug, Swissair, Austrian, Alitalia), tady chybí.
 export const KDO={
- A1:['SE-210|Air France|F-BHRN','727|Lufthansa|D-ABIO','Tu-124|ČSA','Trident 1C|BEA|G-ARPU','Comet 4C|United Arab Airlines','Il-14|Malév','SE-210|Sabena'],
- B1:['Tu-104A|ČSA|OK-LDC','Tu-104A|Aeroflot','DC-9|KLM|PH-DNA','Tu-104A|ČSA','SE-210|JAT'],
- A2:['Il-18|ČSA','An-24|LOT|SP-LTB','DC-6B|Aéromaritime|F-BGOB','Il-18|LOT','Il-18|TAROM','Il-18|ČSA','Il-18|Bulgarian Air Transport|LZ-BEL','Il-18|Malév','Il-18|ČSA','Il-18|Aeroflot'],
+ A1:['SE-210|Air France|F-BHRN','727|Lufthansa|D-ABIO','Tu-124|ČSA|OK-TEA','Trident 1C|BEA|G-ARPU','Comet 4C|United Arab Airlines','Il-14|Malév','SE-210|Sabena','Il-14|ČSA|OK-MCI'],
+ B1:['Tu-104A|ČSA|OK-LDC','Tu-104A|Aeroflot','DC-9|KLM|PH-DNA','Tu-104A|ČSA|OK-LDA','SE-210|JAT'],
+ A2:['Il-18|ČSA|OK-WAJ','An-24|LOT|SP-LTB','DC-6B|Aéromaritime|F-BGOB','Il-18|LOT','Il-18|TAROM','Il-18|ČSA|OK-PAE','Il-18|Bulgarian Air Transport|LZ-BEL','Il-18|Malév','Il-18|ČSA|OK-OAC','Il-18|Aeroflot'],
  B2:['Il-62|ČSA|CCCP-86666','707|Pan Am|N759PA','Britannia 318|Cubana|CU-T668','DC-8|SAS|SE-DBE','707|Air-India']}
 // záběr při vstupu: kdy stojí vedle sebe dvojice z F1 (let 0 na A1, let 1 na B1)
 export const VSTUP=480
 export const kdo=(j,je=()=>true)=>{const m=PORADI[((j%4)+4)%4],l=KDO[m].filter(je),k=Math.floor(j/4);return l[((k%l.length)+l.length)%l.length]}
-// letadla odstavená stranou u hangárů, nikam nejezdí: [klíč, s, q] místo přídě, příď k výpravně
-export const ODSTAVENE=[['Tu-124|ČSA',131,234],['Il-18|ČSA',133,284],['Tu-104A|ČSA',136,338]]
+// letadla odstavená stranou, nikam nejezdí. U hangárů: [klíč, s, q] místo přídě, příď k výpravně.
+// Na trávě jihozápadně od plochy: [klíč, x, z, směr přídě], místa a natočení tří Il-14 jsou odečtené z mapy 1966; že tam Il-14 ČSA stávaly i v květnu 1968, ukazuje pozadí snímku LZ-BEL (planes.cz 1007221). Která to byla, nevíme.
+const SIKMO=[-.903,-.43]
+export const ODSTAVENE=[['Tu-124|ČSA|OK-TEB',131,234],['Il-18|ČSA|OK-PAG',133,284],['Tu-104A|ČSA|OK-NDF',136,338],['Il-14|ČSA|OK-MCU',1818.7,-69,SIKMO],['Il-14|ČSA|OK-MCX',1799,-37.5,SIKMO],['Il-14|ČSA|OK-MCY',1740.5,-36,SIKMO]]
