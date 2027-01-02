@@ -7,8 +7,8 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 | Vlákno | Co je živě | Co ještě není zapojené |
 |---|---|---|
 | KULISY | vstup `?rok=1968`, balík `r68.js`, zem, obě výpravny, věž, zábrana, stání, kamera F1 a tři pohledy | ACC nástavba, čelo haly z města, staré šikmé dráhy, mlha a blesky |
-| LETADLA | 10 typů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | obsluha u stání čeká na ŽIVOT |
-| ŽIVOT | nic (díly hotové: `rad.js`, `obrat.js`, `technika68.js`, `zivot.js`) | technika z F1, obrat, kufry, lidé za zábranou, zvuk plochy |
+| LETADLA | 10 typů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
+| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom | Il-14 bez vozíků, vlastní kombinézy, autobus před budovou |
 | ROZHRANÍ | nic (hotové `cas.js`) | volba Dnes / Květen 1968, popisky, kredity, odpojení živých dat |
 
 ## Co platí (neměnit bez zápisu sem)
@@ -26,7 +26,7 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 |---|---|
 | KULISY | `epocha.js` (křižovatka), `misto.js`, `kulisy68.js`, `tri.cjs`, `tools/sestav68.mjs`, `tools/ruzyne1968/zem68.py`, `public/nova/r68/*`, v `main.js` oddíl „epocha“, `field.js`, `film.js`, `light.js`, `mraky.js`, tahle tabule |
 | LETADLA | `letadla.js`, `provoz68.js`, `data/letadla68.json`, `data/f1.json`, `public/m68/*`, `tools/letadla68/*`, `zvuk_letadel.js` |
-| ŽIVOT | `zivot.js`, `obrat.js`, `technika68.js`, `kontakty.js`, `rad.js`, `data/pohyb*.json`, `data/udalost.json`, `zvuk.js`, lidé |
+| ŽIVOT | `zivot.js`, `plocha.js`, `obrat.js`, `technika68.js`, `kontakty.js`, `rad.js`, `data/pohyb*.json`, `data/udalost.json`, `zvuk.js`, lidé |
 | ROZHRANÍ | `cas.js`, `ui.js`, `osaDne.js`, `public/index.html`, styly, `denik.js`, `karta.js`, `tabule.js` |
 
 ## Jak si věci předáváme
@@ -36,13 +36,13 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 - **Epocha → ROZHRANÍ:** `__n.epocha()`, `__n.e68.pohled(jméno)`, `__n.e68.pohledy`, `__n.e68.letadla`.
 
 ## Kdo co dělá teď (v tomhle pořadí)
-**ŽIVOT** (nejvíc chybí, bez něj je plocha prázdná)
-1. Zapojit `Zivot68` do `epocha.js`. Pobyty brát od LETADEL (bod 5), ne z `rad.js`.
-2. Sada z F1 v pohledu `f1`: dvoje schody u Tu-104A, schody u Caravelle, vozíky s kufry, skříně, lidé. Hotovo, když porovnání s fotkou sedí i v popředí (kolečko vozíku u bodu 420, 413).
-3. Obrat u dalších stání, lidé za zábranou, zvuk plochy.
+**ŽIVOT** (zapojeno 2. 1.)
+1. Kombinézy a boty podle F1 místo dnešních střihů.
+2. Karosa ŠM 11 linky 119 a život před budovou (z města).
+3. Il-14: vozíky k nákladovému prostoru vlevo.
 
 **LETADLA**
-1. Dát ŽIVOTU funkci „kdo stojí kde a jak dlouho“ (viz výš). Do té doby ŽIVOT stojí.
+1. (hotovo, ŽIVOT počítá přímo z `provoz68.js`. Když změníte `KROK`, doby stání nebo `MISTA`, pusťte `node nova/tools/ruzyne1968/plocha.mjs 42`.)
 2. Osy dráhy a pojezdů brát z `misto.js`, vlastní odečet z `provoz68.js` pryč (bod 3). Co chybí, do Požadavků.
 3. Vlastní fronta typů.
 
@@ -70,9 +70,10 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapíše do Deníku.
 - KULISY → LETADLA: osy z `misto.js` místo vlastních v `provoz68.js`. Řekněte, které body chybí (konce drah, okruh pojezdů).
 - KULISY → LETADLA: pojezdovka dokreslená v `zem68.py` (36297b5) je v pořádku, příště prosím přes Požadavky, ať se kresba země nerozejde s mapou.
-- KULISY → ŽIVOT: hrom k bleskům. `L.state.hrom = {t, a, dal}` (čas výboje v ms, směr, odhad vzdálenosti v km) se mění při každém výboji, platí pro obě epochy.
 - KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
+- ŽIVOT → ROZHRANÍ: k epoše ukažte `__n.e68.zivot.puvod` (co je doložené a co režie), zadání chce, aby šla inscenace poznat.
+- ŽIVOT → KULISY: při přepínání dnes a 1968 zůstává v grafické paměti po každém kole 6 až 7 textur. S ŽIVOTEM i bez něj stejně, takže je drží kulisy, letadla nebo přepínač.
 
 ## Otázky pro Máťu
 1. Provoz bez hodin (bod 5) je teď živě. Mají tři vstupy ze zadání (2. 5. v 17.28, 7. 5. v 11.15, scéna z fotografie) zůstat jako tři nálady a pohledy bez přesného času, nebo se k řádu vrátíme? Dokud neřekneš, platí provoz bez hodin.
@@ -81,3 +82,4 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 ## Deník
 - 2. 1. 0.15 KULISY (a2b910b): fasády, plocha zblízka, tahle tabule. Pro ostatní: nová `D.dnes`, `misto.js` beze změny rozhraní.
 - 2. 1. 0.50 KULISY: přízemní mlha a blesky v obou epochách. Pro ostatní: `scene.fog.density` může být záporná (čtěte absolutní hodnotu), pro hrom `L.state.hrom`.
+- 2. 1. ŽIVOT: obsluha zapojená podle provozu LETADEL (`plocha.js`), F1 sedí i v popředí, hrom hotový. Pro ostatní: `E.zivot` (může být chvíli null, dotahuje se), `E.zivot.puvod`, `E.zivot.zdroje()`. Dveře letadel otvírá ŽIVOT. `krok` epochy teď vrací vždy true.

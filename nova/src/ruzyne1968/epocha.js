@@ -6,17 +6,19 @@
 import {postav} from './kulisy68.js'
 import * as misto from './misto.js'
 import {Letadla68} from './letadla.js'
+import {zivot68} from './zivot.js'
 export {misto}
 export async function start(D){
  const kulisy=postav(D);D.S.add(kulisy.group)
  const letadla=new Letadla68(D,kulisy.group)
- const E={group:kulisy.group,letadla,misto,pohledy:misto.POHLEDY,fov:misto.POHLEDY.f1.fov,vychozi:misto.VYCHOZI,
+ let pryc=false;const E={group:kulisy.group,letadla,zivot:null,misto,pohledy:misto.POHLEDY,fov:misto.POHLEDY.f1.fov,vychozi:misto.VYCHOZI,
   // počasí prvního vstupu: 2. 5. 1968 odpoledne, ČHMÚ hlásí ve 14 h 12 °C a vítr 250° 6 m/s, 5,5 h slunce za den. Oblačnost je režijní volba.
   pocasi:{cover:2,vis:25000,temp:12,wind:6,smer:250,n:'polojasno'},
-  // ŽIVOT: sem přijde new Zivot68({scene:D.S,D,stani:misto.STANI,zabrana:misto.zabrana(),...}) a jeho krok
+  // ŽIVOT: obsluha, kufry, cestující a návštěvníci (zivot.js) podle letadel, která zrovna stojí; dotáhne se až po prvním záběru
   // LETADLA: nepřetržitý provoz bez řádu (provoz68.js); E.cas řídí jen světlo, pohled F1 srovná dvojici z fotografie
-  krok(dt,t){return letadla.krok(dt,E.cas)},
-  pred(C,h){},
-  pryc(){letadla.pryc();kulisy.pryc()}}
+  krok(dt,t){const z=letadla.krok(dt,E.cas);if(!E.zivot)return z;E.zivot.krok(dt);return true},
+  pred(C,h){E.zivot?.pred(C,h)},
+  pryc(){pryc=true;E.zivot?.pryc();letadla.pryc();kulisy.pryc()}}
+ zivot68(D,kulisy.group,letadla,misto).then(z=>{if(pryc)z.pryc();else E.zivot=z},e=>console.warn('život 1968',e))
  return E
 }

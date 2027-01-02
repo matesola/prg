@@ -1,37 +1,38 @@
-// Život na ploše v květnu 1968: spojuje řád (rad.js), obrat (obrat.js), techniku (technika68.js) a lidi (../lide.js).
-// Všechno, co hýbe lidmi a stroji, je inscenované. Polohy stání, koridoru a zábrany dodávají KULISY, letadla LETADLA.
-//   const z=new Zivot68({scene,D,data,udalost,stani:[{id,N:[x,z],f:[fx,fz],rozpeti}],zabrana:[[x,z],...]})
-//   z.den('1968-05-07','A'); z.krok(t,dt,kamera,fov,vyskaObrazu) (t: vteřiny pražského dne); z.pryc() při návratu do dneška
-import {Group,Vector3} from 'three'
-import * as R from './rad.js'
-import * as O from './obrat.js'
-import {kontakt} from './kontakty.js'
-import * as X from './technika68.js'
-export const svet=(s,a,b)=>[s.N[0]-s.f[0]*b-s.f[1]*a,s.N[1]-s.f[1]*b+s.f[0]*a]
-export const smer=(s,da,db)=>Math.atan2(-s.f[0]*db-s.f[1]*da,-s.f[1]*db+s.f[0]*da)
-// pohyby navíc pro ../lide.js: nacti(scene,max,pohyby(json))
-export const pohyby=j=>(J,P)=>{const b=Uint8Array.from(atob(j.radky),c=>c.charCodeAt(0)),q=new Int16Array(b.buffer),o=P.length/91,V=new Int16Array(P.length+q.length);V.set(P);V.set(q,P.length);for(const k of j.klipy)J.klipy.push({...k,od:k.od+o});return V}
+// Život na ploše v květnu 1968: kreslí to, co spočítá plocha.js (stroje, kufry, lidi) k letadlům, která zrovna stojí (letadla.js, provoz68.js), a návštěvníky za zábranou.
+//   const z=await zivot68(D,group,letadla,misto); z.krok(dt); z.pred(kamera,výška); z.pryc()
+import {Group,Color} from 'three'
+import {plocha,predem} from './plocha.js'
+import {Park} from './technika68.js'
+import POHYBY from './data/pohyb68.json'
+// co je z pramene a co je režie: pro rozhraní, ať to člověk pozná
+export const PUVOD={dolozene:'Schody, skříně s nápisem ČSA, plošinové vozíky s kufry, vysokozdvižný vozík a světlý vůz stojí u letadel na fotografii F1 (Míla Daniel, květen 1968, CC BY-SA 4.0).',rezie:'Trasy, pořadí, časy, počty lidí, oblečení a návštěvníci za zábranou jsou inscenované. Rozměry techniky jsou odhad z fotografie.'}
+const pohyby=(J,P)=>{const b=Uint8Array.from(atob(POHYBY.radky),c=>c.charCodeAt(0)),q=new Int16Array(b.buffer),o=P.length/91,V=new Int16Array(P.length+q.length);V.set(P);V.set(q,P.length);for(const k of POHYBY.klipy)J.klipy.push({...k,od:k.od+o});return V}
 const KROK={chuze:1.45,chuze2:1.35}
-// oblečení: montéři v šedých a bílých kombinézách jako na F1, žádné reflexní vesty. Cestující jen z dobově použitelných střihů.
-const SEDA=['#8d9296','#a5a8a6','#c9cac4','#7f878c'],KAB=['#4a4238','#2b3040','#6b6f76','#8c7b62','#3a3d44','#5b4a3a','#223a5e'],STRIH=['pan2','pani2','pan2','pani3','pani4']
-export class Zivot68{
- constructor({scene,D,data,udalost,stani,zabrana=null,Color}){this.s=new Group();this.s.name='zivot1968';scene.add(this.s);this.D=D;this.data=data;this.U=udalost;this.S=stani;this.zab=zabrana;this.Color=Color;this.ob=new Map();this.li=new Map();this.P=[];this.krokC=0}
- den(day,vrstvy='A'){this.vse(false);this.day=day;this.vrstvy=vrstvy;this.P=R.pobyty(this.data,this.U,day,vrstvy);const q=R.stani(this.P,this.S,t=>kontakt(t)?.S||0);this.kde=q.m;this.kolize=q.kolize;this.party=R.party(this.P);return q.kolize}
- stanice(p){const id=this.kde.get(p.id);return this.S.find(s=>s.id===id)}
- vec(k,udelej){let o=this.ob.get(k);if(!o){o=udelej();this.s.add(o);this.ob.set(k,o)}o.visible=true;o.uz=this.krokC;return o}
- clovek(k,druh,sem){let c=this.li.get(k);if(!c){const r=i=>R.los(k,i),C=h=>new this.Color(h);c=this.D.novy(druh==='dělník'?'pan3':STRIH[Math.floor(r(1)*STRIH.length)],{r:()=>r(2),barva:C(druh==='dělník'?SEDA[Math.floor(r(3)*SEDA.length)]:KAB[Math.floor(r(3)*KAB.length)])});if(druh==='dělník'){const a=this.D.tOs.image.data,i=c.i*16;for(let j=0;j<3;j++)a[i+8+j]=a[i+4+j];c.vys=1}else if(sem.k==='foti')c.dej('fotak');else if(r(5)<.35)c.dej('taska',C('#3b2a22')).l=r(6)<.5?1:0;this.li.set(k,c)}c.uz=this.krokC;const K=this.D.kl[sem.k]?sem.k:'stoj';c.poloz(sem.x,sem.z,sem.ry,sem.y||0).ukaz(true).hraj(K,sem.f);return c}
- krok(t,dt,C,fov,H){this.krokC++;this.t=t
-  for(const p of this.P){const s=this.stanice(p);if(!s||t<p.zac-240||t>p.kon+120)continue;const q=O.stav(p,t);if(!q)continue;const k=p.id+'|',pl=O.plan(p)
-   for(const c of q.schody){const g=this.vec(k+'schody'+c.b,()=>X.schody(c.druh,c.h)),[x,z]=svet(s,c.a,c.b);g.position.set(x,0,z);g.rotation.y=smer(s,1,0);for(const[m,r]of g.userData.kola)m.rotation.x=c.jede/r}
-   q.vozy.forEach((v,i)=>{const g=this.vec(k+'vuz'+i,()=>v.druh==='vozik'?X.vozik():X.plosina()),[x,z]=svet(s,v.a,v.b);g.position.set(x,0,z);g.rotation.y=smer(s,v.da,v.db);if(g.userData.oj)g.userData.oj.rotation.y=-v.oj;for(const[m,r]of g.userData.kola)m.rotation.x=v.s/r})
-   for(const f of q.kufry){if(!f.vid){const o=this.ob.get(k+'kufr'+f.i);if(o)o.visible=false;continue}const g=this.vec(k+'kufr'+f.i,()=>X.kufr(f.i+Math.floor(pl.barva*97),null,f.sledovany)),[x,z]=svet(s,f.a,f.b);g.position.set(x,f.y,z);const r0=f.kde==='vozík'&&f.smer?smer(s,...f.smer):smer(s,0,-1);g.rotation.y=r0}
-   for(const l of q.lide){if(l.uvnitr)continue;const[x,z]=svet(s,l.a,l.b),c=l.role==='cestující';let K=l.k,f=l.f;if(K==='kufrnahoru'){const v=pl.K.naklad.prah+.14;K='kufr'+[150,170,190].reduce((a,b)=>Math.abs(b/100-v)<Math.abs(a/100-v)?b:a)}if(KROK[K]){f=(l.s||0)/KROK[K]}this.clovek(k+l.role+(l.kdo||''),c?'cestující':'dělník',{x,z,y:l.y||0,ry:smer(s,...l.d),k:K,f})}}
-  if(this.zab)this.navstevnici(t)
-  for(const[k,o]of this.ob)if(o.uz!==this.krokC){if(this.krokC-o.uz>600){X.uklid(o);this.ob.delete(k)}else o.visible=false}
-  for(const[k,c]of this.li)if(c.uz!==this.krokC){if(this.krokC-c.uz>300){this.D.zrus(c);this.li.delete(k)}else c.ukaz(false)}
-  if(C)this.D.step(dt,C.position,fov,H)}/* před kreslením ještě D.davka.step(C,H) */
- // návštěvníci za červenou zábranou: kolik jich chodilo, nevíme. Koukají na plochu, za pohybem se natočí.
- navstevnici(t){const Z=this.zab,n=14;let L=0;const S=[0];for(let i=1;i<Z.length;i++)S.push(L+=Math.hypot(Z[i][0]-Z[i-1][0],Z[i][1]-Z[i-1][1]));for(let i=0;i<n;i++){const r=j=>R.los(this.day,'navst',i,j),od=(7+r(1)*9)*3600,do_=od+(1.2+r(2)*5)*3600;if(t<od||t>do_)continue;const s=(i+.2+r(3)*.6)/n*L;let j=1;while(j<Z.length-1&&S[j]<s)j++;const k=(s-S[j-1])/(S[j]-S[j-1]),dx=(Z[j][0]-Z[j-1][0])/(S[j]-S[j-1]),dz=(Z[j][1]-Z[j-1][1])/(S[j]-S[j-1]),x=Z[j-1][0]+dx*(S[j]-S[j-1])*k-dz*-(.5+r(4)*.5),z=Z[j-1][1]+dz*(S[j]-S[j-1])*k+dx*-(.5+r(4)*.5);const ry=Math.atan2(dz*-1,dx)+(r(5)-.5)*.7;this.clovek('navst'+i,'návštěvník',{x,z,ry,k:['rozhled','ceka','ceka2','rozhled','foti'][Math.floor(r(6)*5)],f:t+i*7})}}
- vse(v){for(const o of this.ob.values())o.visible=v;for(const c of this.li.values())c.ukaz(v)}
- pryc(){for(const o of this.ob.values())X.uklid(o);this.ob.clear();for(const c of this.li.values())this.D.zrus(c);this.li.clear();X.uklidVse();this.s.removeFromParent()}
+// oblečení: šedé a bílé kombinézy jako na F1, žádné reflexní vesty. Cestující jen z dobově použitelných střihů.
+const SEDA=['#8d9296','#9a9e9c','#7f878c','#a5a8a6'],BILA=['#d9d8d0','#cfd0ca'],KAB=['#4a4238','#2b3040','#6b6f76','#8c7b62','#3a3d44','#5b4a3a','#223a5e'],STRIH=['pan2','pani2','pan2','pani3','pani4']
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
+export async function zivot68(D,group,letadla,misto){const{PRO_STIN,G}=D.dnes.kit,n0=PRO_STIN.length,lide=await D.dnes.lide.nacti(group,240,pohyby);for(const f of predem()){f();await new Promise(r=>setTimeout(r,16))}return new Zivot68(D,group,letadla,misto,lide,PRO_STIN.slice(n0),G)}
+class Zivot68{
+ constructor(D,group,letadla,misto,lide,stiny,G){Object.assign(this,{D,letadla,misto,lide,stiny,G});this.g=new Group();group.add(this.g);this.park=new Park(this.g);this.li=new Map();this.n=0;this.puvod=PUVOD;this.nav=this.rozestav();this.stav=null}
+ svet(s,q){return this.misto.bod(s,q)}
+ uhel(ds,dq){const{T,N}=this.misto;return Math.atan2(ds*T[0]+dq*N[0],ds*T[1]+dq*N[1])}
+ // ---- lidé
+ clovek(l,dt){let c=this.li.get(l.id);const ry=this.uhel(l.ds,l.dq);if(!c){const r=hash(l.id+(l.role==='cestující'?Math.floor(this.letadla.t/300):'')),v=a=>new Color(a[Math.floor(r()*a.length)]);r();const prac=l.role!=='cestující'&&l.role!=='návštěvník';c=this.lide.novy(prac?'pan3':STRIH[Math.floor(r()*STRIH.length)],{r,barva:v(prac?(l.bila?BILA:SEDA):KAB)});if(prac){const a=this.lide.tOs.image.data,i=c.i*16;for(let j=0;j<3;j++)a[i+8+j]=a[i+4+j];c.vys=.98+.05*r()}else if(l.k==='foti')c.dej('fotak');else if(r()<.4)c.dej('taska',new Color('#3b2a22')).l=r()<.5?1:0;c.ry=ry;this.li.set(l.id,c)}
+  let k=l.k,f=l.f;if(k==='kufrnahoru')k='kufr'+[150,170,190].reduce((a,b)=>Math.abs(b/100-l.v)<Math.abs(a/100-l.v)?b:a);if(KROK[k])f/=KROK[k];if(!this.lide.kl[k])k='stoj'
+  // otočit se nejde naráz
+  let d=ry-c.ry;d-=Math.round(d/6.28319)*6.28319;const m=c.on&&l.role!=='řidič'?5*dt:9,o=c.ry+Math.max(-m,Math.min(m,d)),[x,z]=this.svet(l.s,l.q);c.poloz(x,z,o,l.y||0).ukaz(true).hraj(k,f);c.uz=this.n}
+ // ---- návštěvníci: kolik jich chodilo, nevíme. Stojí po dvou, dívají se na plochu a za letadlem, které zrovna jede. V záběru F1 nikdo není.
+ rozestav(){const o=[],Z=this.misto.ZABRANA;let i=0;for(const[a,b]of[[-56,-19.5],[13.5,28]])for(let s=a;s<b;i++){const r=hash('navst'+i);r();const dva=r()<.55;for(let j=0;j<(dva?2:1);j++)o.push({id:'navst'+i+j,role:'návštěvník',s:s+j*.68,q:Z.q-.5-r()*.25,k:['rozhled','stoj','ceka','rozhled','foti'][Math.floor(r()*5)],f0:r()*40,o:(r()-.5)*.3});s+=(dva?.7:0)+2+r()*4.4}return o}
+ navstevnici(t){if(this.G.night.value>.6)return;let b=null,e=260;for(const l of this.letadla.seznam()){if(l.co==='stojí')continue;const[s,q]=this.misto.sq(l.g.position.x,l.g.position.z),d=Math.hypot(s+15,q-28);if(d<e&&q>36){e=d;b=[s,q]}}for(const l of this.nav){let a=l.o;if(b)a+=Math.max(-1,Math.min(1,Math.atan2(b[0]-l.s,b[1]-l.q)));this.clovek({...l,ds:Math.sin(a),dq:Math.cos(a),f:t+l.f0},this.dt*.18)}}
+ krok(dt){this.n++;this.dt=dt;const t=this.letadla.t,o=this.stav=plocha(t),K=this.park;K.zacni()
+  for(const v of o.vozy){const[x,z]=this.svet(v.s0??v.s,v.q0??v.q);v.x=x;v.z=z;v.ry=this.uhel(v.ds,v.dq);K.vuz(v,x,z,v.ry)}
+  for(const k of o.kufry){const[x,z]=this.svet(k.s,k.q);K.kufr(x,k.y,z,this.uhel(k.ds,k.dq),k.kl,k.b,k.sled)}K.hotovo()
+  for(const l of o.lide)this.clovek(l,dt);this.navstevnici(t)
+  for(const[k,c]of this.li)if(c.uz!==this.n){if(this.n-c.uz>240){this.lide.zrus(c);this.li.delete(k)}else c.ukaz(false)}
+  for(const d of o.dvere){const g=this.letadla.l.get(d.j)?.g;if(g?.visible&&g.userData.dvere)for(const i of d.i)g.userData.dvere(i,d.k)}
+  const C=this.D.C;this.lide.step(dt,C.position,C.fov,innerHeight)}
+ pred(C,h){this.lide.davka.step(C,h)}
+ // zdroje zvuku pro ../zvuk.js: každý stroj s motorem, který jede
+ zdroje(){return(this.stav?.vozy||[]).filter(v=>v.druh!=='vozik').map(v=>{const o=this.zv||(this.zv=new Map());let z=o.get(v.id);if(!z)o.set(v.id,z={typ:v.druh==='plosina'?'plosina68':v.druh,on:true,y:0});z.x=v.x;z.z=v.z;z.ry=v.ry;return z})}
+ pryc(){for(const c of this.li.values())this.lide.zrus(c);this.li.clear();const S=this.D.dnes.kit.PRO_STIN;for(const f of this.stiny){const i=S.indexOf(f);if(i>=0)S.splice(i,1)}const L=this.lide;L.davka.g.removeFromParent();for(const q of L.davka.sady)for(const o of q.values())o.geometry.dispose();L.davka.mat.dispose();L.davka.stin.dispose();L.b.removeFromParent();L.b.material.map?.dispose();L.b.material.dispose();L.b.dispose?.();L.U.tPoh.value?.dispose();L.tOs.dispose();this.park.pryc();this.g.removeFromParent()}
 }
