@@ -34,3 +34,5 @@
 /* stažená karta zmizí celá, na liště po ní zůstane ouško s číslem letu */
 #karta.dole{translate:0 70px!important;opacity:0;visibility:hidden;pointer-events:none;transition:translate var(--c2) ease-in,opacity var(--c2),visibility 0s var(--c2)}#karta.dole *{pointer-events:none!important}
 #dok .k-cip{display:block;position:absolute;min-width:0;right:84px;top:-27px;height:27px;min-height:0;padding:3px 12px 0;border-radius:12px 12px 0 0;background:var(--c,#3a3433);color:#fff;font-size:14px;font-weight:800;letter-spacing:.02em;white-space:nowrap;box-shadow:0 1px 0 #ffffff47 inset,0 0 0 1px #ffffff1f inset}#dok .k-cip::before{content:"";position:absolute;inset:-16px -6px 0}#dok .k-cip[hidden]{display:none}
+/* vzpomínka z roku 1968: místo mapy nebo půdorysu text o prameni a míře přesnosti */
+.r-txt{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:.75em 0 0;font-size:max(12px,.84em);line-height:1.36}.r-txt p{margin:0 0 .55em}.r-txt p:last-child{margin:0}

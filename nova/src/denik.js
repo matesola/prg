@@ -16,5 +16,11 @@ let DB=null;const db=()=>DB||(DB=new Promise((r,j)=>{const q=indexedDB.open('ruz
  pozadavek=async(m,f)=>{const d=await db();return new Promise((r,j)=>{const t=d.transaction('karty',m),q=f(t.objectStore('karty'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)})}
 export const karta=k=>pozadavek('readonly',s=>s.get(k)).catch(()=>null)
 export const ulozKartu=async(k,o)=>{const x=await karta(k)||{};return pozadavek('readwrite',s=>s.put({...x,...o},k)).catch(e=>console.warn('sbírka',e))}
-export const clear=()=>{try{localStorage.removeItem(FOTKY)}catch{}pozadavek('readwrite',s=>s.clear()).catch(()=>{});return write({})}
-export const text=()=>['Sbírka letadel, Malá Ruzyně',...all().map(e=>[new Date(e.last||0).toLocaleDateString('cs-CZ'),e.f,e.d||e.t,e.r,e.al,(e.n||1)>1?e.n+'×':''].filter(Boolean).join(', '))].join('\n')
+// ---- vzpomínky z roku 1968: vlastní seznam vedle deníku. Dnešní pozorování se jimi nepřepisují ani nepočítají,
+// nemají počty ani body. Záznam: {hist, h:'v68:'+klíč, t typ, al společnost, z značka jen doložená, first}
+const VZP='ruzyne-vzpominky',ctiV=()=>{try{const d=JSON.parse(localStorage.getItem(VZP)||'{}');return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch{return{}}}
+export const vzpominky=()=>Object.values(ctiV()).filter(e=>e&&e.h).sort((a,b)=>(a.first||0)-(b.first||0))
+export const maVzpominku=k=>!!ctiV()['v68:'+k]
+export function vzpomen(k,o){const d=ctiV(),h='v68:'+k;if(d[h])return false;d[h]={...o,hist:true,h,first:Date.now()};try{localStorage.setItem(VZP,JSON.stringify(d));return true}catch{return false}}
+export const clear=()=>{try{localStorage.removeItem(FOTKY);localStorage.removeItem(VZP)}catch{}pozadavek('readwrite',s=>s.clear()).catch(()=>{});return write({})}
+export const text=()=>['Sbírka letadel, Malá Ruzyně',...all().map(e=>[new Date(e.last||0).toLocaleDateString('cs-CZ'),e.f,e.d||e.t,e.r,e.al,(e.n||1)>1?e.n+'×':''].filter(Boolean).join(', ')),...(v=>v.length?['Vzpomínky, květen 1968',...v.map(e=>[e.t,e.al,e.z].filter(Boolean).join(', '))]:[])(vzpominky())].join('\n')
