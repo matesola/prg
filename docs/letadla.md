@@ -178,3 +178,11 @@ Prošli jsme všech 12 188 příletů z tabule letiště od 2. 1. do 27. 3. 2027
 - **Polaris (PAP, Z9, Kišiněv):** nový moldavský dopravce, létá s A321 ER-PAG a pronajatým A320. Jak letadla vypadají, jsme neověřili, proto jsou bílá a jméno je jen na kartě.
 - **Bul Air (BVL), Aeroitalia (AEZ), SkyUp (SEU):** jeden až dva lety na konci března, barvy jen podle loga na webu letiště, skutečný nátěr to není. Typ u Aeroitalie a SkyUp řád neuvádí.
 - **Mimo tabuli:** nákladní lety (letiště uvádí pět pravidelných dopravců: Central Airlines, FedEx, Qatar Airways Cargo, Turkish Cargo, UPS), soukromé, vládní a vojenské. Ty jsme proti skutečnému provozu neporovnávali. Typ bez tvaru (například 757, A300, 747 nebo většina soukromých tryskáčů) se v modelu neukáže.
+
+## Měření skutečného provozu (od 2. 1. 2027, na týden)
+Tabule letiště nezná nákladní, soukromé, vládní a vojenské lety. Proto si web sám zapisuje, co u Ruzyně opravdu přistává a odlétá: časovaná úloha `provoz-zapis` (`vercel.json`, každé dvě minuty, `api/provoz-zapis.js`) vezme letadla z adsb.fi, která jsou na zemi do 3,5 km od středu letiště nebo ve vzduchu do 9 km a pod 3300 stop, a uloží je po dnech (`lib/provoz.js`). Výsledek je na `/api/provoz`.
+
+- Ukládá se do Runtime Cache Vercelu, což není trvalé úložiště. Na týden to stačí, na stálý provoz by patřil Blob.
+- Letadla bez vysílání polohy (část malých soukromých) vidět nejsou. Co přiletí a odletí mezi dvěma měřeními bez pojíždění, může utéct.
+- „Návštěva“ je výskyt oddělený aspoň hodinou a půl ticha, letadlo stojící přes půlnoc se počítá v obou dnech.
+- Po vyhodnocení úlohu z `vercel.json` zase vyndat.

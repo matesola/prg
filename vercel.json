@@ -12,5 +12,20 @@
       "source": "/nova/index.html",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/provoz-zapis.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "provoz-zapis": {
+      "schedule": "*/2 * * * *",
+      "function": "api/provoz-zapis"
+    }
+  }
 }

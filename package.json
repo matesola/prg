@@ -6,5 +6,12 @@
     "dev": "node dev.mjs",
     "nova": "esbuild nova/src/main.js --bundle --minify --format=esm --target=es2022 --outfile=public/nova/nova.js && node nova/tools/sestav68.mjs"
   },
-  "devDependencies": { "esbuild": "^0.25.0", "three": "0.180.0" }
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.180.0"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.10",
+    "@vercel/schedules": "^0.1.0"
+  }
 }
