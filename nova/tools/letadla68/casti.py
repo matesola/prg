@@ -122,16 +122,16 @@ class Letadlo(Dil):
                     for q in(-1,1):s.kolo('kola'+n,a+(q*c['kx'],0,0),c['r'],c['w'],w,c.get('disk',(.47,.52,.47)))
             else:
                 s.val('osa'+n,P0-(c['kx'],0,0),P0+(c['kx'],0,0),.09,t='hlinik',b=b1,col=(.7,.72,.74));w=s.kost('kola'+n,G+[cp,toc('w',P0)])
-                for q in(-1,1):s.kolo('kola'+n,P0+(q*c['kx'],0,0),c['r'],c['w'],w,c.get('disk',(.47,.52,.47)))
+                for q in c.get('kola',(-1,1)):s.kolo('kola'+n,P0+(q*c['kx'],0,0),c['r'],c['w'],w,c.get('disk',(.47,.52,.47)))
     def pridova(s,c):
-        A=np.array([0,c['cy'],c['cs']]);P0=np.array([0,c['yo'],c['s']]);vl=c.get('vl',0);O=P0+(0,0,vl);zd=c['zdvih'];G=[r_('g',A,(1,0,0),[(0,c['uhel']),(.2,c['uhel']),(.8,0),(1,0)])];Y1=c['yo']+c.get('pist',.75);P1=np.array([0,Y1,P0[2]+(A[2]-P0[2])*(Y1-P0[1])/(A[1]-P0[1])]);barva=c.get('barva',(.62,.65,.66))
-        b0=s.kost('pridova',G);riz=r_('t',(0,0,c['s']),(0,1,0),[(-1,75),(0,0),(1,-75)]);br=s.kost('rizeni',G+[riz]);cp=t_('cn',(0,1,0),[(0,-c['stoj']*zd),(1,(1-c['stoj'])*zd)]);b1=s.kost('teleskopN',G+[riz,cp]);w=s.kost('kolaN',G+[riz,cp,toc('wn',O)])
+        X=c.get('x',0);A=np.array([X,c['cy'],c['cs']]);P0=np.array([X,c['yo'],c['s']]);vl=c.get('vl',0);O=P0+(0,0,vl);zd=c['zdvih'];G=[r_('g',A,c.get('osa',(1,0,0)),[(0,c['uhel']),(.2,c['uhel']),(.8,0),(1,0)])];Y1=c['yo']+c.get('pist',.75);P1=np.array([X,Y1,P0[2]+(A[2]-P0[2])*(Y1-P0[1])/(A[1]-P0[1])]);barva=c.get('barva',(.62,.65,.66))
+        b0=s.kost('pridova',G);riz=r_('t',(X,0,c['s']),(0,1,0),[(-1,75),(0,0),(1,-75)]);br=s.kost('rizeni',G+[riz]);cp=t_('cn',(0,1,0),[(0,-c['stoj']*zd),(1,(1-c['stoj'])*zd)]);b1=s.kost('teleskopN',G+[riz,cp]);w=s.kost('kolaN',G+[riz,cp,toc('wn',O)])
         s.val('pridova',A,P1,c['rn'],t='lak',n=16,b=b0,col=barva);s.val('pridova',P1+(0,.02,0),P1-(0,.1,0),c['rn']*1.2,t='lak',n=16,b=br,col=barva);s.val('pist',P1+(0,.3,0),P0,c['rn']*.66,t='hlinik',n=14,b=b1,col=(.8,.82,.84))
         for d,q in c.get('vzpery',[((0,0,1.),.45)]):M=P1+(A-P1)*q;s.val('vzpera',A+np.array(d),M,.045,t='lak',b=b0,col=barva,n=10)
         z1=c['rn']*1.3;nu=c.get('nuzky',-1);s.val('nuzky',P1+(0,-.06,nu*z1),P1+(0,-.34,nu*(z1+.22)),.028,t='lak',b=br,col=barva,n=8);s.val('nuzky',P0+(0,.12,nu*z1*.7),P1+(0,-.34,nu*(z1+.22)),.028,t='lak',b=b1,col=barva,n=8)
-        for z in c.get('svetla',()):s.ro('svetlomet',np.array([z*.17,P1[1]+.22,P1[2]-.10]),[0,0,-1],[(-.12,.03),(-.06,.085),(.02,.10),(.02,.10),(.0,.085),(.0,.085),(-.02,0)],t='hlinik',b=br,col=(.85,.87,.9),n=16)
+        for z in c.get('svetla',()):s.ro('svetlomet',np.array([X+z*.17,P1[1]+.22,P1[2]-.10]),[0,0,-1],[(-.12,.03),(-.06,.085),(.02,.10),(.02,.10),(.0,.085),(.0,.085),(-.02,0)],t='hlinik',b=br,col=(.85,.87,.9),n=16)
         s.val('rameno',P0+(0,.30,0),O,.055,t='lak',b=b1,col=barva,n=10) if vl else None;s.val('osaN',O-(c['kx'],0,0),O+(c['kx'],0,0),.05,t='hlinik',b=b1,col=(.7,.72,.74))
-        for q in(-1,1):s.kolo('kolaN',O+(q*c['kx'],0,0),c['r'],c['w'],w,c.get('disk',(.47,.52,.47)))
+        for q in c.get('kola',(-1,1)):s.kolo('kolaN',O+(q*c['kx'],0,0),c['r'],c['w'],w,c.get('disk',(.47,.52,.47)))
     def dvirka(s,jm,K,n,os,uhel,tab,t='kov',tl=.035,col=(.74,.75,.77),**k):   # deska na závěsu os=(bod, směr)
         b=s.kost(jm,[r_('g',os[0],os[1],[(x,uhel*y) for x,y in tab])]);s.des(jm,K,tl,n,t=t,b=b,col=col,**k);return b
 OTE=[(0,0),(.18,1),(1,1)];ZAV=[(0,0),(.18,1),(.82,1),(1,0)]      # dvířka: zůstanou otevřená / po průchodu se zavřou

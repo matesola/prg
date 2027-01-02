@@ -20,17 +20,23 @@ export const LETADLA68={
  'Il-18|ČSA':{tvar:'r68-il18',nater:'il18-CSA',znacka:''},
  'Il-18|LOT':{tvar:'r68-il18',nater:'il18-LOT',znacka:''},
  'Il-18|TAROM':{tvar:'r68-il18',nater:'il18-ROT',znacka:''},
- 'Il-18|Balkan':{tvar:'r68-il18',nater:'il18-LZB',znacka:''},
+ 'Il-18|Bulgarian Air Transport|LZ-BEL':{tvar:'r68-il18',nater:'il18-LZB',znacka:'LZ-BEL',doklad:'planes.cz 1007221'},
  'Il-18|Aeroflot':{tvar:'r68-il18',nater:'il18-AFL',znacka:''},
  'Tu-124|ČSA':{tvar:'r68-tu124',nater:'tu124-CSA',znacka:''},
  'Comet 4C|United Arab Airlines':{tvar:'r68-comet',nater:'comet-MSR',znacka:''},
  'SE-210|JAT':{tvar:'r68-caravelle',nater:'caravelle-JAT',znacka:'',odhad:'nátěr podle snímků ze začátku 70. let'},
  'Tu-104A|Aeroflot':{tvar:'r68-tu104',nater:'tu104-AFL',znacka:''},
  '707|Air-India':{tvar:'r68-b707',nater:'b707-AIC',znacka:''},
- 'DC-8|SAS':{tvar:'r68-dc8',nater:'dc8-SAS',znacka:''},
- 'DC-9|KLM':{tvar:'r68-dc9',nater:'dc9-KLM',znacka:''},
+ 'DC-8|SAS|SE-DBE':{tvar:'r68-dc8',nater:'dc8-SAS',znacka:'SE-DBE',jmeno:'Anund Viking',doklad:'planes.cz 1007149'},
+ 'DC-9|KLM|PH-DNA':{tvar:'r68-dc9',nater:'dc9-KLM',znacka:'PH-DNA',jmeno:'Amsterdam',doklad:'planes.cz 1002697'},
  'Il-14|Malév':{tvar:'r68-il14',nater:'il14-MAH',znacka:''},
  'Il-18|Malév':{tvar:'r68-il18',nater:'il18-MAH',znacka:''},
+ '727|Lufthansa|D-ABIO':{tvar:'r68-b727',nater:'b727-DLH',znacka:'D-ABIO',doklad:'planes.cz 1001937'},
+ 'Trident 1C|BEA|G-ARPU':{tvar:'r68-trident',nater:'trident-BEA',znacka:'G-ARPU',doklad:'planes.cz 1008447'},
+ 'Britannia 318|Cubana|CU-T668':{tvar:'r68-britannia',nater:'britannia-CUB',znacka:'CU-T668',doklad:'planes.cz 1008622'},
+ 'An-24|LOT|SP-LTB':{tvar:'r68-an24',nater:'an24-LOT',znacka:'SP-LTB',doklad:'planes.cz 1007177'},
+ 'DC-6B|Aéromaritime|F-BGOB':{tvar:'r68-dc6',nater:'dc6-AEM',znacka:'F-BGOB',doklad:'planes.cz 1007248'},
+ '707|Pan Am|N759PA':{tvar:'r68-b707pa',nater:'b707-PAA',znacka:'N759PA',doklad:'planes.cz 1007504'},
  'SE-210|Sabena':{tvar:'r68-caravelle',nater:'caravelle-SAB',znacka:'',odhad:'tvar verze III, Sabena létala verzi 6N; nátěr podle snímku z roku 1964'}
 }
 export const vyrobniList=id=>LISTY[id]||null
@@ -63,17 +69,19 @@ const JMENO={'SE-210':'Caravelle'}
 export function kontakty68(){const o={};for(const id in LISTY){const l=LISTY[id];if(l.kontakt)o[JMENO[l.kontakt.typ]||l.kontakt.typ]=l.kontakt}return o}
 // ---- motory pro zvuk_letadel.js: proudové motory bez obtokového větráku, hlasité a bez bzukotu lopatek, a turbovrtule AI-20. Hlasitosti jsou odhad podle sluchu a tahu.
 const pr=(n,B,ot,vel,db,pocet,to=.35)=>({n,B,f:ot/60,vel,g:10**(db/20),bz:.12,to,pocet}),vrt=(n,ot,lop,db,pocet,vel=.8)=>({n,vrt:1,f:ot*lop/60,vel,g:10**(db/20),pocet})
-const MOTOR={'Tu-104A':pr('rd3',30,4650,1.35,9,2),'SE-210':pr('avon',28,8000,1,6,2),'Il-62':pr('nk8',26,5350,1.25,6,4,.5),'Tu-124':pr('d20',24,8550,.95,4,2,.5),'Comet 4C':pr('avon4',28,8000,1,7,4),'DC-8':pr('jt3d',35,6800,1.15,6,4,.9),'707':pr('jt3',35,6800,1.15,6,4,.9),'DC-9':pr('jt8',30,8600,.9,5,2,.8),'Il-18':vrt('ai20',1075,4,3,4),'Il-14':vrt('as82',1130,4,2,2,.7)}
+const MOTOR={'Tu-104A':pr('rd3',30,4650,1.35,9,2),'SE-210':pr('avon',28,8000,1,6,2),'Il-62':pr('nk8',26,5350,1.25,6,4,.5),'Tu-124':pr('d20',24,8550,.95,4,2,.5),'Comet 4C':pr('avon4',28,8000,1,7,4),'DC-8':pr('jt3d',35,6800,1.15,6,4,.9),'707':pr('jt3',35,6800,1.15,6,4,.9),'DC-9':pr('jt8',30,8600,.9,5,2,.8),'Il-18':vrt('ai20',1075,4,3,4),'Il-14':vrt('as82',1130,4,2,2,.7),
+ '727':pr('jt8',30,8600,.9,5,3,.8),'Trident 1C':pr('spey',28,8500,.95,6,3,.6),'Britannia 318':vrt('proteus',960,4,1,4),'An-24':vrt('ai24',1245,4,2,2),'DC-6B':vrt('r2800',1150,3,4,4,.7),'r68-b707pa':pr('jt4',34,6400,1.25,8,4,.45)}
 // ---- kdo jezdí po staré Ruzyni: smyčka z provoz68.js, žádný řád a žádné hodiny. Letadla jsou i v D.planes, takže je slyší dnešní zvuk.
 const F1=POHLEDY.f1.utc,je=k=>!!LETADLA68[k],delka=k=>LISTY[LETADLA68[k].tvar].delka,PREDEM=70
+const STAV={'po přistání':'pojíždí na stání','k odletu':'pojíždí ke startu'},stavSlovy=s=>!s?'':s.co==='stojí'?s.odjezd<60?'čeká na odlet':'stojí':STAV[s.co]||s.co
 export class Letadla68{
  constructor(D,group){napoj(D.dnes);/* místa pro obsluhu změřená na modelech místo odhadů */{const k=kontakty68();k['Tu-104']=k['Tu-104A'];for(const t in k)nastavKontakt(t,k[t])}
   this.D=D;this.g=new T.Group();this.g.name='letadla1968';group.add(this.g);this.l=new Map();this.t=Pr.VSTUP;this.cas=null;this.stoji=[]
   Pr.ODSTAVENE.forEach(([k,s,q],i)=>{if(je(k))this.pridej('o'+i,k,g=>{const L=g.userData.L/2,n=bod(s,q),z=bod(s,q+1),f=[n[0]-z[0],n[1]-z[1]];g.position.set(n[0]-f[0]*L,0,n[1]-f[1]*L);g.rotation.y=Math.atan2(-f[0],-f[1]);g.visible=true})})}
- pridej(id,k,po){const o={k,g:null};this.l.set(id,o);letadlo68(k).then(g=>{if(this.l.get(id)!==o)return uvolni(this.l);g.visible=false;g.userData.motor=MOTOR[LISTY[LETADLA68[k].tvar].typ];g.userData.klic68=k;this.g.add(g);this.D.planes.set('r'+id,g);o.g=g;po?.(g);this.zmena=1},e=>{console.warn('letadlo 1968',k,e);this.l.delete(id)})}
+ pridej(id,k,po){const o={k,g:null};this.l.set(id,o);letadlo68(k).then(g=>{if(this.l.get(id)!==o)return uvolni(this.l);g.visible=false;g.userData.motor=MOTOR[LETADLA68[k].tvar]||MOTOR[LISTY[LETADLA68[k].tvar].typ];g.userData.klic68=k;this.g.add(g);this.D.planes.set('r'+id,g);o.g=g;po?.(g);this.zmena=1},e=>{console.warn('letadlo 1968',k,e);this.l.delete(id)})}
  uber(id){const o=this.l.get(id);if(!o)return;this.l.delete(id);this.D.planes.delete('r'+id);o.g?.removeFromParent();uvolni(this.l);this.zmena=1}
- // co je právě vidět: [{id, klic, co, misto, g, stoji, odjezd}] pro obsluhu, popisky a kameru
- seznam(){return[...this.l].filter(([id,o])=>o.g?.visible).map(([id,o])=>({id:'r'+id,klic:o.k,zaznam:LETADLA68[o.k],g:o.g,...(typeof id==='number'?{misto:Pr.let68(id,delka(o.k)).m,co:o.s?.co,stoji:o.s?.stoji,odjezd:o.s?.odjezd}:{misto:'odstavené',co:'stojí',stoji:999})}))}
+ // co je právě vidět: [{id, klic, co, stav, misto, g, stoji, odjezd}] pro obsluhu, popisky a kameru. stav je věta pro lidi.
+ seznam(){return[...this.l].filter(([id,o])=>o.g?.visible).map(([id,o])=>({id:'r'+id,klic:o.k,zaznam:LETADLA68[o.k],g:o.g,...(typeof id==='number'?{misto:Pr.let68(id,delka(o.k)).m,co:o.s?.co,stav:stavSlovy(o.s),stoji:o.s?.stoji,odjezd:o.s?.odjezd}:{misto:'odstavené',co:'stojí',stav:'odstavené stranou',stoji:999})}))}
  krok(dt,cas){if(cas!==this.cas){this.cas=cas;if(cas===F1)this.t=Pr.VSTUP}this.t+=dt;const t=this.t,C=this.D.C,K=Pr.KROK,noc=G.night.value;let z=this.zmena||0;this.zmena=0
   const j0=Math.floor(t/K)-Pr.PORADI.length-5,j1=Math.floor((t+PREDEM+Pr.NA_PRISTANI)/K);for(const id of[...this.l.keys()])if(typeof id==='number'&&(id<j0||id>j1))this.uber(id)
   for(let j=j0;j<=j1;j++){const k=Pr.kdo(j,je),L=delka(k),f=Pr.let68(j,L);if(t>f.konec){this.uber(j);continue}if(!this.l.has(j))this.pridej(j,k)

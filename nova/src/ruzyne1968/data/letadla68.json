@@ -758,32 +758,32 @@
  },
  "r68-dc8": {
   "typ": "DC-8",
-  "delka": 45.87,
-  "rozpeti": 43.41,
-  "vyska": 12.91,
+  "delka": 47.98,
+  "rozpeti": 45.24,
+  "vyska": 12.92,
   "zmereno": {
-   "delka": 45.87,
-   "rozpeti": 43.41,
-   "vyska": 12.91
+   "delka": 47.98,
+   "rozpeti": 45.24,
+   "vyska": 12.92
   },
   "podvozek": {
    "prid": 4.7,
-   "hlavni": 22.15,
-   "rozvor": 17.45,
+   "hlavni": 23.17,
+   "rozvor": 18.47,
    "rozchod": 6.34
   },
   "dvere": [
    {
     "k": "predni",
-    "s": 8.25,
-    "prah": 2.77,
+    "s": 6.04,
+    "prah": 2.79,
     "sirka": 0.88,
     "vyska": 1.83
    },
    {
     "k": "zadni",
-    "s": 32.05,
-    "prah": 2.83,
+    "s": 37.15,
+    "prah": 2.9,
     "sirka": 0.86,
     "vyska": 1.78
    }
@@ -791,39 +791,38 @@
   "motory": [
    {
     "x": 8.1,
-    "od": 14.3,
-    "do": 21.1
+    "od": 15.35,
+    "do": 21.25
    },
    {
     "x": 14.4,
-    "od": 18.25,
-    "do": 25.05
+    "od": 19.0,
+    "do": 24.9
    }
   ],
-  "pramen": "Rozměry: Douglas DC-8 řady 10 až 50. Tvar: bokorys SE-DBA na Commons, půdorys podle měr modelu FlightGear DC-8-63 bez vložek trupu. Nátěr: SE-DBA a SE-DBB, 1966 až 1967.",
+  "pramen": "Rozměry: Douglas DC-8 řada 62. Tvar: bokorys SE-DBA na Commons s vložkami řady 62, motory a dveře podle měr modelu FlightGear DC-8-63. Nátěr, značka a jméno: SE-DBE „Anund Viking“, Praha-Ruzyně, duben 1968, Míla Daniel, planes.cz 1007149.",
   "odhad": [
-   "řád uvádí jen DC-8; SAS měla v roce 1968 řady -33, -55 i -62, tvar je -33",
-   "levé dveře podle pravých",
-   "výška motorů nad zemí",
+   "snímek je z dubna 1968 a černobílý, barvy jsou podle SE-DBA a SE-DBB",
+   "okna a dveře na pravém boku podle SE-DBA",
    "tvar lapačů vzduchu pod přídí"
   ],
   "kontakt": {
    "typ": "DC-8",
-   "L": 45.87,
-   "S": 43.41,
+   "L": 47.98,
+   "S": 45.24,
    "dvere": [
     {
      "k": "predni",
-     "a": -1.8599459672474528,
-     "b": 8.25,
-     "prah": 2.77,
+     "a": -1.818100662012547,
+     "b": 6.04,
+     "prah": 2.79,
      "schody": "nizke"
     },
     {
      "k": "zadni",
-     "a": -1.8420198933909597,
-     "b": 32.05,
-     "prah": 2.83,
+     "a": -1.670077426324782,
+     "b": 37.15,
+     "prah": 2.9,
      "schody": "nizke"
     }
    ],
@@ -840,53 +839,53 @@
     ],
     [
      -3.17,
-     22.15,
+     23.17,
      1.26
     ],
     [
      3.17,
-     22.15,
+     23.17,
      1.26
     ]
    ],
    "motor": [
     [
      -8.1,
-     14.3,
-     1.22
+     15.35,
+     1.4
     ],
     [
      8.1,
-     14.3,
-     1.22
+     15.35,
+     1.4
     ],
     [
      -14.4,
-     18.25,
-     1.22
+     19.0,
+     1.4
     ],
     [
      14.4,
-     18.25,
-     1.22
+     19.0,
+     1.4
     ]
    ]
   }
  },
  "r68-dc9": {
   "typ": "DC-9",
-  "delka": 36.37,
-  "rozpeti": 28.47,
+  "delka": 31.82,
+  "rozpeti": 27.25,
   "vyska": 8.38,
   "zmereno": {
-   "delka": 36.37,
-   "rozpeti": 28.47,
+   "delka": 31.82,
+   "rozpeti": 27.25,
    "vyska": 8.38
   },
   "podvozek": {
    "prid": 2.42,
-   "hlavni": 18.61,
-   "rozvor": 16.19,
+   "hlavni": 15.71,
+   "rozvor": 13.29,
    "rozchod": 4.98
   },
   "dvere": [
@@ -901,24 +900,23 @@
   "motory": [
    {
     "x": 2.58,
-    "od": 21.95,
-    "do": 26.65
+    "od": 17.4,
+    "do": 22.099999999999998
    }
   ],
-  "pramen": "Rozměry: Douglas DC-9 řada 30. Tvar: bokorys PH-DNN na Commons (26. 6. 1968), křídlo a ocasní plochy podle měr modelu FlightGear 717-200 bez prodloužení trupu. Nátěr: tentýž snímek.",
+  "pramen": "Rozměry: Douglas DC-9 řada 10. Tvar: bokorys PH-DNN na Commons bez vložek řady 30, křídlo a ocasní plochy podle měr modelu FlightGear 717-200. Nátěr, značka a jméno: PH-DNA „Amsterdam“, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1002697.",
   "odhad": [
-   "řád uvádí jen DC-9; KLM měla na jaře 1968 řadu 15 i 30, tvar je řada 30",
-   "levé dveře podle pravých",
-   "bílý kruh na kýlu je bez znaku"
+   "pravý bok podle levého",
+   "koruna v kruhu na kýlu je vynechaná"
   ],
   "kontakt": {
    "typ": "DC-9",
-   "L": 36.37,
-   "S": 28.47,
+   "L": 31.82,
+   "S": 27.25,
    "dvere": [
     {
      "k": "predni",
-     "a": -1.657351295391651,
+     "a": -1.6573505188003617,
      "b": 4.85,
      "prah": 2.32,
      "schody": "nizke"
@@ -926,7 +924,7 @@
    ],
    "naklad": {
     "a": 1.35,
-    "b": 9.6,
+    "b": 8.0,
     "prah": 1.43
    },
    "kola": [
@@ -937,24 +935,24 @@
     ],
     [
      -2.49,
-     18.61,
+     15.71,
      0.5
     ],
     [
      2.49,
-     18.61,
+     15.71,
      0.5
     ]
    ],
    "motor": [
     [
      -2.58,
-     21.95,
+     17.4,
      1.18
     ],
     [
      2.58,
-     21.95,
+     17.4,
      1.18
     ]
    ]
@@ -1043,6 +1041,616 @@
      3.85,
      4.2,
      2.4
+    ]
+   ]
+  }
+ },
+ "r68-b727": {
+  "typ": "727",
+  "delka": 40.59,
+  "rozpeti": 32.92,
+  "vyska": 10.36,
+  "zmereno": {
+   "delka": 40.59,
+   "rozpeti": 32.92,
+   "vyska": 10.36
+  },
+  "podvozek": {
+   "prid": 4.07,
+   "hlavni": 20.35,
+   "rozvor": 16.28,
+   "rozchod": 5.72
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 4.86,
+    "prah": 2.83,
+    "sirka": 0.86,
+    "vyska": 1.83
+   }
+  ],
+  "motory": [
+   {
+    "x": 2.72,
+    "od": 24.3,
+    "do": 29.700000000000003
+   }
+  ],
+  "pramen": "Rozměry: Boeing 727-100. Tvar: míry modelu FlightGear 727-230 bez dvou vložek trupu po 3,05 m, zkontrolované proti snímku D-ABIO z Ruzyně. Nátěr a značka: D-ABIO, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1001937.",
+  "odhad": [
+   "jeřáb na kýlu je vynechaný, zůstává žluté pole",
+   "pravý bok podle levého",
+   "zadní schody pod ocasem nejsou"
+  ],
+  "kontakt": {
+   "typ": "727",
+   "L": 40.59,
+   "S": 32.92,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.5380353024427749,
+     "b": 4.86,
+     "prah": 2.83,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 9.4,
+    "prah": 1.76
+   },
+   "kola": [
+    [
+     0,
+     4.07,
+     0.55
+    ],
+    [
+     -2.86,
+     20.35,
+     0.6
+    ],
+    [
+     2.86,
+     20.35,
+     0.6
+    ]
+   ],
+   "motor": [
+    [
+     -2.72,
+     24.3,
+     1.18
+    ],
+    [
+     2.72,
+     24.3,
+     1.18
+    ]
+   ]
+  }
+ },
+ "r68-trident": {
+  "typ": "Trident 1C",
+  "delka": 34.98,
+  "rozpeti": 27.38,
+  "vyska": 8.23,
+  "zmereno": {
+   "delka": 34.98,
+   "rozpeti": 27.38,
+   "vyska": 8.23
+  },
+  "podvozek": {
+   "prid": 6.34,
+   "hlavni": 19.87,
+   "rozvor": 13.53,
+   "rozchod": 5.74
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 6.05,
+    "prah": 2.61,
+    "sirka": 0.75,
+    "vyska": 1.74
+   },
+   {
+    "k": "stredni",
+    "s": 12.51,
+    "prah": 2.61,
+    "sirka": 0.75,
+    "vyska": 1.74
+   }
+  ],
+  "motory": [
+   {
+    "x": 2.45,
+    "od": 23.34,
+    "do": 28.14
+   }
+  ],
+  "pramen": "Rozměry: HS.121 Trident 1C. Tvar: třípohledový výkres Tridentu 2E na airwar.ru (stejný trup), křídlo zkrácené na rozpětí verze 1C. Nátěr a značka: G-ARPU, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1008447.",
+  "odhad": [
+   "konec křídla verze 1C podle výkresu verze 2E",
+   "pravý bok podle levého",
+   "jméno u kabiny je na snímku nečitelné, proto chybí"
+  ],
+  "kontakt": {
+   "typ": "Trident 1C",
+   "L": 34.98,
+   "S": 27.38,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.7838641945311702,
+     "b": 6.05,
+     "prah": 2.61,
+     "schody": "nizke"
+    },
+    {
+     "k": "stredni",
+     "a": -1.8016934147397583,
+     "b": 12.51,
+     "prah": 2.61,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 9.5,
+    "prah": 1.61
+   },
+   "kola": [
+    [
+     0,
+     6.34,
+     0.5
+    ],
+    [
+     -2.87,
+     19.87,
+     0.46
+    ],
+    [
+     2.87,
+     19.87,
+     0.46
+    ]
+   ],
+   "motor": [
+    [
+     -2.45,
+     23.34,
+     1.12
+    ],
+    [
+     2.45,
+     23.34,
+     1.12
+    ]
+   ]
+  }
+ },
+ "r68-britannia": {
+  "typ": "Britannia 318",
+  "delka": 37.87,
+  "rozpeti": 43.36,
+  "vyska": 11.43,
+  "zmereno": {
+   "delka": 37.87,
+   "rozpeti": 43.36,
+   "vyska": 11.43
+  },
+  "podvozek": {
+   "prid": 4.15,
+   "hlavni": 16.61,
+   "rozvor": 12.46,
+   "rozchod": 9.48
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 6.41,
+    "prah": 3.25,
+    "sirka": 0.74,
+    "vyska": 1.83
+   },
+   {
+    "k": "zadni",
+    "s": 22.47,
+    "prah": 3.21,
+    "sirka": 0.78,
+    "vyska": 1.81
+   }
+  ],
+  "motory": [
+   {
+    "x": 4.81,
+    "od": 9.77,
+    "do": 20.1
+   },
+   {
+    "x": 9.74,
+    "od": 10.85,
+    "do": 21.18
+   }
+  ],
+  "pramen": "Rozměry: Bristol Britannia řady 310. Tvar: třípohledový výkres na airwar.ru. Nátěr a značka: CU-T668, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1008622 (stroj Cubany létal s československou posádkou za OK-MBB v opravě).",
+  "odhad": [
+   "znak ptáka na přídi a na kýlu je vynechaný",
+   "pravý bok podle levého",
+   "nákladová vrata podle jiných letadel"
+  ],
+  "kontakt": {
+   "typ": "Britannia 318",
+   "L": 37.87,
+   "S": 43.36,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.7744234529395815,
+     "b": 6.41,
+     "prah": 3.25,
+     "schody": "nizke"
+    },
+    {
+     "k": "zadni",
+     "a": -1.7999998579214,
+     "b": 22.47,
+     "prah": 3.21,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 9.4,
+    "prah": 2.28
+   },
+   "kola": [
+    [
+     0,
+     4.15,
+     0.57
+    ],
+    [
+     -4.74,
+     16.61,
+     1.12
+    ],
+    [
+     4.74,
+     16.61,
+     1.12
+    ]
+   ],
+   "motor": [
+    [
+     -4.81,
+     10.6,
+     2.94
+    ],
+    [
+     4.81,
+     10.6,
+     2.94
+    ],
+    [
+     -9.74,
+     11.68,
+     2.94
+    ],
+    [
+     9.74,
+     11.68,
+     2.94
+    ]
+   ]
+  }
+ },
+ "r68-an24": {
+  "typ": "An-24",
+  "delka": 23.53,
+  "rozpeti": 29.2,
+  "vyska": 8.32,
+  "zmereno": {
+   "delka": 23.53,
+   "rozpeti": 29.2,
+   "vyska": 8.32
+  },
+  "podvozek": {
+   "prid": 2.42,
+   "hlavni": 10.13,
+   "rozvor": 7.71,
+   "rozchod": 7.94
+  },
+  "dvere": [
+   {
+    "k": "zadni",
+    "s": 16.35,
+    "prah": 1.52,
+    "sirka": 0.75,
+    "vyska": 1.4
+   }
+  ],
+  "motory": [
+   {
+    "x": 3.9,
+    "od": 5.02,
+    "do": 13.14
+   }
+  ],
+  "pramen": "Rozměry: An-24B. Tvar: míry modelu FlightGear An-24B, příď a skla podle snímku SP-LTB. Nátěr a značka: SP-LTB, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1007177.",
+  "odhad": [
+   "snímek je černobílý, barvy jsou podle Il-18 LOT z prosince 1967",
+   "jeřáb na kýlu je vynechaný, zůstává bílý kruh",
+   "dveře vzadu a na pravém boku podle typu, na snímku vidět nejsou"
+  ],
+  "kontakt": {
+   "typ": "An-24",
+   "L": 23.53,
+   "S": 29.2,
+   "dvere": [
+    {
+     "k": "zadni",
+     "a": -1.43967198294848,
+     "b": 16.35,
+     "prah": 1.52,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.4,
+    "b": 4.75,
+    "prah": 1.63
+   },
+   "kola": [
+    [
+     0,
+     2.42,
+     0.5
+    ],
+    [
+     -3.97,
+     10.13,
+     0.45
+    ],
+    [
+     3.97,
+     10.13,
+     0.45
+    ]
+   ],
+   "motor": [
+    [
+     -3.9,
+     5.64,
+     2.45
+    ],
+    [
+     3.9,
+     5.64,
+     2.45
+    ]
+   ]
+  }
+ },
+ "r68-dc6": {
+  "typ": "DC-6B",
+  "delka": 32.18,
+  "rozpeti": 35.81,
+  "vyska": 8.74,
+  "zmereno": {
+   "delka": 32.18,
+   "rozpeti": 35.81,
+   "vyska": 8.74
+  },
+  "podvozek": {
+   "prid": 2.58,
+   "hlavni": 13.45,
+   "rozvor": 10.87,
+   "rozchod": 7.71
+  },
+  "dvere": [
+   {
+    "k": "zadni",
+    "s": 18.55,
+    "prah": 2.71,
+    "sirka": 0.95,
+    "vyska": 1.88
+   }
+  ],
+  "motory": [
+   {
+    "x": 3.855,
+    "od": 7.279999999999999,
+    "do": 13.84
+   },
+   {
+    "x": 8.08,
+    "od": 8.17,
+    "do": 14.73
+   }
+  ],
+  "pramen": "Rozměry: Douglas DC-6B. Tvar: míry modelu FlightGear DC-6, rozvor a poloha křídla podle výkresu DC-6 na airwar.ru a vložky verze B. Nátěr a značka: F-BGOB, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1007248.",
+  "odhad": [
+   "snímek je černobílý, barvy jsou podle F-BHMR a F-BGSL téže společnosti",
+   "znak na kýlu je zjednodušený na zeměkouli v kruhu",
+   "dveře na pravém boku podle F-BGSL",
+   "charterová společnost, v pravidelných řádech není"
+  ],
+  "kontakt": {
+   "typ": "DC-6B",
+   "L": 32.18,
+   "S": 35.81,
+   "dvere": [
+    {
+     "k": "zadni",
+     "a": -1.5699948308260094,
+     "b": 18.55,
+     "prah": 2.71,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": 1.2,
+    "b": 8.2,
+    "prah": 2.05
+   },
+   "kola": [
+    [
+     0,
+     2.58,
+     0.69
+    ],
+    [
+     -3.855,
+     13.45,
+     0.58
+    ],
+    [
+     3.855,
+     13.45,
+     0.58
+    ]
+   ],
+   "motor": [
+    [
+     -3.855,
+     7.84,
+     2.55
+    ],
+    [
+     3.855,
+     7.84,
+     2.55
+    ],
+    [
+     -8.08,
+     8.73,
+     2.55
+    ],
+    [
+     8.08,
+     8.73,
+     2.55
+    ]
+   ]
+  }
+ },
+ "r68-b707pa": {
+  "typ": "707",
+  "delka": 46.61,
+  "rozpeti": 43.41,
+  "vyska": 12.93,
+  "zmereno": {
+   "delka": 46.61,
+   "rozpeti": 43.41,
+   "vyska": 12.93
+  },
+  "podvozek": {
+   "prid": 5.74,
+   "hlavni": 23.72,
+   "rozvor": 17.98,
+   "rozchod": 6.73
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 5.71,
+    "prah": 3.16,
+    "sirka": 0.86,
+    "vyska": 1.66
+   },
+   {
+    "k": "zadni",
+    "s": 34.58,
+    "prah": 3.42,
+    "sirka": 0.76,
+    "vyska": 1.5
+   }
+  ],
+  "motory": [
+   {
+    "x": 9.25,
+    "od": 15.95,
+    "do": 21.65
+   },
+   {
+    "x": 15.55,
+    "od": 21.05,
+    "do": 26.75
+   }
+  ],
+  "pramen": "Rozměry: Boeing 707-320. Tvar: třípohledový výkres 707 na airwar.ru, polohy ověřené proti modelu FlightGear 707. Nátěr a značka: N759PA, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1007504; příď a nápis podle N721PA na Commons.",
+  "odhad": [
+   "kryty motorů JT4A podle snímků",
+   "jméno stroje (Jet Clipper) na snímku není vidět, proto chybí",
+   "z kruhu na kýlu jsou vynechané čáry zeměkoule"
+  ],
+  "kontakt": {
+   "typ": "707",
+   "L": 46.61,
+   "S": 43.41,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": -1.6272846552485152,
+     "b": 5.71,
+     "prah": 3.16,
+     "schody": "nizke"
+    },
+    {
+     "k": "zadni",
+     "a": -1.6781632095853491,
+     "b": 34.58,
+     "prah": 3.42,
+     "schody": "vysoke"
+    }
+   ],
+   "naklad": {
+    "a": 1.45,
+    "b": 9.6,
+    "prah": 1.7
+   },
+   "kola": [
+    [
+     0,
+     5.74,
+     0.64
+    ],
+    [
+     -3.365,
+     23.72,
+     1.29
+    ],
+    [
+     3.365,
+     23.72,
+     1.29
+    ]
+   ],
+   "motor": [
+    [
+     -9.25,
+     15.95,
+     1.2
+    ],
+    [
+     9.25,
+     15.95,
+     1.2
+    ],
+    [
+     -15.55,
+     21.05,
+     1.2
+    ],
+    [
+     15.55,
+     21.05,
+     1.2
     ]
    ]
   }

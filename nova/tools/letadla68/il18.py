@@ -76,10 +76,10 @@ def tarom():                                      # TAROM Ilyushin Il-18 Manteuf
     for st in(-1,1):
         for i,c in enumerate(((26,52,132),(226,186,46),(196,34,42))):a.kdej(a.kmnoh([(33.3+i*.37,4.45),(33.67+i*.37,4.45),(33.67+i*.37,5.02),(33.3+i*.37,5.02)]),c,0,.42,st)
     hotovo(a,'il18-ROT')
-def balkan():                                     # Ilyushin Il-18 LZ-BEK Bulgarian A.T Ringway 10.06.68: pár dní po květnu, ještě „Bulgarian Air Transport“
+def balkan():                                     # značka a rozvržení: LZ-BEL, Praha-Ruzyně, květen 1968, Míla Daniel, planes.cz 1007221 (černobílý); barvy: Ilyushin Il-18 LZ-BEK Bulgarian A.T Ringway 10.06.68: pár dní po květnu, ještě „Bulgarian Air Transport“
     MD=(140,180,202);a=zaklad(gl([(1.06,-.30),(20,-.20),(33,-.10),(35.9,.15)]));S,Y,hr,d=a.S,a.Y,a.hr,a.dej;d(a.pas(-.10,.16,2.2,34.5),MD,0,.36);d(a.pas(.20,.225,7.5,34),MD,0,.4)
     for y,s0 in((.92,4.15),(.74,4.0),(.40,3.75),(.24,3.55)):d(a.mnoh([(s0,y-.055),(s0+.05,y+.055),(9.2,y+.055),(9.2,y-.055)])*(1-hr(OR+.05-np.hypot(S-5.67,Y-OY))),MD,0,.38)
-    a.text('BULGARIAN AIR TRANSPORT',M.pis('archivo',700),12.0,1.0,.36,(52,54,60),sirka=8.9,sklon=.20,mez=.04);a.text('Ил-18',M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'),3.2,-.62,.19,(60,40,40),sirka=1.0);d(a.mnoh([(2.4,-.70),(5.0,-.66),(5.0,-.70),(2.4,-.74)]),(176,60,50),0,.4)
+    a.text('BULGARIAN AIR TRANSPORT',M.pis('archivo',700),12.0,1.0,.36,(52,54,60),sirka=8.9,sklon=.20,mez=.04);a.text('LZ-BEL',M.pis('archivo',700),28.05,.36,.40,(52,54,60),sirka=2.45,sklon=.12);a.text('Ил-18',M.pis('/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'),3.2,-.62,.19,(60,40,40),sirka=1.0);d(a.mnoh([(2.4,-.70),(5.0,-.66),(5.0,-.70),(2.4,-.74)]),(176,60,50),0,.4)
     a.kdej(hr(a.KY-6.20)*hr(6.46-a.KY),(70,96,84),0,.4);a.kdej(hr(a.KY-5.92)*hr(6.20-a.KY),(192,46,44),0,.4);c=(33.6,4.0)
     for p in([(-.75,.05),(.1,.18),(.05,.62),(.28,.20),(.62,.34),(.34,.02),(.62,-.28),(.26,-.14),(.08,-.55),(.06,-.12)],):a.kdej(a.kmnoh([(c[0]+x,c[1]+y) for x,y in p]),MD,0,.4)   # hvězdicový pták, zjednodušený
     hotovo(a,'il18-LZB')

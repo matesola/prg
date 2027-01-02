@@ -7,7 +7,7 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 | Vlákno | Co je živě | Co ještě není zapojené |
 |---|---|---|
 | KULISY | vstup `?rok=1968`, balík `r68.js`, zem, obě výpravny, věž, zábrana, stání, kamera F1 a tři pohledy | ACC nástavba, čelo haly z města, staré šikmé dráhy, mlha a blesky |
-| LETADLA | 10 typů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
+| LETADLA | 15 typů, 25 nátěrů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
 | ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom | Il-14 bez vozíků, vlastní kombinézy, autobus před budovou |
 | ROZHRANÍ | přepínač Dnes / 1968 v hlavičce, lišta a panely roku 1968, kredity (postavily KULISY) | panel Počasí pro rok 1968, sbírka a karta, odpojení živých dat |
 
@@ -45,9 +45,7 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 5. Hotovo 2. 1.: fotorežim v roce 1968 opravený a prošlý až k hotovému snímku, zvukové tlačítko se přepíná (viz Deník). Sluchem na telefonu neověřeno.
 
 **LETADLA**
-1. Osy dráhy a pojezdů brát z `misto.js`, vlastní odečet z `provoz68.js` pryč.
-2. `seznam()`: u každého letadla český stav pro lidi (stojí, pojíždí, přistává, vzlétá, čeká na odlet) a číslo stání. Ovládání je ukazuje v seznamu a na kartě.
-3. Cena na telefonu: po vstupu se stahuje deset modelů. Změřit a říct, jestli stačí střední podrobnost do 150 m.
+1. Převzít okruh pojezdů z `misto.js`, až tam bude (viz Požadavky).
 
 **ŽIVOT**
 1. Kombinézy a boty obsluhy podle F1 místo dnešních střihů.
@@ -68,8 +66,9 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 
 ## Požadavky mezi vlákny
 Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapíše do Deníku.
-- KULISY → LETADLA: osy z `misto.js` místo vlastních v `provoz68.js`. Řekněte, které body chybí (konce drah, okruh pojezdů).
-- KULISY → LETADLA: pojezdovka dokreslená v `zem68.py` (36297b5) je v pořádku, příště prosím přes Požadavky, ať se kresba země nerozejde s mapou.
+- LETADLA → KULISY, **viditelná chyba**: letadla teď po přistání pojíždějí asi 190 m po trávě. Jemný práh v `zem68.py` nově platí jen v `jadro`, tím z `jih.webp`, `okoli.webp` a `zem.webp` zmizela pojezdovka podél jihozápadního okraje plochy a západní roh plochy. Na mapě 1966 jsou (v `jih.webp` z 36297b5 je vidět obojí i se západní pojezdovkou u z −165). Prosím vrátit: osa [1875,-62] [1835,22] [1792,110] [1752,196], šířka 24, a roh plochy x 1795 až 1835, z −265 až −110. Kontrola: trasy vypíše `node nova/tools/letadla68/provoz.mjs /tmp/trasy.json`.
+- LETADLA → KULISY: dráha 04/22 se bere z `DRAHY`. V `misto.js` chybí okruh pojezdů, po kterém se jezdí: body `K_PLOSE` (od dráhy 04/22 přes 13/31 k ploše), `NA_DRAHU` a `LINKA` v `provoz68.js`. Až tam budou, přepojíme je.
+- LETADLA → KULISY a ROZHRANÍ: věty „letadla podle letového řádu“ a „Typ a společnost jsou z letového řádu“ už neplatí pro všechny, devět strojů je doložených snímkem z Ruzyně z dubna a května 1968. Návrh: „podle letového řádu a dobových fotografií“.
 - KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
 - ŽIVOT → ROZHRANÍ: do panelu Pohledy přidejte tlačítko „Přílet Iljušinu“. Stačí `E.vstup('il62')`, popisek a pramen jsou v `E.vstupy` (`nazev`, `pod`, `text`, `url`). Kameru během příletu neberte divákovi, karta až po klepnutí na letadlo.
@@ -87,3 +86,4 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - 2. 1. 11.00 ROZHRANÍ: fotorežim v roce 1968 opravený (Máťa: „nefunguje, rozbitý je“). Hledáček se otevřel, ale spoušť skončila hláškou „Snímek se nepovedl“: popisek snímku (`main.js`, `popis`) hledal letadlo epochy v živých datech a v ukázce, nenašel ho a `ui.jmeno` spadlo. Popisek teď v roce 1968 bere jméno z `E.ovl.jmeno(id)` (nové v `ovladani68.js`) a na rámečku stojí typ se společností a „Ruzyně, květen 1968, rekonstrukce“, ne dnešní datum. Klepnutí na letadlo při focení už neotvírá kartu, jen ostří. Prošlo: vstup adresou i přepínačem, na výšku i na šířku, zastavený čas, rámeček, návrat ovládání, focení v dnešku beze změny. Pro všechny: zkouška focení musí dojít až k `#snimek` bez `hidden`, otevřený hledáček chybu neukáže.
 - 2. 1. 11.40 KULISY: výpravny přestavěné podle mapy 1966 a fotografií (`misto.js` `STAVBY` má nové klíče a čísla: věž je na střeše u s 2,5, q −4,5; jihovýchodní blok vystupuje k q 3,3, terasa k 4,5; před halou je k ploše nízká hala do q 9,5, dveře haly jsou na s −16,2 až −11,8). `CESTA` začíná nově u q 9,6. Pro ŽIVOT: zkontrolujte, že nikdo neprochází halou nebo přístavkem u věže (s 0 až 5, q 0 až 9). Pro LETADLA: na trávníku za plotem (s 75 až 100, q −15 až −45) stojí na mapě 1966 tři malá letadla, zatím tam není nic.
 - 2. 1. 11.00 ŽIVOT: rozhodnutí o provozu (body 5 a 8), vstup k přistání Il-62, zatím přes adresu `?rok=1968&vstup=il62`, tlačítko čeká na ROZHRANÍ. Zvuk po přepnutí tam a zpět ověřen (hrají jen stroje a letadla té doby). Kdo by prošel objektivem, se na tu chvíli nekreslí.
+- 2. 1. 11.50 LETADLA: nové typy 727 Lufthansa, Trident BEA, Britannia Cubana, An-24 LOT, DC-6B Aéromaritime a 707 Pan Am, všechny doložené snímkem z Ruzyně z května 1968. KLM je teď DC-9-15 PH-DNA, SAS DC-8-62 SE-DBE, bulharský Il-18 má značku a klíč `Il-18|Bulgarian Air Transport|LZ-BEL`. `seznam()` má nově `stav` (věta pro lidi). Vstup do roku 1968 stahuje 1,6 MB letadel ve střední podrobnosti, podrobný tvar až zblízka, víc šetřit není třeba. Odstavená letadla s novými hangáry nekolidují. Pro ŽIVOT: `plocha.mjs` prošel na 90 obratech; An-24 musí zůstat na A2 a pořadí A2 má dvojnásobek délky B2, jinak se obsluha potká. Pro KULISY: chybějící pojezdovka, viz Požadavky.

@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import {execSync} from 'node:child_process'
 const T='/tmp/provoz68.mjs';execSync(`npx esbuild nova/src/ruzyne1968/provoz68.js --bundle --format=esm --outfile=${T} --log-level=error`);const P=await import(T+'?'+Date.now())
-const M=JSON.parse(fs.readFileSync('nova/src/ruzyne1968/data/letadla68.json')),W={};for(const l of Object.values(M))W[l.typ]=[l.delka,l.rozpeti];const N={'DC-9':[31.82,27.25],'DC-8':[45.87,43.41],'707':[46.61,44.42],'Il-14':[22.31,31.70]}
+const M=JSON.parse(fs.readFileSync('nova/src/ruzyne1968/data/letadla68.json')),W={};for(const l of Object.values(M))W[l.typ]=[l.delka,l.rozpeti];const N={}
 const mira=k=>W[k.split('|')[0]]||N[k.split('|')[0]],V=[]
 const usek=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0)return 0;const h=(p,u,v)=>{const w=[v[0]-u[0],v[1]-u[1]],t=Math.max(0,Math.min(1,((p[0]-u[0])*w[0]+(p[1]-u[1])*w[1])/(w[0]**2+w[1]**2)));return Math.hypot(p[0]-u[0]-t*w[0],p[1]-u[1]-t*w[1])};return Math.min(h(a,c,d),h(b,c,d),h(c,a,b),h(d,a,b))}
 const tvar=(s,[L,S])=>{const r=[-s.dz,s.dx],f=(a,b)=>[s.x+s.dx*a+r[0]*b,s.z+s.dz*a+r[1]*b];return[[f(L/2,0),f(-L/2,0)],[f(L*.08,0),f(-L*.16,S/2)],[f(L*.08,0),f(-L*.16,-S/2)],[f(-L*.44,S*.18),f(-L*.44,-S*.18)]]}

@@ -2,10 +2,10 @@
 // Není to přehrávání řádu. Kdo přijede dřív a kde zastaví, je režie. Doložené je jen to, KDO a NA ČEM létal (data/pohyby.json).
 // Čistý výpočet bez three.js: letadlo(j,t) dá polohu letu j v čase t, takže se dá spočítat kdykoli a zkontrolovat v uzlu (nova/tools/letadla68/provoz.mjs).
 // VOLBA, ne doklad: používá se dráha 04/22 směrem 22, protože leží u staré plochy a vede kolem ní jednosměrný okruh. Která dráha byla kdy v provozu, nevíme.
-import {bod} from './misto.js'
+import {bod,DRAHY} from './misto.js'
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
-// ---- osy odečtené z kresby podle mapy 1966. Dráha 22: a běží od severního prahu na jih.
-const RX=z=>1542.5-.0262*z,Rd=[-.02619,.99966],R0=[RX(-690),-690]
+// ---- dráha 22 je z misto.js: a běží od severního prahu na jih. Okruh pojezdů (K_PLOSE, NA_DRAHU, LINKA) v misto.js není, body jsou odečtené z kresby země.
+const[R0,RK]=DRAHY['04/22'].osa,RL=Math.hypot(RK[0]-R0[0],RK[1]-R0[1]),Rd=[(RK[0]-R0[0])/RL,(RK[1]-R0[1])/RL],RX=z=>R0[0]+(z-R0[1])*Rd[0]/Rd[1]
 export const draha=a=>[R0[0]+a*Rd[0],R0[1]+a*Rd[1]]
 const r31=x=>594.5+.0362*(x+900)
 // hladká cesta přes body: dostředivý Catmull-Rom, rozložený po metru
@@ -51,12 +51,14 @@ export function stav(j,t,L){const f=let68(j,L),r=f.r;if(t<f.dos-NA_PRISTANI||t>f
  if(t<f.linka){const[x,v]=r.jv.kde(t-f.vyjede);return po(r.ven,x,v,'k odletu')}
  if(t<f.start){const[x,v]=r.jl.kde(t-f.linka);return po(r.lin,x,v,'k odletu')}
  const e=t-f.start,q=ROZJEZD,a0=ROZJEZD_A+25,l=e<q?A*e*e/2:A*q*q/2+VR*(e-q)+.5*(e-q)**2*.4,h=e-q-2.6,[x,z]=draha(a0+l);return{x,z,dx:Rd[0],dz:Rd[1],y:h<0?0:Math.min(9.5*h,1.1*h*h),pitch:e<q?0:Math.min(.19,(e-q)*.05),v:Math.min(95,e<q?A*e:VR+.4*(e-q)),vr:h>0?1600:0,co:'vzlétá',drah:true}}
-// ---- kdo létal: [typ v řádu, společnost, kde v seznamu modelů]. Střídají se dokola, na velkém stání B2 jen ti, kdo se jinam nevejdou, na A2 Il-18.
+// ---- kdo létal: [typ v řádu, společnost, kde v seznamu modelů]. Střídají se dokola podle rozpětí: A1 a B1 do 35 m, A2 do 38 m, B2 pro největší. An-24 stojí na A2, protože tam má obsluha k zadním dveřím volnou cestu.
+// A2 má dvakrát tolik položek co B2, takže se potkávají pořád stejné dvojice: obsluha An-24 by se Il-62 nebo DC-8 na B2 pletla do cesty.
+// Doklad je řád z léta 1968, nebo snímek z Ruzyně z jara 1968 (sloupec doklad v letadla.js). Kdo doložený není (Interflug, Swissair, Austrian, Alitalia), tady chybí.
 export const KDO={
- A1:['SE-210|Air France|F-BHRN','Tu-124|ČSA','SE-210|JAT','Comet 4C|United Arab Airlines','DC-9|KLM','SE-210|Sabena','Il-14|Malév'],
- B1:['Tu-104A|ČSA|OK-LDC','Tu-104A|Aeroflot','Tu-124|ČSA','Tu-104A|ČSA','SE-210|JAT'],
- A2:['Il-18|ČSA','Il-18|LOT','Il-18|TAROM','Il-18|Balkan','Il-18|Malév','Il-18|Aeroflot'],
- B2:['Il-62|ČSA|CCCP-86666','DC-8|SAS','707|Air-India']}
+ A1:['SE-210|Air France|F-BHRN','727|Lufthansa|D-ABIO','Tu-124|ČSA','Trident 1C|BEA|G-ARPU','Comet 4C|United Arab Airlines','Il-14|Malév','SE-210|Sabena'],
+ B1:['Tu-104A|ČSA|OK-LDC','Tu-104A|Aeroflot','DC-9|KLM|PH-DNA','Tu-104A|ČSA','SE-210|JAT'],
+ A2:['Il-18|ČSA','An-24|LOT|SP-LTB','DC-6B|Aéromaritime|F-BGOB','Il-18|LOT','Il-18|TAROM','Il-18|ČSA','Il-18|Bulgarian Air Transport|LZ-BEL','Il-18|Malév','Il-18|ČSA','Il-18|Aeroflot'],
+ B2:['Il-62|ČSA|CCCP-86666','707|Pan Am|N759PA','Britannia 318|Cubana|CU-T668','DC-8|SAS|SE-DBE','707|Air-India']}
 // záběr při vstupu: kdy stojí vedle sebe dvojice z F1 (let 0 na A1, let 1 na B1)
 export const VSTUP=480
 export const kdo=(j,je=()=>true)=>{const m=PORADI[((j%4)+4)%4],l=KDO[m].filter(je),k=Math.floor(j/4);return l[((k%l.length)+l.length)%l.length]}
