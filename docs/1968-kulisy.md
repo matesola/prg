@@ -68,7 +68,23 @@ Kontrola zadání: příď a vrchol ocasu obou strojů postavených na A1 a B1 v
 ## Výška oka na F1 (uzavřeno)
 LETADLA přijala kameru z `misto.js`, `data/f1.json` zůstává jako nezávislá kontrola. Původní rozdíl: LETADLA (`data/f1.json`) vyšla na oko 1,86 m, ohnisko 50 mm a kameru zvednutou o 0,9°. Tady vychází oko 3,55 m a ohnisko 40 mm s kamerou vodorovně. Obě řešení dávají stejná místa letadel v obraze. Liší se obzorem: při zvednuté kameře by měl být o 25 bodů níž, než je na snímku vidět, a příčky zábrany by vycházely po 6 cm místo 12. Proto platí 3,55 m.
 
+## Třetí kolo (2. 1. 2027 ráno): okolí a funkce dneška
+Máťa: „Nefunguje focení, zastavení času etc. okolí plochý a hnusný 4/10“.
+
+**Funkce.** V `main.js` měl zorný úhel epochy přednost před objektivem foto módu a krok epochy neposlouchal zastavený čas. Obojí opravené. Úvod dneška („Teď běží ukázka“) se už do roku 1968 neplete, ukáže se až při prvním návratu do dneška. Ověřeno v okně telefonu: dvojí klepnutí přiblíží, zvuk se zapne, foto mód má všechny prvky, zastavený čas zastaví letadla.
+
+**Zem.** Maskáčový vzor dělal přechod shaderu mezi zelení a hlínou, který šel po vrstevnicích jasu fotografie. Teď má krajina dvě třídy (zeleň, holá půda): třídu určuje jas pole na mapě 1966 vyhlazený mediánem přes 40 m, hranice se rovnají do mnohoúhelníků (meze polí), uvnitř třídy se mění jen světlost. Všechny desky čtou barvu z jednoho pole v souřadnicích scény (krok 2 m), takže na sebe navazují beze švu. Desky areálu jsou nově v souřadnicích scény (dřív posunutá síť: šum a stíny oblaků na hraně skákaly). Hrany zpevněných ploch jsou zarovnané (`uhlad`), ostrůvky trávy v betonu zmizely. Přibyla deska `okoli.webp` (2,46 × 2,46 km, krok 1,2 m).
+
+**Stavby kolem** (`data/domy68.json`, čtení z mapy 1966 v osách výpraven, ±3 m): šest hangárů, dílna s pilovou střechou, 21 menších staveb, devět os silnic a dvě parkoviště. Při překreslování se ukázalo, že dva z pěti dosavadních hangárů stály jinde, než jsme je měli. **Odhad:** výšky, tvary střech, dělení vrat (strana vrat je ta, před kterou je na mapě zpevněná plocha), okna, barvy (z černobílé mapy je znát jen tmavá nebo světlá krytina).
+
+**Stromy.** Polohy z mapy 1966: hrubě z celé mapy (krok 1 m), kolem výpraven jemně (0,3 m, tmavé skvrnité ostrůvky mimo půdorysy staveb a jejich stíny). Zhruba 1 150 stromů, z toho 300 u výpraven. Druh, výška a tvar koruny jsou obecné. Detektor najde asi dvě třetiny alejí, zbytek chybí.
+
+**Cena** (okno telefonu, pohled F1): 43 → 51 kreslení, 100 → 177 tisíc trojúhelníků. Dnešní letiště má ve výchozím pohledu 296 kreslení a 1,28 milionu trojúhelníků.
+
 ## Neověřené a slabiny
+- Za hranicí mapy 1966 (západ, okraje) zůstává dnešní zem včetně dnešní zástavby v dálce.
+- Domy kolem jsou hmoty s obecnými okny, ne portréty. Výpravny zůstávají zhruba 7/10 (nástavba ŘLP, štít haly do města).
+- Auta na parkovišti a provoz na silnicích nejsou (patří ŽIVOTU, osy jsou v `misto.js` jako `SILNICE`).
 - Fasády: chybí ACC nástavba (G10 se nepodařilo otevřít), přesné dělení oken a vstupy budovy 1937 k ploše. Čelo klenuté haly z města je jen sklo, na P3 je vidět světlá příhrada.
 - Která část provizorií je původní dřevěná budova z roku 1949, z mapy nepoznám.
 - Tmavý objekt na obzoru mezi letadly na F1 není určený, v modelu chybí.

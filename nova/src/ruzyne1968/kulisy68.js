@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as M from './misto.js'
-const B={obklad:0xdedbd0,sklo:0x1d2a31,strecha:0x3b3b38,plech:0x6f726c,svetla:0xaaa89d,beton:0xb4b1a5,kov:0x2c3034,drevo:0x5c5347,hangar:0xa9a596,vrata:0x4c5550,cervena:0xb42a20,bila:0xe9e7df,sever:0xc9c7bd,ram:0xd6d4cb,stin:0x30302e}
+const B={obklad:0xdedbd0,sklo:0x1d2a31,strecha:0x3b3b38,plech:0x6f726c,svetla:0xaaa89d,beton:0xb4b1a5,kov:0x2c3034,drevo:0x5c5347,hangar:0xa9a596,dum:0xc4beae,vrata:0x4c5550,cervena:0xb42a20,bila:0xe9e7df,sever:0xc9c7bd,ram:0xd6d4cb,stin:0x30302e}
 export function postav(D){
  const g=new T.Group(),mista=new T.Group(),texy=[];mista.position.set(M.O[0],0,M.O[1]);mista.rotation.y=M.OTOC;g.add(mista);g.name='ruzyne1968'
  const mat={},m=(k,o={})=>mat[k]||(mat[k]=new T.MeshStandardMaterial({color:B[k],roughness:.82,metalness:0,...o}))
@@ -59,15 +59,24 @@ m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25})
  // ---- nízké provizorní stavby na severozápad: jen hmota
  {const{s,q,v}=S.provizoria;kvadr('drevo',s[0],s[1],q[0],q[1],0,v-.5);kvadr('strecha',s[0]-.3,s[1]+.3,q[0]-.3,q[1]+.3,v-.5,v)}
  // ---- hangáry a dílny kolem: hmota podle mapy
- for(const[x,z,ds,dq,v]of M.HANGARY){const[s,q]=M.sq(x,z),podel=ds>=dq,a0=s-ds/2,a1=s+ds/2,b0=q-dq/2,b1=q+dq/2,okap=v-3.2;kvadr('hangar',a0,a1,b0,b1,0,okap)
-  // nízká sedlová střecha s hřebenem po delší straně, štíty zděné
-  {const P=[],H=v-okap,pr=(x0,y0,z0,x1,y1,z1,x2,y2,z2)=>P.push(x0,y0,z0,x1,y1,z1,x2,y2,z2);if(podel){const qm=(b0+b1)/2;pr(a0,okap,b0,a0,okap+H,qm,a1,okap+H,qm);pr(a0,okap,b0,a1,okap+H,qm,a1,okap,b0);pr(a0,okap+H,qm,a0,okap,b1,a1,okap,b1);pr(a0,okap+H,qm,a1,okap,b1,a1,okap+H,qm);for(const e of[a0,a1]){const t=[e,okap,b0,e,okap,b1,e,okap+H,qm];e===a0?pr(...t):pr(t[0],t[1],t[2],t[6],t[7],t[8],t[3],t[4],t[5])}}
-   else{const sm=(a0+a1)/2;pr(a0,okap,b0,sm,okap+H,b1,sm,okap+H,b0);pr(a0,okap,b0,a0,okap,b1,sm,okap+H,b1);pr(sm,okap+H,b0,sm,okap+H,b1,a1,okap,b1);pr(sm,okap+H,b0,a1,okap,b1,a1,okap,b0);for(const e of[b0,b1]){const t=[a0,okap,e,sm,okap+H,e,a1,okap,e];e===b0?pr(...t):pr(t[0],t[1],t[2],t[6],t[7],t[8],t[3],t[4],t[5])}}
-   const kg=new T.BufferGeometry();kg.setAttribute('position',new T.Float32BufferAttribute(P,3));kg.computeVertexNormals();kg.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));pridej('plech',kg)}
-  // vrata na straně k ploše (kde leží plocha, je z mapy; dělení vrat a okna jsou obecné)
-  const kPl=Math.abs(q)<Math.abs(s)?(s>0?'a0':'a1'):(q>0?'b0':'b1'),vy=Math.min(okap-1.2,9);if(kPl[0]==='a'){const e=kPl==='a0'?a0-.12:a1,n=Math.max(2,Math.round((b1-b0-8)/14));for(let i=0;i<n;i++){const c0=b0+4+(b1-b0-8)*i/n;kvadr('vrata',e,e+.12,c0+.3,c0+(b1-b0-8)/n-.3,0,vy)}}
-  else{const e=kPl==='b0'?b0-.12:b1,n=Math.max(2,Math.round((a1-a0-8)/14));for(let i=0;i<n;i++){const c0=a0+4+(a1-a0-8)*i/n;kvadr('vrata',c0+.3,c0+(a1-a0-8)/n-.3,e,e+.12,0,vy)}}
-  okna(a0+3,a1-3,b0,okap-2.6,okap-.9,Math.max(4,Math.round(ds/7)),-1,.7,2);okna(a0+3,a1-3,b1,okap-2.6,okap-.9,Math.max(4,Math.round(ds/7)),1,.7,2);kvadr('beton',a0-.1,a1+.1,b0-.1,b1+.1,0,.5)}
+ // ---- hangáry, dílny a domy kolem: půdorysy z mapy 1966 (misto.js), výšky, střechy, vrata a okna obecné
+ const sedlo=(k,a0,a1,b0,b1,okap,H)=>{const P=[],pr=(...t)=>P.push(...t),podel=a1-a0>=b1-b0;if(podel){const qm=(b0+b1)/2;pr(a0,okap,b0,a0,okap+H,qm,a1,okap+H,qm);pr(a0,okap,b0,a1,okap+H,qm,a1,okap,b0);pr(a0,okap+H,qm,a0,okap,b1,a1,okap,b1);pr(a0,okap+H,qm,a1,okap,b1,a1,okap+H,qm);pr(a0,okap,b0,a0,okap,b1,a0,okap+H,qm);pr(a1,okap,b0,a1,okap+H,qm,a1,okap,b1)}
+  else{const sm=(a0+a1)/2;pr(a0,okap,b0,sm,okap+H,b1,sm,okap+H,b0);pr(a0,okap,b0,a0,okap,b1,sm,okap+H,b1);pr(sm,okap+H,b0,sm,okap+H,b1,a1,okap,b1);pr(sm,okap+H,b0,a1,okap,b1,a1,okap,b0);pr(a0,okap,b0,sm,okap+H,b0,a1,okap,b0);pr(a0,okap,b1,a1,okap,b1,sm,okap+H,b1)}
+  const kg=new T.BufferGeometry();kg.setAttribute('position',new T.Float32BufferAttribute(P,3));kg.computeVertexNormals();kg.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));pridej(k,kg)}
+ const sklaQ=(a0,a1,b,y0,y1,n,str)=>{const d=(a1-a0)/n;for(let i=0;i<n;i++){const c=a0+d*(i+.5);kvadr('sklo',c-d*.3,c+d*.3,b+(str>0?0:-.07),b+(str>0?.07:0),y0,y1)}}
+ const sklaS=(b0,b1,a,y0,y1,n,str)=>{const d=(b1-b0)/n;for(let i=0;i<n;i++){const c=b0+d*(i+.5);kvadr('sklo',a+(str>0?0:-.07),a+(str>0?.07:0),c-d*.3,c+d*.3,y0,y1)}}
+ for(const[a0,a1,b0,b1,v,vr]of M.HANGARY){const okap=v-3.4;kvadr('hangar',a0,a1,b0,b1,0,okap);sedlo('plech',a0-.5,a1+.5,b0-.5,b1+.5,okap,3.4);kvadr('beton',a0-.1,a1+.1,b0-.1,b1+.1,0,.5)
+  const vy=Math.min(okap-1.2,9.5),po=vr[0]==='s',L=po?b1-b0:a1-a0,n=Math.max(2,Math.round((L-8)/15)),e=vr==='s0'?a0-.14:vr==='s1'?a1:vr==='q0'?b0-.14:b1
+  for(let i=0;i<n;i++){const c0=(po?b0:a0)+4+(L-8)*i/n,c1=c0+(L-8)/n-.35;po?kvadr('vrata',e,e+.14,c0+.35,c1,0,vy):kvadr('vrata',c0+.35,c1,e,e+.14,0,vy)}
+  // pás oken pod okapem na stranách bez vrat
+  if(vr!=='q0')sklaQ(a0+3,a1-3,b0,okap-2.4,okap-.9,Math.max(4,Math.round((a1-a0)/7)),-1);if(vr!=='q1')sklaQ(a0+3,a1-3,b1,okap-2.4,okap-.9,Math.max(4,Math.round((a1-a0)/7)),1)
+  if(vr!=='s0')sklaS(b0+3,b1-3,a0,okap-2.4,okap-.9,Math.max(4,Math.round((b1-b0)/7)),-1);if(vr!=='s1')sklaS(b0+3,b1-3,a1,okap-2.4,okap-.9,Math.max(4,Math.round((b1-b0)/7)),1)}
+ for(const[a0,a1,b0,b1,v,tvar,svetla]of M.DOMY){const st=svetla?'plech':'strecha',H=tvar==='sedlo'?Math.min(3.2,Math.min(a1-a0,b1-b0)*.28):0,okap=v-H;kvadr('dum',a0,a1,b0,b1,0,okap)
+  if(tvar==='sedlo')sedlo(st,a0-.35,a1+.35,b0-.35,b1+.35,okap,H);else if(tvar==='pila'){const n=Math.round((b1-b0)/9);for(let i=0;i<n;i++){const c0=b0+(b1-b0)*i/n,c1=b0+(b1-b0)*(i+1)/n
+    // pilová střecha: šikmá plocha a svislé prosklení každého pole
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([a0,okap,c0,a0,okap+2.2,c1,a1,okap+2.2,c1,a0,okap,c0,a1,okap+2.2,c1,a1,okap,c0],3));g.computeVertexNormals();g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(12),2));pridej(st,g);kvadr('sklo',a0+1,a1-1,c1-.08,c1,okap+.3,okap+2.1)}kvadr(st,a0-.2,a1+.2,b0-.2,b1+.2,okap-.25,okap)}
+  else kvadr(st,a0-.25,a1+.25,b0-.25,b1+.25,okap,okap+.3)
+  const p=Math.max(1,Math.round((okap-1)/3.1));for(let k=0;k<p;k++){const y=1.1+k*3.1;if(a1-a0>=8){sklaQ(a0+1,a1-1,b0,y,y+1.5,Math.round((a1-a0)/3.6),-1);sklaQ(a0+1,a1-1,b1,y,y+1.5,Math.round((a1-a0)/3.6),1)}if(b1-b0>=8){sklaS(b0+1,b1-1,a0,y,y+1.5,Math.round((b1-b0)/3.6),-1);sklaS(b0+1,b1-1,a1,y,y+1.5,Math.round((b1-b0)/3.6),1)}}}
  // ---- červená trubková přenosná zábrana se svislými příčkami (F1)
  const zab=[],Z=M.ZABRANA,L=Z.dilec;for(const[a,b]of Z.useky){const n=Math.round((b-a)/L);for(let i=0;i<n;i++)zab.push(a+(b-a)*i/n)}
  const tr=new T.CylinderGeometry(1,1,1,6),iz=new T.InstancedMesh(tr,m('cervena'),zab.length*20),o=new T.Object3D();let ni=0
@@ -94,13 +103,15 @@ m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25})
  // jemná kresba tam, kde divák stojí (zábrana, stání A1 a B1): 6 cm na bod, leží těsně nad deskou areálu
  {const P=M.ZEM.predni,pg=new T.PlaneGeometry(P[1]-P[0],P[3]-P[2]);pg.rotateX(-Math.PI/2);const pr=new T.Mesh(pg,D.ground(tex('/nova/r68/plocha.webp',16),{near:true,kresba:true}));pg.translate((P[0]+P[1])/2,0,(P[2]+P[3])/2);pr.position.y=.034;pr.receiveShadow=true;g.add(pr)}
  // ---- stromy: polohy z mapy 1966 (tmavé skvrnité ostrůvky), tvar a výška obecné. Dvě kreslení na všechny.
- {const P=M.ZEM.stromy||[],n=P.length;if(n){const kg=new T.IcosahedronGeometry(1,1),pos=kg.attributes.position;for(let i=0;i<pos.count;i++){const h=Math.sin(pos.getX(i)*12.9+pos.getY(i)*78.2+pos.getZ(i)*37.7)*43758.5;pos.setXYZ(i,pos.getX(i)*(1+.16*(h-Math.floor(h)-.5)),pos.getY(i)*1.18,pos.getZ(i)*(1+.16*(h-Math.floor(h)-.5)))}kg.computeVertexNormals()
-  const kor=new T.InstancedMesh(kg,new T.MeshStandardMaterial({roughness:.95,flatShading:true}),n),km=new T.InstancedMesh(new T.CylinderGeometry(.11,.16,1,5),m('drevo'),n),o=new T.Object3D(),c=new T.Color()
-  for(let i=0;i<n;i++){const[x,z,r]=P[i],h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1,v=r*(1.5+.7*h);o.position.set(x,v*.42+r*.95,z);o.scale.set(r,r*(1.05+.35*h),r);o.rotation.y=h*6.28;o.updateMatrix();kor.setMatrixAt(i,o.matrix);c.setRGB(.030+.022*h,.062+.034*((h*7)%1),.020+.010*h);kor.setColorAt(i,c);o.position.set(x,v*.25,z);o.scale.set(r*.9,v*.5,r*.9);o.updateMatrix();km.setMatrixAt(i,o.matrix)}
-  kor.castShadow=true;kor.receiveShadow=true;for(const q of[kor,km]){q.instanceMatrix.needsUpdate=true;q.computeBoundingSphere();g.add(q)}}}
+ {const V=M.ZEM.stromy||[],stred=M.bod(60,0);for(const blizko of[true,false]){const P=V.filter(p=>(Math.hypot(p[0]-stred[0],p[1]-stred[1])<650)===blizko),n=P.length;if(!n)continue
+  // blízko výpraven koruny s více plochami a se stínem, dál jen dvacet trojúhelníků na strom a bez stínu
+  const kg=new T.IcosahedronGeometry(1,blizko?1:0),pos=kg.attributes.position;for(let i=0;i<pos.count;i++){const h=Math.sin(pos.getX(i)*12.9+pos.getY(i)*78.2+pos.getZ(i)*37.7)*43758.5,r=1+.18*(h-Math.floor(h)-.5);pos.setXYZ(i,pos.getX(i)*r,pos.getY(i)*1.18,pos.getZ(i)*r)}kg.computeVertexNormals()
+  const kor=new T.InstancedMesh(kg,new T.MeshStandardMaterial({roughness:.95,flatShading:true}),n),km=new T.InstancedMesh(new T.CylinderGeometry(.11,.16,1,blizko?5:3),m('drevo'),n),o=new T.Object3D(),c=new T.Color()
+  for(let i=0;i<n;i++){const[x,z,r]=P[i],h=Math.abs(Math.sin((x+z)*12.9898)*43758.5453)%1,v=r*(1.5+.7*h);o.position.set(x,v*.42+r*.95,z);o.scale.set(r,r*(1.05+.35*h),r);o.rotation.y=h*6.28;o.updateMatrix();kor.setMatrixAt(i,o.matrix);c.setRGB(.030+.022*h,.062+.034*((h*7)%1),.020+.010*h);kor.setColorAt(i,c);o.position.set(x,v*.25,z);o.scale.set(r*.9,v*.5,r*.9);o.updateMatrix();km.setMatrixAt(i,o.matrix)}
+  kor.castShadow=blizko;kor.receiveShadow=true;for(const q of[kor,km]){q.instanceMatrix.needsUpdate=true;q.computeBoundingSphere();g.add(q)}}}
  // ---- Sever na dohled: skoro hotová budova a dílenský hangár jako hmoty, dva stožáry podle F1
  const hm=(P,v,k)=>{const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),b=new T.Mesh(new T.BoxGeometry(Math.max(...xs)-Math.min(...xs),v,Math.max(...zs)-Math.min(...zs)),m(k));b.position.set((Math.max(...xs)+Math.min(...xs))/2,v/2,(Math.max(...zs)+Math.min(...zs))/2);b.castShadow=b.receiveShadow=true;g.add(b)}
  hm(M.SEVER.budova,M.SEVER.v,'sever');hm(M.SEVER.hangar,M.SEVER.vh,'hangar')
  for(const[x,z,v]of M.STOZARY){const s=new T.Mesh(new T.CylinderGeometry(.12,.3,v,5),m('kov'));s.position.set(x,v/2,z);g.add(s)}
- return{group:g,pryc(){g.traverse(o=>{o.geometry?.dispose();for(const q of[].concat(o.material||[]))q.dispose()});for(const t of texy)t.dispose();iz.dispose();g.removeFromParent()}}
+ return{group:g,pryc(){g.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh&&o!==iz)o.dispose();for(const q of[].concat(o.material||[]))q.dispose()});for(const t of texy)t.dispose();iz.dispose();g.removeFromParent()}}
 }

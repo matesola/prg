@@ -59,6 +59,9 @@ beton=uhlad(beton,1.,3.,1500,4000)
 # asfaltová část dráhy 04/22 (tmavá, práh hledání ji nezachytí): osa odečtená z mapy
 asf=np.zeros_like(m);A,B=np.array([1558.,-690.]),np.array([1503.,1600.]);d=(B-A)/np.hypot(*(B-A));q=np.array([-d[1],d[0]])
 P0,P1=A+d*480,B;cv2.fillPoly(asf,[np.int32([(p+3000) for p in (P0+q*24,P1+q*24,P1-q*24,P0-q*24)])],1);asf&=(1-beton)
+D68=json.load(open('../src/ruzyne1968/data/domy68.json'));UW=lambda s_,q_:(O[0]+s_*t[0]+q_*n[0],O[1]+s_*t[1]+q_*n[1])
+for P,sirka in D68['silnice']:cv2.polylines(asf,[np.int32([(UW(*p)[0]+3000,UW(*p)[1]+3000) for p in P])],False,1,int(round(sirka)),cv2.LINE_AA)
+asf&=(1-beton)
 pole=cv2.GaussianBlur(a.astype(np.float32),(0,0),5);lo,hi=np.percentile(pole[nd==0],[4,96]);pole=np.clip((pole-lo)/(hi-lo),0,1);pole[nd>0]=.42
 # Krajina má dvě třídy, ne plynulou škálu: zeleň (louky letiště, ozimy) a holou půdu čerstvě osetých polí. Třídu určuje jas pole
 # na mapě 1966 vyhlazený mediánem přes 40 m, takže hranice jdou po mezích polí a ne po vrstevnicích jasu (ty dělaly maskáčový vzor).
@@ -100,6 +103,33 @@ for i in range(1,kk):
             for xx in np.arange(x0+3,x0+w0,8.5):
                 px,py=xx+rng.uniform(-3,3),yy+rng.uniform(-3,3)
                 if 0<=int(py)<H and 0<=int(px)<W and lb[int(py),int(px)]==i:STROMY.append([round(px-3000,1),round(py-3000,1),round(float(rng.uniform(3.6,5.8)),1)])
+# kolem výpraven a hangárů jemněji (krok 0,3 m): koruny jsou tmavé skvrnité ostrůvky, střechy a jejich stíny se vynechají podle půdorysů
+def jemne_stromy():
+    g=j.astype(np.float32);k=lambda m_:cv2.GaussianBlur(g,(0,0),m_/R);g1,g3=k(1.2),k(14.);sdj=np.sqrt(np.maximum(k(2.)*0+cv2.GaussianBlur(g*g,(0,0),2./R)-cv2.GaussianBlur(g,(0,0),2./R)**2,0))
+    mm_=(((g1<127)&(g1<g3-5))|(g1<119)|((g1<134)&(sdj>9)&(cv2.GaussianBlur(g,(0,0),6./R)<131))).astype(np.uint8);mm_=cv2.morphologyEx(mm_,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(3.3/R)|1,)*2))
+    Hh,Ww=mm_.shape;y_,x_=np.mgrid[0:Hh,0:Ww];u_=900+x_*R;w_=-700+y_*R;s_=(u_-O[0])*t[0]+(w_-O[1])*t[1];q_=(u_-O[0])*n[0]+(w_-O[1])*n[1]
+    mm_[(s_<-330)|(s_>560)|(q_<-360)|(q_>420)|((q_>-5)&(s_<165))|((q_>230)&(s_>400))]=0                       # jen areál; letištní plocha a stojánky stromy nemají
+    for b in D68['hangary']+D68['domy']+[[-64,70,-26,12]]:mm_[(s_>b[0]-9)&(s_<b[1]+9)&(q_>b[2]-9)&(q_<b[3]+9)]=0
+    nn_,lb_,st_,ce_=cv2.connectedComponentsWithStats(mm_,8);P=[]
+    for i in range(1,nn_):
+        ar=st_[i,4]*R*R
+        if ar<9 or ar>16000:continue
+        x0,y0,w0,h0=st_[i,:4]
+        if ar<=110:
+            c=cv2.findContours((lb_[y0:y0+h0,x0:x0+w0]==i).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)[0][0];(_,_),(rw,rh),_=cv2.minAreaRect(c)
+            if max(rw,rh)>2.6*max(1,min(rw,rh)):continue                                                       # protáhlé = stín, ne koruna
+            P.append([ce_[i][0],ce_[i][1],float(np.clip(np.sqrt(ar/3.14)*1.1,2.4,6.2))])
+        else:
+            if ar>2600 and sdj[lb_==i].mean()<8:continue                                                       # velká hladká tmavá plocha není porost
+            kr=7.5/R
+            for y in np.arange(y0+kr/2,y0+h0,kr):
+                for x in np.arange(x0+kr/2,x0+w0,kr):
+                    px,py=x+rng.uniform(-2.5,2.5)/R,y+rng.uniform(-2.5,2.5)/R
+                    if 0<=int(py)<Hh and 0<=int(px)<Ww and lb_[int(py),int(px)]==i:P.append([px,py,float(rng.uniform(3.4,5.6))])
+    return [[round(900+x*R,1),round(-700+y*R,1),round(r,1)] for x,y,r in P]
+def v_arealu(u,w):
+    s_=(u-O[0])*t[0]+(w-O[1])*t[1];q_=(u-O[0])*n[0]+(w-O[1])*n[1];return -330<=s_<=560 and -360<=q_<=420 and 900<=u<=2300 and -700<=w<=900
+JS=jemne_stromy();STROMY=[p for p in STROMY if not v_arealu(p[0],p[1])]+JS
 if len(STROMY)>3200:STROMY=[STROMY[i] for i in sorted(rng.choice(len(STROMY),3200,replace=False))]
 # pokrytí mapy 1966: za hranicí Prahy mapa není, tam zůstane dnešní zem
 ok=cv2.morphologyEx((nd==0).astype(np.uint8),cv2.MORPH_ERODE,np.ones((31,31),np.uint8));cn,_=cv2.findContours(ok,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE);cn=max(cn,key=cv2.contourArea)
@@ -111,7 +141,11 @@ s,qq=SQ(uu,ww)
 # před průčelím je na mapě 1966 stín budov, práh by tam viděl trávu: podle P1 a P4 je plocha zpevněná až k budově
 mj[(s>-64)&(s<72)&(qq>-1)&(qq<62)]=1
 mj[(s>-34)&(s<40)&(qq>-62)&(qq<-16)]=1  # před vstupem je podle P3 parkoviště
+for s0,q0,s1,q1 in D68['parkoviste']:mj[(s>s0)&(s<s1)&(qq>q0)&(qq<q1)]=1
 mj=uhlad(mj,R,2.,500,1800)
+ma=np.zeros((N,N),np.uint8)
+for P,sirka in D68['silnice']:cv2.polylines(ma,[np.int32([((UW(*p)[0]-U0)/R,(UW(*p)[1]-W0)/R) for p in P])],False,255,int(round(sirka/R)),cv2.LINE_AA)
+ma=cv2.GaussianBlur(ma,(0,0),1.2).astype(np.float32)/255*(1-mj)
 bm=cv2.GaussianBlur(mj.astype(np.float32),(0,0),1.2)
 tr=svet(KRAJ,uu,ww)*(.95+.10*sum2(N,N,24,2)[...,None])
 be=svet(BET,uu,ww)*(.97+.06*sum2(N,N,90)[...,None])*(.96+.08*sum2(N,N,9,1)[...,None])
@@ -138,6 +172,7 @@ def dokresli(be,tr,bm,uu,ww,R,jemne):
     for i in range(-12,13):                                                                            # šikmá stání před vstupem (P3), rozteč odhad
         a0=O+(i*2.6)*t-31*n;a1=O+(i*2.6+1.2)*t-36*n;img=cara(img,[a0,a1],(188,188,180),.1,.5)
     return img
+tr=tr*(1-ma[...,None])+svet(ASF,uu,ww)*1.12*ma[...,None]      # silnice leží v trávě, ne v betonu
 img=dokresli(be,tr,bm,uu,ww,R,False)+rng.normal(0,2.5,(N,N,1));cv2.imwrite(OUT+'/jih.webp',np.clip(img,0,255).astype(np.uint8)[:,:,::-1],[cv2.IMWRITE_WEBP_QUALITY,86])
 # ---------- plocha tam, kde divák stojí: 6 cm na bod, stejný základ zvětšený z hrubé desky
 RJ=.06;c0=O+(-8)*t+52*n;PU0,PW0=round(float(c0[0])-N*RJ/2,2),round(float(c0[1])-N*RJ/2,2)
@@ -145,4 +180,4 @@ yy,xx=np.mgrid[0:N,0:N].astype(np.float32);uj=PU0+(xx+.5)*RJ;wj=PW0+(yy+.5)*RJ;m
 zv=lambda a:cv2.remap(a.astype(np.float32),mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 img=dokresli(zv(be),zv(tr),np.clip(zv(bm),0,1),uj,wj,RJ,True);cv2.imwrite(OUT+'/plocha.webp',np.clip(img,0,255).astype(np.uint8)[:,:,::-1],[cv2.IMWRITE_WEBP_QUALITY,88])
 json.dump({'pokryti':pok,'cary':CARY,'jih':[U0,round(U0+N*R,2),W0,round(W0+N*R,2)],'stred':[SU0,round(SU0+NS*RS,1),SW0,round(SW0+NS*RS,1)],'stromy':STROMY,'predni':[PU0,round(PU0+N*RJ,2),PW0,round(PW0+N*RJ,2)]},open('../src/ruzyne1968/data/zem68.json','w'),separators=(',',':'))
-print('stromů',len(STROMY),'okoli.webp',os.path.getsize(OUT+'/okoli.webp')//1024,'kB');print('zem.webp',os.path.getsize(OUT+'/zem.webp')//1024,'kB  plocha.webp',os.path.getsize(OUT+'/plocha.webp')//1024,'kB  jih.webp',os.path.getsize(OUT+'/jih.webp')//1024,'kB  pokrytí bodů',len(pok),'\nčáry z F1',CARY)
+print('stromů',len(STROMY),'z toho jemně',len(JS),'okoli.webp',os.path.getsize(OUT+'/okoli.webp')//1024,'kB');print('zem.webp',os.path.getsize(OUT+'/zem.webp')//1024,'kB  plocha.webp',os.path.getsize(OUT+'/plocha.webp')//1024,'kB  jih.webp',os.path.getsize(OUT+'/jih.webp')//1024,'kB  pokrytí bodů',len(pok),'\nčáry z F1',CARY)

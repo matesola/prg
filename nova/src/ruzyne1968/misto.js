@@ -3,6 +3,7 @@
 // Jistota: 'mapa' = poloha a půdorys z ortofota 1966 a 1975, 'foto' = tvar podle dobové fotografie (P1, P3, P4, P5, F1),
 // 'odhad' = výška nebo detail dopočítaný, 'hmota' = jen obrys a hrubá výška, podrobnosti neznáme.
 import zem from './data/zem68.json'
+import DOMY68 from './data/domy68.json'
 // Osa výpraven: s běží podél průčelí k jihovýchodu, q kolmo od budov na plochu. Počátek je roh budovy z roku 1937 u haly.
 export const O=[1990,-202],T=[.7759,.6309],N=[-.6309,.7759]
 export const bod=(s,q)=>[O[0]+s*T[0]+q*N[0],O[1]+s*T[1]+q*N[1]]
@@ -21,7 +22,8 @@ export const STAVBY={
  provizoria:{s:[-62,-28],q:[-22,0],v:4.6,jistota:'hmota',pozn:'nízké provizorní stavby na severozápad od haly'},
 }
 // okolní hangáry a dílny: [střed x, z, délka podél průčelí, šířka kolmo, výška]. Jen hmota podle mapy 1966.
-export const HANGARY=[[1906,-316,96,72,14],[2150,-127,62,128,15],[2050,33,84,108,15],[2040,150,70,95,14],[2150,275,80,100,14]]
+// hangáry, dílny a domy kolem: půdorysy z mapy 1966 v souřadnicích výpraven [s0,s1,q0,q1,výška,…], výšky a střechy odhad (data/domy68.json)
+export const HANGARY=DOMY68.hangary,DOMY=DOMY68.domy,SILNICE=DOMY68.silnice
 // ---- Sever na dohled (květen 1968: skoro hotový, bez provozu). Hmoty podle mapy 1966, kde se teprve stavěl.
 export const SEVER={budova:[[232,-418],[330,-418],[330,-182],[232,-182]],v:14,hangar:[[828,-702],[902,-702],[902,-452],[828,-452]],vh:22,jistota:'hmota'}
 // dva stožáry vpravo na F1: směr z fotografie, vzdálenost odhad (místo stavby uprostřed letiště na mapě 1966)
