@@ -170,3 +170,11 @@ V závorce obecně uváděné typové rozměry, v této várce jsme je proti př
 - **Dornier:** nátěr podle D-CLAY a D-CREW.
 - Zvuk: PT6 (čtyři listy, 1 700/min) a PW119 (šest listů, 1 300/min) jsou zaokrouhlené obvyklé hodnoty.
 - Obsluhu u stání dostane jen CRJ900, malá letadla (do 27 m) ne. Most se k Beechcraftu a Dornieru nepřisune.
+
+## Celý zimní řád (2. 1. 2027)
+Prošli jsme všech 12 188 příletů z tabule letiště od 2. 1. do 27. 3. 2027 (`api.prg.aero/arrivals`, typ z detailu letu). Typ má uvedený 7 041 letů, 5 147 ho zatím nemá (dopravci ho u vzdálenějších letů ještě nenahlásili). Všech 30 typů z řádu má tvar, z 75 dopravců má každý aspoň jméno a barvy.
+
+- **737-300 (B733):** 11 letů Jet2 z Leedsu. Vlastní tvar nemá, bere se tvar 737-700 (délka 33,4 proti 33,6 m), motory a křídlo tedy neodpovídají.
+- **Polaris (PAP, Z9, Kišiněv):** nový moldavský dopravce, létá s A321 ER-PAG a pronajatým A320. Jak letadla vypadají, jsme neověřili, proto jsou bílá a jméno je jen na kartě.
+- **Bul Air (BVL), Aeroitalia (AEZ), SkyUp (SEU):** jeden až dva lety na konci března, barvy jen podle loga na webu letiště, skutečný nátěr to není. Typ u Aeroitalie a SkyUp řád neuvádí.
+- **Mimo tabuli:** nákladní lety (letiště uvádí pět pravidelných dopravců: Central Airlines, FedEx, Qatar Airways Cargo, Turkish Cargo, UPS), soukromé, vládní a vojenské. Ty jsme proti skutečnému provozu neporovnávali. Typ bez tvaru (například 757, A300, 747 nebo většina soukromých tryskáčů) se v modelu neukáže.

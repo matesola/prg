@@ -26,7 +26,7 @@ for(const n in T1STANDS)if(!STANI[n]){const s=T1STANDS[n];STANI[n]={N:[s.x,s.z],
 export const svet=(S,a,b)=>[S.N[0]-S.f[0]*b-S.f[1]*a,S.N[1]-S.f[1]*b+S.f[0]*a]
 // míry letadel: předový podvozek, spodní hrana zadního nákladového prostoru, práh pravých předních dveří, poloha zadních nákladových dveří a plnicího hrdla v křídle (vše od přídě v metrech)
 const MIRY={A319:[5.07,2.1,3.4,20.4,17],A320:[5.07,2.1,3.4,24.2,18.6],A321:[5.07,2.1,3.4,30,22.9],B737:[3.9,1.5,2.75,21.5,18.3],B738:[3.9,1.5,2.75,26.4,21.2],B739:[3.9,1.5,2.75,29,22.6],BCS1:[3.4,1.95,3.1,21.9,17.6],BCS3:[3.36,1.95,3.1,24.4,19.5],E170:[3.7,1.95,2.6,20.2,16.3],E75L:[3.7,1.95,2.6,20.2,16.3],E190:[3.7,1.95,2.7,23.6,18.3],E195:[3.7,1.95,2.7,24.4,18.3],CRJ9:[2.01,1.85,2.05,24.4,21.6]}
-const TAKE={A19N:'A319',A20N:'A320',A21N:'A321',B37M:'B737',B38M:'B738',B39M:'B739',E75S:'E75L',E290:'E190',E295:'E195'}
+const TAKE={A19N:'A319',A20N:'A320',A21N:'A321',B37M:'B737',B733:'B737',B38M:'B738',B39M:'B739',E75S:'E75L',E290:'E190',E295:'E195'}
 // o kolik je práh nákladového prostoru blíž k ose než bok trupu (změřeno na modelech)
 const VN={A319:.66,A320:.88,A321:.88,B737:.88,B738:.88,B739:.88,BCS1:.55,BCS3:.55,CRJ9:.5}
 export const miry=(typ,L)=>{const m=MIRY[TAKE[typ]||typ]||[L*.105,1.95,3,L*.655,L*.51];return{pn:m[0],nk:m[1],dv:m[2],kd:m[3],kr:m[4],vn:VN[TAKE[typ]||typ]??(typ?.[0]==='E'?.72:.5)}}
