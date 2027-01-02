@@ -66,7 +66,7 @@ const S=new T.Scene(),C=new T.PerspectiveCamera(34,1,.4,16000),start=V(.3,.4,-.8
 const lab=film(R,S,C,{sun:start,ao:.95,reach:.06,near:.25,wide:2.6,bloom:[.30,.55,1.15]})
 const orbit=new OrbitControls(C,canvas);Object.assign(orbit,{enableDamping:true,dampingFactor:.07,minDistance:5,maxDistance:2600,maxPolarAngle:1.555,rotateSpeed:.55,zoomSpeed:.8,screenSpacePanning:false})
 // ---- velikost obrazu
-let W=0,H=0,px1=1,foto=null;let E68=null;const base=()=>E68?.fov||(foto?.on?foto.fov:W<H?46:34);const body=(h,f)=>{const p=h/(2*Math.tan(f*Math.PI/360));for(const o of points)o.material.uniforms.px.value=p};function fov(f){if(Math.abs(C.fov-f)<.001&&fov.h===H)return;C.fov=f;fov.h=H;C.updateProjectionMatrix();body(H*px1,f)}
+let W=0,H=0,px1=1,foto=null;let E68=null;const base=()=>foto?.on?foto.fov:E68?.fov||(W<H?46:34);const body=(h,f)=>{const p=h/(2*Math.tan(f*Math.PI/360));for(const o of points)o.material.uniforms.px.value=p};function fov(f){if(Math.abs(C.fov-f)<.001&&fov.h===H)return;C.fov=f;fov.h=H;C.updateProjectionMatrix();body(H*px1,f)}
 // velikost se bere z plátna, ne z okna: na ploše iPhonu okno hlásí méně, než kolik displej opravdu má, a dole by zůstal pruh
 function size(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHeight;const px=Math.min(devicePixelRatio||1,2,Math.sqrt(+(Q.get('mp')||2.9)*1e6/(W*H)))*(lab?.meritko||1);R.setPixelRatio(px);R.setSize(W,H,false);C.aspect=W/H;px1=px;fov.h=0;fov(base())}
 const points=[]
@@ -196,7 +196,7 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden||mer.stop)retu
 // Stíny zblízka se kreslí každý druhý snímek, z výšky jen občas. Jakmile by se letadlo nebo vůz od svého stínu vzdálil na obrazovce o bod či dva, překreslí se hned.
 const utika=()=>{const p=C.position,m=H/2/Math.tan(C.fov*Math.PI/360),c=L.state.c,r=L.state.half+60,v_=(x,z)=>c&&Math.abs(x-c.x)<r&&Math.abs(z-c.z)<r;for(const[,q]of planes){const s=q?.visible&&q.userData.stin;if(s&&v_(s.x,s.z)&&s.distanceTo(q.position)*m>.8*s.distanceTo(p))return true}if(provoz)for(const v of provoz.P.vozy){if(!v.on||v.parkuje||v.sx==null||!v_(v.x,v.z))continue;const d=Math.hypot(v.x-p.x,v.y-p.y,v.z-p.z);if(Math.hypot(v.x-v.sx,v.z-v.sz)*m>1.5*d)return true}return false}
 function draw(dt,t){
- foto?.krok(dt,t);L.boure(zmrazeno!=null?0:dt,still);if(zmrazeno==null)G.time.value+=dt;const moved=E68?E68.krok(dt,t):world(zmrazeno!=null?0:dt,cas(t));if(E68&&S.children.length!==E68.deti)E68.skryj();dotyk?.step({planes,provoz,lide,bridges,cam:C.position,nalada:L.mood,mlha:Math.abs(S.fog.density),mokro:G.wet.value});zvuk?.krok(dt,t);
+ foto?.krok(dt,t);L.boure(zmrazeno!=null?0:dt,still);if(zmrazeno==null)G.time.value+=dt;const moved=E68?E68.krok(zmrazeno!=null?0:dt,t):world(zmrazeno!=null?0:dt,cas(t));if(E68&&S.children.length!==E68.deti)E68.skryj();dotyk?.step({planes,provoz,lide,bridges,cam:C.position,nalada:L.mood,mlha:Math.abs(S.fog.density),mokro:G.wet.value});zvuk?.krok(dt,t);
  const vede=foto?.on?rezie.step(dt):vyh.step(dt)||rezie.step(dt);if(!vede&&C.fov!==base())fov(Math.abs(C.fov-base())<.05||still?base():C.fov+(base()-C.fov)*(1-Math.exp(-dt*5)))
  if(vede){if(C.view)C.clearViewOffset();lift=bok=0}else{
  if(fly?.keep){const p=planes.get(fly.keep);if(p?.visible){const g=p.position.clone().add(V(0,3.4,0)).sub(fly.q);fly.q.add(g);fly.p.add(g)}}
