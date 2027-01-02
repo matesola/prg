@@ -14,7 +14,7 @@ import {okamzik,minut,hodiny} from './slunce.js'
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),num=n=>Math.round(n).toLocaleString('cs-CZ')
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}}
 const PRG=[50.1008,14.26],km=(a,o,b,p)=>{const r=Math.PI/180,x=Math.sin((b-a)*r/2)**2+Math.cos(a*r)*Math.cos(b*r)*Math.sin((p-o)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
-const TYPY={A319:'Airbus A319',A320:'Airbus A320',E190:'Embraer 190',BCS3:'Airbus A220-300',B738:'Boeing 737-800',B77W:'Boeing 777-300ER'},TYP={A319:'Airbus A319',A320:'Airbus A320',E190:'Embraer 190',BCS3:'Airbus A220-300',B738:'Boeing 737-800',B77W:'Boeing 777-300ER'}
+const TYPY={A319:'Airbus A319',A320:'Airbus A320',E190:'Embraer 190',BCS3:'Airbus A220-300',B738:'Boeing 737-800',B77W:'Boeing 777-300ER',A388:'Airbus A380'},TYP={A319:'Airbus A319',A320:'Airbus A320',E190:'Embraer 190',BCS3:'Airbus A220-300',B738:'Boeing 737-800',B77W:'Boeing 777-300ER'}
 // ---- trasy letů z /api/route; databáze se plete, proto se trasa u letadla na zemi a nízko ukáže jen tehdy, když jeden konec je Praha
 const routes=new Map();let wait=[]
 export function route(o,done){if(!o.f)return null;if(routes.has(o.f)){const r=routes.get(o.f);if(!r||!r.o||!r.d||r.o.ic===r.d.ic)return null;const pr=r.o.ic==='LKPR'||r.d.ic==='LKPR';return pr||!(o.gnd||o.agl<3000)?r:null}

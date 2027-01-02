@@ -46,6 +46,27 @@ for u,w in [(0,650),(800,655),(1900,650),(-500,-300),(150,-200),(1560,-500),(190
     if (l>0).any():beton|=(lab==np.bincount(l[l>0]).argmax()).astype(np.uint8)
 # pojezdovka od jihozápadního rohu plochy k dráze 13/31: práh ji na 150 m ztratil, oba konce na sebe ale navazují (vlákno LETADLA)
 cv2.polylines(beton,[np.int32([(u+3000,w+3000) for u,w in((1752,196),(1728,232),(1710,264),(1703,294),(1711,322),(1728,352))])],False,1,24)
+# Zpevněné plochy na západním okraji, odečtené z mapy 1966 (krok 0,3 m, čtení ±1 m). Asfalt je tu skoro stejně tmavý jako tráva,
+# takže ho práh nenajde: pojezdovka od plochy k dráze 04/22, odbočka k betonovému pásu na 13/31 a asfaltový roh odbavovací plochy.
+_p=lambda l:[(1690+.3*a,-420+.3*b) for a,b in l]                                                       # body výřezu mapy → scéna
+BETON_M=[_p([(408,-20),(487,-20),(487,318),(476,332),(652,503),(470,735),(385,735),(386,640),(394,300),(403,145)]),                     # pojezdovka od severu
+ [(1612,-162),(1700,-167.5),(1750,-177),(1781.5,-181),(1784.5,-155.4),(1765,-156),(1720,-152),(1612,-142)]]                            # západní pojezdovka
+ASFALT_M=[_p([(652,503),(788,640),(478,967),(440,935),(385,897),(315,882),(303,797),(386,770),(386,735),(470,735)]),
+ _p([(595,1093),(602,1160),(585,1215),(530,1310),(470,1430),(400,1570),(330,1710)])+[(1763,145),(1738,195),(1700,270),(1650,370),(1600,466),(1587,493),(1578,518),(1560,534),(1540,532),(1540,640),(1561,625),(1570,590),(1590,545),(1610,507),(1660,414),(1699,333),(1705,350),(1727,335),(1716,312),(1714,297),(1745,232)]+_p([(240,2050),(275,1985),(305,1935),(340,1860),(375,1790),(395,1740),(435,1660),(455,1625),(490,1560),(510,1510),(545,1460),(555,1410),(580,1380),(610,1310),(625,1260),(660,1237),(752,1240)]),
+ [(1540,-215),(1578,-215),(1600,-186),(1612,-181),(1612,-142),(1590,-138),(1575,-120),(1540,-120)]]                                    # spojka západní pojezdovky s dráhou
+# jihozápadní část plochy s příčkami: celá zpevněná, ostrůvky trávy se vyříznou (mapa 1966)
+BETON_M+=[_p([(560,1420),(600,1340),(625,1262),(660,1237),(752,1240),(790,1240),(800,1700),(640,2050),(505,2060),(430,2110),(285,1975),(300,1935),(340,1860),(375,1790),(395,1740),(435,1660),(455,1625),(490,1560),(510,1510)]),
+ [(1841,198),(1822,213),(1845,232),(1880,232),(1905,222),(1885.7,195),(1937,141),(1960,100),(1927,54),(1900,108),(1858,162)]]
+TRAVA_M=[_p(l) for l in([(620,1275),(660,1244),(715,1256),(750,1275),(758,1360),(690,1374),(640,1357),(610,1320)],[(588,1386),(690,1410),(765,1396),(776,1538),(700,1543),(640,1513),(580,1476),(554,1456),(556,1420)],
+ [(516,1510),(570,1521),(650,1568),(688,1588),(655,1610),(648,1640),(674,1682),(671,1744),(530,1615),(493,1577)],[(716,1652),(778,1612),(778,1650),(716,1712)],
+ [(457,1625),(505,1641),(653,1780),(615,1845),(600,1834),(470,1714),(437,1690)],[(397,1741),(440,1756),(558,1870),(500,1929),(381,1830),(373,1800)],
+ [(342,1858),(365,1866),(524,2010),(518,2052),(470,2068),(400,2030),(318,1935)])]
+_LOUKA=_p([(0,907),(315,886),(405,935),(440,980),(576,1118),(588,1160),(576,1215),(524,1310),(462,1430),(392,1570),(322,1710),(232,1890),(155,2054),(0,2054)])    # krajnice podél rohu plochy asi 10 m, ať na ni vyjdou kola
+OKOLI_M=[_p([(0,760),(300,600),(408,-20),(300,-20),(0,-20)]),_p([(0,780),(305,770),(386,735),(394,300),(360,300),(0,760)]),_LOUKA]
+def _maska(h,w,P,u0,w0,r):
+    o=np.zeros((h,w),np.uint8);vyplne(o,P,u0,w0,r);return o
+def vyplne(m_,polygony,u0,w0,r,hodnota=1):
+    for P in polygony:cv2.fillPoly(m_,[np.int32([((u-u0)/r,(w-w0)/r) for u,w in P])],hodnota)
 # starý areál v jemném kroku
 j=cv2.cvtColor(np.load('ref/jih1966.npy'),cv2.COLOR_BGR2GRAY);R=.3;U0,W0,N=1700,-420,2048
 c=j[int((W0+700)/R):int((W0+700)/R)+N,int((U0-900)/R):int((U0-900)/R)+N];c=cv2.copyMakeBorder(c,0,N-c.shape[0],0,N-c.shape[1],cv2.BORDER_REPLICATE)
@@ -86,6 +107,9 @@ for P in(json.load(open('../src/ruzyne1968/data/okruh68.json'))[k] for k in('kPl
 U=lambda u:int(u+3000);beton[U(-650):U(60),U(93):U(196)]=1;asf[U(-480):U(-140),U(196):U(205)]=1;beton[U(-360):U(-215),U(310):U(326)]=1
 _m=np.zeros_like(beton);cv2.ellipse(_m,(U(350),U(-328)),(35,122),0,0,360,1,8,cv2.LINE_AA);asf|=(_m&(1-beton))
 _k=np.ones((27,27),np.uint8);asf|=(cv2.dilate(beton,_k)&cv2.dilate(asf,_k)&(1-beton))
+# západní okraj plochy přesně podle mapy, přes hrubší práh i pás okruhu
+_z=_maska(H,W,OKOLI_M,-3000,-3000,1.)>0;beton[_z]=0;vyplne(beton,BETON_M,-3000,-3000,1.);vyplne(beton,TRAVA_M,-3000,-3000,1.,0);vyplne(beton,ASFALT_M,-3000,-3000,1.,0);vyplne(asf,TRAVA_M,-3000,-3000,1.,0);vyplne(asf,ASFALT_M,-3000,-3000,1.);asf&=(1-beton)
+beton|=cv2.dilate(beton,np.ones((5,5),np.uint8))&asf                                                    # beton zajede pod asfalt, ať ve spáře neprosvítá tráva
 pole=cv2.GaussianBlur(a.astype(np.float32),(0,0),5);lo,hi=np.percentile(pole[nd==0],[4,96]);pole=np.clip((pole-lo)/(hi-lo),0,1);pole[nd>0]=.42
 # Krajina má dvě třídy, ne plynulou škálu: zeleň (louky letiště, ozimy) a holou půdu čerstvě osetých polí. Třídu určuje jas pole
 # na mapě 1966 vyhlazený mediánem přes 40 m, takže hranice jdou po mezích polí a ne po vrstevnicích jasu (ty dělaly maskáčový vzor).
@@ -167,10 +191,11 @@ s,qq=SQ(uu,ww)
 mj[(s>-64)&(s<72)&(qq>-1)&(qq<62)]=1
 mj[(s>-34)&(s<40)&(qq>-62)&(qq<-16)]=1  # před vstupem je podle P3 parkoviště
 for s0,q0,s1,q1 in D68['parkoviste']:mj[(s>s0)&(s<s1)&(qq>q0)&(qq<q1)]=1
-mj=uhlad(mj,R,2.,500,1800)
-ma=np.zeros((N,N),np.uint8)
+mj=uhlad(mj,R,2.,500,1800);mj[(mj>0)&(_maska(N,N,OKOLI_M,U0,W0,R)>0)]=0;vyplne(mj,BETON_M,U0,W0,R);vyplne(mj,TRAVA_M,U0,W0,R,0);vyplne(mj,ASFALT_M,U0,W0,R,0)
+ma=np.zeros((N,N),np.uint8);vyplne(ma,ASFALT_M,U0,W0,R,255)
 for P,sirka in D68['silnice']:cv2.polylines(ma,[np.int32([((UW(*p)[0]-U0)/R,(UW(*p)[1]-W0)/R) for p in P])],False,255,int(round(sirka/R)),cv2.LINE_AA)
-ma=cv2.GaussianBlur(ma,(0,0),1.2).astype(np.float32)/255*(1-mj)
+ma=np.where(mj>0,cv2.dilate(ma,np.ones((13,13),np.uint8)),ma)                                         # asfalt zajede pod okraj betonu, ať ve spáře neprosvítá tráva
+ma=cv2.GaussianBlur(ma,(0,0),1.2).astype(np.float32)/255
 bm=cv2.GaussianBlur(mj.astype(np.float32),(0,0),1.2)
 tr=svet(KRAJ,uu,ww)*(.95+.10*sum2(N,N,24,2)[...,None])
 be=svet(BET,uu,ww)*(.97+.06*sum2(N,N,90)[...,None])*(.96+.08*sum2(N,N,9,1)[...,None])

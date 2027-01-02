@@ -112,7 +112,7 @@ export class Obsluha{
   if(siroky)this.siroke();else if(!S.jen&&L>27&&!/^(AT|DH)/.test(r.typ))this.odbav(r.cyklus)
  }
  // širokotrupé: nakladač u předního nákladového prostoru a kontejnery na plošinkách, jen stojí
- siroke(){const S=this.S,L=this.r.L,ry=Math.atan2(S.f[0],S.f[1]),da=[-S.f[1],S.f[0]],kA=Math.atan2(-da[0],-da[1]),put=(t,a,b,r)=>{const q=this.v(t),[x,z]=svet(S,a,b);q.poloz(x,z,r);this.stale.push(q);return q},b=L*.215,n=put('nakladac',8.1,b,kA);n.nastav({h:.05,hm:1.55});for(let i=0;i<3;i++){const p=put('plosinak',15.6+i*3.6,b,kA);if(!p.kont)p.kont=p.nalozi('kontejner',[0,.62,0,Math.PI/2]);p.kont.on=i<2}put('tahac',26.8,b,kA+Math.PI);const c=put('cisterna',15,b+8.2,ry);put('naves',15,b+8.2+6.6,ry)}
+ siroke(){const S=this.S,L=this.r.L,ry=Math.atan2(S.f[0],S.f[1]),da=[-S.f[1],S.f[0]],kA=Math.atan2(-da[0],-da[1]),put=(t,a,b,r)=>{const q=this.v(t),[x,z]=svet(S,a,b);q.poloz(x,z,r);this.stale.push(q);return q},b=L*.215,n=put('nakladac',8.1,b,kA);n.nastav({h:.05,hm:1.55});for(let i=0;i<3;i++){const p=put('plosinak',15.6+i*3.6,b,kA);if(!p.kont)p.kont=p.nalozi('kontejner',[0,.62,0,Math.PI/2]);p.kont.on=i<2}put('tahac',26.8,b,kA+Math.PI);const cA=L>70&&this.r.typ==='A388'?20.3:15/* u A380 stojí cisterna mezi vnitřním a vnějším motorem */,cB=cA>15?b+14:b+8.2;put('cisterna',cA,cB,ry);put('naves',cA,cB+6.6,ry)}
  // vrata: nejbližší, odkud se dá rozumně najet; strana +1 znamená příjezd od pravoboku
  brana(min=11.5){const S=this.S,l=S.brany.filter(a=>Math.abs(a-S.kor)>min).sort((p,q)=>Math.abs(p-S.kor)-Math.abs(q-S.kor)),lev=l.find(a=>a<S.kor);return lev!=null&&S.kor-lev<75?lev:l[0]}
  tam(g){const S=this.S,R=g<S.kor?S.R1:S.R2;return[[g,S.hl-LS],[g,R,5.5],[S.kor,R,6.5]]}

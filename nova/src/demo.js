@@ -41,7 +41,7 @@ export const CAST=[
 // prst D: stojící letadla dopravců, kteří v Praze létají v Schengenu, tedy z Terminálu 2
 export const CASTD=[{id:'LOT',type:'E190',air:'LOT',stand:26,flight:'LOT',seed:2},{id:'DLH',type:'A320',air:'DLH',stand:28,flight:'Lufthansa',seed:3},{id:'TAP',type:'A319',air:'TAP',stand:29,flight:'TAP',seed:4},{id:'TRA',type:'B738',air:'TRA',stand:30,flight:'Transavia',seed:5}]
 // Terminál 1: dopravci, kteří létají mimo Schengen
-export const CASTT=[{id:'BAW',type:'A320',air:'BAW',stand:'9',flight:'British Airways',seed:2,t1:1},{id:'THY',type:'B738',air:'THY',stand:'10',flight:'Turkish Airlines',seed:3,t1:1},{id:'EIN',type:'A320',air:'EIN',stand:'12',flight:'Aer Lingus',seed:4,t1:1},{id:'UAE',type:'B77W',air:'UAE',stand:'16',flight:'Emirates',seed:5,t1:1},{id:'EXS',type:'B738',air:'EXS',stand:'6',flight:'Jet2',seed:6,t1:1},{id:'EZG',type:'A319',air:'EZY',stand:'4',flight:'easyJet',seed:7,t1:1}]
+export const CASTT=[{id:'BAW',type:'A320',air:'BAW',stand:'9',flight:'British Airways',seed:2,t1:1},{id:'THY',type:'B738',air:'THY',stand:'10',flight:'Turkish Airlines',seed:3,t1:1},{id:'EIN',type:'A320',air:'EIN',stand:'12',flight:'Aer Lingus',seed:4,t1:1},{id:'UAE',type:'A388',air:'UAE',stand:'16',flight:'Emirates',seed:5,t1:1},{id:'EXS',type:'B738',air:'EXS',stand:'6',flight:'Jet2',seed:6,t1:1},{id:'EZG',type:'A319',air:'EZY',stand:'4',flight:'easyJet',seed:7,t1:1}]
 // ---- jízdní řád po trase: rychlost podle oblouků, plynulé rozjezdy a brzdění. zast: [{s, doba}] nebo [{s, do: čas}], mez: [od, do, rychlost]
 const KROK=2
 function jizda(p,t0,{vz=0,zast=[],mez=[],a=.8,b=.7,max=13,bok=1.1}={}){

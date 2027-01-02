@@ -2,12 +2,11 @@
 // Není to přehrávání řádu. Kdo přijede dřív a kde zastaví, je režie. Doložené je jen to, KDO a NA ČEM létal (data/pohyby.json).
 // Čistý výpočet bez three.js: letadlo(j,t) dá polohu letu j v čase t, takže se dá spočítat kdykoli a zkontrolovat v uzlu (nova/tools/letadla68/provoz.mjs).
 // VOLBA, ne doklad: používá se dráha 04/22 směrem 22, protože leží u staré plochy a vede kolem ní jednosměrný okruh. Která dráha byla kdy v provozu, nevíme.
-import {bod,DRAHY} from './misto.js'
+import {bod,DRAHY,OKRUH} from './misto.js'
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
-// ---- dráha 22 je z misto.js: a běží od severního prahu na jih. Okruh pojezdů (K_PLOSE, NA_DRAHU, LINKA) v misto.js není, body jsou odečtené z kresby země.
+// ---- dráha 22 je z misto.js: a běží od severního prahu na jih. Okruh pojezdů taky (OKRUH).
 const[R0,RK]=DRAHY['04/22'].osa,RL=Math.hypot(RK[0]-R0[0],RK[1]-R0[1]),Rd=[(RK[0]-R0[0])/RL,(RK[1]-R0[1])/RL],RX=z=>R0[0]+(z-R0[1])*Rd[0]/Rd[1]
 export const draha=a=>[R0[0]+a*Rd[0],R0[1]+a*Rd[1]]
-const r31=x=>594.5+.0362*(x+900)
 // hladká cesta přes body: dostředivý Catmull-Rom, rozložený po metru
 function cesta(B){const P=[[2*B[0][0]-B[1][0],2*B[0][1]-B[1][1]],...B,[2*B.at(-1)[0]-B.at(-2)[0],2*B.at(-1)[1]-B.at(-2)[1]]],o=[];
  for(let i=1;i<P.length-2;i++){const[p0,p1,p2,p3]=[P[i-1],P[i],P[i+1],P[i+2]],d=(a,b)=>Math.max(1e-4,Math.hypot(a[0]-b[0],a[1]-b[1])**.5),t1=d(p0,p1),t2=t1+d(p1,p2),t3=t2+d(p2,p3),n=Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1]))
@@ -23,12 +22,11 @@ function jizda(p,{v0=0,max=13,mez=[],a=.6,b=.6,bok=.75}={}){const n=Math.ceil(p.
 // ---- stání v provozu. A1 a B1 jsou z F1, A2 a B2 jsou proti mapě 1966 posunuté o 45 m k jihovýchodu, aby mezi dvojicemi byl průjezd a každý stroj zajel i odjel vlastní silou.
 export const MISTA={A1:{s:-20,q:75.7},B1:{s:-.2,q:114.3},A2:{s:118,q:75.7},B2:{s:118,q:123}}
 const DOSED=300 // m od prahu, kde se dosedá
-const K_PLOSE=[...[650,1000,1180,1290].map(a=>draha(a)),[1530,656],[1548,677],[1578,r31(1578)],[1640,r31(1640)],[1750,r31(1750)],[1900,r31(1900)],[2050,r31(2050)],[2105,700],[2143,686],[2166,655],[2173,615],[2165,565],[2141,520],[2105,489],[2060,476],[1980,466],[1890,453],[1812,435],[1772,413],[1741,371],[1713,328],[1704,296],[1714,258],[1756,190],[1812,78],[1856,-18]]
+const K_PLOSE=OKRUH.kPlose,NA_DRAHU=OKRUH.naDrahu // okruh pojezdů je v data/okruh68.json, zem68.py pod ním kreslí zpevněný pás
 const sq=l=>l.map(q=>bod(...q))
 const PRIJEZD={A1:[[0,181],[-12,166],[-38,157],[-76,152],[-104,136],[-113,112],[-106,90],[-92,78.5]],B1:[[0,182],[-12,167],[-38,160],[-84,156],[-110,146],[-117,131],[-108,118],[-94,114.5]],A2:[[2,182],[10,163],[28,141],[45,114],[58,90],[72,77.5]],B2:[[2,182],[12,164],[29,145],[46,130],[62,124]]}
 const ODJEZD={A1:[[9,75.7],[26,79],[39,94],[42,113],[39,134],[27,153],[2,162]],B1:[[12,114.3],[27,119],[35,133],[27,152],[2,162]],A2:[[110,75.7],[127,77.5],[144,88],[150,106],[150,129],[140,154],[118,167],[90,171],[50,170],[2,163.5]],B2:[[106,123],[120,126],[130,139],[123,157],[104,167],[80,168.5],[50,168],[2,163.5]]}
-const NA_DRAHU=[...sq([[-30,161],[-65,159],[-100,153],[-130,138],[-154,112],[-172,78]]),[1813,-292],[1822,-335],[1824,-385],[1819,-430],[1806,-480],[1787,-535],[1766,-585],[1740,-630],[1706,-665],[1668,-684],[1632,-690]]
-const ROZJEZD_A=75,LINKA=[[1632,-690],[1600,-688],[1576,-673],[RX(-640)+2,-645],draha(ROZJEZD_A),draha(ROZJEZD_A+25)]
+const ROZJEZD_A=75,LINKA=OKRUH.linka
 // trasy závisí na délce stroje: střed stojícího letadla je L/2 za místem přídě
 const tr=new Map();function trasy(misto,L){const k=misto+L;if(!tr.has(k)){const m=MISTA[misto],c=m.s-L/2,f=bod(c,m.q),pr=PRIJEZD[misto].filter(p=>p[0]<c-12||p[1]>m.q+8),vj=ODJEZD[misto].filter(p=>p[0]>c+10||p[1]>m.q+2)
   const dov=cesta([draha(DOSED),...K_PLOSE,...sq(pr),f]),ven=cesta([f,...sq(vj),...NA_DRAHU]),lin=cesta(LINKA);let od=0;for(;od<dov.L;od+=5)if(dov.kde(od)[1]>628)break
