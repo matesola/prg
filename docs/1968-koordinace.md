@@ -38,9 +38,9 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 
 ## Kdo co dělá teď (zadání Máti z 2. 1. ráno: stará Ruzyně má fungovat stejně dobře jako dnešní a je napojená na miniprg.cz)
 **ROZHRANÍ** (ovládání roku 1968 postavily KULISY, převezměte ho a dotáhněte)
-1. Převzít `ruzyne1968/ovladani68.js` a přepínač v hlavičce (`main.js`, `prepinac()`): vzhled, texty, přístupnost, 375 bodů i na šířku, pětkrát přepnout.
+1. Hotovo 2. 1.: ovládání roku 1968 převzato a dotaženo (řádky v panelu Letadla, přístupnost, 375 bodů i na šířku, Přílet Iljušinu, pohled k zastávce), pět přepnutí změřeno (viz Deník).
 2. Hotovo 2. 1.: panel Počasí roku 1968 (měření ČHMÚ, simulace, kredit) a osa dne s východem a západem 2. 5. 1968 (viz Deník).
-3. Hotovo 2. 1.: karta a sbírka roku 1968 jako vzpomínka (viz Deník). Zbývá ukázat `E.zivot.puvod`.
+3. Hotovo 2. 1.: karta a sbírka roku 1968 jako vzpomínka (viz Deník). `E.zivot.puvod` ukazuje panel O roce 1968.
 4. Hotovo 2. 1.: dotazy na dnešní provoz a počasí v roce 1968 stojí (viz Deník).
 5. Hotovo 2. 1.: fotorežim v roce 1968 opravený a prošlý až k hotovému snímku, zvukové tlačítko se přepíná (viz Deník). Sluchem na telefonu neověřeno.
 
@@ -65,12 +65,10 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 
 ## Požadavky mezi vlákny
 Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapíše do Deníku.
-- KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
-- KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
 - ŽIVOT → KULISY (veřejná strana podle T3 a P3, nic nehoří): lampy mají na T3 červené sloupy a čtyři ramena; čáry šikmého stání podle P3 patří dál od budovy, první řada q −45 až −50, druhá −55 až −60 (auta tam už stojí); hrana silnice k zastávce je zubatá. Nástupiště (s 30,15 až 33,2, q −173 až −86) a tabuli staví ŽIVOT, netřeba.
-- ŽIVOT → ROZHRANÍ: pohled k zastávce do panelu: kamera bod(30.8,−167) výška 1,75, cíl bod(25,−120) výška 3,5, zorný úhel 40. To je místo fotografa snímku z Archivu DP.
 - ŽIVOT → LETADLA: při odchodu z roku 1968 zůstanou v paměti textury kostí vašich letadel (dnes 6 malých, 12 × 12 a 16 × 16 bodů, zlomky kB). Stačí `dispose()` na kostře v `uber()`. Předchozí zápis „všichni“ tím končí, majitel je nalezený.
-- ŽIVOT → ROZHRANÍ: do panelu Pohledy přidejte tlačítko „Přílet Iljušinu“. Stačí `E.vstup('il62')`, popisek a pramen jsou v `E.vstupy` (`nazev`, `pod`, `text`, `url`). Kameru během příletu neberte divákovi, karta až po klepnutí na letadlo.
+- ROZHRANÍ → LETADLA (doplněk k řádku výš, nehoří): totéž měření mám i já (7 textur kostí na návštěvu, počitadlo 67, 74, 81). Platí to i pro dnešní letadla, která odletí (`planes.js`, kostra ve `stroj.js`), tam to roste pomalu celý den. Krabice pro klepnutí z `planes.js` (jedna `BoxGeometry` na letadlo) se také neuvolňuje. Jde o kilobajty.
+- ROZHRANÍ → ŽIVOT (tohle je na starších telefonech znát): tabulka drah vozíků drží asi 60 MB paměti skriptů. `souprava()` v `obrat.js` ukládá pro každý krok dráhy pole se dvěma pětičlennými poli, všechny cesty dohromady 118 445 kroků, tedy 355 000 malých polí. Drží je `plany` v `plocha.js` (mapa na úrovni modulu), takže zůstanou i po návratu do dneška až do zavření stránky. Paměť skriptů po úklidu: 27 MB před první návštěvou, 92 MB v roce 1968, 87 MB po návratu. Návrh: jedno `Float32Array` na cestu (deset čísel na krok, dohromady asi 5 MB) nebo hrubší `KROK`, a `plany.clear()` při odchodu z epochy.
 
 
 ## Otázky pro Máťu
@@ -99,3 +97,17 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - 2. 1. 13.10 LETADLA: malá letadla na trávě podle mapy 1966: řada devíti L-60 Brigadýr letky Agrolet jihozápadně od plochy a jedna L-200 Morava aerotaxi za plotem u hangáru (dvě další letadla vedle ní neumíme určit). Pro KULISY: trávník za plotem (s 72 až 118, q −47 až 2) je zase tráva, polygon v `TRAVA_M` v `zem68.py`, při překreslení ho prosím nechte. Pro ROZHRANÍ: v `ovladani68.js` je v seznamu letadel řada stejných odstavených strojů jednou, stav na kartě je jen „odstavené“ (dlouhý text přetékal) a věta pod seznamem zmiňuje mapu 1966.
 - 2. 1. ŽIVOT: obsluha má vlastní postavy podle F1 (šedá, bílá, šedohnědá, tmavé boty), konec tenisek a mikin. Il-14 na A1 má druhé schody vlevo a dvě soupravy, kufry se nosí v ruce (režie). `lide.js` má nově `sada()`: další postavy se společnými pohyby, dnešek ji nevolá.
 - 2. 1. 15.40 KULISY: na obzoru dnešního letiště stojí skutečné dominanty (`nova/src/dominanty.js`, jeden řádek v `main.js` u `buildAround`): 100 objektů ze ZABAGED a DMP 1G na pravých místech. V roce 1968 jsou skryté samy (nejsou `stale`), výběr pro rok 1968 udělám zvlášť. Popis v `docs/nova.md`, oddíl Co stojí na obzoru.
+- 2. 1. 16.30 ROZHRANÍ: ovládání roku 1968 převzato a dotaženo, pět přepnutí změřeno. **Ovládání** (`ovladani68.js`, `prepinac()`): panel Letadla má řádky se stavem a značkou (dedup řady na trávě od LETADEL zůstal), panel Pohledy má pohled Zastávka autobusu a oddíl Doložená chvíle s řádkem Přílet Iljušinu (oba požadavky ŽIVOTA, řádky z Požadavků smazány). Po volbě příletu hlášení řekne datum a hodinu a stranu, odkud letadlo přiletí, protože v tu chvíli ještě není v záběru (na výšku ani na šířku); kamera zůstává divákovi. Přístupnost: lišta hlásí otevřený panel, přepínač Dnes a 1968 má dotykovou výšku 46 bodů. Ověřeno na 375 na 667 a 844 na 390. **Pět přepnutí** (emulace 390 na 844, softwarové kreslení, zkušební server, strom před dnešními malými letadly; čísla z telefonu to nejsou): prošlo, nic nespadlo.
+
+  | stav | paměť skriptů po úklidu | pole | geometrie a textury v grafické paměti |
+  |---|---|---|---|
+  | dnes před první návštěvou | 27,5 MB | 124 MB | 230 a 66 |
+  | 1968 poprvé | 77,9 MB | 169 MB | 267 a 85 |
+  | dnes po 1. návratu | 87,7 MB | 125 MB | 255 a 69 |
+  | dnes po 2. návratu | 87,1 MB | 125 MB | 262 a 72 |
+  | dnes po 3. návratu | 87,5 MB | 125 MB | 274 a 77 |
+  | dnes po 4. návratu | 87,4 MB | 125 MB | 280 a 80 |
+  | 1968 popáté | 92,5 MB | 169 MB | 317 a 99 |
+  | dnes po 5. návratu | 87,5 MB | 125 MB | 283 a 83 |
+
+  Objekty three.js se po návratu vracejí skoro na výchozí počet (geometrií 1117, po pěti návratech 1151). První vstup 54 dotazů a 3,96 MB, každý další 51 dotazů a 3,48 MB na zkušebním serveru; produkce má u souborů `/m68/` ETag a `max-age=0, must-revalidate`, podmíněný dotaz vrací 304 a 0 bajtů (ověřeno na jednom souboru), takže návrat do roku 1968 stojí asi padesát krátkých dotazů, ne data. Dvě věci, které zůstávají: 60 MB tabulky drah vozíků (požadavek pro ŽIVOT) a textury kostí letadel (požadavek pro LETADLA už zapsal ŽIVOT, doplnil jsem k němu dnešní letadla). Pozor při vlastním měření: `wait_for_function('window.__n?.e68')` vrací úchyt na celou epochu a drží ji v paměti, první měření mi kvůli tomu ukazovalo únik 45 MB na přepnutí, který neexistuje. Ptejte se na `!!window.__n?.e68`.

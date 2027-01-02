@@ -1,26 +1,29 @@
 // Květen 1968: ovládání epochy na hlavní stránce. Stejná lišta a stejný panel jako dnešek (D.ui.show), jen s obsahem roku 1968:
-// Pohledy, Letadla, Počasí (dnešní panel) a O roce 1968 s prameny a licencemi. Klepnutí na letadlo ukáže jeho kartu a jde ho sledovat.
+// Pohledy (a doložená chvíle s datem, zatím přílet Il-62), Letadla, Počasí roku 1968 a O roce 1968 s prameny a licencemi. Klepnutí na letadlo ukáže jeho kartu a jde ho sledovat.
 // Postavily KULISY, aby stará Ruzyně šla ovládat z miniprg.cz. ROZHRANÍ si soubor může převzít (docs/1968-koordinace.md).
 import * as T from 'three'
 import {pocasi68} from './pocasi68.js'
 import {vyrobniList} from './letadla.js'
 const ik=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
-const POHLEDY=[['f1','Jako na fotografii'],['zabrana','Za zábranou'],['vypravny','Obě výpravny'],['verejna','Od města'],['letiste','Celé staré letiště'],['sever','Nové letiště na severu'],['hangar','Nový hangár']]
+const POHLEDY=[['f1','Jako na fotografii'],['zabrana','Za zábranou'],['vypravny','Obě výpravny'],['verejna','Od města'],['zastavka','Zastávka autobusu'],['letiste','Celé staré letiště'],['sever','Nové letiště na severu'],['hangar','Nový hangár']]
 const CO={stojí:'stojí',pojíždí:'pojíždí',přistává:'přistává',vzlétá:'vzlétá'}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
 export function ovladani68(D,E){
+ /* pohled k zastávce linky 119: místo fotografa snímku z Archivu DP (zadal ŽIVOT) */if(!E.pohledy.zastavka&&E.misto?.bod){const o=E.misto.bod(30.8,-167),c=E.misto.bod(25,-120);E.pohledy.zastavka={p:[o[0],1.75,o[1]],t:[c[0],3.5,c[1]],fov:40}}
  const ui=D.ui,nav=document.querySelector('#dok nav.lista'),poc=nav?.querySelector('[data-panel=svetlo]'),platno=D.R.domElement,panel=document.querySelector('#panel'),pridane=[]
  const tl=(txt,d,co,pred)=>{const b=document.createElement('button');b.className='k68';b.dataset.r68=co;b.innerHTML=ik(d)+txt;nav.insertBefore(b,pred);pridane.push(b);return b}
  if(nav){tl('Pohledy','M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 9.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z','pohledy',poc);tl('Letadla','M12 3c1 0 1.500 1.200 1.500 2.600V9.500L21 14v2l-7.500-2.300v4L16 19.500V21l-4-1.100L8 21v-1.500l2.500-1.800v-4L3 16v-2l7.500-4.500V5.600C10.500 4.200 11 3 12 3z','letadla',poc);tl('O roce 1968','M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v6M12 7.500v.500','o',poc?.nextSibling||null)}
- const st=document.createElement('style');st.textContent='body.r68 #dok .lista>button:not(.k68):not([data-panel=svetlo]){display:none}body.r68 #znacky{display:none}body.r68 #panel a{color:inherit;text-underline-offset:2px}';document.head.appendChild(st);pridane.push(st)
+ const st=document.createElement('style');st.textContent='body.r68 #dok .lista>button:not(.k68):not([data-panel=svetlo]){display:none}body.r68 #znacky{display:none}body.r68 #panel a{color:inherit;text-underline-offset:2px}body.r68 #panel .cipy{flex-wrap:wrap}body.r68 #panel .cipy button{flex:1 1 auto;min-height:44px}';document.head.appendChild(st);pridane.push(st)
  // ---- sledování letadla: kamera se veze s ním, otáčení a přiblížení zůstává na divákovi
  let sled=null;const byl=new T.Vector3(),d=new T.Vector3()
  const sleduj=o=>{const g=o.g,f=new T.Vector3(0,0,-1).applyQuaternion(g.quaternion),L=g.userData.L||35;sled=o;byl.copy(g.position);E.fov=40;D.orbit.minDistance=8;D.orbit.target.copy(g.position).add(d.set(0,3.5,0));const k=innerWidth<innerHeight?2.1:1.25;/* na výšku dál, ať se vejde celé letadlo */D.C.position.copy(g.position).addScaledVector(f,L*.5*k).add(d.set(-f.z*L*k,L*.2*k+4,f.x*L*k));D.fov(40)}
  // ---- obsah panelů
  const jmeno=o=>{const[t,s,z]=o.klic.split('|');return{t,s,z:z||o.zaznam?.znacka||''}}
  const kde=o=>o.misto==='odstavené'?'odstavené':`${CO[o.co]||o.co||''}${o.co==='stojí'&&o.misto?`, stání ${o.misto}`:''}`
- const pohledy=()=>ui.show('p68','Kam se podívat',`<div class="cipy">${POHLEDY.filter(([k])=>E.pohledy[k]).map(([k,n])=>`<button style="white-space:nowrap" data-r68="pohled:${k}">${n}</button>`).join('')}</div><p>Tažením se rozhlédneš, dvojím klepnutím přiblížíš. Záběr Jako na fotografii stojí tam, kde v květnu 1968 fotil Míla Daniel.</p>`)
- const letadla=()=>{const L=E.letadla.seznam().filter((o,i,a)=>o.misto!=='odstavené'||a.findIndex(q=>q.klic===o.klic)===i);/* řada stejných letadel na trávě je v seznamu jednou */ui.show('l68','Letadla na ploše',L.length?`<div class="cipy">${L.map(o=>{const j=jmeno(o);return`<button style="white-space:nowrap" data-r68="let:${esc(o.id)}">${esc(j.t)} ${esc(j.s)}${o.co&&o.co!=='stojí'?`, ${esc(CO[o.co]||o.co)}`:''}</button>`}).join('')}</div><p>Typy a společnosti jsou z letového řádu léta 1968 a z dobových fotografií, letadla na trávě z letecké mapy 1966. Provoz běží ve smyčce, časy neodpovídají hodinám.</p>`:'<p>Letadla se ještě načítají.</p>')}
+ /* doložená chvíle s datem a hodinou (vstupy.js, ŽIVOT): nastaví světlo, místo diváka a okamžik ve smyčce, kameru pak nechá divákovi. Dokud se obsluha plochy nenačte, řádek chybí */
+ const chvile=()=>(E.vstup&&E.vstupy||[]).map(v=>`<p class="vz">Doložená chvíle</p><button class="rada" data-r68="vstup:${esc(v.id)}"><span><b>${esc(v.pod)}</b><small>${esc(v.nazev)}</small></span><i>přehrát</i></button><small style="margin-top:6px">${esc(v.text)}${v.url?` <a href="${esc(v.url)}" target="_blank" rel="noopener">Pramen</a>`:''}</small>`).join('')
+ const pohledy=()=>ui.show('p68','Kam se podívat',`<div class="cipy">${POHLEDY.filter(([k])=>E.pohledy[k]).map(([k,n])=>`<button style="white-space:nowrap" data-r68="pohled:${k}">${n}</button>`).join('')}</div>${chvile()}<small style="margin-top:10px">Záběr Jako na fotografii stojí tam, kde v květnu 1968 fotil Míla Daniel.</small>`)
+ const letadla=()=>{const L=E.letadla.seznam().filter((o,i,a)=>o.misto!=='odstavené'||a.findIndex(q=>q.klic===o.klic)===i)/* řada stejných letadel na trávě je v seznamu jednou (LETADLA) */.sort((a,b)=>(a.misto==='odstavené')-(b.misto==='odstavené'));ui.show('l68','Letadla na ploše',L.length?`${L.map(o=>{const j=jmeno(o);return`<button class="rada" data-r68="let:${esc(o.id)}"><span><b>${esc(j.t)} ${esc(j.s)}</b><small>${esc(kde(o))}</small></span><i>${esc(j.z)}</i></button>`}).join('')}<small style="margin-top:10px">Typy a společnosti jsou z letového řádu léta 1968 a z dobových fotografií, letadla na trávě z letecké mapy 1966. U značky karta říká, čím je doložená. Provoz běží ve smyčce, časy neodpovídají hodinám.</small>`:'<p>Letadla se ještě načítají.</p>')}
  // ---- karta letadla jako vzpomínka: typ, společnost, pramen a míra přesnosti. Značka jen u doloženého stroje, žádné body ani odemykání.
  // Jde do stejných desek jako dnešní letadla, ale do vlastního seznamu (denik.js, vzpominky), dnešní pozorování nepřepisuje.
  const ARCH='#7a5230',m1=x=>x?x.toFixed(1).replace('.',',')+' m':'',odkud=d=>d==='F1'?'fotografie Míly Daniela z května 1968':/^planes\.cz/.test(d)?'snímek z Ruzyně z jara 1968, '+d:'písemné prameny '+d
@@ -36,7 +39,7 @@ export function ovladani68(D,E){
 <p><b>Odhad nebo režie:</b> výšky a detaily budov, místa osvětlovacích stožárů na severu, pohyb letadel, lidí a techniky, hodina a počasí.</p>${E.zivot?.puvod?.dolozene?`<p><b>Obsluha na ploše:</b> ${esc(E.zivot.puvod.dolozene)} ${esc(E.zivot.puvod.rezie||'')}</p>`:''}
 <small>Předloha záběru: Míla Daniel, Tu-104 ČSA a Caravelle Air France, Praha, květen 1968, <a href="https://commons.wikimedia.org/wiki/File:CSA_Tupolev_Tu-104_and_Air_France_Caravelle_at_Prague_Airport.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Podklad měření: ortofotomapa 1966, IPR Praha, letecké snímky VGHMÚř Dobruška. Počasí: zdroj dat ČHMÚ, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, výběr a převod jsou naše úpravy.</small>
 <div class="akce" style="margin-top:14px"><button data-r68="dnes">Zpět do dneška</button><button class="hl1" data-r68="pohled:f1">Jako na fotografii</button></div>`)
- const uvod=()=>ui.show('u68','Ruzyně, květen 1968',`<p>Stojíš na starém letišti, jak vypadalo před přestěhováním na sever. Budovy a plocha jsou podle mapy z roku 1966 a dobových fotografií, letadla podle letového řádu a dobových fotografií.</p><p>Tažením se rozhlédneš. Klepni na letadlo a dozvíš se, které je doložené.</p><div class="akce"><button data-r68="o">Co je doložené</button><button class="hl1" data-r68="zavri">Rozhlédnu se</button></div>`)
+ const uvod=()=>ui.show('u68','Ruzyně, květen 1968',`<p>Stojíš na starém letišti, jak vypadalo před přestěhováním na sever. Budovy a plocha jsou podle mapy z roku 1966 a dobových fotografií, letadla podle letového řádu a dobových fotografií.</p><p>Tažením se rozhlédneš. Klepni na letadlo a na jeho kartě uvidíš, co je o něm doložené.</p><div class="akce"><button data-r68="o">Co je doložené</button><button class="hl1" data-r68="zavri">Rozhlédnu se</button></div>`)
  // ---- počasí: co se ten den naměřilo, a simulace oblohy a srážek. Dnešní panel Počasí se v roce 1968 neukazuje
  const OBL=[[0,'Jasno'],[2,'Polojasno'],[3,'Oblačno'],[4,'Zataženo']],POC=[['sucho','Sucho'],['mlha','Mlha'],['dest','Déšť'],['bourka','Bouřka']]
  let simV=null,simO=null;const seg=(k,l,a,n)=>`<p class="vz">${n}</p><div class="volba" role="group" aria-label="${n}">${l.map(([v,t])=>`<button data-r68="${k}:${v}" aria-pressed="${v===a}">${t}</button>`).join('')}</div>`
@@ -48,7 +51,10 @@ export function ovladani68(D,E){
  const klik=e=>{if(e.target.closest?.('[data-panel=svetlo]')){e.stopPropagation();e.preventDefault();pocasi();return}const b=e.target.closest?.('[data-r68]');if(!b)return;const[co,arg]=b.dataset.r68.split(':');e.stopPropagation()
   if(co==='tehdy'||co==='obl'||co==='poc'){zmen(co,arg);return}
   if(co==='pohledy')pohledy();else if(co==='letadla')letadla();else if(co==='o')oRoce();else if(co==='zavri')ui.close();else if(co==='dnes'){ui.close();D.zpet()}
-  else if(co==='pohled'){sled=null;ui.close();E.pohled(arg)}else if(co==='let'){const o=najdi(arg);if(o)karta(o)}else if(co==='sleduj'){const o=najdi(arg);ui.close();if(o)sleduj(o)}}
+  else if(co==='pohled'){sled=null;ui.close();E.pohled(arg)}else if(co==='vstup'){const v=(E.vstupy||[]).find(x=>x.id===arg);sled=null;if(v&&E.vstup?.(arg))ohlas={v,n:3}}else if(co==='let'){const o=najdi(arg);if(o)karta(o)}else if(co==='sleduj'){const o=najdi(arg);ui.close();if(o)sleduj(o)}}
+ /* po vstupu do doložené chvíle: datum a hodina, a když přilétající letadlo ještě není v záběru, ze které strany přiletí (spočítáno z kamery, ne napsáno napevno). Kamera zůstává divákovi */
+ let ohlas=null;const w3=new T.Vector3(),ohlas_=()=>{const v=ohlas.v;ohlas=null;const o=E.letadla.seznam().find(o=>o.co==='přistává');let odkud='';if(o){D.C.updateMatrixWorld();w3.copy(o.g.position).applyMatrix4(D.C.matrixWorldInverse);const sir=Math.tan(D.C.fov*Math.PI/360)*D.C.aspect;if(w3.z>0)odkud='za tebou';else if(Math.abs(w3.x)>-w3.z*sir)odkud=w3.x>0?'zprava':'zleva'}
+  ui.say?.(odkud?`${v.nazev}. ${jmeno(o).t} přilétá ${odkud}.`:`${v.nazev}. ${v.pod}.`)}
  document.addEventListener('click',klik,true)
  // ---- klepnutí na letadlo ve scéně
  let dol=null;const dolu=e=>{dol={x:e.clientX,y:e.clientY,t:performance.now()}},nahoru=e=>{if(document.body.classList.contains('foto')){dol=null;return}/* při focení klepnutí ostří, kartu neotvírá */if(!dol||performance.now()-dol.t>380||Math.hypot(e.clientX-dol.x,e.clientY-dol.y)>9){dol=null;return}dol=null
@@ -57,6 +63,7 @@ export function ovladani68(D,E){
   if(nej)karta(nej)}
  platno.addEventListener('pointerdown',dolu);platno.addEventListener('pointerup',nahoru)
  uvod()
- return{sleduj,jmeno:id=>{const o=najdi(id);return o?jmeno(o):null},/* pro popisek snímku z fotorežimu (main.js) */krok(){if(!sled)return;const g=sled.g;if(!g.parent||!g.visible){sled=null;return}d.copy(g.position).sub(byl);if(d.lengthSq()>0){D.C.position.add(d);D.orbit.target.add(d);byl.copy(g.position)}},
+ const CI={pohledy:'p68',letadla:'l68',o:'o68'};let otev;const aria=()=>{const o=ui.open;if(o===otev)return;otev=o;for(const b of nav?.querySelectorAll('.k68')||[])b.setAttribute('aria-expanded',o===CI[b.dataset.r68]||b.dataset.r68==='o'&&o==='u68');poc?.setAttribute('aria-expanded',o==='w68')};aria()
+ return{sleduj,jmeno:id=>{const o=najdi(id);return o?jmeno(o):null},/* pro popisek snímku z fotorežimu (main.js) */krok(){aria();if(ohlas&&--ohlas.n<=0)ohlas_();if(!sled)return;const g=sled.g;if(!g.parent||!g.visible){sled=null;return}d.copy(g.position).sub(byl);if(d.lengthSq()>0){D.C.position.add(d);D.orbit.target.add(d);byl.copy(g.position)}},
   pust(){sled=null},pryc(){document.removeEventListener('click',klik,true);platno.removeEventListener('pointerdown',dolu);platno.removeEventListener('pointerup',nahoru);for(const p of pridane)p.remove();ui.close()}}
 }
