@@ -26,5 +26,20 @@ for m in range(M):
         q=(d>=d0)&(d<d1)&~np.isnan(el)
         out[i,m]=-.0128
         if q.any():j=np.argmax(np.where(q,el,-9));out[i,m]=float(np.clip(el[j],-.0128,.0127));kde[i,m]=d[j]
+# Dvě bližší pásma (3 až 8 a 8 až 20 km) z modelu povrchu DMP 1G, tedy i se stavbami a porostem (obzor/stahni.py). Počítá se po 0,05°
+# a do půlstupně jde medián, aby jednotlivé věže a domy nedělaly hrby: ty stojí ve 3D zvlášť (obzor/dominanty.py).
+if os.path.exists('ref/dmp_blizko.npy'):
+    def sada(nm,r):
+        A=np.load(f'ref/{nm}.npy');n=A.shape[0];p=2*r/n
+        def v(x,y):
+            i=(x-(x0-r))/p-.5;j=((y0+r)-y)/p-.5;i0=np.clip(np.floor(i).astype(int),0,n-2);j0=np.clip(np.floor(j).astype(int),0,n-2);fi=np.clip(i-i0,0,1);fj=np.clip(j-j0,0,1)
+            return A[j0,i0]*(1-fi)*(1-fj)+A[j0,i0+1]*fi*(1-fj)+A[j0+1,i0]*(1-fi)*fj+A[j0+1,i0+1]*fi*fj
+        return v
+    PB=sada('dmp_blizko',9000);PD=sada('dmp_dal',21000);h0=float(sada('dmr_dal',21000)(np.array([x0]),np.array([y0]))[0])+3;J=10;fine=np.zeros((2,M*J),np.float32)
+    for m in range(M*J):
+        fi=2*math.pi*(m-J/2+.5)/(M*J);de=math.cos(fi)*U[0]+math.sin(fi)*W[0];ds=math.cos(fi)*U[1]+math.sin(fi)*W[1];g=math.atan2(de,-ds)-gam;sg,cg=math.sin(g),math.cos(g)
+        for b,(d,F) in enumerate(((np.arange(3000,8000,6.),PB),(np.arange(8000,20000,14.),PD))):fine[b,m]=((F(x0+d*sg,y0+d*cg)-h0-d*d*(1-k)/(2*R))/d).max()
+    for b in range(2):out[b]=np.clip(np.median(fine[b].reshape(M,J),axis=1),-.0128,.0127)
+    print('bližší pásma z modelu povrchu, oko',round(h0,1),'m')
 for i in range(4):print(PAS[i],'největší výška',round(math.degrees(out[i].max()),2),'° ve směru scény',round(np.argmax(out[i])/2,1),'° vzdálenost',round(float(kde[i,np.argmax(out[i])])/1000,1),'km, medián',round(math.degrees(float(np.median(out[i]))),2),'°')
-json.dump({'puvod':'Obzor z Ruzyně spočítaný z DMR 5G (ČÚZK), stanoviště uprostřed letiště, oko 3 m nad terénem, zakřivení Země a lom k = 0,13. Čtyři pásma vzdálenosti: 3 až 8, 8 až 20, 20 až 45, 45 až 90 km.','krok':360/M,'pasma':[[int(round(v*1e4)) for v in out[i]] for i in range(4)]},open('../src/data/obzor.json','w'),separators=(',',':'))
+json.dump({'puvod':'Obzor z Ruzyně spočítaný z DMR 5G (ČÚZK), stanoviště uprostřed letiště, oko 3 m nad terénem, zakřivení Země a lom k = 0,13. Čtyři pásma vzdálenosti: 3 až 8, 8 až 20, 20 až 45, 45 až 90 km. Dvě bližší jsou z modelu povrchu DMP 1G (se stavbami a porostem, medián po půlstupni), dvě vzdálenější z terénu.','krok':360/M,'pasma':[[int(round(v*1e4)) for v in out[i]] for i in range(4)]},open('../src/data/obzor.json','w'),separators=(',',':'))
