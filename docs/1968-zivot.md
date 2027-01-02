@@ -44,13 +44,26 @@ Autobus linky 119 objede každých 7 minut: přijede od města, vystoupí z něj
 ## Co je doložené, co odhad a co režie
 - **Z fotky F1:** co u letadel stálo, kde zhruba, tvar a barvy. GSE06 je zřetelně vysokozdvižný vozík. Stroje u zavazadel jsou plošinové vozíky se stojícím řidičem. Skříně GSE07 a GSE08 vypadají na jeden typ, maják na střeše ukazuje na vlastní pojezd.
 - **Odhad:** rozměry techniky, vlastní pojezd schodů a skříně, zvedání ramene schodů.
-- **Režie:** trasy, pořadí, minuty, počty lidí, návštěvníci, oblečení cestujících a to, odkud kdo vychází.
+- **Režie:** trasy, pořadí, minuty, počty lidí, návštěvníci a to, odkud kdo vychází.
 - Tahač, cisterna a autobus na ploše nejsou, podklad k nim pro tuhle plochu nemáme.
 
-## Obsluha: oblečení podle F1
-Na F1 je osm mužů. U vozíků šedé oblečení (muž vepředu má rozhalenou košili), u schodů ke Caravelle dva celí v bílém, u jejího podvozku dva v šedohnědém. Nahoře i dole stejný tón, tmavé boty. Podle toho: řidiči a nakladači šedí, obsluha schodů bílá, mechanik šedohnědý.
-- **Odhad:** že jde o košili a kalhoty (a ne o kombinézu vcelku), střih, záhyby. Snímek ukazuje jen hrubý tvar. Přiřazení barev k profesím je výklad jediné fotografie. Tmavou pokrývku hlavy řidiče vlevo jsme vynechali, nejde poznat, co to je.
-- **Výroba:** vlastní malá sada `public/nova/r68/obsluha.{bin,webp}` (2 postavy, 3 úrovně podrobnosti, 250 kB, stahuje se až s rokem 1968). Pohyby bere ze společné sady (`lide.js`, `sada()`). Oblečení MakeHuman, CC0. Postup v `/tmp/lide`: stavebnice humanforge do `hfr`, `esbuild hfr/src/human/index.ts --bundle --external:three` do `hf.mjs`, `tools/lide/postavy.mjs` s `osoby.mjs` z `tools/ruzyne1968/obsluha`, pak odtamtud `arch68.py`, `lod68.mjs`, `uprava68.py`.
+## Lidé a oblečení
+**Prameny.** F1 (Míla Daniel, květen 1968) pro barvy obsluhy. Pro zbytek 21 snímků Marie Šechtlové z letiště Ruzyně v archivu Šechtl a Voseček: https://sechtl-vosecek.ucw.cz/en/cml/dir/Ruzyne_airport.html. Archiv u nich nemá rok. Jsou z let, kdy létal Il-18 OK-PAE a v pozadí stály jeřáby, počasí je letní. Všechna práva vyhrazena, slouží jen jako předloha, do stránky nepatří.
+
+| Co | Odkud | Jistota |
+|---|---|---|
+| obsluha u vozíků šedá, u schodů bílá, u podvozku šedohnědá, tmavé boty | F1 | barvy doložené, přiřazení k profesím je výklad jedné fotografie, střih odhad |
+| čepice se štítkem (řidiči, nakladači, muž v bílém u zdroje) | nfilm2991, 2998, 3004 | doložené, jen ne pro květen 1968; kolik mužů ji má, je režie |
+| část nakladačů ve světlé košili a tmavých kalhotách | nfilm2991, 2998 | doložené (tam kostkovaná košile) |
+| návštěvníci v košilích, šatech po kolena, bekovka, kluk v pruhovaném tričku | nfilm2997, 3006, 3007 | doložené, léto |
+| opření o zábradlí, ukazování na letadlo | nfilm2990, 2997 | doložené postoje |
+| obleky s kravatou, aktovky, podíl mužů a žen, počty | nic | odhad a režie |
+
+Prvních deset dní května 1968 měla Praha ve 14 hodin 12 až 22 °C (ČHMÚ), snímky jsou z teplejšího dne. Kabáty a klobouky na nich nejsou, proto nejsou ani u nás.
+
+**Soubor.** `public/nova/r68/lide.{bin,webp}` (1,0 MB, stahuje se až s rokem 1968): 7 postav ve třech úrovních podrobnosti, 12 společných pohybů, podávání kufru a dva nové postoje. Epocha už dnešní `/m4/lide` nečte. Čepice, bekovka, kabelka a fotoaparát jsou v `odev68.js`. Kluk je zmenšený dospělý s poměrně větší hlavou, dětská postava ve stavebnici není.
+
+**Výroba.** V `/tmp/lide`: stavebnice humanforge do `hfr`, `npm i three@0.180 esbuild meshoptimizer sharp fflate`, `esbuild hfr/src/human/index.ts --bundle --format=esm --platform=node --external:three --outfile=hf.mjs`, `tools/lide/postavy.mjs` a soubory z `tools/ruzyne1968/lide`, pak `bash vse.sh`. Oblečení MakeHuman a komunitní balíky, vše CC0.
 
 ## Il-14: kufry po schodech
 Nákladová dvířka jsou vlevo za křídlem, práh 2,92 m (míra LETADEL z modelu). Ze země se tam kufr nepodá. Dva muži proto nosí po jednom kufru v ruce po druhých nízkých schodech: 6 ven, 6 dovnitř, pro každý směr jedna souprava u paty schodů. **Celé je to režie**, doklad o nakládání Il-14 v Ruzyni nemáme. Kód: `nosici` a `nosic` v `plocha.js`.
@@ -64,6 +77,7 @@ V epoše je slyšet jen to, co je vidět: letadla (LETADLA) a stroje, které jed
 - `node nova/tools/ruzyne1968/rad.mjs`: zkoušky řádu ze zadání.
 
 ## Otevřené
-- Cestující mají dnešní obleky a šaty vybrané tak, aby nerušily. Klobouky, kabáty a kabelky z roku 1968 chybí.
+- Na snímcích nfilm2991 a 2998 stojí u Il-18 jeden nakladač na voze a podává kufr rovnou do dvířek. U nás stojí oba na zemi. Kufry tam jdou i ve velké dřevěné bedně na kolech.
+- Lavičky, truhlíky s květinami a kulatý výklenek terasy, odkud lidé koukali, zatím chybí (KULISY).
 - Široké schody pro Il-62 podle P11 jsou zjednodušené.
 - Na telefonu neměřeno.

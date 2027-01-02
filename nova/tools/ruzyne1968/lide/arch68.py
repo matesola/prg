@@ -1,4 +1,4 @@
-# Obsluha 1968: upravená kopie tools/lide/arch.py pro dvě postavy a archu 1024 × 1280. Montérky v jednom tónu, sepranost džín a pásek odstraněné.
+# Lidé 1968: upravená kopie tools/lide/arch.py, sedm postav, arch 2048 × 1536. Montérky v jednom tónu, květy a puntíky na šatech, pruhy na tričku.
 # Složí díly postav do jedné sítě na osobu a jednoho archu textur. Pracovní oděv se maluje podle tvaru těla: každý bod textury ví, kde na postavě leží.
 # python3 -I arch.py  (vstup /tmp/lide/out/postavy.*, výstup /tmp/lide/out/lide.{json,bin}, arch.webp)
 import json,numpy as np
@@ -7,8 +7,8 @@ O='/tmp/lide/out/';A='/tmp/lide/hfr/assets/human/'
 J=json.load(open(O+'postavy.json'));B=open(O+'postavy.bin','rb').read();MAN=json.load(open(A+'manifest.json'));PX={p['kind']+'-'+p['id']:p for p in MAN['proxies']}
 rd=lambda r,t:np.frombuffer(B,t,r[1],r[0])
 KOST=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftShoulder','LeftArm','LeftForeArm','LeftHand','RightShoulder','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase']
-W,H=1024,1280;arch=np.zeros((H,W,4),np.float32);arch[...,3]=1
-velke=iter([(0,0,512),(512,0,512),(0,512,512)]);male=iter([(512+x*256,512+y*256,256) for y in range(2) for x in range(2)]+[(x*256,1024,256) for x in range(4)]);bunky={}
+W,H=2048,1536;arch=np.zeros((H,W,4),np.float32);arch[...,3]=1
+velke=iter([(x*512,y*512,512) for y in range(3) for x in range(4)][:9]);male=iter([(512+x*256,1024+y*256,256) for y in range(2) for x in range(6)]);bunky={}
 def tex(f,n):
     im=Image.open(A+f).convert('RGBA');return np.asarray(im.resize((n,n),Image.LANCZOS),np.float32)/255
 def bunka(key,f,vel):
@@ -69,18 +69,26 @@ for P in J:
         if n=='body':
             b=bunka('kuze-'+P['kuze'],f"skins/{P['kuze']}_1k.webp",True);tr=ix
             ob=[d['n'] for d in P['dily']];kr=chod[tr].min(1)>.3;ix=tr[~kr] # nohy v botách nejsou vidět
-            mat[(paze>.5)]=5;mat[(nohy+chod>.5)]=6;q=mat[ix];mat_t=q.max(1)
+            mat[(paze>.5)]=5;mat[(nohy+chod>.5)]=6
+            if P['n'] in('zena1','zena2','dite'):mat[paze>.5]=0
+            if P['z']:mat[nohy+chod>.5]=0
+            q=mat[ix];mat_t=q.max(1)
         elif n.startswith('eyes'):b=bunka('oci',"textures/eyes-high-poly.webp",False);dr=1;k=np.array([(b[3][min(255,int(v*256)),min(255,int(u*256)),3]>.5) for u,v in np.clip(uv,0,.999)]);ix=ix[k[ix].all(1)]
         elif n.startswith('eyebrows'):b=bunka('oboci',"textures/eyebrows-eyebrow001.webp",False);mat[:]=3;dr=2
         elif n.startswith('hair'):b=bunka(n,PX[n]['texture'],False);mat[:]=3;dr=3
-        elif 'shoes' in n:b=bunka(n,PX[n]['texture'],False);dr=4
+        elif 'shoes' in n:
+            b=bunka(n+('z' if P['z'] else ''),PX[n]['texture'],False);dr=4
+            if not P['z'] and not b[3][0,0,3]==.99:q_=b[3];q_[lum(q_)>.42,:3]=np.array([.13,.13,.15]);b[3][0,0,3]=.99 # tmavé ponožky
+            if P['z'] and not b[3][0,0,3]==.99:
+                q_=b[3];l_=lum(q_);so=l_>.42;q_[so,:3]=q_[so,:3]*0+np.array([.80,.60,.48]);b[3][0,0,3]=.99 # ponožka → punčocha
+
         else:
-            nova=n not in bunky;b=bunka(n,PX[n]['texture'],True);x,y,N,t=b
+            nova=n not in bunky;b=bunka(n,PX[n]['texture'],P['n']!='dite');x,y,N,t=b
             if PX[n].get('tileable'):uv=uv-np.floor(uv.min(0));uv/=max(uv.max(),1e-3);t[...,:3]=.82
             c=c_=slozky(ix,len(p));kusy=np.zeros(len(p))
             for k in np.unique(c):
                 s=c==k;kusy[s]=2 if p[s,1].min()<kyc*.62 and p[s,1].max()<kyc*1.25 else 1
-            if 'dress' in n:kusy[:]=1
+            if 'dress' in n and 'jacket' not in n:kusy[:]=1
             if 'female_elegant' in n:kusy=np.where(p[:,1]<kyc*1.02,2,1)
             pm=rastr(uv,ix,np.c_[p,paze+ruce,kusy],N);ok=~np.isnan(pm[...,0]);l=lum(t);px,py,pz,pa,ku=[np.nan_to_num(pm[...,i]) for i in range(5)];ku=np.round(ku)
             rel=np.ones((N,N),np.float32);hl_=lambda s,gain:np.clip(1+(l-l[s].mean())/max(l[s].mean(),.05)*gain,.55,1.35) # záhyby látky z původní textury
@@ -102,22 +110,32 @@ for P in J:
                     pruhy|=vest&((np.abs(py-kyc*1.10)<.027)|(np.abs(py-kyc*1.24)<.027));pruhy|=vest&(py>kyc*1.26)&(np.abs(np.abs(px)-(.115 if not P['z'] else .095))<.025);zip_=vest&(np.abs(px)<.006)&(pz>.02);c[zip_]=MODRA;r1=np.ones((N,N),np.float32)
                 c[pruhy]=PRUH;t[...,:3]=np.where(ok[...,None],c*np.where(s2,r2,np.where(s1,r1,1))[...,None],t[...,:3]);mat[:]=0
                 t[...,3]=np.where(pruhy,.8,1) # odrazový pruh se pozná podle průhlednosti
-            elif nova:
+            elif nova and 'casualsuit' in n:
                 mat=kusy.copy();g3=lambda a,r:np.asarray(Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)),np.float32)/255
                 for ki,lo in((1,.72),(2,.74)):
                     s=ok&(ku==ki);f=np.where(s,l,0);hl=lambda q:g3(f,q)/np.maximum(g3(s.astype(np.float32),q),.05);v=hl(11);r=np.clip((l if ki==1 else hl(1.1)*.75+l*.25)/np.maximum(v,.03),lo,1.14);sir=np.clip(v/max(l[s].mean(),.05),.86,1.06);t[s,:3]=np.clip(.80*(1+(r-1)*.85)*(sir if ki==1 else .96+.04*sir),0,1)[s,None]
                 # lemy: konec rukávu a nohavic, rozparek
-                sv=ok&(np.abs(px)<.006)&(pz>.02)&(py>kyc*1.0);t[sv,:3]*=.80
+                if P['n']=='dite':
+                    s=ok&(ku==1);t[s,:3]=np.where((py[s]%.062<.022)[:,None],.34,.86)
+                else:
+                    sv=ok&(np.abs(px)<.006)&(pz>.02)&(py>kyc*1.0);t[sv,:3]*=.80
             else:
                 mat=kusy.copy()
-            if 0:
+            if nova and "casualsuit" not in n:
                 for ki in(1,2):
                     s=ok&(ku==ki)
                     if not s.any():continue
-                    bar=(t[...,:3].max(-1)-t[...,:3].min(-1));zvl=s&(((l>.62)&('suit_3' in n or 'suit_2' in n))|((t[...,0]>.55)&(t[...,2]<.45)&('suit_3' in n)))
+                    bar=(t[...,:3].max(-1)-t[...,:3].min(-1));zvl=s&(((l>.62)&('suit_3' in n or 'suit_2' in n or 'female_suit' in n))|((t[...,0]>.55)&(t[...,2]<.45)&('suit_3' in n)))
                     s=s&~zvl;g=np.clip(.80*(hl_(s,.55) if ki==2 else np.clip(hl_(s,.35),.7,1.04)),0,1);t[s,:3]=g[s,None]
                     if zvl.any(): # bílá košile a kravata zůstávají
                         vn=np.array([zvl[min(N-1,int(v*N)),min(N-1,int(u*N))] for u,v in np.clip(uv,0,.999)]);mat[vn]=0
+            if nova and 'dress' in n: # látky šatů: drobné květy a puntíky podle snímků Marie Šechtlové z Ruzyně
+                sir=np.arctan2(px,pz+.02)*.17*(1+np.clip(kyc*1.1-py,0,1)*.6);u_=np.stack([sir,py],-1)
+                if 'shift' in n:
+                    c_=np.floor(u_/.05);hh=np.modf(np.sin(c_[...,0]*12.9898+c_[...,1]*78.233)*43758.5453)[0];h2=np.modf(hh*91.7)[0];st=(c_+.5+np.stack([hh,h2],-1)*.28)*.05;d_=np.linalg.norm(u_-st,axis=-1);fl=(d_<.012+.008*np.abs(h2))
+                else:
+                    a_=u_/.034;r_=np.floor(a_[...,1]);x_=a_[...,0]+.5*(r_%2);d_=np.hypot(x_-np.floor(x_)-.5,a_[...,1]-r_-.5)*.034;fl=d_<.0085
+                t[ok,:3]*=np.where(fl,1.16,.74)[ok][:,None]
             # okraje střihu rozlít, ať se v mipmapách nemíchá pozadí
             m=ok.copy();c3=t[...,:3].copy()
             for _ in range(10):
@@ -139,4 +157,4 @@ for i,h in enumerate(VZ):t[i//4*64:i//4*64+64,i%4*64:i%4*64+64,:3]=hexa(h)
 bunky['vzorky']=(x,y,N,t)
 for x,y,N,t in bunky.values():arch[y:y+N,x:x+N]=t
 im=Image.fromarray((np.clip(arch,0,1)*255).astype(np.uint8),'RGBA');im.save(O+'arch.webp',quality=82,alpha_quality=80,method=6,exact=True);im.convert('RGB').resize((1024,1280)).save(O+'arch.jpg')
-json.dump(dict(kost=KOST,W=W,H=H,vz=[(bunky['vzorky'][0]),(bunky['vzorky'][1])],osoby=OUT,oci=bunky['oci'][:3]),open(O+'lide.json','w'));open(O+'lide.bin','wb').write(b''.join(blob))
+json.dump({k:v[:3] for k,v in bunky.items()},open(O+'bunky.json','w'));json.dump(dict(kost=KOST,W=W,H=H,vz=[(bunky['vzorky'][0]),(bunky['vzorky'][1])],osoby=OUT,oci=bunky['oci'][:3]),open(O+'lide.json','w'));open(O+'lide.bin','wb').write(b''.join(blob))

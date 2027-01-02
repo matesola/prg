@@ -27,24 +27,22 @@ function latka(tex,U,hloubka){const m=hloubka?new T.MeshDepthMaterial({depthPack
   .replace('#include <map_fragment>',`vec4 tx=texture2D(map,vMapUv);if(tx.a<.3)discard;bool latka=vT.a>.5&&vT.a<1.5;diffuseColor.rgb=latka?vT.rgb:tx.rgb*vT.rgb;if(vD<.5&&tx.a>.7&&tx.a<.9)odr=1.;`)
   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(odr*.55*night+(vT.a>1.5?mix(1.4,9.,night):0.))+diffuseColor.rgb*vec3(1.,.92,.80)*vS*mix(.20,.62,night);')}
  m.customProgramCacheKey=()=>'lide'+(hloubka?1:0);return m}
-// navic(J,P): přidá vlastní pohyby jiné epochy (ruzyne1968), vrací doplněné řádky
-const cti=async u=>{const[r,tex]=await Promise.all([fetch(u+'.bin'),new T.TextureLoader().loadAsync(u+'.webp')]);const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new Uint32Array(buf,0,1)[0],J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return{buf,n,J,tex}}
-export async function nacti(scene,max=1060,navic){
- const{buf,n,J,tex}=await cti('/m4/lide'),D=new Davy(scene,J,buf,4+n,tex,max);const P=new Int16Array(buf.slice(4+n+J.pohyb[0],4+n+J.pohyb[0]+J.pohyb[1]*2));const Q=navic?navic(J,P):P;for(const k of J.klipy)D.kl[k.n]=k;if(navic)D.pro={klipy:J.klipy.slice(),Q,fps:J.fps,rodic:J.rodic};await D.kosti(Q);return D}
-// další sada postav se stejnými pohyby (obsluha roku 1968): vlastní sítě a arch, pohyby z první sady D
-export async function sada(D,scene,max,u){const{buf,n,J,tex}=await cti(u),p=D.pro;Object.assign(J,{klipy:p.klipy.slice(),fps:p.fps,rodic:p.rodic});const E=new Davy(scene,J,buf,4+n,tex,max);await E.kosti(p.Q);D.pro=null;return E}
+// u, doplnky: jiná epocha (ruzyne1968) má vlastní soubor ve stejném tvaru a přidá si věci do rukou a na hlavu
+export async function nacti(scene,max=1060,{u='/m4/lide',doplnky}={}){
+ const[r,tex]=await Promise.all([fetch(u+'.bin'),new T.TextureLoader().loadAsync(u+'.webp')]);const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new Uint32Array(buf,0,1)[0],J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+ const D=new Davy(scene,J,buf,4+n,tex,max,doplnky);const P=new Int16Array(buf.slice(4+n+J.pohyb[0],4+n+J.pohyb[0]+J.pohyb[1]*2));for(const k of J.klipy)D.kl[k.n]=k;await D.kosti(P);return D}
 export class Davy{
- constructor(scene,J,buf,o0,tex,max){this.J=J;this.os={};this.kl={};for(const k of J.klipy)this.kl[k.n]=k;this.max=max;this.vsichni=[]
+ constructor(scene,J,buf,o0,tex,max,dalsi){this.J=J;this.os={};this.kl={};for(const k of J.klipy)this.kl[k.n]=k;this.max=max;this.vsichni=[]
   const g={},rd=(r,K)=>new K(buf.slice(o0+r[0],o0+r[0]+r[1]*K.BYTES_PER_ELEMENT)),A=(a,n,z)=>new T.BufferAttribute(a,n,z);let nv=0,ni=0
   J.osoby.forEach((o,i)=>{this.os[o.n]={i,z:o.z,n:o.n,jako:o.jako};o.lod.forEach((L,l)=>{const d=new T.BufferGeometry(),n=rd(L.n,Int8Array),N=new Float32Array(L.v*3),m=new Float32Array(L.v);for(let j=0;j<L.v;j++){for(let k=0;k<3;k++)N[j*3+k]=n[j*4+k]/127;m[j]=n[j*4+3]}
    d.setAttribute('position',A(Float32Array.from(rd(L.p,Int16Array),v=>v/12000),3));d.setAttribute('normal',A(N,3));d.setAttribute('uv',A(rd(L.u,Uint16Array),2,true));d.setAttribute('aS',A(rd(L.s,Uint8Array),4));d.setAttribute('aW',A(rd(L.w,Uint8Array),4,true));d.setAttribute('aM',A(m,1));d.setIndex(A(rd(L.i,Uint16Array),1));g[o.n+l]=d})})
-  this.doplnky(g);for(const k in g){nv+=g[k].attributes.position.count;ni+=g[k].index.count}
+  this.doplnky(g,dalsi);for(const k in g){nv+=g[k].attributes.position.count;ni+=g[k].index.count}
   this.tOs=new T.DataTexture(new Float32Array(4*4*max),4,max,T.RGBAFormat,T.FloatType);const U=this.U={tPoh:{value:null},tOs:{value:this.tOs},night:G.night}
   const b=this.b=new T.BatchedMesh(max,nv,ni,latka(tex,U,false));b.customDepthMaterial=latka(tex,U,true);b.sortObjects=false;b.perObjectFrustumCulled=true;b.castShadow=b.receiveShadow=true;b.frustumCulled=false;b.raycast=()=>{};this.g={}
   for(const k in g){const d=g[k];d.computeBoundingBox();d.boundingSphere=/^[a-z]+\d?[012]$/.test(k)?new T.Sphere(V(0,.95,0),1.5):null;if(!d.boundingSphere)d.computeBoundingSphere();const s=d.boundingSphere.clone(),i=this.g[k]=b.addGeometry(d);b.getBoundingSphereAt?.(i,new T.Sphere())?.copy(s);const gi=b._geometryInfo?.[i];if(gi)gi.boundingSphere=s}
   scene.add(b);this.davka=new Davka(scene,b,b.material,b.customDepthMaterial,true);this.bez=this.davka.bez=new Uint8Array(max)/* kdo je pod střechou, ten stín nevrhá */}
  // zavazadla, tyčky a sluchátka: malé tvary z barevných vzorků na konci archu
- doplnky(g){const vz=this.J.vz,dv=this.J.dvz,u=i=>[vz[0]+(i%4+.5)*dv[0],vz[1]+((i>>2)+.5)*dv[1]],sl=(l)=>{const P=[],N=[],U=[],S=[],W=[],Mt=[],I=[];let o=0;for(const[d,c,m=0]of l){const x=d.index?d.toNonIndexed():d,a=x.attributes,n=a.position.count,[uu,vv]=u(c);for(let i=0;i<n;i++){P.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));U.push(uu*65535,vv*65535);S.push(0,0,0,0);W.push(255,0,0,0);Mt.push(m*10);I.push(o++)}}
+ doplnky(g,dalsi){const vz=this.J.vz,dv=this.J.dvz,u=i=>[vz[0]+(i%4+.5)*dv[0],vz[1]+((i>>2)+.5)*dv[1]],sl=(l)=>{const P=[],N=[],U=[],S=[],W=[],Mt=[],I=[];let o=0;for(const[d,c,m=0]of l){const x=d.index?d.toNonIndexed():d,a=x.attributes,n=a.position.count,[uu,vv]=u(c);for(let i=0;i<n;i++){P.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));N.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));U.push(uu*65535,vv*65535);S.push(0,0,0,0);W.push(255,0,0,0);Mt.push(m*10);I.push(o++)}}
    const d=new T.BufferGeometry();d.setAttribute('position',new T.Float32BufferAttribute(P,3));d.setAttribute('normal',new T.Float32BufferAttribute(N,3));d.setAttribute('uv',new T.BufferAttribute(new Uint16Array(U),2,true));d.setAttribute('aS',new T.BufferAttribute(new Uint8Array(S),4));d.setAttribute('aW',new T.BufferAttribute(new Uint8Array(W),4,true));d.setAttribute('aM',new T.Float32BufferAttribute(Mt,1));d.setIndex(I);return d}
   const box=(x,y,z,a,b,c)=>new T.BoxGeometry(a,b,c).translate(x,y,z),cyl=(x,y,z,r,h,n=8,r2=r)=>new T.CylinderGeometry(r2,r,h,n).translate(x,y,z),obly=(a,b,c,r)=>{const s=new T.Shape(),w=a/2-r,h=b/2-r;s.absarc(w,h,r,0,Math.PI/2);s.absarc(-w,h,r,Math.PI/2,Math.PI);s.absarc(-w,-h,r,Math.PI,Math.PI*1.5);s.absarc(w,-h,r,Math.PI*1.5,Math.PI*2);return new T.ExtrudeGeometry(s,{depth:c-.03,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1,curveSegments:3}).translate(0,0,-c/2+.015)}
   g.tycka=sl([[cyl(0,-.02,0,.019,.15),3],[cyl(0,.21,0,.022,.32,8,.017),5,7]])
@@ -57,7 +55,7 @@ export class Davy{
   g.kulich=sl([[new T.SphereGeometry(.112,10,6,0,Math.PI*2,0,Math.PI*.52).scale(.86,1.06,1.06).translate(0,.115,.018),0,1]]);g.mobil=sl([[box(0,0,0,.07,.145,.012),3]]);
   g.fotak=sl([[box(0,0,0,.14,.10,.07),3],[cyl(0,0,0,.045,.17,9).rotateX(Math.PI/2).translate(0,-.005,.11),3],[cyl(0,0,0,.052,.03,9).rotateX(Math.PI/2).translate(0,-.005,.19),11]])
   // deštník: počátek ve špičce, tyč míří dolů k ruce
-  g.destnik=sl([[new T.ConeGeometry(.54,.21,9,1,true).translate(0,-.105,0),0,1],[cyl(0,-.62,0,.011,1.24,5),3],[cyl(0,-1.2,0,.02,.12,6),3]])}
+  g.destnik=sl([[new T.ConeGeometry(.54,.21,9,1,true).translate(0,-.105,0),0,1],[cyl(0,-.62,0,.011,1.24,5),3],[cyl(0,-1.2,0,.02,.12,6),3]]);dalsi?.(g,sl,T)}
  // sedící v čekárně: nohy a trup řidiče, ruce v klíně, nebo telefon v ruce. Otočení kostí jsou v pohyb.bin proti scéně, takže se dají skládat.
  sedici(D){const J=this.J,sh=this.kl.sedi,tl=this.kl.telefon,n=sh.n_+1,kb=J.kost,ruce=['LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'].map(k=>kb.indexOf(k)),prave=ruce.filter((_,i)=>i%2),out=new Int16Array(D.length+2*n*91);out.set(D);let o=D.length;const uhel=.62,sx=Math.sin(uhel),cx=Math.cos(uhel)
   for(const jm of['sedim','ctu']){const k={n:jm,od:o/91,n_:sh.n_,v:0,s:1};J.klipy.push(k);this.kl[jm]=k;for(let r=0;r<n;r++,o+=91){const a=(sh.od+r)*91;out.set(D.subarray(a,a+91),o);for(const b of ruce){const q=o+b*4,x=out[q],y=out[q+1],z=out[q+2],w=out[q+3];out[q]=cx*x+sx*w;out[q+1]=cx*y-sx*z;out[q+2]=cx*z+sx*y;out[q+3]=cx*w-sx*x}
@@ -100,6 +98,7 @@ export class Clovek{
   b.setMatrixAt(this.i,M.compose(p.set(this.x,this.y,this.z),q.setFromEuler(e.set(0,this.ry,0)),sm.setScalar(this.vys)));const a=D.tOs.image.data,t=this.i*16,sv=this.sv||0;a[t]=this.row;/* světlo haly: uvnitř budovy na ně nesvítí slunce ani nebe */if(a[t+7]!==sv){a[t+7]=sv;D.bez[this.i]=sv>0?1:0;for(const v of this.veci){a[v.i*16+7]=sv;D.bez[v.i]=sv>0?1:0}}a[t+3]=(l===2&&this.o.jako?D.os[this.o.jako].i:this.o.i)*22;if(this.w>0){this.w=Math.max(0,this.w-dt/.33);a[t+1]=this.r1;a[t+2]=this.w*this.w*(3-2*this.w)}else a[t+2]=0
   for(const v of this.veci){const vid=v.on&&px>(v.g==='tycka'?10:v.g==='destnik'?9:26);if(v.vid!==vid){v.vid=vid;b.setVisibleAt(v.i,vid)}if(vid)b.setMatrixAt(v.i,this.kam(v))}}
  kam(v){const X=v.m||(v.m=new T.Matrix4());X.copy(M.compose(p.set(this.x,this.y,this.z),q.setFromEuler(e.set(0,this.ry,0)),sm.setScalar(this.vys)))
+  if(v.kost>=0)return X.multiply(this.ruka(v.kost,R0));
   switch(v.g){
    case'sluch':case'kulich':return X.multiply(this.ruka(0,R0));
    case'batoh':return X.multiply(this.ruka(1,R0)).multiply(R1.makeTranslation(0,-.02,-.15).scale(sm.set(.9,.9,.9)));
@@ -107,7 +106,7 @@ export class Clovek{
    case'destnik':{this.ruka(3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);const y=this.y+2.14*this.vys,x=this.x+(p.x-this.x)*.25,z=this.z+(p.z-this.z)*.25;sm.set(x-p.x,y-p.y,z-p.z).normalize();q.setFromUnitVectors(NAH,sm);return X.compose(p.set(x,y,z),q,s1)}
    case'fotak':return X.multiply(this.ruka(0,R0)).multiply(R1.makeTranslation(0,.045,.16));
    case'mobil':return X.multiply(this.ruka(3,R0)).multiply(this.D.tel[this.o.i]);
-   case'taska':{this.ruka(v.l?2:3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);return X.compose(p,q.setFromEuler(e.set(0,this.ry+Math.PI/2,0)),s1)}
+   case'taska':case'kabelka':{this.ruka(v.l?2:3,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);return X.compose(p,q.setFromEuler(e.set(0,this.ry+Math.PI/2,0)),s1)}
    case'kufrik':{/* tažený kufr: madlo v ruce, kolečka na zemi */this.ruka(2,R0);p.setFromMatrixPosition(R0).applyMatrix4(X);const y=Math.max(.3,p.y-this.y-.06),n=clamp(Math.acos(clamp(y/1.0)),.1,.9);if(v.stoji===2){const a=Math.sin(this.ry),b=Math.cos(this.ry);return X.compose(p.set(this.x+a*.66+b*.27,this.y,this.z+b*.66-a*.27),q.setFromEuler(e.set(0,this.ry+Math.PI/2,0)),s1)}if(v.stoji){return X.compose(p.set(p.x+Math.sin(this.ry)*.02,this.y,p.z+Math.cos(this.ry)*.02),q.setFromEuler(e.set(0,this.ry,0)),s1)}const l=Math.sin(n);return X.compose(p.set(p.x-Math.sin(this.ry)*l,this.y+.01,p.z-Math.cos(this.ry)*l),q.setFromEuler(e.set(n,this.ry,0)),s1)}
    case'kufr':{/* mezi rukama */this.ruka(2,R0);this.ruka(3,R1);p.setFromMatrixPosition(R0);sm.setFromMatrixPosition(R1);const a=Math.atan2(-(p.z-sm.z),p.x-sm.x);p.add(sm).multiplyScalar(.5);p.y-=.02;p.x+=Math.sin(a)*.04;p.z+=Math.cos(a)*.04;return X.multiply(R0.compose(p,q.setFromEuler(e.set(Math.PI/2,a,0,'YXZ')),s1))}
   }return X}

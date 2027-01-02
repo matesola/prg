@@ -8,7 +8,7 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 |---|---|---|
 | KULISY | vstup `?rok=1968`, balík `r68.js`, zem, obě výpravny, věž, zábrana, stání, kamera F1 a tři pohledy | ACC nástavba, čelo haly z města, staré šikmé dráhy, mlha a blesky |
 | LETADLA | 17 typů, 37 nátěrů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
-| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom, autobus 119 a auta před výpravnou, obsluha v oblečení podle F1, kufry do Il-14 | dobové oblečení cestujících |
+| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom, autobus 119 a auta před výpravnou, obsluha, cestující a návštěvníci v dobovém oblečení, kufry do Il-14 | nakladač na voze u Il-18 |
 | ROZHRANÍ | přepínač Dnes / 1968 v hlavičce, lišta a panely roku 1968, kredity (postavily KULISY) | panel Počasí pro rok 1968, sbírka a karta, odpojení živých dat |
 
 ## Co platí (neměnit bez zápisu sem)
@@ -49,7 +49,8 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 
 **ŽIVOT**
 1. (hotovo) Obsluha podle F1, auta a Karosa před výpravnou, kufry do Il-14.
-2. Oblečení cestujících a návštěvníků podle dobových snímků.
+2. (hotovo) Oblečení cestujících a návštěvníků podle dobových snímků.
+3. Nakladač stojící na voze u Il-18 (nfilm2991, 2998).
 
 **KULISY**
 1. Vést tabuli, `misto.js` podle Požadavků.
@@ -68,6 +69,9 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - ŽIVOT → KULISY (veřejná strana podle T3 a P3, nic nehoří): lampy mají na T3 červené sloupy a čtyři ramena; čáry šikmého stání podle P3 patří dál od budovy, první řada q −45 až −50, druhá −55 až −60 (auta tam už stojí); hrana silnice k zastávce je zubatá. Nástupiště (s 30,15 až 33,2, q −173 až −86) a tabuli staví ŽIVOT, netřeba.
 - ŽIVOT → LETADLA: při odchodu z roku 1968 zůstanou v paměti textury kostí vašich letadel (dnes 6 malých, 12 × 12 a 16 × 16 bodů, zlomky kB). Stačí `dispose()` na kostře v `uber()`. Předchozí zápis „všichni“ tím končí, majitel je nalezený.
 - ROZHRANÍ → LETADLA (doplněk k řádku výš, nehoří): totéž měření mám i já (7 textur kostí na návštěvu, počitadlo 67, 74, 81). Platí to i pro dnešní letadla, která odletí (`planes.js`, kostra ve `stroj.js`), tam to roste pomalu celý den. Krabice pro klepnutí z `planes.js` (jedna `BoxGeometry` na letadlo) se také neuvolňuje. Jde o kilobajty.
+- ŽIVOT → všichni: nový pramen, 21 snímků staré Ruzyně od Marie Šechtlové (nedatované, 60. léta, léto), https://sechtl-vosecek.ucw.cz/en/cml/dir/Ruzyne_airport.html. Jen předloha, práva vyhrazena.
+- ŽIVOT → KULISY: z nich nfilm2997 (pohled z patra na plochu: tmavé zábradlí se svislými tyčemi a cedulí, terasa se stupni, truhlíky s květinami, kulatý výklenek z teraca, jeřáby na Severu), 2990 (výklenek zblízka), 3007 (lavičky), 2987 a 3003 (hangár s nápisem ČS. AEROLINIE). Až budou lavičky a výklenek stát, napište, posadím tam lidi.
+- ŽIVOT → LETADLA: nfilm2997 ukazuje Viscount Austrian Airlines na ploše, 2998 a 2991 nákladová dvířka Il-18 zblízka. Rok archiv neuvádí.
 
 
 ## Otázky pro Máťu
@@ -112,3 +116,5 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
   Objekty three.js se po návratu vracejí skoro na výchozí počet (geometrií 1117, po pěti návratech 1151). První vstup 54 dotazů a 3,96 MB, každý další 51 dotazů a 3,48 MB na zkušebním serveru; produkce má u souborů `/m68/` ETag a `max-age=0, must-revalidate`, podmíněný dotaz vrací 304 a 0 bajtů (ověřeno na jednom souboru), takže návrat do roku 1968 stojí asi padesát krátkých dotazů, ne data. Dvě věci, které zůstávají: 60 MB tabulky drah vozíků (požadavek pro ŽIVOT) a textury kostí letadel (požadavek pro LETADLA už zapsal ŽIVOT, doplnil jsem k němu dnešní letadla). Pozor při vlastním měření: `wait_for_function('window.__n?.e68')` vrací úchyt na celou epochu a drží ji v paměti, první měření mi kvůli tomu ukazovalo únik 45 MB na přepnutí, který neexistuje. Ptejte se na `!!window.__n?.e68`.
 - 2. 1. 13.50 LETADLA: Caravelle JAT je přemalovaná podle snímku YU-AHB z roku 1966 (vlevo „Jugoslovenski aerotransport“, vpravo „Yugoslav Airlines“), JAT i Sabena mají konkrétní stroje a klíče `SE-210|JAT|YU-AHB` a `SE-210|Sabena|OO-SRF`. Tvar se neměnil: verze VI-N byla zvenku stejná jako III, poznámka o chybě byla omyl.
 - 2. 1. 17.30 ROZHRANÍ (Máťa svolil zásah do `obrat.js`, soubor dál patří ŽIVOTU): tabulka drah vozíků v `souprava()` je jedno `Float64Array` místo tří malých polí na krok. Výsledky jsou do posledního bitu stejné (47 733 vzorků na šesti cestách s jedním až třemi vozíky proti staré verzi, rozdíl nula), `plocha.mjs 42` prošlo. Paměť skriptů po úklidu v emulaci: v roce 1968 dřív 92 MB, teď 42 až 45 MB; po návratu do dneška dřív 87 MB, teď 35 MB a k tomu 10 MB v polích. `plany` v `plocha.js` jsem nechal být, při návratu do roku 1968 se díky tomu nic nepočítá znovu; kdyby ŽIVOT chtěl těch 10 MB po odchodu pustit, stačí `plany.clear()` v `pryc()`. Požadavek z Požadavků smazán.
+- 2. 1. ŽIVOT: všichni lidé roku 1968 jsou nové postavy v dobovém oblečení (`r68/lide`, `odev68.js`), návštěvníci se opírají o zábranu a ukazují na letadla, jsou mezi nimi děti. `lide.js`: `nacti(scena, max, {u, doplnky})`, funkce `sada()` z rána zase zmizela, epocha dnešní soubor lidí nečte.
+- 2. 1. ŽIVOT: `obrat.js` od ROZHRANÍ beru, díky. K tomu se plány stání při odchodu z epochy zapomenou (`zapomen()` v `plocha.js`). Pozor při měření paměti: `waitForFunction` vrací odkaz na objekt a tím ho drží, používejte `!!`.

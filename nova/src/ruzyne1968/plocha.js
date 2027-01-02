@@ -127,6 +127,8 @@ for(const m of Pr.PORADI)for(const p of DOMA[m])p.push(1.2)
 export function sluzba(m,t,je){const x=Pr.PORADI.indexOf(m),f=j=>{const k=Pr.kdo(j,je),l=Pr.let68(j,DELKA[typ(k)]);return{j,klic:k,ty:typ(k),Z:l.stoji,E:l.vyjede}};let j=x+4*Math.floor((t-x*Pr.KROK-240-PRED)/(4*Pr.KROK)),p=f(j);for(let n=f(j+4);t>=n.Z+PRED;n=f(j+4)){j+=4;p=n}while(t<p.Z+PRED){j-=4;p=f(j)}return p}
 // plány všech typů dopředu (po jednom), aby se nepočítaly až při příjezdu letadla
 export const predem=()=>Pr.PORADI.flatMap(m=>[...new Set(Pr.KDO[m].map(typ))].map(ty=>()=>{const f=Pr.let68(Pr.PORADI.indexOf(m),DELKA[ty]);plan(m,ty,f.vyjede-f.stoji)}))
+// při odchodu z roku 1968: plány se příště spočítají znovu
+export const zapomen=()=>{plany.clear();nn.clear()}
 // ---- stav celé plochy v čase t
 export function plocha(t,je){const o={vozy:[],lide:[],kufry:[],dvere:[],dvirka:[]};for(const m of Pr.PORADI)stani(m,t,je,o);return o}
 function stani(m,t,je,o){const p=sluzba(m,t,je),a=t-p.Z,P=plan(m,p.ty,p.E-p.Z),S=P.S,b2=(x,y)=>[S.s0-y,S.q0+x],id=m+'|'

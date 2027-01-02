@@ -1,4 +1,4 @@
-// Obsluha 1968: upravená kopie tools/lide/lod.mjs, bez pohybů (ty se berou ze společné sady).
+// Lidé 1968: upravená kopie tools/lide/lod.mjs, pohyby přidá pohyby68.py.
 // Zjednoduší postavy na tři úrovně podrobnosti a zapíše je do jednoho souboru pro web. node lod.mjs (spouští se v /tmp/lide)
 import fs from 'fs';import zlib from 'zlib';import {MeshoptSimplifier as S,MeshoptEncoder as E} from 'meshoptimizer'
 await S.ready;await E.ready;const O='/tmp/lide/out/',J=JSON.parse(fs.readFileSync(O+'lide.json')),B=fs.readFileSync(O+'lide.bin'),rd=(r,T)=>new T(B.buffer.slice(B.byteOffset+r[0],B.byteOffset+r[0]+r[1]*4))
@@ -22,4 +22,4 @@ for(const P of J.osoby){const p=rd(P.p,Float32Array),n=rd(P.nr,Float32Array),uv=
   L.push({v:poc,t:pr.length/3,p:put(q.p),n:put(q.n),u:put(q.u),s:put(q.s),w:put(q.w),i:put(Uint16Array.from(pr))})}}
  console.log(P.n,L.map(q=>q.t+'/'+q.v).join('  '));out.push({n:P.n,z:P.z,kosti:P.kosti.map(m=>m.map(v=>+v.toFixed(5))),lod:L,jako:JAKO[P.n]})}
 const js=Buffer.from(JSON.stringify({vz:J.vz.map((v,i)=>v/[J.W,J.H][i]),dvz:[64/J.W,64/J.H],kost:J.kost,osoby:out})+'   ');const jl=js.length&~3,hl=Buffer.alloc(4);hl.writeUInt32LE(jl)
-fs.writeFileSync(O+'obsluha0.bin',zlib.gzipSync(Buffer.concat([hl,js.subarray(0,jl),...buf]),{level:9}));console.log(off)
+fs.writeFileSync(O+'lide0.bin',zlib.gzipSync(Buffer.concat([hl,js.subarray(0,jl),...buf]),{level:9}));console.log(off)

@@ -1,5 +1,5 @@
-# Podání kufru do zavazadlového prostoru: pohyb 'kufr' z pohyb.py s druhou polovinou zvednutou do výšky prahu. Výstup nova/src/ruzyne1968/data/pohyb68.json.
-# Dnešní public/m4/lide.bin se nemění, pohyby se načtou až s rokem 1968. python3 nova/tools/ruzyne1968/kufr.py (v kořeni repa)
+# Podání kufru do zavazadlového prostoru: pohyb 'kufr' z pohyb.py s druhou polovinou zvednutou do výšky prahu. Skládá ho do souboru lide/pohyby68.py.
+# Dnešní public/m4/lide.bin se nemění. Samo nic nezapisuje.
 import sys,json,base64,numpy as np
 src=open('nova/tools/lide/klid.py').read().split('def telefon(')[0];sys.argv=['x','public/m4/lide.bin'];exec(src)
 def pazeA(S,strana,cil,pol): # cíl je v souřadnicích postavy
@@ -14,6 +14,3 @@ def kufr(nahoru):
         for st,zz in(('Left',1),('Right',-1)):pazeA(S,st,c+s*r*zz,[zz*.6,-1,-.5])
     return f
 kl,d,n=[],[],0
-for v in(150,170,190):
-    a=stavba(5,kufr(v/100),12);kl.append(dict(n=f'kufr{v}',od=n,n_=len(a)-1,v=0,s=1,r=12/J['fps']));d.append(a);n+=len(a)
-json.dump(dict(klipy=kl,radky=base64.b64encode(np.concatenate(d).tobytes()).decode()),open('nova/src/ruzyne1968/data/pohyb68.json','w'));print(kl)
