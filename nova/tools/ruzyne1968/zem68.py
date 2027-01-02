@@ -53,15 +53,31 @@ mj=(cv2.GaussianBlur(c,(0,0),2.5)>150).astype(np.uint8);mj=cv2.morphologyEx(cv2.
 # jemný práh platí jen v jádru odbavovací plochy; mimo ni (město, hangáry, louky) by za beton bral i střechy a světlá pole
 jadro=np.zeros((N,N),np.uint8);cv2.fillPoly(jadro,[np.int32([((u-U0)/R,(w-W0)/R) for u,w in((1835,-265),(1965,-265),(2120,-150),(2125,60),(2040,215),(1900,215),(1835,60))])],1)
 L=int(N*R);x0,y0=U0+3000,W0+3000;dalsi=cv2.resize(beton[y0:y0+L,x0:x0+L],(N,N),interpolation=cv2.INTER_NEAREST)[:N,:N]
+_y,_x=np.mgrid[0:N,0:N];_u=U0+(_x+.5)*R;_w=W0+(_y+.5)*R;jadro[((_u-O[0])*n[0]+(_w-O[1])*n[1]>4)&((_u-O[0])*t[0]+(_w-O[1])*t[1]<150)]=1;del _y,_x,_u,_w        # letištní strana plochy: tam žádné střechy nejsou a jemný práh drží pojezdovky i stání malých letadel (požadavek LETADEL 2. 1.)
 mj=np.where(jadro>0,mj,dalsi).astype(np.uint8)
+# pojezdovka podél jihozápadního okraje plochy a západní roh plochy: na mapě 1966 jsou, práh je místy trhá (LETADLA, tabule 2. 1.)
+POJ_JZ=[(1875,-62),(1835,22),(1792,110),(1752,196)];ROH=(1795,1835,-265,-110)
+cv2.polylines(mj,[np.int32([((u-U0)/R,(w-W0)/R) for u,w in POJ_JZ])],False,1,int(24/R));
+for P in(json.load(open('../src/ruzyne1968/data/okruh68.json'))[k] for k in('kPlose','naDrahu','linka')):cv2.polylines(mj,[np.int32([((u-U0)/R,(w-W0)/R) for u,w in P])],False,1,int(20/R))
+cv2.rectangle(mj,(int((ROH[0]-U0)/R),int((ROH[2]-W0)/R)),(int((ROH[1]-U0)/R),int((ROH[3]-W0)/R)),1,-1)
 mm=cv2.resize(mj*255,(L,L),interpolation=cv2.INTER_AREA)>110;vy=beton[y0:y0+L,x0:x0+L];vy[:]=mm[:vy.shape[0],:vy.shape[1]]
 beton=uhlad(beton,1.,3.,1500,4000)
 # asfaltová část dráhy 04/22 (tmavá, práh hledání ji nezachytí): osa odečtená z mapy
 asf=np.zeros_like(m);A,B=np.array([1558.,-690.]),np.array([1503.,1600.]);d=(B-A)/np.hypot(*(B-A));q=np.array([-d[1],d[0]])
 P0,P1=A+d*480,B;cv2.fillPoly(asf,[np.int32([(p+3000) for p in (P0+q*24,P1+q*24,P1-q*24,P0-q*24)])],1);asf&=(1-beton)
+# okruh pojezdů letadel (data/okruh68.json) leží vždy na zpevněném pásu: práh z fotografie místy ubral vnitřek oblouků
+for P in(json.load(open('../src/ruzyne1968/data/okruh68.json'))[k] for k in('kPlose','naDrahu','linka')):
+    m_=np.zeros_like(beton);cv2.polylines(m_,[np.int32([(u+3000,w+3000) for u,w in P])],False,1,20,cv2.LINE_AA);beton|=(m_&(1-asf))
+# beton a asfalt dráhy 04/22 na sebe navazují (vyhlazení hran mezi nimi nechávalo deset metrů trávy)
+_k=np.ones((27,27),np.uint8);asf|=(cv2.dilate(beton,_k)&cv2.dilate(asf,_k)&(1-beton))
 D68=json.load(open('../src/ruzyne1968/data/domy68.json'));UW=lambda s_,q_:(O[0]+s_*t[0]+q_*n[0],O[1]+s_*t[1]+q_*n[1])
 for P,sirka in D68['silnice']:cv2.polylines(asf,[np.int32([(UW(*p)[0]+3000,UW(*p)[1]+3000) for p in P])],False,1,int(round(sirka)),cv2.LINE_AA)
 asf&=(1-beton)
+# okruh pojezdů letadel (data/okruh68.json) leží vždy na zpevněném pásu: práh z fotografie místy ubral vnitřek oblouků
+for P in(json.load(open('../src/ruzyne1968/data/okruh68.json'))[k] for k in('kPlose','naDrahu','linka')):
+    m_=np.zeros_like(beton);cv2.polylines(m_,[np.int32([(u+3000,w+3000) for u,w in P])],False,1,20,cv2.LINE_AA);beton|=(m_&(1-asf))
+# beton a asfalt dráhy 04/22 na sebe navazují (vyhlazení hran mezi nimi nechávalo deset metrů trávy)
+_k=np.ones((27,27),np.uint8);asf|=(cv2.dilate(beton,_k)&cv2.dilate(asf,_k)&(1-beton))
 pole=cv2.GaussianBlur(a.astype(np.float32),(0,0),5);lo,hi=np.percentile(pole[nd==0],[4,96]);pole=np.clip((pole-lo)/(hi-lo),0,1);pole[nd>0]=.42
 # Krajina má dvě třídy, ne plynulou škálu: zeleň (louky letiště, ozimy) a holou půdu čerstvě osetých polí. Třídu určuje jas pole
 # na mapě 1966 vyhlazený mediánem přes 40 m, takže hranice jdou po mezích polí a ne po vrstevnicích jasu (ty dělaly maskáčový vzor).

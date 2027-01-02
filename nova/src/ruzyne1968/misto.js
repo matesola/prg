@@ -4,6 +4,7 @@
 // 'odhad' = výška nebo detail dopočítaný, 'hmota' = jen obrys a hrubá výška, podrobnosti neznáme.
 import zem from './data/zem68.json'
 import DOMY68 from './data/domy68.json'
+import OKRUH68 from './data/okruh68.json'
 // Osa výpraven: s běží podél průčelí k jihovýchodu, q kolmo od budov na plochu. Počátek je roh budovy z roku 1937 u haly.
 export const O=[1990,-202],T=[.7759,.6309],N=[-.6309,.7759]
 export const bod=(s,q)=>[O[0]+s*T[0]+q*N[0],O[1]+s*T[1]+q*N[1]]
@@ -55,6 +56,9 @@ export const zabrana=()=>ZABRANA.useky.map(([a,b])=>[bod(a,ZABRANA.q),bod(b,ZABR
 export const CESTA=[bod(-14,9.6),bod(-14.9,ZABRANA.q),bod(-14,62),bod(-14,104)]
 // ---- dráhy a pojezdy roku 1968 (osy z mapy 1966). Hlavní 07/25: 3 115 × 45 m (G1), jihozápadní konec leží za okrajem mapy.
 export const DRAHY={'07/25':{osa:[[80,-1280],[-1465,1424]],sirka:45,jistota:'mapa, jihozápadní konec dopočítaný z délky 3 115 m'},'13/31':{osa:[[-1050,655],[2240,655]],sirka:50,jistota:'mapa, šířka odhad'},'04/22':{osa:[[1558,-690],[1503,1600]],sirka:48,jistota:'mapa, použitelnost v roce 1968 neověřená'}}
+// okruh, po kterém letadla opravdu jezdí (data/okruh68.json): kPlose od dráhy 04/22 přes 13/31 k ploše, naDrahu od plochy na sever k prahu 22, linka najetí na dráhu.
+// Kresba země (zem68.py) pod ním vždy drží zpevněný pás, takže trasa a zem se nemůžou rozejít.
+export const OKRUH=OKRUH68
 export const POJEZDY=[[[1850,-172],[1700,-164],[1570,-160]],[[1868,-215],[1818,-300],[1816,-420],[1700,-600],[1560,-660]],[[1880,140],[1800,420],[1850,395],[2230,480],[2262,640]]]
 // ---- pohledy: p kde stojí oko, t kam se dívá, fov svislý zorný úhel
 // F1: ohnisko 40 mm na kinofilm, oko 3,55 m nad plochou, tedy z vyvýšeného místa (na čem fotograf stál, nevíme, nic tam nestavíme).
