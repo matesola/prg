@@ -39,7 +39,7 @@ export const LETADLA68={
  'Tu-124|ČSA|OK-TEA':{tvar:'r68-tu124',nater:'tu124-TEA',znacka:'OK-TEA',jmeno:'Mělník',flotila:FLOTILA},
  'Tu-124|ČSA|OK-TEB':{tvar:'r68-tu124',nater:'tu124-TEB',znacka:'OK-TEB',flotila:FLOTILA},
  'Comet 4C|United Arab Airlines':{tvar:'r68-comet',nater:'comet-MSR',znacka:''},
- 'SE-210|JAT':{tvar:'r68-caravelle',nater:'caravelle-JAT',znacka:'',odhad:'nátěr podle snímků ze začátku 70. let'},
+ 'SE-210|JAT|YU-AHB':{tvar:'r68-caravelle',nater:'caravelle-JAT',znacka:'YU-AHB',jmeno:'Bled',flotila:'JAT tenhle stroj v květnu 1968 opravdu měl (od února 1963, dnes stojí v muzeu v Bělehradě) a nátěr je podle jeho snímku z roku 1966. Že přiletěl do Prahy právě on, doložené není.'},
  'Tu-104A|Aeroflot':{tvar:'r68-tu104',nater:'tu104-AFL',znacka:''},
  '707|Air-India':{tvar:'r68-b707',nater:'b707-AIC',znacka:''},
  'DC-8|SAS|SE-DBE':{tvar:'r68-dc8',nater:'dc8-SAS',znacka:'SE-DBE',jmeno:'Anund Viking',doklad:'planes.cz 1007149'},
@@ -52,7 +52,7 @@ export const LETADLA68={
  'An-24|LOT|SP-LTB':{tvar:'r68-an24',nater:'an24-LOT',znacka:'SP-LTB',doklad:'planes.cz 1007177'},
  'DC-6B|Aéromaritime|F-BGOB':{tvar:'r68-dc6',nater:'dc6-AEM',znacka:'F-BGOB',doklad:'planes.cz 1007248'},
  '707|Pan Am|N759PA':{tvar:'r68-b707pa',nater:'b707-PAA',znacka:'N759PA',doklad:'planes.cz 1007504'},
- 'SE-210|Sabena':{tvar:'r68-caravelle',nater:'caravelle-SAB',znacka:'',odhad:'tvar verze III, Sabena létala verzi 6N; nátěr podle snímku z roku 1964'}
+ 'SE-210|Sabena|OO-SRF':{tvar:'r68-caravelle',nater:'caravelle-SAB',znacka:'OO-SRF',flotila:'Sabena tenhle stroj v květnu 1968 opravdu měla (od dubna 1961 do října 1977) a létal v tomhle nátěru. Že přiletěl do Prahy právě on, doložené není.'}
 }
 export const vyrobniList=id=>LISTY[id]||null
 const GL=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/jsm/libs/draco/')),TX=new T.TextureLoader(),P=new Map(),mem=(k,f)=>{if(!P.has(k))P.set(k,f().catch(e=>{P.delete(k);throw e}));return P.get(k)},B='/m68/'
@@ -96,7 +96,7 @@ export class Letadla68{
  pridej(id,k,po){const o={k,g:null};this.l.set(id,o);letadlo68(k).then(g=>{if(this.l.get(id)!==o)return uvolni(this.l);g.visible=false;g.userData.motor=MOTOR[LETADLA68[k].tvar]||MOTOR[LISTY[LETADLA68[k].tvar].typ];g.userData.klic68=k;this.g.add(g);this.D.planes.set('r'+id,g);o.g=g;po?.(g);this.zmena=1},e=>{console.warn('letadlo 1968',k,e);this.l.delete(id)})}
  uber(id){const o=this.l.get(id);if(!o)return;this.l.delete(id);this.D.planes.delete('r'+id);o.g?.removeFromParent();uvolni(this.l);this.zmena=1}
  // co je právě vidět: [{id, klic, co, stav, misto, g, stoji, odjezd}] pro obsluhu, popisky a kameru. stav je věta pro lidi.
- seznam(){return[...this.l].filter(([id,o])=>o.g?.visible).map(([id,o])=>({id:'r'+id,klic:o.k,zaznam:LETADLA68[o.k],g:o.g,...(typeof id==='number'?{misto:Pr.let68(id,delka(o.k)).m,co:o.s?.co,stav:stavSlovy(o.s),stoji:o.s?.stoji,odjezd:o.s?.odjezd}:{misto:'odstavené',co:'stojí',stav:'odstavené stranou',stoji:999})}))}
+ seznam(){return[...this.l].filter(([id,o])=>o.g?.visible).map(([id,o])=>({id:'r'+id,klic:o.k,zaznam:LETADLA68[o.k],g:o.g,...(typeof id==='number'?{misto:Pr.let68(id,delka(o.k)).m,co:o.s?.co,stav:stavSlovy(o.s),stoji:o.s?.stoji,odjezd:o.s?.odjezd}:{misto:'odstavené',co:'stojí',stav:'odstavené',stoji:999})}))}
  krok(dt,cas){if(cas!==this.cas){this.cas=cas;if(cas===F1)this.t=Pr.VSTUP}this.t+=dt;const t=this.t,C=this.D.C,K=Pr.KROK,noc=G.night.value;let z=this.zmena||0;this.zmena=0
   const j0=Math.floor(t/K)-Pr.PORADI.length-5,j1=Math.floor((t+PREDEM+Pr.NA_PRISTANI)/K);for(const id of[...this.l.keys()])if(typeof id==='number'&&(id<j0||id>j1))this.uber(id)
   for(let j=j0;j<=j1;j++){const k=Pr.kdo(j,je),L=delka(k),f=Pr.let68(j,L);if(t>f.konec){this.uber(j);continue}if(!this.l.has(j))this.pridej(j,k)

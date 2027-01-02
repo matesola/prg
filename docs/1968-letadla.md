@@ -32,7 +32,7 @@ KULISY později našly řešení, které obzor vysvětlí i s rovnou plochou (ok
 Žádné přehrávání řádu. Po ploše jede nekonečná smyčka všeho, co sem na jaře 1968 doloženě létalo (řád nebo snímek z Ruzyně): přiblížení, přistání, pojíždění, stání, rolování, vzlet. Řád (`data/pohyby.json`) dokládá jen to, kdo a na čem přilétal, snímky navíc konkrétní stroj.
 - `provoz68.js` je čistý výpočet bez three.js: `stav(j, t, L)` vrátí polohu letu `j` v čase `t`. Co 150 s jeden přistane a mezi dvěma přistáními jeden odletí. Kdo kde stojí, určuje `KDO`, odstavené stroje u hangárů `ODSTAVENE`.
 - `letadla.js`, třída `Letadla68`, podle toho posílá modely, vrtule, podvozek, světla i zvuk. Nátěry a tvary, které nikdo na ploše nemá, pouští z paměti. Na telefonu mají nátěry poloviční hranu.
-- Pro ostatní: `E.letadla.seznam()` vrací, co je právě vidět, kde a co to dělá (`misto`, `co`, `stav`, `stoji`, `odjezd`). `stav` je věta pro lidi: stojí, čeká na odlet, pojíždí na stání, pojíždí ke startu, přistává, vzlétá, odstavené stranou.
+- Pro ostatní: `E.letadla.seznam()` vrací, co je právě vidět, kde a co to dělá (`misto`, `co`, `stav`, `stoji`, `odjezd`). `stav` je věta pro lidi: stojí, čeká na odlet, pojíždí na stání, pojíždí ke startu, přistává, vzlétá, odstavené.
 - Cena: po vstupu se stáhne deset letadel ve střední podrobnosti, dohromady 2,35 MB i se všemi odstavenými stroji (měřeno 2. 1. 2027 na šířku telefonu). Podrobný tvar (asi 120 až 170 kB) se stahuje až zblízka. Čas `E.cas` řídí už jen světlo.
 - Kontrola rozestupů: `node nova/tools/letadla68/provoz.mjs`. Nejtěsnější je dvojice A1 a B1 (3,5 m), ta je daná záběrem F1.
 
@@ -63,6 +63,7 @@ KULISY později našly řešení, které obzor vysvětlí i s rovnou plochou (ok
 
 Prameny tvarů: třípohledové výkresy na airwar.ru (`tu104-1`, Caravelle 3, Il-62, `il18-3`, `tu124-1`, `comet-3`). Comet je nakreslený jako 4B, verze 4C má stejný trup, konce křídla jsou o 1,07 m delší a na náběžné hraně jsou nádrže. Boeing 707 podle výkresu `b707-1`, Il-14 podle `il14-1` (kreslí verzi M, verze P je o metr kratší). DC-8 a DC-9 použitelný výkres nemají, jejich bokorys je z téměř kolmých snímků SE-DBA (1966) a PH-DNN (26. 6. 1968), převedený na doložené řady: DC-8-62 má proti řadě 33 vložky 1,02 a 1,09 m, DC-9-15 je proti řadě 32 kratší o 2,90 a 1,65 m. 727, Trident, Britannia, An-24 a DC-6B jsou podle výkresů na airwar.ru, polohy 727, An-24 a DC-6 ověřené proti mírám modelů FlightGear. Půdorys křídla a ocasních ploch u 707, DC-8 a DC-9 je změřený na otevřených modelech FlightGear 707, DC-8-63 a 717-200 (po odečtení vložek trupu); převzaté jsou jen míry, ne sítě. Cizí modely v letadlech nejsou, geometrie i nátěry jsou vlastní.
 
+**Caravelle VI-N (oprava 2. 1. 2027):** dřív tu stálo, že tvar verze III je pro JAT a Sabenu chyba. Není. VI-N měla silnější motory a vyšší hmotnost, zvenku byla stejná jako III (aircraftrecognitionguide.com). Viditelně jiná je až VI-R: větší skla kabiny a obraceče tahu.
 **Verze, které řád neuvádí (odhad):** 707 Air-India je verze 437 (měla i 337), Il-14 verze P.
 
 ## Kdo je doložený snímkem z Ruzyně
@@ -126,7 +127,7 @@ Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich 
 | Tu-104A Aeroflot | CCCP-42463, Stockholm, červenec 1966 | kulatý znak Tu a okřídlený znak chybí |
 | Tu-124 ČSA | OK-TEA, OK-TEB, značka před kormidlem podle planes.cz 1266977 | |
 | Comet 4C UAA | SU-ALC, Londýn, květen 1963, a SU-ALL | |
-| Caravelle JAT | YU-AHA, YU-AHD (1972 až 1973) | snímek z roku 1968 nemáme, celý nátěr je odhad; ovál na kýlu bez nápisu. Tvar je verze III, JAT létala VI-N |
+| Caravelle JAT YU-AHB „Bled“ | levý bok: YU-AHB, 1966, planes.cz 1068621; pravý bok, značka a vlajka: YU-AHA a YU-AHD (Commons). Uniforma platila od roku 1963 do roku 1985 (exyuaviation.com), pro rok 1968 tedy sedí | ovál na kýlu bez nápisu, znak pod dveřmi chybí, písmo nápisů není originál |
 | Boeing 707 Air-India | 707-400 (Manteufel) | lučištník na kýlu chybí, rok snímku neznáme |
 | DC-8 SAS SE-DBE | planes.cz 1007149 (černobílý), barvy SE-DBA a SE-DBB, 1966 až 1967 | nápisy jiným písmem než originál, pravý bok |
 | DC-9 KLM PH-DNA | planes.cz 1002697, barvy PH-DNN | koruna v kruhu na kýlu chybí |
@@ -135,8 +136,8 @@ Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich 
 | L-200 Morava Aerotaxi | snímek ze staré Ruzyně (leteckabadatelna.cz, černobílý), barvy podle kresleného profilu OK-OFE | značka prázdná, linky na přídi zjednodušené |
 | Il-14 Malév | HA-MAD, Liverpool 9. 3. 1966 | znak na kýlu nahrazuje jednoduchý klín |
 | Il-18 Malév | HA-MOC a HA-MOA (1965) | totéž |
-| Caravelle Sabena | OO-SRC, Liverpool 26. 11. 1964 | S na kýlu a znak na gondole chybí; tvar je verze III, Sabena létala VI-N |
+| Caravelle Sabena OO-SRF | OO-SRC, Liverpool 26. 11. 1964; OO-SRF v dubnu 1969 pořád v prvním nátěru, druhý přišel v roce 1973 (skystef.be) | S na kýlu a znak na gondole chybí |
 
-Imatrikulaci nese dvanáct strojů doložených snímkem nebo pramenem, dvanáct strojů ČSA ze seznamu flotily a Brigadýr OK-MIB (v Ruzyni 1965). Ostatní ji mají prázdnou.
+Imatrikulaci nese dvanáct strojů doložených snímkem nebo pramenem, dvanáct strojů ČSA ze seznamu flotily, Caravelle YU-AHB (JAT) a OO-SRF (Sabena), které v květnu 1968 prokazatelně létaly, a Brigadýr OK-MIB (v Ruzyni 1965). Ostatní ji mají prázdnou.
 
-Písma nápisů (Bio Rhyme, Archivo, Roboto Flex, Yellowtail, Josefin Sans, Aref Ruqaa, Krona One, Noto Sans Devanagari) jsou pod licencí OFL, FreeSerif pod GPL s výjimkou pro vložení. Ve stránce jsou jen jako obraz v nátěru.
+Písma nápisů (Marcellus, Damion, Bio Rhyme, Archivo, Roboto Flex, Yellowtail, Josefin Sans, Aref Ruqaa, Krona One, Noto Sans Devanagari) jsou pod licencí OFL, FreeSerif pod GPL s výjimkou pro vložení. Ve stránce jsou jen jako obraz v nátěru.

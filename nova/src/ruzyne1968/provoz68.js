@@ -53,8 +53,8 @@ export function stav(j,t,L){const f=let68(j,L),r=f.r;if(t<f.dos-NA_PRISTANI||t>f
 // A2 má dvakrát tolik položek co B2, takže se potkávají pořád stejné dvojice: obsluha An-24 by se Il-62 nebo DC-8 na B2 pletla do cesty.
 // Doklad je řád z léta 1968, nebo snímek z Ruzyně z jara 1968 (sloupec doklad v letadla.js). Kdo doložený není (Interflug, Swissair, Austrian, Alitalia), tady chybí.
 export const KDO={
- A1:['SE-210|Air France|F-BHRN','727|Lufthansa|D-ABIO','Tu-124|ČSA|OK-TEA','Trident 1C|BEA|G-ARPU','Comet 4C|United Arab Airlines','Il-14|Malév','SE-210|Sabena','Il-14|ČSA|OK-MCI'],
- B1:['Tu-104A|ČSA|OK-LDC','Tu-104A|Aeroflot','DC-9|KLM|PH-DNA','Tu-104A|ČSA|OK-LDA','SE-210|JAT'],
+ A1:['SE-210|Air France|F-BHRN','727|Lufthansa|D-ABIO','Tu-124|ČSA|OK-TEA','Trident 1C|BEA|G-ARPU','Comet 4C|United Arab Airlines','Il-14|Malév','SE-210|Sabena|OO-SRF','Il-14|ČSA|OK-MCI'],
+ B1:['Tu-104A|ČSA|OK-LDC','Tu-104A|Aeroflot','DC-9|KLM|PH-DNA','Tu-104A|ČSA|OK-LDA','SE-210|JAT|YU-AHB'],
  A2:['Il-18|ČSA|OK-WAJ','An-24|LOT|SP-LTB','DC-6B|Aéromaritime|F-BGOB','Il-18|LOT','Il-18|TAROM','Il-18|ČSA|OK-PAE','Il-18|Bulgarian Air Transport|LZ-BEL','Il-18|Malév','Il-18|ČSA|OK-OAC','Il-18|Aeroflot'],
  B2:['Il-62|ČSA|CCCP-86666','707|Pan Am|N759PA','Britannia 318|Cubana|CU-T668','DC-8|SAS|SE-DBE','707|Air-India']}
 // záběr při vstupu: kdy stojí vedle sebe dvojice z F1 (let 0 na A1, let 1 na B1)

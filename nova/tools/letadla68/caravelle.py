@@ -102,28 +102,34 @@ def nater():
     for q in(.04,.24,.46,.68,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001)*.5,(130,128,118))
     a.gdej(np.clip((a.GQ-.90)/.10,0,1)*.7,(120,112,102),.4,.5)
     a.uloz(OUT+'l68-caravelle-AFR');return a
-def jat():
-    # JAT Caravelle Haafke.jpg (YU-AHA) a JAT Caravelle (6068065515).jpg (YU-AHD, 1972 až 1973). Snímek přímo z roku 1968 nemáme, proto je nátěr veden jako odhad. Ovál na kýlu je bez nápisu, imatrikulace prázdná.
-    BI,MO_,RU=(240,240,236),(26,70,138),(186,44,42);a=M.Arch(TR_,BI);S,Y=a.S,a.Y;hr,d=a.hr,a.dej;d(hr(np.interp(S,[0,1.2,3.5,5.5,26.5,30.3,31.47],[-.72,-.66,-.36,-.25,-.25,.50,.66])-Y),STR,.88,.28)
-    lo=lambda s:np.interp(s,[0,1.2,3.2,5.0,25.8,30.6],[-.48,-.40,-.10,.02,.02,.62]);up=lambda s:np.interp(s,[0,1.2,3.2,5.0,25.8,30.6],[-.10,-.05,.38,.53,.53,.68]);d(hr(Y-lo(S))*hr(up(S)-Y)*hr(S-.9)*hr(30.6-S),MO_,0,.34);d(hr(Y-lo(S)+.155)*hr(lo(S)-.10-Y)*hr(S-1.1)*hr(30.2-S),RU,0,.4);d(hr(1.02-S),(30,32,34),0,.55)
-    a.text('YUGOSLAV AIRLINES',M.pis('biorhyme',800),11.7,.68,.27,RU,sirka=6.1,mez=.14,sklon=.24)
-    for s in OKN:a.okraj(s,OY,TVO,.020,(122,132,140),0)
+def jat(zn='YU-AHB'):
+    # Levý bok: YU-AHB „Bled“, 1966, planes.cz 1068621. Pravý bok, značka a vlajka: YU-AHA a YU-AHD (Commons). Nátěr platil od roku 1963 do roku 1985 (exyuaviation.com). Ovál na kýlu je bez nápisu.
+    BI,MO_,RU,CE=(242,242,238),(44,92,146),(164,34,50),(24,26,32);a=M.Arch(TR_,BI);S,Y=a.S,a.Y;hr,d=a.hr,a.dej;I=np.interp
+    lo=lambda s:I(s,[.9,2.0,3.2,5.0,25.8,30.6],[-.44,-.26,-.10,.0,.0,.60]);up=lambda s:I(s,[.9,2.16,2.38,3.2,5.0,25.8,30.6],[-.10,.07,.48,.57,.59,.59,.69])
+    d(hr(lo(S)-.42*I(S,[1,4,26,31],[.8,1,1,.1])-Y),STR,.88,.28);d(hr(Y-lo(S))*hr(up(S)-Y)*hr(S-.9)*hr(30.6-S),MO_,0,.34);d(hr(Y-lo(S)+.225)*hr(lo(S)-.150-Y)*hr(S-1.0)*hr(29.9-S),RU,0,.4)
+    d(hr(.99-S),CE,0,.5);d(a.mnoh([(.9,-.04),(1.3,.005),(2.14,.115),(2.14,.16),(1.35,.14),(.9,.14)]),CE,0,.5)      # černý kryt radaru a matný klín pod skly
+    f=M.pis('marcellus',400);a.text('JUGOSLOVENSKI AEROTRANSPORT',f,7.85,.735,.27,RU,strana=-1,sirka=9.75,mez=.22,tuk=.10);a.text('YUGOSLAV AIRLINES',f,11.6,.72,.30,RU,strana=1,sirka=6.2,mez=.14,sklon=.24,tuk=.07)
+    a.text('Bled',M.pis('damion',400),4.35,-.84,.34,CE,strana=-1,sirka=.95,tuk=.02);a.text(zn,M.pis('roboto-flex',700),28.05,.92,.23,(30,34,44),sirka=1.32)
+    for s in OKN:a.okraj(s,OY,TVO,.022,(176,186,194),0)
     for s,y,w,h in DV:a.dvere(s,y,w,h,.10)
     a.dvere(5.55,.40,.70,1.15,.10,1)
     for s in(7.25,12.86,14.62,16.47):a.dvere(s,.24,.50,.84,.10,0,c=.80,sir=.012)
     a.dvere(9.2,-1.05,1.1,.72,.1,1,c=.72);a.dvere(20.6,-.95,.9,.65,.1,1,c=.72);a.plechy([2.0,3.6,5.15,6.15,8.6,10.5,12.4,14.2,16.0,18.0,20.0,22.3,23.5,25.9,28.9],(-.45,-1.15),.03);a.spina(np.clip((-1.1-Y)/.3,0,1)*hr(S-9)*hr(26-S),(70,66,60),.16)
-    a.kyl(KB);a.kdej(1+0*a.KS,BI,0,.40);hrana=lambda y:np.interp(y,[2.25,2.45,3.0,4.0,5.3,6.2],[25.6,26.6,27.55,28.45,29.45,30.1]);a.kdej(hr(a.KY-2.25)*hr(a.KS-hrana(a.KY)),MO_,0,.36)
-    q=np.hypot((a.KS-29.55)/.92,(a.KY-3.95)/.60);a.kdej(hr((1.10-q)*.6),BI,0,.4);a.kdej(hr((1-q)*.6),(178,38,38),0,.4)
+    a.kyl(KB);a.kdej(1+0*a.KS,BI,0,.40);hrana=lambda y:.30+I(y,[1.60,1.90,2.10,2.42,2.70,3.41,4.22,5.03,5.50,6.01],[22.9,24.2,25.0,25.9,26.35,26.95,27.72,28.50,28.98,29.52]);a.kdej(hr(a.KY-2.25)*hr(a.KS-hrana(a.KY)),MO_,0,.36);a.kdej(hr(a.KY-5.93),CE,0,.5)
+    q=np.hypot((a.KS-29.62)/.98,(a.KY-4.18)/.72);a.kdej(hr((1.10-q)*.6),BI,0,.4);a.kdej(hr((1-q)*.6),(178,38,38),0,.4)
+    for i,c in enumerate(((176,34,40),(240,240,236),(30,62,128))):a.kdej(hr(a.KS-27.86)*hr(28.42-a.KS)*hr(a.KY-1.72-i*.11)*hr(1.83+i*.11-a.KY),c,0,.45)      # jugoslávská vlajka: modrá, bílá, červená a hvězda
+    w=np.arctan2(a.KS-28.14,a.KY-1.885);a.kdej(hr(.062+.030*np.cos(5*w)-np.hypot(a.KS-28.14,a.KY-1.885),.006),(190,30,38),0,.45)
     a.kcara((29.05,1.62),(30.12,5.48),.45,.028);a.kcara((29.05,1.62),(30.5,1.62),.5,.02);a.kcara((30.12,5.48),(31.0,5.48),.5,.02)
     a.gond();a.gdej(1+0*a.GQ,(184,187,189),.86,.30);a.gtext('Caravelle',M.pis('yellowtail',400),1.5,-.16,5.25,4.2,.34,(40,48,62),sirka=2.2)
     for q in(.04,.24,.46,.68,.86):a.gdej(hr(.0012-np.abs(a.GQ-q),.001)*.5,(130,128,118))
     a.gdej(np.clip((a.GQ-.90)/.10,0,1)*.7,(120,112,102),.4,.5);a.uloz(OUT+'l68-caravelle-JAT')
-def sabena():
-    # OO-SRC SE.210 Caravelle 6 Sabena LPL 26NOV64 (Commons). Sabena létala verzi 6N, silueta trupu a křídla je stejná; tvar zůstává III. Písmeno S na kýlu a znak na gondole vynechány, imatrikulace prázdná.
+def sabena(zn='OO-SRF'):
+    # OO-SRC, Liverpool 26. 11. 1964 (Commons); v dubnu 1969 létala OO-SRF pořád v tomto prvním nátěru, odtud i místo značky (skystef.be). Verze VI-N je zvenku stejná jako III. Písmeno S na kýlu a znak na gondole vynechány.
     BI,NA=(241,240,235),(24,42,98);PC=__import__('scipy.interpolate',fromlist=['x']).PchipInterpolator;gl=lambda B:(lambda f:(lambda s:f(np.clip(s,B[0][0],B[-1][0]))))(PC(*zip(*B)));a=M.Arch(TR_,BI);S,Y=a.S,a.Y;hr,d=a.hr,a.dej
     bot=gl([(.55,-1.05),(1.0,-.97),(1.8,-.78),(3.0,-.46),(4.4,-.16),(6.0,-.05),(25.5,-.05),(28.5,.34),(31.0,.70)]);top=gl([(.45,.10),(1.0,.08),(1.6,.11),(2.3,.18),(3.4,.36),(4.6,.50),(6.0,.55),(25.5,.55),(28.5,.66),(31.0,.76)])
     d(hr(bot(S)-.075-Y),STR,.88,.28);d(hr(top(S)-Y)*hr(Y-bot(S))*hr(S-.5)*hr(31.0-S),NA,0,.34);d(hr(.020-np.abs(Y-top(S)-.055))*hr(S-2.6)*hr(30.6-S),NA,0,.4);d(hr(.66-S),(24,25,28),0,.5)
     a.text('SABENA',M.pis('archivo',700),9.75,.84,.44,NA,sirka=5.5,mez=1.05);a.text('BELGIAN WORLD AIRLINES',M.pis('archivo',600),3.3,.13,.115,BI,sirka=1.75,mez=.1)
+    a.text(zn,M.pis('roboto-flex',600),28.15,.43,.16,BI,sirka=.98)
     for st in(-1,1):
         for i,c in enumerate(((28,28,30),(238,200,48),(206,36,44))):s0=7.5+i*.33 if st<0 else 7.5+(2-i)*.33;d(a.mnoh([(s0,1.32),(s0+.33,1.32),(s0+.33,.90),(s0,.90)],st),c,0,.4)
     for s in OKN:a.okraj(s,OY,TVO,.026,(196,190,160),0)
@@ -148,9 +154,10 @@ def list_():
         kola=dict(m=ZEM,n=ZEM,rm=.43,rn=.36,zm=g(16.16),zn=g(5.21)),zadni=g(16.16),pridove=g(5.21),zdvihm=.30,zdvihn=.26,stoj=[.45,.45],stopa=3.02,vetrak=[MO[0],MO[1],g(21.42),.47],detail=ID+'-det',okna=[g(6.0),g(20.6)],
         konec=[17.1,-.50,g(20.3)],svetlo=[16.9,-.51,g(19.25)],zadsv=[0,.80,g(31.5)],majak=[[0,6.06,g(30.2)],[0,-1.82,g(13)]],lampy=[[-3.02,-1.55,g(15.6)],[3.02,-1.55,g(15.6)],[0,-1.95,g(5.0)]],
         dvere=[dict(k='predni',s=5.59,x=-1.57,prah=round(.30-.79-ZEM,2),w=.72,h=1.58,schody='nizke'),dict(k='ocas',s=24.55,x=0,prah=round(float(TR_.bot(24.55))-ZEM,2),w=.9,h=1.9,schody='vlastni')],naklad=dict(s=9.2,x=1.3,prah=round(-1.05-.36-ZEM,2),odhad=True),vahadlo=.62,zmereno=dict(delka=32.01,rozpeti=34.30,vyska=8.65),
-        pramen='Rozměry: list Caravelle III (D2). Tvar: třípohledový výkres Caravelle 3 na airwar.ru, svisle srovnaný na výšku 8,65 m. Nátěr: F1.',odhad=['rozchod 6,04 m odečtený z čelního pohledu výkresu, jiný pramen uvádí 5,21 m','dveře a nákladové prostory na pravém boku','vnitřek gondoly a tvar tlumiče výtoku','znak na gondole je jen tmavý kruh'],motor=[dict(x=MO[0],s0=20.55,s1=25.7,r=.68,vstup=20.55)])
+        pramen='Rozměry: list Caravelle III (D2). Tvar: třípohledový výkres Caravelle 3 na airwar.ru, svisle srovnaný na výšku 8,65 m. Verze VI-N, kterou létaly JAT a Sabena, vypadala zvenku stejně.',odhad=['rozchod 6,04 m odečtený z čelního pohledu výkresu, jiný pramen uvádí 5,21 m','dveře a nákladové prostory na pravém boku','vnitřek gondoly a tvar tlumiče výtoku','znak na gondole je jen tmavý kruh'],motor=[dict(x=MO[0],s0=20.55,s1=25.7,r=.68,vstup=20.55)])
 if __name__=='__main__':
     a=sys.argv[1:] or ['tvar','nater'];d=tvar()
     if 'tvar' in a:detaily(d.at);dokonci(d,OUT,ID,list_())
     if 'nater' in a:nater();jat();sabena();print('nátěr')
     if 'SAB' in a:sabena()
+    if 'JAT' in a:jat()
