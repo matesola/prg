@@ -65,7 +65,7 @@ def nohy(c,D,R):                                  # tlumič každé nohy chodí 
             for o in r:
                 if o.get('q')==q:o['t']=[[0,round(z/o['a'][1],5)],[1,round((z+zd)/o['a'][1],5)]];del o['q']
 def retezy(c,D):                                 # díl -> seznam pohybů od vnějšího k vnitřnímu
-    A=[a for f in c['xml'] for a in cti_xml(FG+f)]+c.get('anim',[]);sk=dict(c['_rodic']);R={};skx=set()
+    A=[a for f in c['xml'] for a in cti_xml(FG+f)]+(c['anim']() if callable(c.get('anim')) else c.get('anim',[]));sk=dict(c['_rodic']);R={};skx=set()
     for a in A:
         if a[0]=='sk':
             for o in a[2]:sk[o]=a[1];skx.add(o)
@@ -73,7 +73,7 @@ def retezy(c,D):                                 # díl -> seznam pohybů od vn�
     for a in A:
         if a[0]=='sk':continue
         for o in a[1]:L.setdefault(o,[]).append(a)
-    mp=c.get('prop',{});zf=c.get('zf',lambda z:z);xf=c.get('xf',lambda x:x)
+    mp=c.get('prop',{});yf=c.get('yf');zf=c.get('zf',lambda z:z);xf=c.get('xf',lambda x:x)
     kf={}
     for a in A:
         if a[0]=='translate':
@@ -93,7 +93,7 @@ def retezy(c,D):                                 # díl -> seznam pohybů od vn�
             k=prop(p,n,z,mp);mer=1.
             if isinstance(k,tuple):k,mer=k
             if not k or re.search(c.get('pevne','^$'),n):continue
-            C,d=osa_(ce,ax);C=C.copy();C[2]=c.get('zfo',zf)(C[2]-c.get('dz',0));C[0]=xf(C[0])
+            C,d=osa_(ce,ax);C=C.copy();C[2]=c.get('zfo',zf)(C[2]-c.get('dz',0));C[0]=xf(C[0]);C[1]=yf(C[1],C[2]) if yf else C[1]
             if k=='f' and ('slat' in n.lower() or 'kflap' in n.lower() or re.search(c.get('sloty','^$'),n)):k='s'
             if k=='a':k='a'+sd
             if k in('w','wn','n'):
@@ -130,7 +130,7 @@ def nacti(c):
             if r is None or not len(r[0]):continue
             P,N,U,mi,_=r;n=q['name'];rd=q['parent'] if q['parent'] and q['parent'] not in('world',n) else None;ot=(n,rd,len(P),tuple(P.reshape(-1,3).min(0).round(3)))
             if ot in vid:continue                # předloha A380 má motory dvakrát
-            vid.add(ot);P=P.copy();P[...,2]=zf(P[...,2]-dz);P[...,0]=xf(P[...,0])
+            vid.add(ot);P=P.copy();P[...,2]=zf(P[...,2]-dz);P[...,0]=xf(P[...,0]);P[...,1]=c['yf'](P[...,1],P[...,2]) if 'yf' in c else P[...,1]
             while n in D:n+="'"
             D[n]=dict(P=P,N=N,U=U,lo=P.reshape(-1,3).min(0),hi=P.reshape(-1,3).max(0),t=(q['tex'] or '').split('/')[-1],C=np.array([m[i][1] for i in mi]),mat=[m[i][0] for i in mi],jm=jm(n),rodic=jm(rd) if rd else rd)
     for f in c.get('doplnky',()):f(D)

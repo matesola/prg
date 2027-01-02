@@ -3,9 +3,9 @@
 Soupis modelů s kostmi (`public/m4`), odkud jsou a co je změřené a co odhad. Výroba je v `nova/tools/letadla`.
 
 ## Stav rodin
-- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken), ATR 72, ATR 42 a Dash 8-400 (Q400).
-- **Zatím starší modely (`public/m3`):** CRJ900, Citation.
-- **Půjčují si jiný tvar:** 767-200 a 767-400 mají tvar 767-300, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER.
+- **Hotové (klapky, sloty, spoilery, kormidla, podvozek s dvířky, obraceče, větráky, nátěr na jednom archu):** A319, A320, A321 i neo, 737-700, 800, 900 i MAX, A220-100 a 300, E170, E175, E190, E195, E190-E2, E195-E2, 787-8, 787-9, 787-10, A330-200, A330-300, A350-900, A350-1000, A380, 777-200ER, 777-300ER, 767-300 (i nákladní bez oken), ATR 72, ATR 42, Dash 8-400 (Q400), CRJ900, Beechcraft 1900D, Dornier 328-110.
+- **Zatím starší modely (`public/m3`):** Citation, Piper PA-28.
+- **Půjčují si jiný tvar:** 767-200 a 767-400 mají tvar 767-300, A330neo tvar A330 se staršími motory, 777-200LR tvar 200ER, 777-300 tvar 300ER, CRJ700 a CRJ1000 tvar CRJ900.
 
 ## E-Jety (leden 2027)
 Předloha: YV3399/E-jet-family-YV (FlightGear, GPL v2). Stavba: `sh nova/tools/letadla/ejet.sh` (potřebuje předlohy v `/tmp/fg`, viz hlavička).
@@ -153,3 +153,20 @@ Porovnání s tabulí letiště (přílety 2. až 31. 1. 2027, typ letadla z det
 - **Co v nich schválně chybí:** znaky na kýlech vlastních kreseb. Písma jsou jen podobná. Zvláštní nátěry jednotlivých letadel neřešíme.
 - **777F:** vysílá stejný kód jako 777-200LR (B77L), proto se B77L bere jako nákladní kromě dopravců v `OSOBNI77L`. Bez okének, jen přední dveře, poloha velkých vrat je odhad. Central Airlines (HLF): B-227H a B-227W jsou skutečně bílé s nápisem.
 - **Bez nátěru:** dopravce PAP (Z9 z Kišiněva), fotku jsme nenašli.
+
+## Regionální typy (2. 1. 2027)
+CRJ900 (SAS z Kodaně), Beechcraft 1900D a Dornier 328 (Private Wings z Braunschweigu). Výroba jedním příkazem `nova/tools/letadla/regio.sh`, nastavení v `regio_cfg.py`, předlohy FlightGear (GPL v2): FGMEMBERS/CRJ700-family, b1900d, do328.
+
+| typ | délka | rozpětí | výška | rozvor | rozchod |
+|---|---|---|---|---|---|
+| CRJ900 | 36,19 (36,24) | 24,75 (24,85) | 7,49 | 17,45 | 4,11 |
+| Beechcraft 1900D | 17,54 (17,62) | 17,64 (17,64) | 4,72 | 7,39 | 5,27 |
+| Dornier 328-110 | 21,10 (21,11) | 20,96 (20,98) | 7,24 | 7,31 | 3,27 |
+
+V závorce obecně uváděné typové rozměry, v této várce jsme je proti příručce výrobce znovu neotevírali. Výška je na ně nastavená, rozvor a rozchod jsou z předlohy.
+
+- **CRJ900:** předloha měla o 0,38 m nižší ocas, je natažený; příďová noha při vysouvání sjede o 0,35 m, aby trup stál vodorovně. Nůžky tlumičů se neohýbají. Nátěr SAS je starší stříbrný s modrým kýlem (EI-FPV).
+- **Beechcraft:** okénka jsou nově oválná (předloha měla obdélníky). Čistá textura je z devíti nátěrů předlohy (pro každý bod druhý nejsvětlejší). Nátěr podle D-COCA.
+- **Dornier:** nátěr podle D-CLAY a D-CREW.
+- Zvuk: PT6 (čtyři listy, 1 700/min) a PW119 (šest listů, 1 300/min) jsou zaokrouhlené obvyklé hodnoty.
+- Obsluhu u stání dostane jen CRJ900, malá letadla (do 27 m) ne. Most se k Beechcraftu a Dornieru nepřisune.

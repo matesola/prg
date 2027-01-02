@@ -57,3 +57,25 @@ def _():
     s=Arch('ej','ej-190-cisty','ej-190');z=Image.open(L_+'si-AT7-ASL.webp').convert('RGB')
     for x in(0,640):q=np.asarray(z.crop((x//640*960+60,896,x//640*960+955,1530)).resize((640,512),Image.LANCZOS)).astype(float);s.a[704:1216,x:x+640]=q
     s.text([('Air','#041e50'),('SERBIA','#041e50')],6.2,.78,.95*1.0,M.SANI,obr=3);return s,M.N['_rej']
+# ---- regionální typy
+def pwf(v,od,vys,vv,sir,rg):                       # Private Wings: bílý trup, tmavě modré břicho stoupající k zádi (D-COCA, D-CLAY)
+    s=si(v);C='#1b2747';L=s.L
+    def f(S,V,b):u=S/L;h=-.60*s.R-.50*s.R*np.clip(1-u/.28,0,1)+1.05*s.R*moc((u-.66)/.34,1.5);return mek(h-V,.02),hx(C)
+    s.vrstva(f,'t');s.text([('PRIVATE WINGS',C)],od,vys,vv,M.SANI,obr=2,sirka=sir);return s,C,rg
+@nater('B19-PWF')
+def _():
+    s,C,r=pwf('B19',5.1,.34,.72,3.05,0);o=s.a[896:1536,1920:];o[:]=hx(C)*np.clip(s.l[896:1536,1920:],0,1);return s,reg(s,11.15,.42,C,.28,1.25)
+@nater('D38-PWF')
+def _():
+    s,C,r=pwf('D38',4.9,.36,-.10,2.9,0);return s,reg(s,15.6,.55,C,.42,1.7)
+@nater('CR9-SAS')
+def _():
+    s=si('CR9');B='#0b2a8f';s.vse('#e4e6e9','t');z=Image.open(L_+'a320-SAS.webp').convert('RGB')
+    s.vse('#0c2b86','k');a,b,y0,y1=s.fin
+    s.vrstva(lambda S,V,bk:(mek((S-(s.L-5.6))-(1.4-V)*.5)*(V>-.2),hx('#0c2b86')),'t')
+    f=M.pismo(M.G+'ofl/montserrat/Montserrat-Italic[wght].ttf',150,[800]);from PIL import ImageDraw
+    for i,x in((0,0),(1,960)):
+        l=Image.new('L',(960,640));ImageDraw.Draw(l).text((500,330),'SAS',font=f,fill=255,anchor='mm');l=l if not i else Image.fromarray(np.asarray(Image.new('L',(960,640)).copy()))
+        if i:l=Image.new('L',(960,640));t=Image.new('L',(420,200));ImageDraw.Draw(t).text((210,100),'SAS',font=f,fill=255,anchor='mm');l.paste(t.transpose(Image.FLIP_LEFT_RIGHT),(290,230))
+        q=np.asarray(l).astype(float)[...,None]/255;o=s.a[896:1536,x:x+960];o[:]=o*(1-q)+246*q
+    s.text([('Scandinavian','#9aa0a8')],6.3,.62,.72,M.MON(600));gondoly(s,'#c8202c');return s,reg(s,22.4,-.12,'#4a4f57',.34,1.5)

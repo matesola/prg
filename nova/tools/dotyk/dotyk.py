@@ -46,6 +46,8 @@ R={}
 import re
 T=open('nova/src/planes.js').read();LG=eval('{'+re.sub(r"(\b[a-z]\w*):",r"'\1':",re.search(r'const LEGS=\{(.*?)\}',T,re.S)[1])+'}')
 from scipy import ndimage as nd
+# poloměry kol typů, které v LEGS nejsou, z jejich popisu v public/m4
+DALSI={k:(lambda q:(q['rn'],q['rm']))(json.load(open(f'public/m4/si-{v}.json'))['kola']) for k,v in dict(at72='AT7',at42='AT4',b763='763',q400='DH4',crj900='CR9',b190='B19',d328='D38').items()}
 STARA,STOBR=json.load(open('public/nova/t/dotyk.json')),np.asarray(Image.open('public/nova/t/dotyk.webp').convert('L')).astype(float)/255
 for k,m in M.items():
     if (D[k+'|lo']>90).all():continue           # nevyfocené (vozy) se převezmou z dosavadního archu
@@ -53,7 +55,7 @@ for k,m in M.items():
     kr,x0,z0=m['krok'],m['x0'],m['z0'];jj,ii=np.nonzero(lo<90)
     if t=='L':
         hx=min(m['SP']/2+4.5,-x0);hz=min(m['L']/2+4.5,-z0);dil[k]=(hx,hz,dlazba(lo,hi,x0,z0,kr,hx,hz,.27,16,4.2));w=[]
-        l,c=nd.label(lo<.12,np.ones((3,3)));rn,rm=(LG[n][4],LG[n][5]);P=[]
+        l,c=nd.label(lo<.12,np.ones((3,3)));rn,rm=(LG[n][4],LG[n][5]) if n in LG else DALSI[n];P=[]
         for i in range(1,c+1):
             a,b=np.nonzero(l==i)
             if len(a)>2:P.append((x0+(b.mean()+.5)*kr,z0+(a.mean()+.5)*kr))

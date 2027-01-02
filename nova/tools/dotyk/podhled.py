@@ -3,7 +3,7 @@
 import json,base64,sys
 import numpy as np
 from playwright.sync_api import sync_playwright
-LET={'a319':'A319','a320':'A320','a321':'A321','b737':'B737','b738':'B738','b739':'B739','cs100':'BCS1','cs300':'BCS3','e170':'E170','e175':'E175','e17l':'E75L','e190':'E190','e195':'E195','e290':'E290','e295':'E295','atr42':'AT45','q400':'DH8D','crj900':'CRJ9','b788':'B788','b789':'B789','b78x':'B78X','b772':'B772','b773':'B77W','a332':'A332','a333':'A333','a359':'A359','a35k':'A35K','a380':'A388','citation':'C56X'}
+LET={'a319':'A319','a320':'A320','a321':'A321','b737':'B737','b738':'B738','b739':'B739','cs100':'BCS1','cs300':'BCS3','e170':'E170','e175':'E175','e17l':'E75L','e190':'E190','e195':'E195','e290':'E290','e295':'E295','at42':'AT45','at72':'AT76','b763':'B763','b190':'B190','d328':'D328','q400':'DH8D','crj900':'CRJ9','b788':'B788','b789':'B789','b78x':'B78X','b772':'B772','b773':'B77W','a332':'A332','a333':'A333','a359':'A359','a35k':'A35K','a380':'A388','citation':'C56X'}
 JS="""()=>{const n=__n,T=n.T,R=n.R,gl=R.getContext();window.requestAnimationFrame=()=>0;n.mer.stop=true;
  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D d;void main(){gl_FragColor=vec4(texture2D(d,u).r,0.,0.,1.);}',uniforms:{d:{value:null}},depthTest:false,depthWrite:false})),sc=new T.Scene(),fl=new T.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;sc.add(q);
  // vrátí Float32 pole výšek nad zemí po řádcích z od z0, x od x0; prázdno je 99
@@ -18,7 +18,7 @@ JS="""()=>{const n=__n,T=n.T,R=n.R,gl=R.getContext();window.requestAnimationFram
  window.__cast=(o,krok)=>{const r=o.rotation.y;o.rotation.y=0;o.updateMatrixWorld(true);const p=new T.Vector3().setFromMatrixPosition(o.matrixWorld);const a=__pohled(o,p.x,p.z,-4,4,-4,4,krok);o.rotation.y=r;return{...a,x0:-4,z0:-4}};
  return{vozy:Object.keys(n.provoz.P.V),veci:Object.keys(n.provoz.P.id).filter(k=>!k.includes('|')&&!n.provoz.P.V[k])}}"""
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.set_default_timeout(280000);pg.on('pageerror',lambda e:print('ERR',e))
+    b=p.chromium.launch(executable_path=next((c for c in('/usr/bin/google-chrome',) if __import__('os').path.exists(c)),None),args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':300,'height':200});pg.set_default_timeout(280000);pg.on('pageerror',lambda e:print('ERR',e))
     pg.goto('http://localhost:3111/?mod=ukazka&stuj&cas=205&svetlo=rano');pg.wait_for_function('window.__n&&window.__n.lide&&window.__n.plno');K=pg.evaluate(JS);print(K);out={};meta={}
     def uloz(k,r,krok):
         if not r:print('chybí',k);return

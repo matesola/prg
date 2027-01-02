@@ -145,3 +145,5 @@ VAR.update({'DH4':dict(ac=[MQ+'q400.ac'],xml=[MQ+'q400.xml'],tex=['Q400/Models']
      prop={r'gear\[0\]/compression':'cn',r'gear\[0\]/rollspeed':'wn',r'caster':'t',r'door-positions':None},
      vyn=r'^propdisc|^stair',bok=(-7,4),HH=8.34,Lc=32.83,detail='si-q400',zdvih=.25,trupR=1.345,motory=[(-4.36,3.2),(4.36,3.2)],gmin=0.,vrtule=(2.055,-5.35),kolaH=r'^Wheel[LR]',kolaN=r'^WheelN',kridlo=r'^wing|^aileron',svdx=.35,plast='^fuselage',
      role=dict(trup=r'^fuselage|^door|^vstab2|^GeardoorN',kyl=r'^(vstab|rudder)$',gondola=r'^Engines',okno=r'^okna$',sklo=r'^sklo',vetrak=r'^prop[LR]'))})   # 32,83 m, rozpětí 28,42, výška 8,34, vrtule 4,11
+from regio_cfg import VAR as _R   # CRJ900, Beechcraft 1900D, Dornier 328
+VAR.update(_R)
