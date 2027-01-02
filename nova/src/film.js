@@ -1,5 +1,8 @@
 import * as T from 'three'
+import OBZOR from './data/obzor.json'
 import {MRAK,MRAK_GLSL} from './mraky.js'
+// obzor: 720 směrů × 4 pásma v jedné řádce, bajt = sinus výšky × 10000 + 128
+const obzorTex=()=>{const n=OBZOR.pasma[0].length,d=new Uint8Array(n*4);for(let i=0;i<n;i++)for(let c=0;c<4;c++)d[i*4+c]=Math.max(0,Math.min(255,OBZOR.pasma[c][i]+128));const t=new T.DataTexture(d,n,1,T.RGBAFormat);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
 // One sun and one film laboratory for the dioramas, grown out of the Bullitt chase.
 // daylight() patches the shader chunks before anything compiles, film() turns the scene into a frame.
 // Malá Ruzyně: převzato z MOVIERAMA. Rozdíl: slunce tu putuje, takže záře v oparu bere směr a barvu ze světla scény, ne z konstanty.
@@ -149,7 +152,7 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
  }`,{...U,projection:{value:camera.projectionMatrix}})
  const blur=pass(`varying vec2 uvv;uniform sampler2D tAO;uniform vec2 apx;void main(){vec2 s=texture2D(tAO,uvv).rg;float a=0.,w=1e-4;for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){vec2 t=texture2D(tAO,uvv+vec2(x,y)*apx).rg;float k=1./(.02+abs(t.g-s.g)/s.g*18.);a+=t.r*k;w+=k;}gl_FragColor=vec4(a/w,s.g,0.,1.);}`,val({tAO:null,apx:new T.Vector2()}))
  // The sky: painted layers if the diorama has them, otherwise air, sun and cloud worked out for every direction.
- const mkS=new T.Vector4();/* mraky pro oblohu: na nejnižším stupni jen nízká vrstva */const heaven=pass(`varying vec2 uvv;uniform sampler2D tSky,tFlock;uniform float painted,flying,span,ridges,summit,dip,clouds,starry,time,plain,gain,disk;uniform vec3 low,high,flare,sunD,ground,hill,peak;uniform vec4 bl;uniform mat4 unproject,world;${NOISE}${MRAK_GLSL}
+ const mkS=new T.Vector4();/* mraky pro oblohu: na nejnižším stupni jen nízká vrstva */const heaven=pass(`varying vec2 uvv;uniform sampler2D tSky,tFlock,tObzor;uniform float painted,flying,span,ridges,summit,dip,clouds,starry,time,plain,gain,disk;uniform vec3 low,high,flare,sunD,ground,hill,peak;uniform vec4 bl;uniform mat4 unproject,world;${NOISE}${MRAK_GLSL}
  vec3 heavens(){
   if(painted>.5){vec3 s=texture2D(tSky,uvv).rgb;vec4 b=texture2D(tFlock,uvv);s=mix(s,b.rgb,b.a);float l=max(s.r,max(s.g,s.b));return s*gain*(1.+2.6*smoothstep(.86,1.,l)*disk);}
   if(plain>.5)return low;
@@ -166,19 +169,21 @@ export function film(renderer,scene,camera,{sun=V(0,1,0),layers=null,wings=null,
   c=mix(ground,c,smoothstep(-.02,.004,v.y));
   if(ridges>0.&&v.y<-.02){vec2 a=normalize(v.xz);vec3 air=low+flare*(pow(s,4.)*.34);float lit=.62+.62*max(0.,dot(vec3(-a.x,0.,-a.y),sunD));c=mix(mix(hill*max(lit,.18)*(1.+flare*.9*max(lit-.7,0.)),air,.2),air,.55);}/* pod obzorem je vidět jen výplň hor, čtyři vrstvy šumu se tam nepočítají */
    else if(ridges>0.&&v.y<ridges*.19+summit*1.4+.01){vec2 a=normalize(v.xz);float across=dot(a,vec2(peak.z,-peak.x)),front=step(0.,dot(a,peak.xz)),tilt=dot(vec2(peak.z,-peak.x),sunD.xz);vec3 air=low+flare*(pow(s,4.)*.34);
+   vec4 ob=texture2D(tObzor,vec2(atan(a.y,a.x)*.15915494+.5/720.,.5));
    for(int i=0;i<4;i++){float j=float(i),q=5.+j*2.6;vec2 p=a*q+j*11.3;
-    float top=ridges*(.115-.026*j)*(.35+1.1*fbm(p)),e=fwidth(v.y)*1.1;
+    // výška hřebene je skutečný obzor z Ruzyně (DMR 5G ČÚZK, nova/tools/obzor/obzor.py): čtyři pásma vzdálenosti, nejdál první
+    float top=((i==0?ob.a:i==1?ob.b:i==2?ob.g:ob.r)*255.-128.)*1e-4*ridges*6.25,e=fwidth(v.y)*1.1;
     if(i==0){float u=across+.02*(vn(a*40.)-.5);top+=front*summit*(.80*exp(-abs(u)/.062)+.42*exp(-pow((u-.13)/.07,2.))+.36*exp(-pow((u+.15)/.09,2.)))*(.80+.42*(1.-abs(2.*fbm(a*31.)-1.)));}
     // Buttresses and gullies: relief read as height, the sunny side of each lit
     vec2 g=vec2(across*(17.+j*7.)+(top-v.y)*5.*sin(j*2.+across*9.),v.y*(30.+j*6.)+j*3.7);
-    float face=(fbm(g*1.7+vec2(.16*sign(tilt),.07))-fbm(g*1.7))*3.4,k=smoothstep(-e,e,top-v.y);
+    float face=(fbm(g*1.7+vec2(.16*sign(tilt),.07))-fbm(g*1.7))*3.4*min(1.,max(top,0.)*40.)/* nízké vzdálené kopce jsou hladké, žlaby patří až horám */,k=smoothstep(-e,e,top-v.y);
     float lit=.62+.62*max(0.,dot(vec3(-a.x,0.,-a.y),sunD))+face;
-    vec3 r=mix(hill*max(lit,.18)*(1.+flare*.9*max(lit-.7,0.)),air,.50-.10*j);r=mix(r,air,.55*smoothstep(top*.7,-.015,v.y));c=mix(c,r,k);}
+    vec3 r=mix(hill*max(lit,.18)*(1.+flare*.9*max(lit-.7,0.)),air,.88-.13*j/* opar podle skutečné vzdálenosti pásma: 45 až 90 km skoro splývá s nebem, 3 až 8 km je zřetelné */);r=mix(r,air,.55*smoothstep(top*.7,-.015,v.y));c=mix(c,r,k);}
   }
   if(flying>0.){float y=(uvv.y-1.+span)/span;if(y>0.){vec4 b=texture2D(tFlock,vec2(uvv.x,y));c=mix(c,b.rgb*gain,b.a*flying);}}
   return c;
  }
- void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,mt:MRAK.tex,mk:mkS,mp:MRAK.mp,bl:MRAK.bl,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
+ void main(){gl_FragColor=vec4(heavens(),1.);}`,{unproject:{value:unproject},...val({tSky:null,tFlock:null,tObzor:obzorTex(),painted:layers?1:0,flying:wings?1:0,span:wingspan,ridges:0,summit:0,dip:0,hill:V(.12,.15,.13),peak:V(0,0,-1),clouds:.5,mt:MRAK.tex,mk:mkS,mp:MRAK.mp,bl:MRAK.bl,starry:0,time:0,plain:0,gain:1,disk:1,low:V(.80,.78,.70),high:V(.16,.34,.62),flare:V(1,.72,.40),sunD:S,ground:V(.3,.28,.25),world})})
  // obloha jako poslední neprůhledný díl scény na zadní rovině: počítá se jen v bodech, které nic nezakrylo
  const nebe=new T.Mesh(quad.geometry,new T.ShaderMaterial({vertexShader:'varying vec2 uvv;void main(){uvv=uv;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:heaven.fragmentShader,uniforms:heaven.uniforms,depthWrite:false,depthFunc:T.LessEqualDepth,fog:false}));nebe.frustumCulled=false;nebe.renderOrder=1e5;nebe.visible=false;nebe.raycast=()=>{};nebe.name='obloha';nebe.userData.stale=1;scene.add(nebe)
  // jen pro foto mód: obraz se stíněním v koutech, než se rozostří podle hloubky
