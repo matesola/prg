@@ -23,11 +23,12 @@ class Zivot68{
   let d=ry-c.ry;d-=Math.round(d/6.28319)*6.28319;const m=c.on&&l.role!=='řidič'?5*dt:9,o=c.ry+Math.max(-m,Math.min(m,d)),[x,z]=this.svet(l.s,l.q);c.poloz(x,z,o,l.y||0).ukaz(true).hraj(k,f);c.uz=this.n}
  // ---- návštěvníci: kolik jich chodilo, nevíme. Stojí po dvou, dívají se na plochu a za letadlem, které zrovna jede. V záběru F1 nikdo není.
  rozestav(){const o=[],Z=this.misto.ZABRANA;let i=0;for(const[a,b]of[[-56,-19.5],[13.5,28]])for(let s=a;s<b;i++){const r=hash('navst'+i);r();const dva=r()<.55;for(let j=0;j<(dva?2:1);j++)o.push({id:'navst'+i+j,role:'návštěvník',s:s+j*.68,q:Z.q-.5-r()*.25,k:['rozhled','stoj','ceka','rozhled','foti'][Math.floor(r()*5)],f0:r()*40,o:(r()-.5)*.3});s+=(dva?.7:0)+2+r()*4.4}return o}
- navstevnici(t){if(this.G.night.value>.6)return;let b=null,e=260;for(const l of this.letadla.seznam()){if(l.co==='stojí')continue;const[s,q]=this.misto.sq(l.g.position.x,l.g.position.z),d=Math.hypot(s+15,q-28);if(d<e&&q>36){e=d;b=[s,q]}}for(const l of this.nav){let a=l.o;if(b)a+=Math.max(-1,Math.min(1,Math.atan2(b[0]-l.s,b[1]-l.q)));this.clovek({...l,ds:Math.sin(a),dq:Math.cos(a),f:t+l.f0},this.dt*.18)}}
+ navstevnici(t){if(this.G.night.value>.6)return;let b=null,e=260;for(const l of this.letadla.seznam()){if(l.co==='stojí')continue;const[s,q]=this.misto.sq(l.g.position.x,l.g.position.z),d=Math.hypot(s+15,q-28);if(d<e&&q>36){e=d;b=[s,q]}}for(const l of this.nav){if(this.uC(l.s,l.q,2.3))continue;let a=l.o;if(b)a+=Math.max(-1,Math.min(1,Math.atan2(b[0]-l.s,b[1]-l.q)));this.clovek({...l,ds:Math.sin(a),dq:Math.cos(a),f:t+l.f0},this.dt*.18)}}
  krok(dt){this.n++;this.dt=dt;const t=this.letadla.t,o=this.stav=plocha(t),K=this.park;K.zacni()
-  for(const v of o.vozy){const[x,z]=this.svet(v.s0??v.s,v.q0??v.q);v.x=x;v.z=z;v.ry=this.uhel(v.ds,v.dq);K.vuz(v,x,z,v.ry)}
+  /* kdo by prošel objektivem (divák stojí na ploše nebo sleduje letadlo), na tu chvíli se nekreslí */const c=this.D.C.position,[cs,cq]=this.misto.sq(c.x,c.z),uC=(s,q,r)=>(s-cs)**2+(q-cq)**2<r*r;
+  for(const v of o.vozy){const[x,z]=this.svet(v.s0??v.s,v.q0??v.q);v.x=x;v.z=z;v.ry=this.uhel(v.ds,v.dq);if(c.y<(v.h||2.4)+1.4&&uC(v.s,v.q,v.h?3.9:2.9))continue;K.vuz(v,x,z,v.ry)}
   for(const k of o.kufry){const[x,z]=this.svet(k.s,k.q);K.kufr(x,k.y,z,this.uhel(k.ds,k.dq),k.kl,k.b,k.sled)}K.hotovo()
-  for(const l of o.lide)this.clovek(l,dt);this.navstevnici(t)
+  for(const l of o.lide)if(!(c.y<l.y+2.6&&uC(l.s,l.q,1.5)))this.clovek(l,dt);this.uC=c.y<3?uC:()=>false;this.navstevnici(t)
   for(const[k,c]of this.li)if(c.uz!==this.n){if(this.n-c.uz>240){this.lide.zrus(c);this.li.delete(k)}else c.ukaz(false)}
   for(const d of o.dvere){const g=this.letadla.l.get(d.j)?.g;if(g?.visible&&g.userData.dvere)for(const i of d.i)g.userData.dvere(i,d.k)}
   const C=this.D.C;this.lide.step(dt,C.position,C.fov,innerHeight)}

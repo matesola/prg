@@ -7,7 +7,7 @@ import * as Pr from './provoz68.js'
 import LISTY from './data/letadla68.json'
 import {kontakt} from './kontakty.js'
 import {SCHODY,VOZIK,PLOSINA,trasa,souprava,Jizda,rozjezd,ruce,slot,naSchodech,clamp,mix,ease,KUS,TAKT,T5,BERE,DAVA,ROZTEC} from './obrat.js'
-const DELKA={};for(const k in LISTY)DELKA[LISTY[k].kontakt.typ]=LISTY[k].delka
+export const DELKA={};for(const k in LISTY)DELKA[LISTY[k].kontakt.typ]=LISTY[k].delka
 export const typ=klic=>klic.split('|')[0]
 const los=(...k)=>{let h=2166136261;for(const c of k.join('~')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;return(h>>>0)/4294967296}
 // jízdní pruhy před zábranou, jezdí se vpravo: schody a vozy k severozápadu po 50, k jihovýchodu po 54 (konec křídel první řady je na 57),
@@ -51,13 +51,13 @@ class Chuze{constructor(b,v=1.4){this.c=trasa(b.map(p=>[p[0],p[1],p[2]??1.2]));t
  v_(x){const A=this.c.at(x-.12),B=this.c.at(x+.12),l=Math.hypot(B[0]-A[0],B[1]-A[1])||1,m=this.c.at(x);return{s:m[0],q:m[1],ds:(B[0]-A[0])/l,dq:(B[1]-A[1])/l}}}
 // člověk s programem: [[od, 'stoj', s,q,ds,dq,klip] | [od, Chuze]]
 const clovek=(pr,t)=>{let i=0;while(i<pr.length-1&&t>=pr[i+1][0])i++;const p=pr[i];if(p[1]instanceof Chuze){const x=clamp((t-p[0])*p[1].v,0,p[1].c.L);if(x<p[1].c.L)return{...p[1].v_(x),k:'chuze',f:x};const e=p[1].v_(p[1].c.L-.2),[s,q]=p[1].c.at(p[1].c.L);return{...e,s,q,k:'stoj',f:t}}return{s:p[2],q:p[3],ds:p[4],dq:p[5],k:p[6],f:p[7]==='od'?t-p[0]:t}}
-const HA=[-16.4,2],PA=[-16.4,30],HB=[-13.4,2],PB=[-12.9,30],H2=[64,1.5]
+const HA=[-16.4,9],PA=[-16.4,30],HB=[-13.4,9],PB=[-12.9,30]/* prosklený díl haly k ploše končí na q 9,5 */,VA=[[42.6,-1.2],[43.4,8.6],[64,8.6]],VB=[[44.6,-1.2],[45.2,5.6],[67.5,5.6]]/* vstup k ploše ve spojovacím dílu (KULISY, mapa 1966 a P4), pak podél jihovýchodního bloku */
 // pěší cesta od budovy k patě schodů
 function pesky(m,S,x){const{sd,pata,i}=x;if(x.zprava)return[HA,PA,[-30,46],[-51.5,60],[-51.5,86],[sd-1,89,1.5],[sd,pata]]
  if(m==='A1')return[HA,PA,[mix(-16.4,sd,.75),50],[sd,pata-5,2],[sd,pata]]
  if(m==='B1')return i?[HB,PB,[-3.6,40],[-4.8,52],[-5,87],[-11,95],[-22,96.4],[sd,pata-4,2],[sd,pata]]:[HB,PB,[-3.6,40],[-4.8,52],[-5.4,93],[sd,pata]]
- if(m==='A2')return[H2,[64,42],[sd-4,42],[sd,pata-7,2],[sd,pata]]
- return[[67.5,1.5],[67.5,45.5],[136,45.5,3],[136,96],[sd+6,pata-5.5],[sd,pata-2],[sd,pata]]}
+ if(m==='A2')return[...VA,[64,42],[sd-4,42],[sd,pata-7,2],[sd,pata]]
+ return[...VB,[67.5,45.5],[136,45.5,3],[136,96],[sd+6,pata-5.5],[sd,pata-2],[sd,pata]]}
 // ---- plán jednoho stání: časy jsou vteřiny od zastavení, D je doba stání
 const plany=new Map()
 export function plan(m,ty,D){const kl=m+ty;if(plany.has(kl))return plany.get(kl);const S=ST[m],K=kontakt(ty),N=K.naklad,o={m,S,K,D,ty,vozy:new Map(),lidi:[],kufry:N.a>0}

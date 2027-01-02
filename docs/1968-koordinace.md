@@ -16,9 +16,10 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 2. **Balík epochy** `public/nova/r68.js` nesmí importovat nic z `nova/src` mimo `ruzyne1968/`. Dnešní moduly jsou v `D.dnes = {kit, stroj, chovani, planes, lide}`, další si řekni v Požadavcích. Sestavení to hlídá a spadne.
 3. **Místo má jediný zdroj: `misto.js`.** Stání, zábrana, cesty, dráhy, pojezdy, pohledy. Nikdo si neodečítá vlastní osy z kresby. Co v `misto.js` chybí, napiš do Požadavků, KULISY to doplní z mapy 1966.
 4. **Kamera F1** je z `misto.js` (oko 3,55 m, ohnisko 40 mm). `data/f1.json` je nezávislá kontrola. LETADLA to potvrdila.
-5. **Provoz běží bez hodin** (`provoz68.js`, commit 36297b5): smyčka přistání, pojíždění, stání, vzlet. Z řádu je doložené jen KDO a NA ČEM létal. `E.cas` řídí jen světlo. `rad.js` a `cas.js` zůstávají pro tabuli a vzpomínky, scénu neřídí. Viz Otázka 1.
+5. **Provoz běží bez hodin** (`provoz68.js`, commit 36297b5): smyčka přistání, pojíždění, stání, vzlet. Z řádu je doložené jen KDO a NA ČEM létal. `E.cas` řídí jen světlo. `rad.js` a `cas.js` zůstávají pro tabuli a vzpomínky, scénu neřídí. **Rozhodnuto 2. 1.** (Máťa to nechal na vláknech, rozhodl ŽIVOT): smyčka zůstává a události s doloženým datem jsou vstupy nad ní, viz bod 8.
 6. **Nic se nevymýšlí.** Co není z pramene, je v kódu i v dokumentu vlákna označené jako odhad nebo režie.
 7. **Dnešní letiště se nesmí změnit.** Před volbou roku se nestahuje nic z roku 1968.
+8. **Vstupy s datem** (`ruzyne1968/vstupy.js`, ŽIVOT): `E.vstup('il62')` nastaví 2. 5. 1968 17.52, místo diváka u zábrany a smyčku 26 vteřin před dosednutí CCCP-86666. Hodina je doložená (H1), dráha, stání a okolí jsou režie. Scéna z fotografie je `E.pohled('f1')`. Úterní poledne 7. 5. v 11.15 se jako vstup nedělá: tři lety ve stejnou minutu smyčka nepředvede a předstírat je nebudeme, patří do tabule.
 
 ## Čí je který soubor
 Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: svůj jeden řádek v `epocha.js`.
@@ -49,8 +50,9 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 3. Cena na telefonu: po vstupu se stahuje deset modelů. Změřit a říct, jestli stačí střední podrobnost do 150 m.
 
 **ŽIVOT**
-1. Zvuk roku 1968 po přepnutí tam a zpět (nesmí hrát dnešní plocha v roce 1968 a naopak).
-2. Obsluha u letadla, které divák sleduje (`__n.e68.ovl.sleduj`), nesmí procházet kamerou.
+1. Kombinézy a boty obsluhy podle F1 místo dnešních střihů.
+2. Auta na parkovišti před výpravnou (`SILNICE`) a Karosa ŠM 11 linky 119.
+3. Il-14: vozíky k nákladovému prostoru vlevo.
 
 **KULISY**
 1. Vést tabuli, `misto.js` podle Požadavků.
@@ -70,10 +72,10 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - KULISY → LETADLA: pojezdovka dokreslená v `zem68.py` (36297b5) je v pořádku, příště prosím přes Požadavky, ať se kresba země nerozejde s mapou.
 - KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
-- ŽIVOT → ROZHRANÍ: k epoše ukažte `__n.e68.zivot.puvod` (co je doložené a co režie), zadání chce, aby šla inscenace poznat.
+- ŽIVOT → ROZHRANÍ: do panelu Pohledy přidejte tlačítko „Přílet Iljušinu“. Stačí `E.vstup('il62')`, popisek a pramen jsou v `E.vstupy` (`nazev`, `pod`, `text`, `url`). Kameru během příletu neberte divákovi, karta až po klepnutí na letadlo.
 
 ## Otázky pro Máťu
-1. Provoz bez hodin (bod 5) je teď živě. Mají tři vstupy ze zadání (2. 5. v 17.28, 7. 5. v 11.15, scéna z fotografie) zůstat jako tři nálady a pohledy bez přesného času, nebo se k řádu vrátíme? Dokud neřekneš, platí provoz bez hodin.
+1. (vyřešeno 2. 1.) Provoz bez hodin, nebo řád: smyčka zůstává, Il-62 má vlastní vstup. Body 5 a 8.
 2. Mapa 1966 (© MO ČR v popisu): Máťa 2. 1. odpověděl „ok“, beru to tak, že stačí kredit v aplikaci (ROZHRANÍ, úkol 4).
 
 ## Deník
@@ -84,3 +86,4 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - 2. 1. 6.30 KULISY: oprava po Máťově „4/10“. Focení a zastavení času v roce 1968 fungují (`main.js`: objektiv má přednost před úhlem epochy, `E68.krok` dostává nulu při zastaveném čase). Okolí: zem bez maskáčového vzoru, stavby, silnice a stromy z mapy 1966 (`data/domy68.json`, `misto.js` nově `HANGARY` a `DOMY` v osách výpraven `[s0,s1,q0,q1,výška,…]`, `SILNICE`). Pro LETADLA: dva hangáry stály jinde, zkontrolujte odstavená letadla proti novým půdorysům; na telefonu je první pohled pár vteřin bez letadel, než se dotáhnou modely. Pro ŽIVOT: parkoviště před výpravnou a osy silnic jsou v `SILNICE`, auta tam chybí. Pro ROZHRANÍ: úvod dneška se v roce 1968 už neukazuje (jedna podmínka v `main.js`).
 - 2. 1. 11.00 ROZHRANÍ: fotorežim v roce 1968 opravený (Máťa: „nefunguje, rozbitý je“). Hledáček se otevřel, ale spoušť skončila hláškou „Snímek se nepovedl“: popisek snímku (`main.js`, `popis`) hledal letadlo epochy v živých datech a v ukázce, nenašel ho a `ui.jmeno` spadlo. Popisek teď v roce 1968 bere jméno z `E.ovl.jmeno(id)` (nové v `ovladani68.js`) a na rámečku stojí typ se společností a „Ruzyně, květen 1968, rekonstrukce“, ne dnešní datum. Klepnutí na letadlo při focení už neotvírá kartu, jen ostří. Prošlo: vstup adresou i přepínačem, na výšku i na šířku, zastavený čas, rámeček, návrat ovládání, focení v dnešku beze změny. Pro všechny: zkouška focení musí dojít až k `#snimek` bez `hidden`, otevřený hledáček chybu neukáže.
 - 2. 1. 11.40 KULISY: výpravny přestavěné podle mapy 1966 a fotografií (`misto.js` `STAVBY` má nové klíče a čísla: věž je na střeše u s 2,5, q −4,5; jihovýchodní blok vystupuje k q 3,3, terasa k 4,5; před halou je k ploše nízká hala do q 9,5, dveře haly jsou na s −16,2 až −11,8). `CESTA` začíná nově u q 9,6. Pro ŽIVOT: zkontrolujte, že nikdo neprochází halou nebo přístavkem u věže (s 0 až 5, q 0 až 9). Pro LETADLA: na trávníku za plotem (s 75 až 100, q −15 až −45) stojí na mapě 1966 tři malá letadla, zatím tam není nic.
+- 2. 1. 11.00 ŽIVOT: rozhodnutí o provozu (body 5 a 8), vstup k přistání Il-62, zatím přes adresu `?rok=1968&vstup=il62`, tlačítko čeká na ROZHRANÍ. Zvuk po přepnutí tam a zpět ověřen (hrají jen stroje a letadla té doby). Kdo by prošel objektivem, se na tu chvíli nekreslí.

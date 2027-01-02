@@ -8,6 +8,7 @@ import * as misto from './misto.js'
 import {ovladani68} from './ovladani68.js'
 import {Letadla68} from './letadla.js'
 import {zivot68} from './zivot.js'
+import {vstupy} from './vstupy.js'
 export {misto}
 export async function start(D){
  const kulisy=postav(D);D.S.add(kulisy.group)
@@ -22,6 +23,6 @@ export async function start(D){
   pryc(){pryc=true;E.ovl?.pryc();E.zivot?.pryc();letadla.pryc();kulisy.pryc()}}
  // ovládání na hlavní stránce (lišta, panely, klepnutí na letadlo); bez D.ui (zkoušky) se nestaví
  if(D.ui)E.ovl=ovladani68(D,E)
- zivot68(D,kulisy.group,letadla,misto).then(z=>{if(pryc)z.pryc();else E.zivot=z},e=>console.warn('život 1968',e))
+ zivot68(D,kulisy.group,letadla,misto).then(z=>{if(pryc)z.pryc();else{E.zivot=z;vstupy(E,D)}},e=>console.warn('život 1968',e))
  return E
 }

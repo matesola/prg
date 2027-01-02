@@ -13,6 +13,7 @@ Každý stroj i člověk má svoje odstavné místo a po práci se tam vrátí, 
 | `obrat.js` | stavebnice: schody, cesty, souprava za plošinou, podávání kufru z ruky do ruky |
 | `technika68.js` | modely podle F1 a `Park` (všechny kusy jednoho druhu jedním voláním) |
 | `zivot.js` | `zivot68(D, group, letadla, misto)`: kreslení, lidé, návštěvníci, dveře letadel, zdroje zvuku, `PUVOD` |
+| `vstupy.js` | vybraný okamžik s datem nad smyčkou: přistání Il-62 2. 5. 1968 v 17.52, adresa `?rok=1968&vstup=il62` |
 | `kontakty.js` | dveře, prahy a podvozek z výrobních listů LETADEL |
 | `rad.js`, `data/pohyby.json`, `data/udalost.json` | řád pro tabuli a vzpomínky, scénu neřídí |
 
