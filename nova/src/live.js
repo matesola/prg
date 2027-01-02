@@ -8,8 +8,11 @@ export const index=geo=>sit(geo)
 export class Live{
  constructor({clock=()=>Date.now()/1000}={}){this.ac=new Map();this.clock=clock;this.off=null;this.ok=false;this.qnh=1013;this.count=0;this.far=[];this.stani=null}
  now(){return this.clock()+(this.off||0)}
- async poll(){try{const r=await fetch('/api/traffic',{cache:'no-store'});if(!r.ok)throw 0;this.data(await r.json())}catch{this.ok=false}
-  this.timer=setTimeout(()=>this.poll(),document.hidden?15000:2500)}
+ // v roce 1968 se dnešní provoz nestahuje: zastav() dotazy přeruší, pokracuj() je po návratu do dneška zase rozběhne
+ zastav(){this.stoji=true;clearTimeout(this.timer)}
+ pokracuj(){if(!this.stoji)return;this.stoji=false;this.poll()}
+ async poll(){if(this.stoji)return;try{const r=await fetch('/api/traffic',{cache:'no-store'});if(!r.ok)throw 0;this.data(await r.json())}catch{this.ok=false}
+  if(!this.stoji)this.timer=setTimeout(()=>this.poll(),document.hidden?15000:2500)}
  data(d){if(d.now){/* odpověď může ležet pár vteřin v mezipaměti, pravdivý je nejmenší rozdíl za poslední dobu */const o=d.now-this.clock(),R=this.roz||(this.roz=[]);R.push(o);if(R.length>24)R.shift();this.cilOff=Math.max(...R);if(this.off==null||Math.abs(this.cilOff-this.off)>12)this.off=this.cilOff}this.ok=true;this.far=[];const seen=new Set(),t=performance.now()
   for(const a of d.ac){if(a.c==='C0'||a.c==='C1'||a.c==='C2'||a.t==='TWR'||a.t==='GND'||!known(a.t))continue;const [x,y]=toW(a.lat,a.lon),km=Math.hypot(x,y)/1000;if(a.alt!=='g'&&a.f&&km>3)this.far.push({h:a.h,f:a.f.replace(/@/g,''),agl:9999,km,vr:a.vr||0});if(km>18)continue;seen.add(a.h);const agl=a.alt==='g'||a.alt==null?0:(a.alt+(this.qnh-1013.25)*27-ELEV)*.3048;let o=this.ac.get(a.h);if(!o){o={h:a.h,x,y,hd:a.tr??0,agl:Math.max(0,agl),B:[],hidden:true,vr:a.vr||0,gs:a.gs,alt:a.alt};this.ac.set(a.h,o)}Object.assign(o,{f:(a.f||'').replace(/@/g,'')||o.f||'',type:a.t,desc:a.d,r:a.r,sq:a.sq||'',last:t});this.push(o,a,d.now||this.now(),x,y,agl)}
   for(const [h,o] of this.ac)if(!seen.has(h)&&t-o.last>(o.gnd&&o.v<1?600000:60000)){o.gone=true;this.ac.delete(h);this.onGone?.(o)}this.count=seen.size}

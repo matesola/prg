@@ -9,7 +9,7 @@ export const hodiny=m=>`${Math.floor(m/60)%24}:${String(Math.round(m)%60).padSta
 const mich=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')
 const VZ=new Map()
 // východ a západ v minutách pražského dne
-export function vychody(sez){const q=den(sez).od,k=sez+q;let r=VZ.get(k);if(r)return r;const h=m=>sunAt(q+m*6e4).alt+.83;let a=h(0),vy=0,za=1440;for(let m=5;m<=1440;m+=5){const b=h(m);if(a<0&&b>=0)vy=m-5*b/(b-a);if(a>=0&&b<0)za=m-5*b/(b-a);a=b}VZ.set(k,r=[vy,za]);return r}
+export function vychody(sez,ted){const q=den(sez,ted).od,k=sez+q;let r=VZ.get(k);if(r)return r;const h=m=>sunAt(q+m*6e4).alt+.83;let a=h(0),vy=0,za=1440;for(let m=5;m<=1440;m+=5){const b=h(m);if(a<0&&b>=0)vy=m-5*b/(b-a);if(a>=0&&b<0)za=m-5*b/(b-a);a=b}VZ.set(k,r=[vy,za]);return r}
 // pruh oblohy přes celý den, barvy podle skutečné výšky slunce
 const PRUH=[[-14,'#222c4d'],[-7,'#54508a'],[-2,'#c9788a'],[3,'#f6b077'],[11,'#f7dfb0'],[24,'#a9d3f0'],[60,'#8cc4ee']]
-export function nebeDne(sez){const q=den(sez).od,l=[];for(let m=0;m<=1440;m+=24){const a=sunAt(q+m*6e4).alt;let i=0;while(i<PRUH.length-2&&a>PRUH[i+1][0])i++;const p=PRUH[i],n=PRUH[i+1];l.push(mich(p[1],n[1],Math.max(0,Math.min(1,(a-p[0])/(n[0]-p[0]))))+' '+(m/14.4).toFixed(1)+'%')}return`linear-gradient(90deg,${l})`}
+export function nebeDne(sez,ted){const q=den(sez,ted).od,l=[];for(let m=0;m<=1440;m+=24){const a=sunAt(q+m*6e4).alt;let i=0;while(i<PRUH.length-2&&a>PRUH[i+1][0])i++;const p=PRUH[i],n=PRUH[i+1];l.push(mich(p[1],n[1],Math.max(0,Math.min(1,(a-p[0])/(n[0]-p[0]))))+' '+(m/14.4).toFixed(1)+'%')}return`linear-gradient(90deg,${l})`}

@@ -2,6 +2,7 @@
 // Pohledy, Letadla, Počasí (dnešní panel) a O roce 1968 s prameny a licencemi. Klepnutí na letadlo ukáže jeho kartu a jde ho sledovat.
 // Postavily KULISY, aby stará Ruzyně šla ovládat z miniprg.cz. ROZHRANÍ si soubor může převzít (docs/1968-koordinace.md).
 import * as T from 'three'
+import {pocasi68} from './pocasi68.js'
 const ik=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
 const POHLEDY=[['f1','Jako na fotografii'],['zabrana','Za zábranou'],['vypravny','Obě výpravny'],['verejna','Od města'],['letiste','Celé staré letiště'],['sever','Nové letiště na severu'],['hangar','Nový hangár']]
 const CO={stojí:'stojí',pojíždí:'pojíždí',přistává:'přistává',vzlétá:'vzlétá'}
@@ -26,8 +27,16 @@ export function ovladani68(D,E){
 <small>Předloha záběru: Míla Daniel, Tu-104 ČSA a Caravelle Air France, Praha, květen 1968, <a href="https://commons.wikimedia.org/wiki/File:CSA_Tupolev_Tu-104_and_Air_France_Caravelle_at_Prague_Airport.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Podklad měření: ortofotomapa 1966, IPR Praha, letecké snímky VGHMÚř Dobruška. Počasí: zdroj dat ČHMÚ, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, výběr a převod jsou naše úpravy.</small>
 <div class="akce" style="margin-top:14px"><button data-r68="dnes">Zpět do dneška</button><button class="hl1" data-r68="pohled:f1">Jako na fotografii</button></div>`)
  const uvod=()=>ui.show('u68','Ruzyně, květen 1968',`<p>Stojíš na starém letišti, jak vypadalo před přestěhováním na sever. Budovy a plocha jsou podle mapy z roku 1966 a dobových fotografií, letadla podle letového řádu a dobových fotografií.</p><p>Tažením se rozhlédneš. Klepni na letadlo a dozvíš se, které je doložené.</p><div class="akce"><button data-r68="o">Co je doložené</button><button class="hl1" data-r68="zavri">Rozhlédnu se</button></div>`)
+ // ---- počasí: co se ten den naměřilo, a simulace oblohy a srážek. Dnešní panel Počasí se v roce 1968 neukazuje
+ const OBL=[[0,'Jasno'],[2,'Polojasno'],[3,'Oblačno'],[4,'Zataženo']],POC=[['sucho','Sucho'],['mlha','Mlha'],['dest','Déšť'],['bourka','Bouřka']]
+ let simV=null,simO=null;const seg=(k,l,a,n)=>`<p class="vz">${n}</p><div class="volba" role="group" aria-label="${n}">${l.map(([v,t])=>`<button data-r68="${k}:${v}" aria-pressed="${v===a}">${t}</button>`).join('')}</div>`
+ /* mimo scénu z fotografie se počasí čte pro hodinu, která je právě ve scéně (osa dne ji umí posunout) */const tehdy=()=>{const t=E.tehdy||E.pocasi;return E.zFotky?t:pocasi68(D.cas?.()??E.cas,t)||t},plati=()=>{if(simV&&D.sim?.()!==simO)simV=simO=null;return simV}/* pohled s vlastním časem simulaci zruší */
+ const pocasi=()=>{const t=tehdy(),v=plati()||{o:[0,0,2,3,4][t.cover??1]??0,p:'sucho'},o=simV&&v.p!=='sucho'&&v.p!=='mlha'?Math.max(v.o,v.p==='bourka'?4:3):v.o,foto=E.zFotky||!t.slovy
+  ui.show('w68','Počasí, květen 1968',`<button class="rada ted" data-r68="tehdy" aria-pressed="${!simV}"><b>Jak bylo tehdy</b><i>${esc(foto?'Podle fotografie: '+t.n:t.slovy)}</i></button>${seg('obl',OBL,o,'Obloha')}${seg('poc',POC,v.p,'Počasí')}<small>${simV?'Tohle je simulace. Počasí toho dne vrátí tlačítko nahoře.':foto?'Den snímku neznáme. Obloha je podle fotografie, teplota a vítr v této scéně doložené nejsou.':t.pramen}</small>`)}
+ const zmen=(k,a)=>{if(k==='tehdy'){simV=simO=null;D.simuluj?.(null)}else{const t=tehdy(),v=plati()||{o:[0,0,2,3,4][t.cover??1]??0,p:'sucho'};simV=k==='obl'?{o:+a,p:v.p}:{o:v.o,p:a};simO=ui.simPoc(simV);D.simuluj?.(simO)}pocasi()}
  const najdi=id=>E.letadla.seznam().find(o=>o.id===id)
- const klik=e=>{const b=e.target.closest?.('[data-r68]');if(!b)return;const[co,arg]=b.dataset.r68.split(':');e.stopPropagation()
+ const klik=e=>{if(e.target.closest?.('[data-panel=svetlo]')){e.stopPropagation();e.preventDefault();pocasi();return}const b=e.target.closest?.('[data-r68]');if(!b)return;const[co,arg]=b.dataset.r68.split(':');e.stopPropagation()
+  if(co==='tehdy'||co==='obl'||co==='poc'){zmen(co,arg);return}
   if(co==='pohledy')pohledy();else if(co==='letadla')letadla();else if(co==='o')oRoce();else if(co==='zavri')ui.close();else if(co==='dnes'){ui.close();D.zpet()}
   else if(co==='pohled'){sled=null;ui.close();E.pohled(arg)}else if(co==='let'){const o=najdi(arg);if(o)karta(o)}else if(co==='sleduj'){const o=najdi(arg);ui.close();if(o)sleduj(o)}}
  document.addEventListener('click',klik,true)

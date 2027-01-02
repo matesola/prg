@@ -77,15 +77,19 @@ Co model proti lanovce zatím neumí vykreslit (soubory KULIS): druhy oblaků ve
 
 ## Květen 1968, část ROZHRANÍ
 
-Zadání je v balíčku PRG-1968-Cowork (vydání 1.0, 1. 1. 2027). Kostru epochy (`nova/src/ruzyne1968/`, `?rok=1968`, `__n.epocha('1968' | 'dnes')`) dodávají KULISY, ROZHRANÍ se na ni jen připojuje. Stav k 1. 1. 2027: kostra na mainu ještě není, hotové je jen časové jádro, které na ní nezávisí.
+Zadání je v balíčku PRG-1968-Cowork (vydání 1.0, 1. 1. 2027). Domluva čtyř chatů, stav a deník jsou v `docs/1968-koordinace.md`, tady je jen to, co ROZHRANÍ postavilo.
 
+- **Dnešní data v roce 1968 mlčí** (2. 1. 2027): `live.zastav()` a `live.pokracuj()` (`live.js`), v `main.js` proměnná `ticho`. Při vstupu adresou `?rok=1968` se na provoz ani počasí nezeptá ani jednou, po návratu do dneška se dotazy rozběhnou. Když se rok 1968 nenačte, rozběhnou se taky.
+- **Počasí roku 1968** (`ruzyne1968/pocasi68.js`, `data/pocasi.json`): teplota a vítr z měření stanice Praha Ruzyně v 7, 14 a 21 hodin SEČ. Mezi termíny se interpoluje teplota a složky vektoru větru a stav se označí „odhad mezi měřeními“, před sedmou a po jednadvacáté platí nejbližší měření. O dešti v určitou hodinu se nic netvrdí, oblaka a dohlednost jsou režijní volba KULIS. Výchozí `E.pocasi` epochy je z těchto dat (jedna řádka v `epocha.js`), `E.pocasi.vitr = {ms, ze}` je vektor pro rukáv, trávu, vlajky a zvuk.
+- **Panel Počasí v roce 1968** staví `ovladani68.js` (klepnutí na Počasí i na štítek osy dne zachytí dřív než dnešní panel): řádek Jak bylo tehdy s měřením pro hodinu, která je právě ve scéně, u záběru z fotografie „Podle fotografie“ bez teploty; simulace oblohy a srážek bez ročních období a bez sněhu; pod tím pramen a kredit © ČHMÚ, CC BY 4.0 s odkazem na licenci. Do scény jde simulace přes `D.simuluj(o)`, dnešní podobu dat dává `ui.simPoc({o,p})`.
+- **Osa dne v roce 1968** (`ui.epocha({datum, popis, minuta})`, `osaDne.js`, `slunce.js`): východ a západ slunce 2. 5. 1968 (4.37 a 19.23 SEČ), štítek „Květen 1968 17:28“, tažení nastavuje hodinu toho dne v SEČ (ne přes dnešní datum, v létě by se lišila o hodinu) a přehrání dne se vrátí na hodinu, ze které se hrálo. `ui.epocha(null)` vrací dnešek.
+- **Fotorežim v roce 1968**: popisek snímku bere jméno z `E.ovl.jmeno(id)`, na rámečku je „Ruzyně, květen 1968, rekonstrukce“. Posun obrazu pod rámeček se po snímku vrací (`main.js` se ptá i na `C.view.enabled`).
 - `nova/src/ruzyne1968/cas.js`: čisté funkce bez scény, sítě a DOM. Nic je zatím nenačítá, dnešní balík `nova.js` se nezměnil.
   - Čas je vždy pražský SEČ (UTC+1, v květnu 1968 bez letního času) a počítá se aritmetikou, ne pásmem zařízení: `okamzik`, `rozloz`, `hodiny`, `datum`.
   - `VSTUPY`: 2. května 17.28, 7. května 11.15 a scéna z fotografie (bez dne, `t:null`).
   - `posledni` a `zapamatuj` (localStorage `ruzyne-1968`): první zapnutí 2. 5. 17.28, příště poslední vybraný okamžik.
   - `polozky(pohyby, udalosti, den, {b})`: řád úrovně A, B jen na požádání, X nikdy, přistání Il-62 jen 2. 5. a právě jednou. Každá položka nese pramen, odkaz a míru přesnosti pro kartu a tabuli.
   - `dalsiDej(polozky, t)`: nejbližší děj téhož dne a `posunMin`, o kolik se posunou hodiny. Rozhraní ten posun vždy ukáže. Přes půlnoc se samo nejde, `jinyDen` mění den jen na pokyn člověka a po 31. 5. nabízí začátek měsíce.
-- `nova/src/ruzyne1968/data/pohyby.json` a `udalost.json`: beze změny z balíčku, zatím jen pro zkoušky. Kde budou data pro prohlížeč, určí kostra.
+- `nova/src/ruzyne1968/data/pohyby.json`, `udalost.json` a `pocasi.json`: beze změny z balíčku.
 - `node nova/tools/test-1968.mjs`: povinné počty ze zadání (2. 5. 11 a 25 položek, 7. 5. tři v 11.25, JU360 40 minut, SK955, LZ101, OK561 a OK562, SU095 a SU096, žádný LO261) a pražské datum při pásmu New Yorku, Tokia a UTC.
-- Co ROZHRANÍ potřebuje od kostry: volání, které epochu přepne a vrátí slib, až je scéna připravená; událost nebo zpětné volání při změně epochy; hodiny epochy, které jdou číst, nastavit a zastavit; místo, kam připojit ovládání, aniž se načte před volbou roku.
-- Zbývá po kostře: volba Dnes a Květen 1968, viditelné datum, tlačítko k dalšímu ději, návrat do dneška, odpojení `live.js`, dnešního počasí a ukázky, historická vzpomínka v `denik.js`, `karta.js` a `tabule.js`, pětinásobné přepnutí s měřením, 375 px a na šířku.
+- Zbývá: karta a sbírka jako historická vzpomínka (typ, společnost, pramen, míra přesnosti, bez bodů), dotažení ovládání po KULISÁCH (texty, přístupnost, 375 bodů, na šířku), pětinásobné přepnutí epoch s měřením. Časové jádro `cas.js` (tři vstupy, další děj) čeká na Máťovo rozhodnutí, jestli se rok 1968 vrátí k letovému řádu.
