@@ -216,6 +216,9 @@ def _():
 @nater('b738-ICE')
 def _():
     s=B738();M,T='#0c2c84','#5fd3b5';a,b,y0,y1=s.fin;s.vse(M,'k');s.vrstva(lambda S,V,bk:(mek((V-y0)-1.22*(S-(a+.50*(b-a)))+.3)*mek(1.25*(S-(a+.44*(b-a)))-(V-y0)+3.1),hx(T)),'k');s.vrstva(lambda S,V,bk:(mek((S-33.2)-(1.9-V)*.3),hx(M)),'t');s.text([('ICELANDAIR',M)],6.3,1.15,.70,SANI,obr=6,sirka=9.2);s.motory7(M);s.winglet(M);return s,RB+(SEDA,)
+@nater('a320-MBU')
+def _():                                            # Marabu (létá pro Condor, ES-MBF a ES-MBB): celý bílý, přes okna velký tmavě zelený nápis; vlnka na kýlu a na zádi schválně chybí
+    s=A320();s.text([('marabu','#1f4a4b')],6.2,2.3,1.16,POP,sirka=12.2);return s,RA+(SEDA,)
 # ---- A220-300 (arch má stejné rozvržení jako A320; čtvrtý údaj je barva konců křídel)
 BCS=lambda:Arch('bcs','bcs-300-cisty','bcs-300');RC=([1420,132,1496,160],[1420,544,1496,572])
 # kýl A220 z boku: náběžná a odtoková hrana jako přímky (změřeno na mřížce po metru), c je podíl hloubky, u podíl výšky

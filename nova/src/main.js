@@ -28,6 +28,7 @@ import {rytmus,DEN} from './rytmus.js'
 import {Drobnosti} from './drobnosti.js'
 import {minut} from './slunce.js'
 import {miry,FAZE,svet} from './obsluha.js'
+import {dopravce} from './livery.js'
 import {nacti} from './lide.js'
 import {nactiDotyk} from './dotyk.js'
 import {OHNISKO} from './davka.js'
@@ -80,7 +81,8 @@ let provoz=null;const technika=park(S,1900).then(P=>{provoz=new Provoz(P,lot.aut
 let lide=null,drob=null;technika.then(()=>nacti(S)).then(D=>{lide=new Personal(D,bridges,S);drob=new Drobnosti(S,D,provoz);R.shadowMap.needsUpdate=true}).catch(e=>console.warn('lidé',e))
 // ---- režimy
 const now=()=>new Date(),live=new Live();let mode='zivo',light=Q.get('svetlo')||'ted',WX={cover:1,vis:9999},wxOk=false,sim=null/* počasí nastavené v panelu, null = skutečné */,vlastni=0,popis='',clock0=performance.now()-(+(Q.get('cas')??205))*1000,sel=null
-let mesic=11;const planes=new Map(),add=async(key,type,air,reg)=>{if(planes.has(key))return;planes.set(key,null);try{const p=await makePlane(type,air,reg);if(!p){return}p.visible=false;p.traverse(o=>o.userData.key=key);S.add(p);planes.set(key,p)}catch(e){console.warn('model',type,e)}}
+let mesic=11;const planes=new Map(),add=async(key,type,air,reg)=>{if(planes.has(key))return;planes.set(key,null);try{if(!air&&/^[0-9a-f]{6}$/.test(key))try{air=(await(await fetch('/api/ac?hex='+key+'&o=1')).json())?.op||''}catch(e){}   // letadlo bez volacího znaku (stojí, posádka ho ještě nezadala): dopravce z rejstříku
+ const p=await makePlane(type,air,reg);if(!p){return}p.visible=false;p.traverse(o=>o.userData.key=key);S.add(p);planes.set(key,p)}catch(e){console.warn('model',type,e)}}
 const CAST=[...FIRST],cast=async c=>{await add('u'+c.id,c.type,c.air);const p=planes.get('u'+c.id);if(!p)return;ready(c,p.userData.L);c.gear={visible:false}}
 for(const c of FIRST)await cast(c)
 let RYT=DEN;function lightNow(){const y=now().getUTCFullYear(),d={rano:Date.UTC(y,5,21,6,0),vecer:Date.UTC(y,5,21,18,25),noc:Date.UTC(y,11,21,21,0),cas:vlastni}[light],s=sunAt(d||+now()),real=light==='ted';mesic=new Date(d||+now()).getUTCMonth();G.season.value=[1,1,.85,.4,.1,0,0,.15,.25,.45,.85,1][new Date(d||+now()).getUTCMonth()];G.snow.value=(sim||(real?WX:{})).snow?1:0;G.jaro.value=[0,0,.5,1,.7,.1,0,0,0,0,0,0][mesic];G.podzim.value=[0,0,0,0,0,0,0,.1,.5,1,.8,.2][mesic];{const ob=G.jaro.value>.5?'j':G.podzim.value>.5?'p':G.season.value>.5?'z':'l';if(extra.trees.userData.w!==ob){extra.trees.userData.w=ob;extra.trees.userData.paint(ob);greens(G.season.value,ob)}};{const m=minut(new Date(d||+now())),s=light+(light==='cas'?m/30|0:'');RYT={...rytmus(m,sim||(real?WX:{})),kl:s,skok:RYT.skok+(s!==RYT.kl?1:0)}}L.set({alt:Q.has('alt')?+Q.get('alt'):s.alt,az:Q.has('az')?+Q.get('az'):s.az,wx:sim||(real?WX:{cover:1,vis:9999})});points[0].material.uniforms.haze.value=Math.abs(S.fog.density);sky.set(sim||(real?WX:{}),L.mood.low,L.mood.night);hud()}
@@ -181,7 +183,7 @@ function world(dt,t){
  for(const c of CAST){const p=planes.get('u'+c.id),on=mode==='ukazka';if(!p||!c.gear)continue;if(!on){p.visible=c.gear.visible=false;continue}
   const Tu=((t-clock0)/1000)%PERIODA,s=pose(c,Tu,RYT.mraz);c.co=s.co;if(c.odmraz&&RYT.mraz){const T=casLetu(c,Tu)-odmCas(c)[0];if(T>=0&&T<150){const k=c.pTaxi.c,a=k.getPointAt(c.kOdm),b=k.getTangentAt(c.kOdm),l=p.userData.L/2;odm={tau:T,N:[a.x+b.x*l,a.z+b.z*l],f:[b.x,b.z],L:p.userData.L,SP:p.userData.SP}}}if(c.gear.visible!==s.gear){c.gear.visible=s.gear;moved=true}if(!s.shown){p.visible=false;p.userData.pauza=1}else{moved=place(p,s.x,s.y,s.z,s.dx,s.dz)||moved;ozij(p,dt,{gnd:s.y<.05,drah:!!s.strobe,motory:s.beacon?1:0,pitch:s.pitch,couva:s.push!=null,vlek:s.push!=null})}if(uStani(c,Tu))dock(c.stand,p,s.dock);p.userData.blink(t/1000,{nav:night>.3||s.beacon,beacon:s.beacon,strobe:!!s.strobe});p.userData.shine(s.strobe?2:s.lamp?1:0,C.position,night,C.fov)
   obsluz(c,p,s,Tu)}
- if(mode==='zivo'){const taken={};for(const o of live.step(dt)){const p=planes.get(o.h);if(!p){/* než se stáhne model, letadlo se nekreslí, takže se na něj nemá co navazovat */o.bez=true;if(!planes.has(o.h))add(o.h,o.type,(o.f||'').slice(0,3),o.r);continue}if(o.bez){o.bez=false;o.pl=null;o.novy=true;continue}
+ if(mode==='zivo'){const taken={};for(const o of live.step(dt)){const p=planes.get(o.h);if(!p){/* než se stáhne model, letadlo se nekreslí, takže se na něj nemá co navazovat */o.bez=true;if(!planes.has(o.h))add(o.h,o.type,dopravce(o.f,o.r),o.r);continue}if(o.bez){o.bez=false;o.pl=null;o.novy=true;continue}
    const[x,z]=toScene(o.x,o.y),[dx,dz]=smerScena(o.hd*Math.PI/180);o.st18=0;if((o.v||0)>2)o.jel=true;if(o.gnd&&(o.v||0)>=.6)pristi(o,p)
    if(o.gnd&&(o.v||0)<.6){const s=staniKde(p.userData.L,x,z,dx,dz);if(s){o.st18=s.n;taken[s.n]=[p,o]}}
    if(o.back&&o.gnd){const u=p.userData,n=u.L/2-miry(o.type,u.L).pn;tlaky.push({klic:o.h,x:x+dx*n,z:z+dz*n,ry:Math.atan2(dx,dz),velky:u.SP>45})}

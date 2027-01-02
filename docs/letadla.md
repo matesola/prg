@@ -194,3 +194,9 @@ Dvě největší skupiny letů, které jely jen na bílém trupu s kýlem z A320
 - **ČSA** podle OK-FYC (Commons: „SMARTWINGS CZECH AIRLINES AIRBUS A220-300 OK-FYC“, snímky 54531385434 a 54530322802): červený kýl s bílým zalomeným pásem, tmavomodrý nápis, červené konce křídel. Červený znak ČSA mezi dveřmi a nápisem schválně chybí.
 - Šířky pruhů a tvar pásu jsou odměřené ze snímků, ne z výkresu, takže sedí na decimetry, ne na centimetry. Písmo je jen podobné.
 - Konce křídel A220 nejsou zvláštní díl modelu, barví se podle vzdálenosti od osy (`detail(..., wx)` ve `stroj.js`), zatím jen u těchto dvou nátěrů. Swiss a airBaltic zůstávají, jak byly.
+
+## Co ukázal skutečný provoz (2. 1. 2027, první půlhodina měření)
+- **Condor létá do Prahy letadly Marabu** (ES-MBF pod znakem CFG7UV). Ta mají vlastní nátěr: celá bílá, přes okna velký tmavě zelený nápis. Nový nátěr `a320-MBU` je podle snímků ES-MBF a ES-MBB na Commons („Marabu, ES-MBF, Airbus A320-271N (54238356341)“, „Hamburg Airport Marabu Airlines Airbus A320-271N ES-MBB (DSC08908)“). Vlnka na kýlu a vlnky na zádi schválně chybí, písmo je jen podobné.
+- **Dopravce podle imatrikulace** (`dopravce()` v `livery.js`): letadla, která létají pod cizím volacím znakem ve vlastních barvách. Zatím Marabu (ES-MB.) a Air Dolomiti (I-ADJ., dnes letěl za Austrian). Pravidlo se přidává jen tam, kde nátěr letadla známe.
+- **Letadlo bez volacího znaku** (stojí a posádka ho ještě nezadala, dnes 2 z 23) bylo bílé beze jména. Teď se dopravce dohledá v rejstříku (`/api/ac`, pole `op`, zdroj adsbdb.com). Když ho rejstřík nezná, zůstane bílé.
+- Bez tvaru zůstal Beechjet 400 (OK-ESC) a vrtulník EC135. Počkají na týdenní žebříček.
