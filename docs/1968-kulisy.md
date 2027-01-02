@@ -81,9 +81,26 @@ Máťa: „Nefunguje focení, zastavení času etc. okolí plochý a hnusný 4/1
 
 **Cena** (okno telefonu, pohled F1): 43 → 51 kreslení, 100 → 177 tisíc trojúhelníků. Dnešní letiště má ve výchozím pohledu 296 kreslení a 1,28 milionu trojúhelníků.
 
+## Čtvrté kolo (2. 1. 2027 dopoledne): výpravny znovu podle mapy a fotografií
+Máťa: „Pusť se plnou parou do toho“. Půdorysy přečtené z mapy 1966 v mřížce po 5 m (`/tmp` řezy, čtení ±1,5 m) a opravené o náklon snímku: střecha devítimetrové budovy je na mapě o 2,3 m jinde než pata. Kamera P3 dopočítaná ze čtyř bodů (stojí 52 m před vstupem, odchylka do 5 bodů obrazu), z ní sloupy stříšky, dveře a nápisy.
+
+**Co bylo špatně a je opravené**
+- **Věž** stála před průčelím na ploše. Ve skutečnosti stojí na střeše u severozápadního konce budovy (mapa, P1, P3, P4): posun o 13 m podél průčelí a 6 m do hloubky.
+- **Budova 1937** je kratší (44,6 m místo 55) a hlubší (17,7 m), 8,8 m vysoká (z P3 a P1, dřív 9,4).
+- **Jihovýchodní blok** měl tři podlaží a byl 16 m vysoký. Má dvě obložená podlaží, vyloženou terasu se zábradlím a ustoupené prosklené patro s tmavou střechou s přesahem (nástavba řízení letového provozu, P1 a P4), dohromady asi 13 m. Vystupuje 3,3 m před líc budovy.
+- **Chybělo:** spojovací díl se vstupem k ploše (skleněné tvárnice, balkon, P4), zadní křídlo do města (mapa, stěna na P1 a P5), ploché boční lodi haly, nízká hala před klenbou k ploše, přístavek u paty věže, plot u trávníku.
+- **Hala:** klenba leží jinde a je širší (rozpětí 28 m, osa kolmo k průčelí, tři žebra z mapy), vrchol 8,8 m (z P3), krytina tmavá. Čela jsou hustá světlá mříž příček jako na P3, ne černé sklo. Nad čelem drobné zábradlí.
+- **Veřejná strana:** stříška 5 m hluboká na pěti sloupech (rozteč 7,7 m z P3), za ní prosklená předsíň, závětří s dveřmi, písmena LETIŠTĚ PRAHA tmavá, 13,1 × 1,05 m.
+- Okna mají rám, příčle a parapet, obklad jsou obdélné dlaždice 60 × 30 cm (P4).
+
+**Odhad:** přesné počty oken (P1 má v řadě 14, P5 15, máme 13), dveře budovy 1937 k ploše, prosklení nízké haly, výšky příhradových stožárů a jejich přesná místa, vzhled zadního křídla, barvy. Klenba: mapa a P3 se v poloze vrcholu rozcházejí asi o 3 až 5 m, platí mapa.
+
+**Cena:** pohled F1 v okně telefonu 177 → 187 tisíc trojúhelníků, kreslení stejně (51).
+
 ## Neověřené a slabiny
 - Za hranicí mapy 1966 (západ, okraje) zůstává dnešní zem včetně dnešní zástavby v dálce.
-- Domy kolem jsou hmoty s obecnými okny, ne portréty. Výpravny zůstávají zhruba 7/10 (nástavba ŘLP, štít haly do města).
+- Domy kolem jsou hmoty s obecnými okny, ne portréty.
+- Výpravny: vnitřky nejsou, malá letadla na trávníku za plotem chybí (LETADLA), dva vysoké osvětlovací stožáry na ploše (P6) nemají doloženou polohu, proto nestojí.
 - Auta na parkovišti a provoz na silnicích nejsou (patří ŽIVOTU, osy jsou v `misto.js` jako `SILNICE`).
 - Fasády: chybí ACC nástavba (G10 se nepodařilo otevřít), přesné dělení oken a vstupy budovy 1937 k ploše. Čelo klenuté haly z města je jen sklo, na P3 je vidět světlá příhrada.
 - Která část provizorií je původní dřevěná budova z roku 1949, z mapy nepoznám.

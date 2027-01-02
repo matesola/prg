@@ -11,15 +11,26 @@ export const sq=(x,z)=>[(x-O[0])*T[0]+(z-O[1])*T[1],(x-O[0])*N[0]+(z-O[1])*N[1]]
 export const OTOC=Math.atan2(-T[1],T[0]) // otočení skupiny kolem svislé osy, aby její osa x mířila podél průčelí
 export const ZEM=zem
 // ---- stavby: s0..s1 podél průčelí, q0..q1 od plochy (záporné = k městu), v = výška
+// Půdorysy z ortofotomapy 1966 (čtení ±1,5 m, opraveno o náklon snímku: střecha 9 m vysoké budovy je na mapě posunutá o 2,3 m od paty).
+// Výšky z poměrů na P1, P3 a P4. Kamera P3 dopočítaná ze čtyř bodů (stojí 52 m před vstupem), z ní poloha sloupů, dveří a nápisů.
 export const STAVBY={
- budova1937:{s:[0,55],q:[-16.4,0],v:9.4,jistota:'mapa + foto P3, P4, P5',pozn:'dvě podlaží, světlý obklad'},
- kridlo:{s:[55,68],q:[-17,0],v:12.6,nastavba:3.4,jistota:'mapa, výška odhad z P4 a P5',pozn:'jihovýchodní díl, tři podlaží a prosklená nástavba s terasou'},
- vez:{s:16,q:1.5,strana:8,v:20.5,stozar:27,jistota:'foto P3, P4, poloha v půdorysu odhad ±4 m'},
- zahranicni:{s:[-28,0],q:[-20,2],bok:5,vrchol:9.5,jistota:'mapa + foto P3, P5',pozn:'zahraniční výpravna, klenutá hala z přístavby 1957 a 1958'},
- striska:{s:[-28,0],q:[-25.5,-20],v:4.2,jistota:'foto P3',napis:'LETIŠTĚ PRAHA'},
- pristavek:{s:[23,52],q:[0,5.6],v:3.9,jistota:'foto P4, rozměr odhad',pozn:'přízemní prosklený přístavek s terasou k ploše'},
- striskaPlocha:{s:[-27,-1],q:[2,7.4],v:3.5,jistota:'foto P4, P5, rozměr odhad',pozn:'nízká stříška před halou k ploše'},
- provizoria:{s:[-62,-28],q:[-22,0],v:4.6,jistota:'hmota',pozn:'nízké provizorní stavby na severozápad od haly'},
+ patra:[[1.0,3.0],[4.7,6.7]],   // spodní a horní hrana oken přízemí a patra
+ budova1937:{s:[-4,40.6],q:[-17.7,0],v:8.8,jistota:'mapa 1966 + P1, P3, P4',pozn:'dvě podlaží, světlý obklad, 13 oken v řadě (P1 14, P5 15)'},
+ spoj:{s:[40.6,46],q:[-17.7,-.6],v:8.8,jistota:'mapa + P4',pozn:'vstup k ploše se skleněnými tvárnicemi, nad ním balkon'},
+ balkon:{s:[34,46],q:2.2,v:3.7,jistota:'P4, rozměr odhad'},
+ kridlo:{s:[46,64],q:[-12,3.3],v:8.8,nastavba:{s:[46.6,62.4],q:[-10.6,1.9],terasa:1.2,sokl:1.0,sklo:1.75,strecha:1.1,presah:1.15},jistota:'mapa + P1, P4',pozn:'jihovýchodní blok vystupuje před líc budovy, nahoře ustoupené prosklené patro (nástavba řízení letového provozu)'},
+ zadni:{s:[50,64],q:[-47.3,-12],v:8.8,jistota:'mapa, vzhled odhad podle P1 a P5',pozn:'křídlo do města'},
+ vez:{s:2.5,q:-4.5,strana:6.4,v:20.5,stozar:27,jistota:'mapa 1966 a kamera P3 (obojí ±3 m), výšky ochozů z P3'},
+ stozary:[[-10,-10,4.4,15.4],[11,-9,8.9,17],[39,-9,8.9,16.5]],
+ zahranicni:{s:[-36,-8],q:[-19,-1],bok:4.2,vrchol:8.8,lode:[[-40,-36],[-8,-4]],zebra:[-2.2,-9.8,-15.6],jistota:'mapa 1966 (žebra klenby), výška a čelo P3',pozn:'zahraniční výpravna, přístavba 1957 a 1958'},
+ striska:{s:[-35,2.8],q:[-29,-24],v:4.5,sloupy:[-1,-8.7,-16.3,-24,-31.7],zavetri:[-23.6,-18.5],napis:{s:-18.25,sirka:13.1,vyska:1.05},jistota:'mapa + P3'},
+ predsin:{s:[-36,.5],q:[-24,-19],v:4.75,jistota:'mapa + P3'},
+ svetlomety:[[-21.5,-19.2,8.6],[-3,-16.5,8.9]],
+ halaPlocha:{s:[-39,-1],q:[-1,9.5],v:3.7,jistota:'mapa (půdorys), P4 (tmavá deska na sloupcích), prosklení odhad'},
+ dvere:[-16.2,-11.8],
+ paticka:{s:[0,5],q:[0,9],v:3.3,jistota:'mapa, hmota'},
+ plot:[[70,16],[119,-19],[120,-75]],   // plot kolem trávníku s malými letadly jihovýchodně od budov (mapa 1966), výška odhad
+ provizoria:[[-59.5,-36.2,-20,-5,4.2,0],[-70,-60,-25.3,-10.5,4.6,1],[-60,-36.2,-25.3,-20,3.8,1]],
 }
 // okolní hangáry a dílny: [střed x, z, délka podél průčelí, šířka kolmo, výška]. Jen hmota podle mapy 1966.
 // hangáry, dílny a domy kolem: půdorysy z mapy 1966 v souřadnicích výpraven [s0,s1,q0,q1,výška,…], výšky a střechy odhad (data/domy68.json)
@@ -41,7 +52,7 @@ export const ODSTAV=[{N:[1888,62],f:[...T]},{N:[1935,100],f:[...T]}]
 export const ZABRANA={q:28.6,dilec:2.41,useky:[[-57.66,-17.9],[-11.88,29.09]],pruchod:[-17.9,-11.88],vyska:1.05,jistota:'F1, délka odhad'}
 export const zabrana=()=>ZABRANA.useky.map(([a,b])=>[bod(a,ZABRANA.q),bod(b,ZABRANA.q)])
 // pěší cesta od dveří haly průchodem v zábraně k oběma řadám
-export const CESTA=[bod(-14,2),bod(-14.9,ZABRANA.q),bod(-14,62),bod(-14,104)]
+export const CESTA=[bod(-14,9.6),bod(-14.9,ZABRANA.q),bod(-14,62),bod(-14,104)]
 // ---- dráhy a pojezdy roku 1968 (osy z mapy 1966). Hlavní 07/25: 3 115 × 45 m (G1), jihozápadní konec leží za okrajem mapy.
 export const DRAHY={'07/25':{osa:[[80,-1280],[-1465,1424]],sirka:45,jistota:'mapa, jihozápadní konec dopočítaný z délky 3 115 m'},'13/31':{osa:[[-1050,655],[2240,655]],sirka:50,jistota:'mapa, šířka odhad'},'04/22':{osa:[[1558,-690],[1503,1600]],sirka:48,jistota:'mapa, použitelnost v roce 1968 neověřená'}}
 export const POJEZDY=[[[1850,-172],[1700,-164],[1570,-160]],[[1868,-215],[1818,-300],[1816,-420],[1700,-600],[1560,-660]],[[1880,140],[1800,420],[1850,395],[2230,480],[2262,640]]]
