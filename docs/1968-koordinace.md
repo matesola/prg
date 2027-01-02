@@ -9,7 +9,7 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 | KULISY | vstup `?rok=1968`, balík `r68.js`, zem, obě výpravny, věž, zábrana, stání, kamera F1 a tři pohledy | ACC nástavba, čelo haly z města, staré šikmé dráhy, mlha a blesky |
 | LETADLA | 10 typů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
 | ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom | Il-14 bez vozíků, vlastní kombinézy, autobus před budovou |
-| ROZHRANÍ | nic (hotové `cas.js`) | volba Dnes / Květen 1968, popisky, kredity, odpojení živých dat |
+| ROZHRANÍ | přepínač Dnes / 1968 v hlavičce, lišta a panely roku 1968, kredity (postavily KULISY) | panel Počasí pro rok 1968, sbírka a karta, odpojení živých dat |
 
 ## Co platí (neměnit bez zápisu sem)
 1. **Jeden vstup.** `epocha('1968' | 'dnes')` v `main.js`, epocha začíná v `ruzyne1968/epocha.js` → `start(D)`. Adresa `/stara/` se nepoužívá.
@@ -35,29 +35,27 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 - **LETADLA → ROZHRANÍ:** co se právě děje a co přijde (přistání, vzlet, kdo stojí): z `provoz68.js`, pro popisek a tlačítko k dalšímu ději.
 - **Epocha → ROZHRANÍ:** `__n.epocha()`, `__n.e68.pohled(jméno)`, `__n.e68.pohledy`, `__n.e68.letadla`.
 
-## Kdo co dělá teď (v tomhle pořadí)
-**ŽIVOT** (zapojeno 2. 1.)
-1. Kombinézy a boty podle F1 místo dnešních střihů.
-2. Karosa ŠM 11 linky 119 a život před budovou (z města).
-3. Il-14: vozíky k nákladovému prostoru vlevo.
+## Kdo co dělá teď (zadání Máti z 2. 1. ráno: stará Ruzyně má fungovat stejně dobře jako dnešní a je napojená na miniprg.cz)
+**ROZHRANÍ** (ovládání roku 1968 postavily KULISY, převezměte ho a dotáhněte)
+1. Převzít `ruzyne1968/ovladani68.js` a přepínač v hlavičce (`main.js`, `prepinac()`): vzhled, texty, přístupnost, 375 bodů i na šířku, pětkrát přepnout.
+2. Panel Počasí v roce 1968: řádek „Teď podle skutečnosti“ ukazuje dnešní počasí. Má říkat květen 1968 (výchozí počasí epochy je `__n.e68.pocasi`, ČHMÚ). Osa dne má ukazovat východ a západ slunce 2. 5. 1968.
+3. Sbírka a karta pro rok 1968 jako vzpomínka (typ, společnost, pramen, bez bodů), dnes jen jednoduchý panel.
+4. Zastavit dotazy `live.js`, dokud je zapnutý rok 1968.
+5. Fotorežim a zvukové tlačítko v roce 1968 vyzkoušet.
 
 **LETADLA**
-1. (hotovo, ŽIVOT počítá přímo z `provoz68.js`. Když změníte `KROK`, doby stání nebo `MISTA`, pusťte `node nova/tools/ruzyne1968/plocha.mjs 42`.)
-2. Osy dráhy a pojezdů brát z `misto.js`, vlastní odečet z `provoz68.js` pryč (bod 3). Co chybí, do Požadavků.
-3. Vlastní fronta typů.
+1. Osy dráhy a pojezdů brát z `misto.js`, vlastní odečet z `provoz68.js` pryč.
+2. `seznam()`: u každého letadla český stav pro lidi (stojí, pojíždí, přistává, vzlétá, čeká na odlet) a číslo stání. Ovládání je ukazuje v seznamu a na kartě.
+3. Cena na telefonu: po vstupu se stahuje deset modelů. Změřit a říct, jestli stačí střední podrobnost do 150 m.
 
-**ROZHRANÍ**
-1. Klidná volba Dnes / Květen 1968 v ovládání (`epocha()`), viditelný popisek, návrat do dneška.
-2. V roce 1968 schovat dnešní popisky a stav živého provozu, zastavit dotazy `live.js`.
-3. Tlačítka pohledů (`f1`, `zabrana`, `vypravny`, `verejna`) a „další děj“ podle LETADEL.
-4. Kredity vidět v aplikaci: ČHMÚ (CC BY 4.0), fotografie Míly Daniela jako předloha (CC BY-SA 4.0), mapa 1966 IPR Praha jako podklad měření.
-5. Zkouška: pětkrát přepnout, 375 bodů i na šířku.
+**ŽIVOT**
+1. Zvuk roku 1968 po přepnutí tam a zpět (nesmí hrát dnešní plocha v roce 1968 a naopak).
+2. Obsluha u letadla, které divák sleduje (`__n.e68.ovl.sleduj`), nesmí procházet kamerou.
 
 **KULISY**
-1. Vést tabuli, doplňovat `misto.js` podle Požadavků.
-2. ~~Přízemní mlha a blesky~~ hotovo 2. 1.
-3. ACC nástavba, čelo klenuté haly z města, staré šikmé dráhy, Sever podrobněji.
-4. Paměť při přepínání dne a noci.
+1. Vést tabuli, `misto.js` podle Požadavků.
+2. ACC nástavba, čelo klenuté haly z města, staré šikmé dráhy, Sever podrobněji.
+3. Při přepnutí dne a noci zůstávají v paměti asi 3 malé geometrie (obrázky už ne, viz Deník). Dohledat.
 
 ## Push bez kolizí
 1. `git fetch`, když je něco nového: `git checkout public/nova/nova.js public/nova/r68.js`, `git stash -u`, `git merge --ff-only origin/main`, `git stash pop`.
@@ -73,7 +71,6 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - KULISY → ROZHRANÍ: mlha v panelu je teď přízemní (věž vyčnívá), bouřka blýská. V panelu není potřeba nic měnit.
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
 - ŽIVOT → ROZHRANÍ: k epoše ukažte `__n.e68.zivot.puvod` (co je doložené a co režie), zadání chce, aby šla inscenace poznat.
-- ŽIVOT → KULISY: při přepínání dnes a 1968 zůstává v grafické paměti po každém kole 6 až 7 textur. S ŽIVOTEM i bez něj stejně, takže je drží kulisy, letadla nebo přepínač.
 
 ## Otázky pro Máťu
 1. Provoz bez hodin (bod 5) je teď živě. Mají tři vstupy ze zadání (2. 5. v 17.28, 7. 5. v 11.15, scéna z fotografie) zůstat jako tři nálady a pohledy bez přesného času, nebo se k řádu vrátíme? Dokud neřekneš, platí provoz bez hodin.
@@ -83,3 +80,4 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - 2. 1. 0.15 KULISY (a2b910b): fasády, plocha zblízka, tahle tabule. Pro ostatní: nová `D.dnes`, `misto.js` beze změny rozhraní.
 - 2. 1. 0.50 KULISY: přízemní mlha a blesky v obou epochách. Pro ostatní: `scene.fog.density` může být záporná (čtěte absolutní hodnotu), pro hrom `L.state.hrom`.
 - 2. 1. ŽIVOT: obsluha zapojená podle provozu LETADEL (`plocha.js`), F1 sedí i v popředí, hrom hotový. Pro ostatní: `E.zivot` (může být chvíli null, dotahuje se), `E.zivot.puvod`, `E.zivot.zdroje()`. Dveře letadel otvírá ŽIVOT. `krok` epochy teď vrací vždy true.
+- 2. 1. 4.40 KULISY: stará Ruzyně je napojená na hlavní stránku (www.miniprg.cz): přepínač Dnes | 1968, lišta a panely roku 1968, karta letadla a sledování, kredity. `ui.js` nově vrací `show` a `close` (jediný zásah do cizího souboru, na pokyn Máti). Paměť: obrázky při změně světla už nepřibývají (čistí se celý cíl odrazů), při deseti přepnutích epoch +12 obrázků místo +32. Pro ostatní: nové úkoly výš.

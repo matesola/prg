@@ -5,6 +5,7 @@
 // KULISY staví místo. ŽIVOT (Zivot68), LETADLA a ROZHRANÍ se připojují tady, na označených místech.
 import {postav} from './kulisy68.js'
 import * as misto from './misto.js'
+import {ovladani68} from './ovladani68.js'
 import {Letadla68} from './letadla.js'
 import {zivot68} from './zivot.js'
 export {misto}
@@ -16,9 +17,11 @@ export async function start(D){
   pocasi:{cover:2,vis:25000,temp:12,wind:6,smer:250,n:'polojasno'},
   // ŽIVOT: obsluha, kufry, cestující a návštěvníci (zivot.js) podle letadel, která zrovna stojí; dotáhne se až po prvním záběru
   // LETADLA: nepřetržitý provoz bez řádu (provoz68.js); E.cas řídí jen světlo, pohled F1 srovná dvojici z fotografie
-  krok(dt,t){const z=letadla.krok(dt,E.cas);if(!E.zivot)return z;E.zivot.krok(dt);return true},
+  krok(dt,t){const z=letadla.krok(dt,E.cas);E.ovl?.krok();if(!E.zivot)return z;E.zivot.krok(dt);return true},
   pred(C,h){E.zivot?.pred(C,h)},
-  pryc(){pryc=true;E.zivot?.pryc();letadla.pryc();kulisy.pryc()}}
+  pryc(){pryc=true;E.ovl?.pryc();E.zivot?.pryc();letadla.pryc();kulisy.pryc()}}
+ // ovládání na hlavní stránce (lišta, panely, klepnutí na letadlo); bez D.ui (zkoušky) se nestaví
+ if(D.ui)E.ovl=ovladani68(D,E)
  zivot68(D,kulisy.group,letadla,misto).then(z=>{if(pryc)z.pryc();else E.zivot=z},e=>console.warn('život 1968',e))
  return E
 }

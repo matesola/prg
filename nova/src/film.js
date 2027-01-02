@@ -70,7 +70,7 @@ export function surroundings(renderer,S,{low,high,flare,ground,band=new T.Color(
   ${strips?'c+=vec3(1.,.97,.9)*'+f(strips)+'*smoothstep(.10,.06,abs(y-.72))*smoothstep(.5,.4,abs(sin(a)));':''}
   gl_FragColor=vec4(c,1.);}`})),s=new T.Scene();s.add(dome)
  if(sunPower){const lamp=new T.Mesh(new T.SphereGeometry(1.5,16,12),new T.MeshBasicMaterial({color:new T.Color(flare.x,flare.y,flare.z).multiplyScalar(sunPower)}));lamp.position.copy(S).multiplyScalar(36);s.add(lamp)}
- const pm=new T.PMREMGenerator(renderer),out=pm.fromScene(s,0,.1,100).texture;pm.dispose();dome.geometry.dispose();dome.material.dispose();return out
+ const pm=surroundings.pm||(surroundings.pm=new T.PMREMGenerator(renderer)),rt=pm.fromScene(s,0,.1,100),out=rt.texture;/* jeden generátor na celou dobu: nový při každé změně světla nechával v paměti své pomocné tvary *//* uklidit i lampu slunce a celý cíl kreslení, jinak při každé změně světla zůstane v paměti geometrie a obrázek */s.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});out.dispose=()=>rt.dispose();return out
 }
 // ------------------------------------------------------------------ surfaces
 // Plain painted materials get dirt, grain and a fine relief, laid out in world space so nothing repeats from box to box.

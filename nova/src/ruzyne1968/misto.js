@@ -53,6 +53,7 @@ export const POHLEDY={
   utc:Date.UTC(1968,4,15,10,10),pocasi:{cover:3,vis:25000,temp:14,wind:4,smer:250,n:'oblačno'}},
  zabrana:{p:[bod(-2,25.2)[0],1.65,bod(-2,25.2)[1]],t:[bod(-12,70)[0],.6,bod(-12,70)[1]],fov:46},
  vypravny:{p:[...bod(8,96).slice(0,1),5.5,bod(8,96)[1]],t:[bod(2,-4)[0],7,bod(2,-4)[1]],fov:38},
+ letiste:{p:[bod(-60,330)[0],190,bod(-60,330)[1]],t:[bod(10,50)[0],0,bod(10,50)[1]],fov:42},
  verejna:{p:[bod(-22,-62)[0],1.7,bod(-22,-62)[1]],t:[bod(-8,-16)[0],6.5,bod(-8,-16)[1]],fov:44},
 }
 // ---- světlo a počasí: nejbližší měření ČHMÚ (data/pocasi.json dodá ROZHRANÍ), tady jen výchozí okamžik prvního vstupu

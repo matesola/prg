@@ -11,6 +11,15 @@ Stav 1. 1. 2027: **kostra epochy a hrubá stavba Jihu**. Vstup je zatím jen adr
 - `start(D)` vrací `{group, misto, pohledy, fov, vychozi, pocasi, krok, pred, pryc}`. ŽIVOT se připojuje v `krok`, místo je v souboru označené.
 - Pohledy: `__n.e68.pohled('f1' | 'zabrana' | 'vypravny' | 'verejna')`, v adrese `&pohled=`.
 
+## Ovládání na hlavní stránce (2. 1. 2027)
+- V hlavičce je přepínač **Dnes | 1968** (`main.js`, `prepinac()`). Rok 1968 se stahuje až po klepnutí. Adresa `?rok=1968` dál funguje.
+- V roce 1968 má lišta Pohledy, Letadla, Počasí (dnešní panel) a O roce 1968 (co je doložené, prameny a licence). Staví ji `ruzyne1968/ovladani68.js` přes `ui.show()` a `ui.close()`, které `ui.js` nově vrací. Vzhled je dnešní panel a dnešní lišta.
+- Klepnutí na letadlo ukáže kartu (typ, společnost, značka, jestli je stroj doložený) a tlačítko Sledovat: kamera se veze s letadlem.
+- Na výšku se záběr rozšíří tak, aby ukázal totéž co na šířku (nejvýš 70°).
+- Změna hodiny nebo počasí v panelu drží den 2. 5. 1968, z dneška se bere jen hodina. Volba skutečného počasí vrátí výchozí počasí epochy.
+- V roce 1968 se kamera při nečinnosti sama neotáčí (stála by v zábraně).
+- Adresy v `index.html`, `sitemap.xml` a `robots.txt` vedou na `https://www.miniprg.cz`.
+
 ## Geometrie (zadání: nejbližší snímky před a po květnu 1968)
 | Snímek | Rok | Krok | Pramen | K čemu |
 |---|---|---|---|---|

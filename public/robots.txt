@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://prg-omega.vercel.app/sitemap.xml
+Sitemap: https://www.miniprg.cz/sitemap.xml
