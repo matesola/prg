@@ -44,8 +44,16 @@ Autobus linky 119 objede každých 7 minut: přijede od města, vystoupí z něj
 ## Co je doložené, co odhad a co režie
 - **Z fotky F1:** co u letadel stálo, kde zhruba, tvar a barvy. GSE06 je zřetelně vysokozdvižný vozík. Stroje u zavazadel jsou plošinové vozíky se stojícím řidičem. Skříně GSE07 a GSE08 vypadají na jeden typ, maják na střeše ukazuje na vlastní pojezd.
 - **Odhad:** rozměry techniky, vlastní pojezd schodů a skříně, zvedání ramene schodů.
-- **Režie:** trasy, pořadí, minuty, počty lidí, oblečení, návštěvníci a to, odkud kdo vychází.
+- **Režie:** trasy, pořadí, minuty, počty lidí, návštěvníci, oblečení cestujících a to, odkud kdo vychází.
 - Tahač, cisterna a autobus na ploše nejsou, podklad k nim pro tuhle plochu nemáme.
+
+## Obsluha: oblečení podle F1
+Na F1 je osm mužů. U vozíků šedé oblečení (muž vepředu má rozhalenou košili), u schodů ke Caravelle dva celí v bílém, u jejího podvozku dva v šedohnědém. Nahoře i dole stejný tón, tmavé boty. Podle toho: řidiči a nakladači šedí, obsluha schodů bílá, mechanik šedohnědý.
+- **Odhad:** že jde o košili a kalhoty (a ne o kombinézu vcelku), střih, záhyby. Snímek ukazuje jen hrubý tvar. Přiřazení barev k profesím je výklad jediné fotografie. Tmavou pokrývku hlavy řidiče vlevo jsme vynechali, nejde poznat, co to je.
+- **Výroba:** vlastní malá sada `public/nova/r68/obsluha.{bin,webp}` (2 postavy, 3 úrovně podrobnosti, 250 kB, stahuje se až s rokem 1968). Pohyby bere ze společné sady (`lide.js`, `sada()`). Oblečení MakeHuman, CC0. Postup v `/tmp/lide`: stavebnice humanforge do `hfr`, `esbuild hfr/src/human/index.ts --bundle --external:three` do `hf.mjs`, `tools/lide/postavy.mjs` s `osoby.mjs` z `tools/ruzyne1968/obsluha`, pak odtamtud `arch68.py`, `lod68.mjs`, `uprava68.py`.
+
+## Il-14: kufry po schodech
+Nákladová dvířka jsou vlevo za křídlem, práh 2,92 m (míra LETADEL z modelu). Ze země se tam kufr nepodá. Dva muži proto nosí po jednom kufru v ruce po druhých nízkých schodech: 6 ven, 6 dovnitř, pro každý směr jedna souprava u paty schodů. **Celé je to režie**, doklad o nakládání Il-14 v Ruzyni nemáme. Kód: `nosici` a `nosic` v `plocha.js`.
 
 ## Zvuk
 V epoše je slyšet jen to, co je vidět: letadla (LETADLA) a stroje, které jedou. Žádný dnešní ruch, hlášení ani pípání při couvání. Plošinové vozíky mají spočítaný elektrický hukot, ostatní dnešní nahrávku motoru. Schody motor slyšet nemají, pohon z fotky nepoznáme. Autobus a projíždějící auta mají dnešní nahrávku motoru, dobovou nemáme. Hrom k bleskům platí pro obě epochy (`zvuk.js`, `hrom`).
@@ -56,7 +64,6 @@ V epoše je slyšet jen to, co je vidět: letadla (LETADLA) a stroje, které jed
 - `node nova/tools/ruzyne1968/rad.mjs`: zkoušky řádu ze zadání.
 
 ## Otevřené
-- Il-14 má nákladový prostor vlevo, zatím stojí bez vozíků.
-- Oblečení obsluhy je z dnešních střihů obarvených do šeda a bíla, chce to vlastní kombinézu a boty.
+- Cestující mají dnešní obleky a šaty vybrané tak, aby nerušily. Klobouky, kabáty a kabelky z roku 1968 chybí.
 - Široké schody pro Il-62 podle P11 jsou zjednodušené.
 - Na telefonu neměřeno.

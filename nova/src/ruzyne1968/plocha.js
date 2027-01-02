@@ -89,12 +89,37 @@ export function plan(m,ty,D){const kl=m+ty;if(plany.has(kl))return plany.get(kl)
   // ---- dva nakladači: od odstavných míst k letadlu a zpátky
   const aA=aV-.30-ruce(BERE)[0],aB=aA-ROZTEC,zt=ruce(BERE)[2],bS=N.b-zt;Object.assign(o,{aA,aB,bS});const vs={A1:-7,B1:7.4,A2:122.8,B2:122.4}[m]
   o.nak=[0,1].map(i=>{const dom=[...DOMA[m][i]],a=i?aB:aA,pr=b2(a,1.5),cil=b2(a,bS),cst=[[...dom,dom[2]],[vs+i*.7+(S.g>0?1:3),47.4],[vs+i*.7,58],b2(1.9-i*.9,-4.6-i*.5),pr,cil],tam=new Chuze(cst),zp=new Chuze([...cst].reverse()),jde=Math.max(hot2+2,m==='A1'?285:odj+(m==='A2'?6:2))+i*2;return[[PRED,'stoj',dom[0],dom[1],DOMA.d[i][0],DOMA.d[i][1],i?'ceka':'stoj'],[vyloz-6+i-tam.T,tam],[vyloz-6+i,'stoj',...cil,-1,0,'stoj'],[hot+1,'stoj',...cil,-1,0,i?'ceka2':'ceka'],[jde,zp],[jde+zp.T,'stoj',dom[0],dom[1],DOMA.d[i][0],DOMA.d[i][1],i?'ceka':'stoj']]})}
+ if(N.a<0&&S.zapad)nosici(o,S,K,D)
  // ---- návraty na odstavná místa jeden po druhém: kdo by přijel moc brzy, počká po vycouvání
  {let kdy=-1e9;for(const u of[...o.vozy.values()].filter(u=>!u.h.zapad).map(u=>({u,t:u.ven+u.zp.u.at(-1).od})).sort((a,b)=>a.t-b.t)){const d=Math.max(0,kdy+(m==='A1'?29:24)-u.t);if(d)u.u.zp.u.length>2?u.u.zp.pauza(d):u.u.ven+=d;kdy=u.t+d}}
  // ---- mechanik: klíny u příďového kola, pak stojí u přídě, před odjezdem klíny pryč a z bezpečného místa se dívá
  {const dom=DOMA[m][2],kl=K.kola[0],ven={A1:-8,B1:8.8,A2:123.6,B2:123.4}[m],ce=[[...dom],[ven+(S.g>0?1:3),47.8],[ven,58],b2(-1.3,-4.4),b2(-1.1,-1),b2(-kl[2]-.35,kl[1])],tam=new Chuze(ce),us=b2(-1.9,.9),k1=new Chuze([ce[5],ce[4],us]),k2=new Chuze([us,ce[4],ce[5]]),klid={A1:[-8,47.4],A2:[130,47.4],B1:[6.8,91],B2:[134.5,93]}[m],pryc=new Chuze([ce[5],ce[4],b2(-1.5,-5),[klid[0],klid[1]+4],klid]),z=new Chuze(S.r==='A'?[klid,[dom[0]-2.5,44.6],dom]:[klid,[klid[0],58],dom])
   const t1={A1:6,B1:-6,A2:6,B2:-14}[m]+tam.T,st=(t,p,d,k,x)=>[t,'stoj',p[0],p[1],d[0],d[1],k,x];o.mech=[st(PRED,dom,[0,1],'ceka2'),[t1-tam.T,tam],st(t1,ce[5],[0,1],'ohne','od'),[t1+9,k1],st(t1+9+k1.T,us,[-.8,-.6],'rozhled'),[D-56-k2.T,k2],st(D-56,ce[5],[0,1],'ohne','od'),[D-48,pryc],st(D-48+pryc.T,klid,S.r==='A'?[.3,.95]:[.3,.95],'rozhled'),[D+22,z],st(D+22+z.T,dom,[0,1],'ceka2')]}
  plany.set(kl,o);return o}
+// ---- Il-14: nákladová dvířka má vlevo za křídlem a skoro tři metry nad zemí, ze země se tam kufr nepodá. Dva muži nosí kufry po jednom v ruce po druhých nízkých schodech,
+// souprava stojí vedle jejich paty. Tenhle způsob nakládky je REŽIE, doklad pro Ruzyni nemáme.
+const NOS=6,NS=.72,NV=1.3,UVNITR=2,UVOZU=2.4,NL=.27,KU=.95
+function nosici(o,S,K,D){const N=K.naklad,sd=S.s0-N.b,qd=S.q0-1.29,h=VOZY.find(v=>v.id==='nizkeA11'),st=SCHODY.nizke,[tam,zp]=cesty(h,S,{sd,qd,i:0}),pata=qd-st.L,sc=sd-3.3,qv=pata-4.1,nahoru=sd-10.2,vrch=pata-.2
+ // jedna dlouhá smyčka: od budovy, sloupcem nahoru, za patou schodů otočit a dolů ke schodům, pak zpátky k budově
+ const smyc=(q,n)=>{const c=new Cesta([[-76,q],[-62,q,4],[-62,45,5],[nahoru,45,5],[nahoru,vrch,3.45],[sc,vrch,3.45],[sc,41.5,4],[-90,41.5,4],[-90,q,4],[-76,q]]);return{c,x:c.najdi(sc,qv-ROZSAH,0,-1),w:c.najdi(-55,45,1,0)}},A=smyc(S.bay[0]),B=smyc(S.bay[1])
+ const misto_=j=>[sc+VOZIK.W/2+.42,qv-slot(j).l],cesty_=j=>[0,1].map(dolu=>{const p=misto_(j),l=dolu?NL:-NL,b=[p,[sd+l-(dolu?0:.1),pata-1.0,.8],[sd+l,pata]];return new Chuze(dolu?b.reverse():b,NV)}),C_=[...Array(NOS).keys()].map(cesty_)
+ const Ts=Math.hypot(st.L-st.podesta,N.prah)/NS,Tp=(st.podesta+.5)/1.1,tz=Math.max(...C_.map(c=>Math.max(c[0].T,c[1].T))),cyk=2*(tz+Ts+Tp)+UVNITR+UVOZU,prace=cyk*(NOS/2+.5)
+ const z0=45,ven=z0+prace+1,z1=ven+9+trva(B.x-B.w)+3,odj=z1+prace+1
+ o.vlaky2=[new Vlak([[26-trva(A.x),A.c,0,A.x],[ven,A.c,A.x,A.c.L]]),new Vlak([[95-trva(B.w),B.c,0,B.w],[ven+9,B.c,B.w,B.x],[odj,B.c,B.x,B.c.L]])]
+ o.vozy.set(h.id,{h,tam,zp,od:31-tam.T,ven:odj+4,vyska:N.prah});o.dvirka={od:z0-4,do:odj+2}
+ o.nosi={sd,qd,pata,st,N,C_,misto_,Ts,Tp,tz,cyk,prace,z:[z0,z1]}
+ o.nak=[0,1].map(i=>{const dom=DOMA.A1[i],p=misto_(i*3),q=misto_(i*3+2),cst=c=>[[...dom,dom[2]],[3+i*.8,47.4],[-20,51.6+i*.8,4],[sd+2.2+i*.7,58,3],[sd+.4+i*.5,pata-5.4,2],c],tam=new Chuze(cst(p)),zp=new Chuze(cst(q).reverse()),dal=odj+14+i*2.5;return[[PRED,'stoj',dom[0],dom[1],DOMA.d[i][0],DOMA.d[i][1],i?'ceka':'stoj'],[z0-4+i*2-tam.T,tam],[z0-4+i*2,'stoj',...p,-1,0,'stoj'],[z0+prace,'stoj',...q,-1,0,i?'ceka2':'ceka'],[dal,zp],[dal+zp.T,'stoj',dom[0],dom[1],DOMA.d[i][0],DOMA.d[i][1],i?'ceka':'stoj']]})}
+// kde je nosič i v čase a: null, když zrovna nenosí; u = uvnitř letadla; nese = číslo kufru, pk = 0 na voze až 1 v ruce
+function nosic(P,i,a){const R=P.nosi;for(const n of[0,1]){const u=a-R.z[n]-i*R.cyk/2;if(u<0||u>=R.cyk*NOS/2)continue;const k=Math.floor(u/R.cyk),j=i*3+k,tu=R.tz+R.Ts+R.Tp;let w=u-k*R.cyk
+  // pohyb mezi vozem a dvířky: x vteřin od vozu
+  const jde=(x,c,dolu,nese)=>{const cg=c[dolu].c.L/NV;/* kratší cesta: o to déle počká u vozu */x-=R.tz-cg;if(x<0){const p=R.misto_(C.indexOf(c));return{s:p[0],q:p[1],ds:-1,dq:0,y:0,k:'stoj',f:a,nese,pk:1}}
+   if(x<cg){const e=c[dolu].v_(dolu?c[dolu].c.L-x*NV:x*NV),z=dolu?-1:1;return{s:e.s,q:e.q,ds:e.ds,dq:e.dq,y:0,k:'chuze',f:dolu?100-x*NV:x*NV,nese,pk:1}}
+   const r=x<cg+R.Ts?R.st.L-(x-cg)/R.Ts*(R.st.L-R.st.podesta):R.st.podesta-(x-cg-R.Ts)*1.1;if(r<-.25)return{u:1,nese};const d=dolu?-1:1;return{s:R.sd+(dolu?NL:-NL),q:R.qd-r,ds:0,dq:d,y:naSchodech('nizke',R.N.prah,r),k:'chuze2',f:x*NV*.9*d+100,nese,pk:1}},C=R.C_,uv=(jj,nese,pk)=>{const p=R.misto_(jj);return{s:p[0],q:p[1],ds:-1,dq:0,y:0,k:'stoj',f:a,nese,pk}}
+  if(!n){const od=k?j-1:j;if(w<tu)return jde(w,C[od],0,-1);w-=tu;if(w<UVNITR)return{u:1,nese:j};w-=UVNITR;if(w<tu)return jde(tu-w,C[j],1,j);w-=tu;return uv(j,w<.9?j:-1,1-ease(w/.9))}
+  const dal=k<2?j+1:j;if(w<UVOZU)return uv(j,w>UVOZU-1?j:-1,ease((w-UVOZU+1)/.9));w-=UVOZU;if(w<tu)return jde(w,C[j],0,j);w-=tu;if(w<UVNITR)return{u:1,nese:-1};return jde(tu-(w-UVNITR),C[dal],1,-1)}
+ return null}
+// které kufry už jsou na voze (n = 0 vykládka, 1 nakládka)
+const naVozeNos=(P,n,j,a)=>{const R=P.nosi,i=j>=3?1:0,k=j-i*3,t0=R.z[n]+i*R.cyk/2+k*R.cyk;return n?a<t0+UVOZU-1:a>=t0+R.cyk-UVOZU+.9}
 // kde postávají, když není co dělat: dva nakladači a mechanik každého stání
 const DOMA={A1:[[10.3,46.6],[11.2,47.2],[12.3,44.5]],B1:[[8.6,39.9],[9.8,39.4],[10.9,40]],A2:[[145.2,46.6],[146.1,47.2],[144.1,45.1]],B2:[[145.8,39],[144.6,40.2],[146.9,40]],d:[[.6,.8],[-.8,-.3]]}
 for(const m of Pr.PORADI)for(const p of DOMA[m])p.push(1.2)
@@ -103,7 +128,7 @@ export function sluzba(m,t,je){const x=Pr.PORADI.indexOf(m),f=j=>{const k=Pr.kdo
 // plány všech typů dopředu (po jednom), aby se nepočítaly až při příjezdu letadla
 export const predem=()=>Pr.PORADI.flatMap(m=>[...new Set(Pr.KDO[m].map(typ))].map(ty=>()=>{const f=Pr.let68(Pr.PORADI.indexOf(m),DELKA[ty]);plan(m,ty,f.vyjede-f.stoji)}))
 // ---- stav celé plochy v čase t
-export function plocha(t,je){const o={vozy:[],lide:[],kufry:[],dvere:[]};for(const m of Pr.PORADI)stani(m,t,je,o);return o}
+export function plocha(t,je){const o={vozy:[],lide:[],kufry:[],dvere:[],dvirka:[]};for(const m of Pr.PORADI)stani(m,t,je,o);return o}
 function stani(m,t,je,o){const p=sluzba(m,t,je),a=t-p.Z,P=plan(m,p.ty,p.E-p.Z),S=P.S,b2=(x,y)=>[S.s0-y,S.q0+x],id=m+'|'
  // ---- stroje
  for(const h of VOZY){if(h.m!==m)continue;const u=P.vozy.get(h.id),st=SCHODY[h.druh];let q={s:h.s,q:h.q,ds:0,dq:1,jede:0,v:0},zd=0,jede=false;if(u){if(a>=u.ven){q=u.zp.pose(a-u.ven);jede=a<u.ven+u.zp.T;zd=u.zp.u[0].r.x(a-u.ven);zd=1-clamp((zd-1.5)/4)}else if(a>=u.od){q=u.tam.pose(a-u.od);jede=a<u.od+u.tam.T;const c=u.tam.u.at(-1);zd=clamp(1-(c.c.L-q.x-1)/6)}}
@@ -128,8 +153,14 @@ function stani(m,t,je,o){const p=sluzba(m,t,je),a=t-p.Z,P=plan(m,p.ty,p.E-p.Z),S
     if(n?a>=z-1.9&&a<z+TAKT-1.9:a>=z&&a<z+TAKT+(k===KUS-1?1.7:0))prac={kA,kB,b:posA(Math.max(u,-1.9))};if(kde==='letadlo')continue
     const[s,q]=b2(r.a,r.b),sm=r.smer?[-r.smer[1],r.smer[0]]:[-1,0];o.kufry.push({id:id+n+i,s,q,y:r.y,ds:sm[0],dq:sm[1],kl:r.kl||0,kde,b:los(m,p.j,n,i),sled:n===1&&i===P.kq-4})}})
   P.nak.forEach((pr,i)=>{const c=clovek(pr,a),r={id:id+'nak'+i,role:'nakladač',y:0,...c};if(prac&&c.k!=='chuze'){const kk=i?prac.kB:prac.kA;if(!i)[r.s]=b2(0,prac.b);if(kk>0&&kk<1){r.k=i?'kufrnahoru':'kufr';r.f=kk*T5;r.v=nh}else r.k='stoj'}o.lide.push(r)})}
+ else if(P.nosi){const R=P.nosi;P.vlaky2.forEach((V,n)=>{const s=V.stav(a),[pl,w]=s.l;o.vozy.push({id:id+'plosina'+n,druh:'plosina',m,...pl,jede:s.kol,v:s.v},{id:id+'vozik'+n,druh:'vozik',m,...w,jede:s.kol,v:0});o.lide.push({id:id+'ridic'+n,role:'řidič',s:pl.s-pl.ds*1.1,q:pl.q-pl.dq*1.1,ds:pl.ds,dq:pl.dq,y:PLOSINA.lozna*.55,k:'pult',f:t})
+   const doma=n?a<V.z[0].od-5:a>V.z.at(-1).do+4;for(let j=0;j<NOS;j++)if(!doma&&naVozeNos(P,n,j,a)){const z=slot(j);o.kufry.push({id:id+n+j,s:w.s+w.ds*z.l-w.dq*-.12,q:w.q+w.dq*z.l+w.ds*-.12,y:VOZIK.lozna+.24,ds:-w.dq,dq:w.ds,kl:0,kde:'vozík',b:los(m,p.j,n,j),sled:n===1&&j===4})}})
+  P.nak.forEach((pr,i)=>{const r=nosic(P,i,a),n=a<R.z[1]?0:1;if(!r){o.lide.push({id:id+'nak'+i,role:'nakladač',y:0,...clovek(pr,a)});return}if(r.u)return;const{nese,pk,...c}=r;o.lide.push({id:id+'nak'+i,role:'nakladač',...c})
+   if(nese>=0){const V=P.vlaky2[n].stav(a).l[1],z=slot(nese),v={s:V.s+V.ds*z.l+V.dq*.12,q:V.q+V.dq*z.l-V.ds*.12,y:VOZIK.lozna+.24},ven=c.k==='stoj'?1:0,px=c.dq,pq=-c.ds/* vlevo od směru */,ru=-1/* pravá ruka, k zábradlí */,hx=c.s+px*.33*ru+c.ds*.02,hq=c.q+pq*.33*ru+c.dq*.02,e=ease(pk);
+    o.kufry.push({id:id+n+nese,s:mix(v.s,hx,e),q:mix(v.q,hq,e),y:mix(v.y,c.y+.50,e)+Math.sin(e*Math.PI)*.22,ds:mix(-V.dq,px,e),dq:mix(V.ds,pq,e),kl:0,kde:'ruka',b:los(m,p.j,n,nese),sled:n===1&&nese===4,ruka:pk>=1?id+'nak'+i:null})}})}
  else for(const i of[0,1]){const d=DOMA[m][i];o.lide.push({id:id+'nak'+i,role:'nakladač',s:d[0],q:d[1],ds:DOMA.d[i][0],dq:DOMA.d[i][1],y:0,k:i?'ceka':'stoj',f:t})
   const[w,z]=doma0(S,S.bay[i]);o.vozy.push({id:id+'plosina'+i,druh:'plosina',m,...w,jede:0,v:0},{id:id+'vozik'+i,druh:'vozik',m,...z,jede:0,v:0});o.lide.push({id:id+'ridic'+i,role:'řidič',s:w.s-w.ds*1.1,q:w.q,ds:w.ds,dq:0,y:PLOSINA.lozna*.55,k:'pult',f:t})}
+ if(P.dvirka){const k=ease((a-P.dvirka.od)/3)*ease((P.dvirka.do+3-a)/3);if(k>0)o.dvirka.push({s:S.s0-P.K.naklad.b,q:S.q0,prah:P.K.naklad.prah,k})}
  o.lide.push({id:id+'mech',role:'mechanik',y:0,...clovek(P.mech,a)})
  // ---- cestující: po schodech pomaleji, po ploše v jedné řadě, ven vpravo a dovnitř vlevo
  for(const c of P.lidi){const u=a-c.od;if(u<0)continue;const sk=c.st,vS=.66,pod=sk.podesta,sch=sk.L-pod,ts=Math.hypot(sch,c.h)/vS,tp=(pod+1)/1.1,Tc=c.c.T,T=tp+ts+Tc,w=c.ven?u:T-u;if(w<0||w>T)continue;const jit=(los(c.id,m,p.j)-.5)*.7,faze=los(c.id,p.j,'f')*3,z=c.ven?1:-1;let s,q,y=0,d,k='chuze2',f

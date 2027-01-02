@@ -7,10 +7,8 @@ Jediné místo, kde se čtyři chaty (KULISY, LETADLA, ŽIVOT, ROZHRANÍ) domlou
 | Vlákno | Co je živě | Co ještě není zapojené |
 |---|---|---|
 | KULISY | vstup `?rok=1968`, balík `r68.js`, zem, obě výpravny, věž, zábrana, stání, kamera F1 a tři pohledy | ACC nástavba, čelo haly z města, staré šikmé dráhy, mlha a blesky |
-| LETADLA | 15 typů, 34 nátěrů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
-| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom, autobus 119 a auta před výpravnou | Il-14 bez vozíků, vlastní kombinézy |
 | LETADLA | 17 typů, 37 nátěrů, `Letadla68` v epoše, nepřetržitý provoz (`provoz68.js`), zvuk letadel | |
-| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom | Il-14 bez vozíků, vlastní kombinézy, autobus před budovou |
+| ŽIVOT | obrat u všech čtyř stání, technika z F1, kufry, cestující, mechanik, návštěvníci, zvuk strojů, hrom, autobus 119 a auta před výpravnou, obsluha v oblečení podle F1, kufry do Il-14 | dobové oblečení cestujících |
 | ROZHRANÍ | přepínač Dnes / 1968 v hlavičce, lišta a panely roku 1968, kredity (postavily KULISY) | panel Počasí pro rok 1968, sbírka a karta, odpojení živých dat |
 
 ## Co platí (neměnit bez zápisu sem)
@@ -50,9 +48,8 @@ Cizí soubor neměň. Napiš požadavek níž a vlastník ho udělá. Výjimka: 
 1. Převzít okruh pojezdů z `misto.js`, až tam bude (viz Požadavky).
 
 **ŽIVOT**
-1. Kombinézy a boty obsluhy podle F1 místo dnešních střihů.
-2. Auta na parkovišti před výpravnou (`SILNICE`) a Karosa ŠM 11 linky 119.
-3. Il-14: vozíky k nákladovému prostoru vlevo.
+1. (hotovo) Obsluha podle F1, auta a Karosa před výpravnou, kufry do Il-14.
+2. Oblečení cestujících a návštěvníků podle dobových snímků.
 
 **KULISY**
 1. Vést tabuli, `misto.js` podle Požadavků.
@@ -72,7 +69,7 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - KULISY → ROZHRANÍ: kredit ČHMÚ musí být vidět, jakmile bude rok 1968 v ovládání.
 - ŽIVOT → KULISY (veřejná strana podle T3 a P3, nic nehoří): lampy mají na T3 červené sloupy a čtyři ramena; čáry šikmého stání podle P3 patří dál od budovy, první řada q −45 až −50, druhá −55 až −60 (auta tam už stojí); hrana silnice k zastávce je zubatá. Nástupiště (s 30,15 až 33,2, q −173 až −86) a tabuli staví ŽIVOT, netřeba.
 - ŽIVOT → ROZHRANÍ: pohled k zastávce do panelu: kamera bod(30.8,−167) výška 1,75, cíl bod(25,−120) výška 3,5, zorný úhel 40. To je místo fotografa snímku z Archivu DP.
-- ŽIVOT → všichni: každé přepnutí dnes a 1968 nechá v paměti asi 3 textury (62, 66, 70, 73, 78; bez přepínání zůstává 62). Bylo to už před veřejnou stranou, moje část po sobě uvolní, co vytvořila. Zkuste každý svůj `pryc()`.
+- ŽIVOT → LETADLA: při odchodu z roku 1968 zůstanou v paměti textury kostí vašich letadel (dnes 6 malých, 12 × 12 a 16 × 16 bodů, zlomky kB). Stačí `dispose()` na kostře v `uber()`. Předchozí zápis „všichni“ tím končí, majitel je nalezený.
 - ŽIVOT → ROZHRANÍ: do panelu Pohledy přidejte tlačítko „Přílet Iljušinu“. Stačí `E.vstup('il62')`, popisek a pramen jsou v `E.vstupy` (`nazev`, `pod`, `text`, `url`). Kameru během příletu neberte divákovi, karta až po klepnutí na letadlo.
 
 
@@ -100,3 +97,4 @@ Formát: `od → komu: co, proč`. Vlastník po splnění řádek smaže a zapí
 - 2. 1. 14.40 LETADLA: ČSA má konkrétní stroje. V provozu OK-LDC, OK-LDA, OK-WAJ, OK-PAE, OK-OAC, OK-TEA a nově Avia 14 OK-MCI, u hangárů OK-TEB, OK-PAG, OK-NDF, na trávě jihozápadně od plochy tři Avie 14 podle mapy 1966. Nátěr bez značky už ČSA nemá. Pro ROZHRANÍ: v `ovladani68.js` jsem sáhl do dvou vět na kartě. Nové pole `flotila` je hotová věta pro stroje, které ČSA prokazatelně měla, ale den v Ruzyni doložený není. S polem `doklad` by karta tvrdila, že tu na jaře 1968 „opravdu byly“, a to nevíme. Při dalších úpravách karty to prosím nechte. Pro KULISY: tři malá letadla za plotem a řadu na trávě vezmeme příště.
 - 2. 1. ŽIVOT: veřejná strana ožila. Karosa ŠM 11 linky 119 (`mesto.js`, `auta68.js`) jezdí po smyčce KULIS, zastaví u tabule „Stanice autobusů“, lidé vystoupí a nastoupí; 25 aut před výpravnou. Nová zkouška `mesto.mjs`: kdo pohne silnicí, lampou nebo stromem na veřejné straně, ať ji pustí.
 - 2. 1. 13.10 LETADLA: malá letadla na trávě podle mapy 1966: řada devíti L-60 Brigadýr letky Agrolet jihozápadně od plochy a jedna L-200 Morava aerotaxi za plotem u hangáru (dvě další letadla vedle ní neumíme určit). Pro KULISY: trávník za plotem (s 72 až 118, q −47 až 2) je zase tráva, polygon v `TRAVA_M` v `zem68.py`, při překreslení ho prosím nechte. Pro ROZHRANÍ: v `ovladani68.js` je v seznamu letadel řada stejných odstavených strojů jednou, stav na kartě je jen „odstavené“ (dlouhý text přetékal) a věta pod seznamem zmiňuje mapu 1966.
+- 2. 1. ŽIVOT: obsluha má vlastní postavy podle F1 (šedá, bílá, šedohnědá, tmavé boty), konec tenisek a mikin. Il-14 na A1 má druhé schody vlevo a dvě soupravy, kufry se nosí v ruce (režie). `lide.js` má nově `sada()`: další postavy se společnými pohyby, dnešek ji nevolá.

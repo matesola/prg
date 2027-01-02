@@ -60,6 +60,8 @@ export function kombi(){const g=new T.Group(),l=[],b='#d9d8c8',W=1.62;
  const s=[box(0,1.25,-1.845,W*.66,.34,.03,'#fff',-.27),box(0,1.24,.80,W*.72,.44,.03,'#fff',-.70)];for(const e of[-1,1]){const x=e*(W*.43+.004);s.push(box(x,1.26,-1.18,.02,.32,.86,'#fff'),box(x,1.26,-.30,.02,.32,.74,'#fff'),box(x,1.24,.36,.02,.28,.40,'#fff'))}const m=new T.Mesh(mergeGeometries(s,false),SKLO);g.add(m);for(const e of[-1,1]){kolo(g,.31,.16,e*(W/2-.09),-1.15);kolo(g,.31,.16,e*(W/2-.09),1.30)}return g}
 // ---- kufr na stojato: bílé tělo obarví instance, popruhy a madlo jsou tmavé. Základ 0,55 × 0,44 × 0,23 m.
 function kufr(){const w=.55,h=.44,d=.23,b='#ffffff',l=[box(0,0,0,w,h,d,b),box(0,h/2+.03,0,.13,.03,.03,C.tmava),box(0,h*.18,0,w+.008,.03,d+.008,'#2a2420')];for(const e of[-1,1])l.push(box(e*w*.34,0,0,.03,h+.008,d+.010,'#3a2c22'));return sl(l)}
+// ---- otevřená nákladová dvířka Il-14 (vlevo za křídlem): tmavý otvor přiložený na oblý trup, počátek v ose letadla na zemi, +z k levému boku
+export function dvirka(prah,w=1.0,h=1.18){const P=[],n=6,x=y=>1.43*Math.sqrt(Math.max(0,1-((y-3.45)/1.53)**2));for(let i=0;i<n;i++){const a=prah+h*i/n,b=prah+h*(i+1)/n,q=[[-w/2,a,x(a)],[w/2,a,x(a)],[w/2,b,x(b)],[-w/2,b,x(b)]];for(const k of[0,1,2,0,2,3])P.push(...q[k])}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#14171a',roughness:.95}));m.raycast=()=>{};m.visible=false;return m}
 // ---- vozový park: všechny kusy stejného druhu jedním voláním. Každý snímek: zacni(), pak dej(...) a hotovo().
 const SKLOB='#26323a',ident=new T.Matrix4()
 const nova=()=>({dily:[],kola:[],ced:[],oj:null})
