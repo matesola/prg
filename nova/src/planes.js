@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js'
+import {vrtulnik} from './vrtulnik.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,G,clamp,lit,Kit,MAT as M,PRO_STIN} from './kit.js'
 import {PL3,LIV,ACM,LALIAS} from './livery.js'
@@ -115,7 +116,7 @@ function zaridSvetla(root,lights,beams){
  root.userData.blink=(t,{nav=true,beacon=false,strobe=false})=>{const n=t%1.2;lights.l.visible=lights.r.visible=lights.t.visible=nav;lights.b.visible=beacon&&n<.12;lights.b2.visible=beacon&&n>.6&&n<.72;lights.s1.visible=lights.s2.visible=strobe&&(n<.06||n>.16&&n<.22)}
  // k: 0 zhasnuto, 1 pojezdové, 2 přistávací
  root.userData.shine=(k,cam,night,fov=34)=>{if(!k){for(const b of beams)b.visible=false;return}const d=bq.copy(cam).sub(root.position).length();bf.set(0,0,-1).applyQuaternion(root.quaternion);const c=bf.dot(bq.divideScalar(d||1)),a=clamp((c-.35)/.6)**2*(.55+.45*night)*clamp(1.25-d/9000,.12,1);beams.forEach((b,i)=>{b.visible=a>.01&&(k>1||i===2)&&!b.userData.pryc;b.scale.setScalar((i===2?.8:1.15)*(1.6+d*2*Math.tan(fov*Math.PI/360)*(.034+.026*night)));b.material.opacity=a})}}
-export async function makePlane(type,airline,reg){{const code=codeOf(type),p3=LALIAS[airline]||airline||'';if(code&&umi(type,code))return pohyblive(type,code,p3,reg)}
+export async function makePlane(type,airline,reg){{const code=codeOf(type),p3=LALIAS[airline]||airline||'';if(code==='ec135')return vrtulnik(type,p3,reg,{NAV,BALL,beam,zaridSvetla});if(code&&umi(type,code))return pohyblive(type,code,p3,reg)}
  const code=codeOf(type);if(!code)return null;const tpl=await template(code),p3=LALIAS[airline]||airline||'',LG=LEGS[code],zm=LG?-tpl.L/2+LG[1]+LG[2]:0,root=new T.Group(),telo=new T.Group(),body=new T.Group();telo.rotation.order='YXZ';telo.position.z=zm;root.add(telo);telo.add(body);const lift=LG?.[0]||0;body.position.set(0,lift,-zm);const feet=LG?podvozek(code,tpl):null;if(feet){feet.position.z=-zm;telo.add(feet)}
  const mats=materials(code,tpl,p3);tpl.parts.forEach((p,i)=>{const m=new T.Mesh(p.geo,mats[i]);m.castShadow=m.receiveShadow=true;body.add(m)})
  // konce křídel z geometrie, na ně polohová světla
