@@ -15,7 +15,7 @@ export function postav(D){
   const d=document.createElement('canvas'),y=d.getContext('2d');d.width=d.height=64;y.fillStyle='#b9c2c0';y.fillRect(0,0,64,64);y.strokeStyle='#e9e8e0';y.lineWidth=7;y.strokeRect(0,0,64,64);const u=new T.CanvasTexture(d);texy.push(u);u.wrapS=u.wrapT=T.RepeatWrapping;u.repeat.set(1/.2,1/.2);u.colorSpace=T.SRGBColorSpace;m('tvarnice',{roughness:.25,metalness:.1,map:u})}
 m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25})
  // ---- díly se sbírají podle materiálu a nakonec slijí, ať je kreslení málo
- const dily={},pridej=(k,geo,x=0,y=0,z=0)=>{geo.translate(x,y,z);(dily[k]||(dily[k]=[])).push(geo.index?geo.toNonIndexed():geo)}
+ const dily={},dilyS={};let cil=dily;const pridej=(k,geo,x=0,y=0,z=0)=>{geo.translate(x,y,z);(cil[k]||(cil[k]=[])).push(geo.index?geo.toNonIndexed():geo)}
  const kvadr=(k,s0,s1,q0,q1,y0,y1)=>{const w=s1-s0,h=y1-y0,d=q1-q0,g=new T.BoxGeometry(w,h,d),u=g.attributes.uv;for(let i=0;i<24;i++)u.setXY(i,u.getX(i)*(i<8?d:w),u.getY(i)*(i<8||i>15?h:d));pridej(k,g,(s0+s1)/2,(y0+y1)/2,(q0+q1)/2)}
  const valec=(k,s,q,r,y0,y1,n=8,r2=r)=>pridej(k,new T.CylinderGeometry(r2,r,y1-y0,n),s,(y0+y1)/2,q)
  // okna v řadě na stěně q = konst (strana +1 k ploše, −1 k městu) nebo s = konst
@@ -120,7 +120,33 @@ m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25})
  for(const s of zab){const a=s+.06,b=s+L-.06,q=Z.q,v=Z.vyska;trubka(a,0,q,a,v-.12,q,.019);trubka(b,0,q,b,v-.12,q,.019);trubka(a+.12,v,q,b-.12,v,q,.019);trubka(a,v-.12,q,a+.12,v,q,.019);trubka(b,v-.12,q,b-.12,v,q,.019);trubka(a,.16,q,b,.16,q,.014)
   trubka(a,.02,q-.28,a,.02,q+.28,.016);trubka(b,.02,q-.28,b,.02,q+.28,.016);for(let i=1;i<12;i++)trubka(a+(b-a)*i/12,.16,q,a+(b-a)*i/12,v,q,.008)}
  iz.count=ni;iz.instanceMatrix.needsUpdate=true;iz.castShadow=true;iz.frustumCulled=false;mista.add(iz)
- for(const k in dily){const geo=mergeGeometries(dily[k].map(x=>{for(const a of Object.keys(x.attributes))if(!['position','normal','uv'].includes(a))x.deleteAttribute(a);if(!x.attributes.uv)x.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(x.attributes.position.count*2),2));return x})),me=new T.Mesh(geo,m(k));me.castShadow=k!=='sklo'&&k!=='kov';me.receiveShadow=true;mista.add(me)}
+ // ---- Sever na dohled (květen 1968: skoro hotový, bez provozu). Půdorysy z mapy 1966, podoba ze snímků ČTK z června a července 1968 (G4). V souřadnicích scény, ne výpraven.
+ cil=dilyS
+ {const V=M.SEVER,{u,w,v,presah:p,svetlik:sv}=V.hala
+  // hala: skleněný plášť se štíhlými sloupy a vyložená střešní deska (snímek z haly 4. 7. 1968)
+  kvadr('sklo',u[0]+.3,u[1]-.3,w[0]+.3,w[1]-.3,.6,v-1.3);kvadr('beton',u[0],u[1],w[0],w[1],0,.6);kvadr('bila',u[0]-p,u[1]+p,w[0]-p,w[1]+p,v-1.3,v);kvadr('ram',u[0]+.2,u[1]-.2,w[0]+.2,w[1]-.2,v*.47,v*.47+.35)
+  for(let i=0,n=Math.round((w[1]-w[0])/6);i<=n;i++){const z=w[0]+(w[1]-w[0])*i/n;for(const x of[u[0],u[1]])kvadr('bila',x-.2,x+.2,z-.2,z+.2,0,v-1.3)}
+  for(let i=1,n=Math.round((u[1]-u[0])/6);i<n;i++){const x=u[0]+(u[1]-u[0])*i/n;for(const z of[w[0],w[1]])kvadr('bila',x-.2,x+.2,z-.2,z+.2,0,v-1.3)}
+  kvadr('bila',sv.u[0],sv.u[1],sv.w[0],sv.w[1],v,v+sv.v);kvadr('sklo',sv.u[0]-.05,sv.u[1]+.05,sv.w[0]-.05,sv.w[1]+.05,v+.6,v+sv.v-.5)
+  // nízká dvoupodlažní prosklená křídla se střešní terasou (snímky 4. 7. 1968), výšky odhad
+  const nizke=(a0,a1,b0,b1,h,ter)=>{kvadr('beton',a0,a1,b0,b1,0,.4);kvadr('sklo',a0+.4,a1-.4,b0+.4,b1-.4,.4,h-.5);kvadr('bila',a0-.3,a1+.3,b0-.3,b1+.3,h*.48,h*.48+.45);kvadr('bila',a0-.5,a1+.5,b0-.5,b1+.5,h-.5,h)
+   const L=Math.max(a1-a0,b1-b0),po=a1-a0>b1-b0;for(let i=0,n=Math.max(2,Math.round(L/6));i<=n;i++){const t=i/n;if(po)for(const z of[b0,b1])kvadr('bila',a0+(a1-a0)*t-.12,a0+(a1-a0)*t+.12,z-.12,z+.12,0,h-.5);else for(const x of[a0,a1])kvadr('bila',x-.12,x+.12,b0+(b1-b0)*t-.12,b0+(b1-b0)*t+.12,0,h-.5)}
+   if(ter){plot(a0-.4,a1+.4,b0-.4,b0-.4,h);plot(a0-.4,a1+.4,b1+.4,b1+.4,h);plot(a0-.4,a0-.4,b0-.4,b1+.4,h)}}
+  nizke(V.galerie.u[0],V.galerie.u[1],V.galerie.w[0],V.galerie.w[1],V.galerie.v,true);for(const[a0,a1,b0,b1,h]of V.kridla)nizke(a0,a1,b0,b1,h,false)
+  for(const[a0,a1,b0,b1,h]of V.technika){kvadr('sever',a0,a1,b0,b1,0,h);kvadr('svetla',a0-.3,a1+.3,b0-.3,b1+.3,h,h+.25);sklaQ(a0+2,a1-2,b0,1.2,2.8,Math.round((a1-a0)/4),-1);sklaQ(a0+2,a1-2,b0,4.6,6.2,Math.round((a1-a0)/4),-1);sklaS(b0+2,b1-2,a1,1.2,2.8,Math.round((b1-b0)/4),1);sklaS(b0+2,b1-2,a1,4.6,6.2,Math.round((b1-b0)/4),1)}
+  {const{c,d,uhel,v:h}=V.sikma,gb=new T.BoxGeometry(d[0],h,d[1]);gb.rotateY(-uhel*Math.PI/180);pridej('sever',gb,c[0],h/2,c[1])}
+  // hangár: hala s posuvnými vraty k východu (dole plná, nahoře prosklená, snímek z 19. 6. 1968), na západě nižší dílny se světlíky (mapa)
+  const H=V.hangar.hala,Dl=V.hangar.dilny,hv=H.v;kvadr('hangar',H.u[0],H.u[1],H.w[0],H.w[1],0,hv);kvadr('plech',H.u[0]-.6,H.u[1]+.6,H.w[0]-.6,H.w[1]+.6,hv,hv+.5)
+  for(let i=0,n=36;i<=n;i++){const z=H.w[0]+(H.w[1]-H.w[0])*i/n;kvadr('svetla',H.u[0]+2,H.u[1]-2,z-.35,z+.35,hv+.5,hv+1.1)}
+  {const n=10,L=(H.w[1]-H.w[0]-6)/n,e=H.u[1];kvadr('bila',e,e+.3,H.w[0],H.w[1],15,hv);for(let i=0;i<n;i++){const z0=H.w[0]+3+L*i;kvadr('vrata',e,e+.2,z0+.25,z0+L-.25,0,7.6);kvadr('sklo',e,e+.22,z0+.25,z0+L-.25,7.6,15);for(let j=1;j<7;j++)kvadr('ram',e+.2,e+.3,z0+L*j/7-.06,z0+L*j/7+.06,7.6,15);kvadr('ram',e+.2,e+.3,z0+.25,z0+L-.25,11.2,11.4)}
+   for(const z of[H.w[0],H.w[1]]){const st=z===H.w[0]?-1:1;kvadr('sklo',H.u[0]+4,H.u[1]-4,z+(st>0?0:-.2),z+(st>0?.2:0),5,15);for(let j=0;j<=16;j++){const x=H.u[0]+4+(H.u[1]-H.u[0]-8)*j/16;kvadr('ram',x-.08,x+.08,z+(st>0?.18:-.28),z+(st>0?.28:-.18),5,15)}}}
+  kvadr('hangar',Dl.u[0],Dl.u[1],Dl.w[0],Dl.w[1],0,Dl.v);kvadr('plech',Dl.u[0]-.4,Dl.u[1],Dl.w[0]-.4,Dl.w[1]+.4,Dl.v,Dl.v+.4);for(let i=0;i<4;i++){const x=Dl.u[0]+6+(Dl.u[1]-Dl.u[0]-10)*i/3;kvadr('sklo',x-1.6,x+1.6,Dl.w[0]+8,Dl.w[1]-8,Dl.v+.4,Dl.v+1.3)}
+  sklaS(Dl.w[0]+4,Dl.w[1]-4,Dl.u[0],1.4,3.4,30,-1);sklaS(Dl.w[0]+4,Dl.w[1]-4,Dl.u[0],5,7,30,-1)
+  // osvětlovací stožáry odbavovací plochy (snímek 4. 7. 1968): vysoké v řadě u budovy, nižší s širokou hlavou na druhé straně. Počet a výšky ze snímku, místa odhad.
+  const S2=V.stozary;for(const[x,z]of S2.vysoke){valec('svetla',x,z,.55,0,S2.v,7,.28);valec('kov',x,z,.9,S2.v-2.2,S2.v-2,7);kvadr('kov',x-.8,x+.8,z-.5,z+.5,S2.v,S2.v+1.5)}
+  for(const[x,z]of S2.stredni){valec('svetla',x,z,.3,0,S2.vs,6,.18);kvadr('kov',x-1.6,x+1.6,z-.35,z+.35,S2.vs,S2.vs+1.2)}}
+ cil=dily
+ for(const[sb,kam]of[[dily,mista],[dilyS,g]])for(const k in sb){const geo=mergeGeometries(sb[k].map(x=>{for(const a of Object.keys(x.attributes))if(!['position','normal','uv'].includes(a))x.deleteAttribute(a);if(!x.attributes.uv)x.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(x.attributes.position.count*2),2));return x})),me=new T.Mesh(geo,m(k));me.castShadow=k!=='sklo'&&k!=='kov';me.receiveShadow=true;kam.add(me)}
  // ---- nápisy (P3): LETIŠTĚ PRAHA na hraně stříšky, nad dveřmi ODLET a PŘÍLET, vlevo Pošta
  const napis=(txt,sirka,vyska,s,y,q,{barva='#efeee6',font='700 150px Rockwell,"Roboto Slab","Courier New",serif',obrys='#2a2a28'}={})=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=2048;c.height=Math.round(2048*vyska/sirka);x.font=font;const w=x.measureText(txt).width,k=Math.min(c.width*.98/w,c.height*.86/150);x.setTransform(k,0,0,k,c.width/2,c.height/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=9;x.strokeStyle=obrys;x.strokeText(txt,0,8);x.fillStyle=barva;x.fillText(txt,0,8)
   const t=new T.CanvasTexture(c);texy.push(t);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const p=new T.Mesh(new T.PlaneGeometry(sirka,vyska),new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.35,side:T.DoubleSide,toneMapped:false}));p.position.set(s,y+vyska/2,q);p.rotation.y=Math.PI;mista.add(p);return p}
@@ -146,9 +172,7 @@ m('kov',{roughness:.5,metalness:.5});m('cervena',{roughness:.45,metalness:.25})
   const kor=new T.InstancedMesh(kg,new T.MeshStandardMaterial({roughness:.95,flatShading:true}),n),km=new T.InstancedMesh(new T.CylinderGeometry(.11,.16,1,blizko?5:3),m('drevo'),n),o=new T.Object3D(),c=new T.Color()
   for(let i=0;i<n;i++){const[x,z,r]=P[i],h=Math.abs(Math.sin((x+z)*12.9898)*43758.5453)%1,v=r*(1.5+.7*h);o.position.set(x,v*.42+r*.95,z);o.scale.set(r,r*(1.05+.35*h),r);o.rotation.y=h*6.28;o.updateMatrix();kor.setMatrixAt(i,o.matrix);c.setRGB(.030+.022*h,.062+.034*((h*7)%1),.020+.010*h);kor.setColorAt(i,c);o.position.set(x,v*.25,z);o.scale.set(r*.9,v*.5,r*.9);o.updateMatrix();km.setMatrixAt(i,o.matrix)}
   kor.castShadow=blizko;kor.receiveShadow=true;for(const q of[kor,km]){q.instanceMatrix.needsUpdate=true;q.computeBoundingSphere();g.add(q)}}}
- // ---- Sever na dohled: skoro hotová budova a dílenský hangár jako hmoty, dva stožáry podle F1
- const hm=(P,v,k)=>{const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),b=new T.Mesh(new T.BoxGeometry(Math.max(...xs)-Math.min(...xs),v,Math.max(...zs)-Math.min(...zs)),m(k));b.position.set((Math.max(...xs)+Math.min(...xs))/2,v/2,(Math.max(...zs)+Math.min(...zs))/2);b.castShadow=b.receiveShadow=true;g.add(b)}
- hm(M.SEVER.budova,M.SEVER.v,'sever');hm(M.SEVER.hangar,M.SEVER.vh,'hangar')
+ // ---- dva stožáry vpravo na F1
  for(const[x,z,v]of M.STOZARY){const s=new T.Mesh(new T.CylinderGeometry(.12,.3,v,5),m('kov'));s.position.set(x,v/2,z);g.add(s)}
  return{group:g,pryc(){g.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh&&o!==iz)o.dispose();for(const q of[].concat(o.material||[]))q.dispose()});for(const t of texy)t.dispose();iz.dispose();g.removeFromParent()}}
 }

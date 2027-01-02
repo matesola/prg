@@ -69,6 +69,10 @@ P0,P1=A+d*480,B;cv2.fillPoly(asf,[np.int32([(p+3000) for p in (P0+q*24,P1+q*24,P
 for P in(json.load(open('../src/ruzyne1968/data/okruh68.json'))[k] for k in('kPlose','naDrahu','linka')):
     m_=np.zeros_like(beton);cv2.polylines(m_,[np.int32([(u+3000,w+3000) for u,w in P])],False,1,20,cv2.LINE_AA);beton|=(m_&(1-asf))
 # beton a asfalt dráhy 04/22 na sebe navazují (vyhlazení hran mezi nimi nechávalo deset metrů trávy)
+# Sever v květnu 1968: mapa 1966 ho zastihla jako staveniště, snímky ze 4. 7. 1968 ukazují hotovou plochu s asfaltovým pruhem u budovy.
+# Plocha je proto celá betonová, u budovy asfaltový pruh, před halou zpevněný pás a smyčka příjezdu (osa z mapy 1966). Co bylo jinde kolem budovy, nevíme: tráva.
+U=lambda u:int(u+3000);beton[U(-650):U(60),U(93):U(196)]=1;asf[U(-480):U(-140),U(196):U(205)]=1;beton[U(-360):U(-215),U(310):U(326)]=1
+_m=np.zeros_like(beton);cv2.ellipse(_m,(U(350),U(-328)),(35,122),0,0,360,1,8,cv2.LINE_AA);asf|=(_m&(1-beton))
 _k=np.ones((27,27),np.uint8);asf|=(cv2.dilate(beton,_k)&cv2.dilate(asf,_k)&(1-beton))
 D68=json.load(open('../src/ruzyne1968/data/domy68.json'));UW=lambda s_,q_:(O[0]+s_*t[0]+q_*n[0],O[1]+s_*t[1]+q_*n[1])
 for P,sirka in D68['silnice']:cv2.polylines(asf,[np.int32([(UW(*p)[0]+3000,UW(*p)[1]+3000) for p in P])],False,1,int(round(sirka)),cv2.LINE_AA)
@@ -77,6 +81,10 @@ asf&=(1-beton)
 for P in(json.load(open('../src/ruzyne1968/data/okruh68.json'))[k] for k in('kPlose','naDrahu','linka')):
     m_=np.zeros_like(beton);cv2.polylines(m_,[np.int32([(u+3000,w+3000) for u,w in P])],False,1,20,cv2.LINE_AA);beton|=(m_&(1-asf))
 # beton a asfalt dráhy 04/22 na sebe navazují (vyhlazení hran mezi nimi nechávalo deset metrů trávy)
+# Sever v květnu 1968: mapa 1966 ho zastihla jako staveniště, snímky ze 4. 7. 1968 ukazují hotovou plochu s asfaltovým pruhem u budovy.
+# Plocha je proto celá betonová, u budovy asfaltový pruh, před halou zpevněný pás a smyčka příjezdu (osa z mapy 1966). Co bylo jinde kolem budovy, nevíme: tráva.
+U=lambda u:int(u+3000);beton[U(-650):U(60),U(93):U(196)]=1;asf[U(-480):U(-140),U(196):U(205)]=1;beton[U(-360):U(-215),U(310):U(326)]=1
+_m=np.zeros_like(beton);cv2.ellipse(_m,(U(350),U(-328)),(35,122),0,0,360,1,8,cv2.LINE_AA);asf|=(_m&(1-beton))
 _k=np.ones((27,27),np.uint8);asf|=(cv2.dilate(beton,_k)&cv2.dilate(asf,_k)&(1-beton))
 pole=cv2.GaussianBlur(a.astype(np.float32),(0,0),5);lo,hi=np.percentile(pole[nd==0],[4,96]);pole=np.clip((pole-lo)/(hi-lo),0,1);pole[nd>0]=.42
 # Krajina má dvě třídy, ne plynulou škálu: zeleň (louky letiště, ozimy) a holou půdu čerstvě osetých polí. Třídu určuje jas pole
@@ -84,7 +92,8 @@ pole=cv2.GaussianBlur(a.astype(np.float32),(0,0),5);lo,hi=np.percentile(pole[nd=
 # Uvnitř třídy se mění jen světlost. Úzké světlé pruhy (polní cesty) se kreslí zvlášť. Které pole bylo v květnu 1968 oseté čím, nevíme.
 KH,KW=H//2,W//2;_p=cv2.resize(pole,(KW,KH),interpolation=cv2.INTER_AREA);_m=cv2.medianBlur((_p*255).astype(np.uint8),21).astype(np.float32)/255
 _t=(cv2.medianBlur(((_m>.74)*255).astype(np.uint8),11)>127).astype(np.uint8)
-_t[(-450+3000)//2:(300+3000)//2,(1750+3000)//2:(2350+3000)//2]=0      # technický areál: světlé jsou tam střechy a dvory, ne pole
+_t[(-450+3000)//2:(300+3000)//2,(1750+3000)//2:(2350+3000)//2]=0
+_t[(-520+3000)//2:(80+3000)//2,(190+3000)//2:(430+3000)//2]=0        # Sever: světlá místa na mapě 1966 jsou staveniště, ne pole      # technický areál: světlé jsou tam střechy a dvory, ne pole
 _h=cv2.GaussianBlur(uhlad(_t,2.,9.,12000,10000).astype(np.float32),(0,0),.9)[...,None]   # pole mají rovné meze, ne oblé skvrny
 _j=cv2.GaussianBlur(_m,(0,0),2.5)
 _z=np.stack([np.interp(_j,[.1,.45,.78],c) for c in ([50,78,102],[73,99,122],[39,51,60])],2);_s=np.stack([np.interp(_j,[.7,1.],c) for c in ([142,170],[124,150],[90,114])],2)

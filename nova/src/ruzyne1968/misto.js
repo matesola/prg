@@ -37,7 +37,17 @@ export const STAVBY={
 // hangáry, dílny a domy kolem: půdorysy z mapy 1966 v souřadnicích výpraven [s0,s1,q0,q1,výška,…], výšky a střechy odhad (data/domy68.json)
 export const HANGARY=DOMY68.hangary,DOMY=DOMY68.domy,SILNICE=DOMY68.silnice
 // ---- Sever na dohled (květen 1968: skoro hotový, bez provozu). Hmoty podle mapy 1966, kde se teprve stavěl.
-export const SEVER={budova:[[232,-418],[330,-418],[330,-182],[232,-182]],v:14,hangar:[[828,-702],[902,-702],[902,-452],[828,-452]],vh:22,jistota:'hmota'}
+// Půdorysy z ortofotomapy 1966 v kroku 0,4 m (čtení ±1,5 m; mapa 1975 ukazuje totéž, jen posunuté). Podoba ze tří snímků ČTK z 19. 6. a 4. 7. 1968 (G4).
+// Výšky jsou odhad z poměrů na snímcích. Technický blok je bez věže (ta je z roku 1972), prsty a pozdější přístavby chybí záměrně.
+export const SEVER={
+ hala:{u:[223.5,310],w:[-345,-232],v:15,presah:3,svetlik:{u:[243,275],w:[-295,-262],v:3},jistota:'mapa 1966 a 1975, plášť a střecha ze snímku z haly 4. 7. 1968'},
+ galerie:{u:[205,223.5],w:[-345,-232],v:7.6,jistota:'snímky 4. 7. 1968 (dvě prosklená podlaží, terasa), hloubka odhad'},
+ kridla:[[222,231,-441,-345,7.6],[223.5,231,-232,-180,7.6],[309,315,-441,-345,4]],
+ technika:[[253,300,-160,-115,9],[301,350,-141,-115,7]],
+ sikma:{c:[347,-185],d:[42,12],uhel:28,v:6},
+ hangar:{hala:{u:[895,975],w:[-692,-472],v:19},dilny:{u:[850,895],w:[-690,-480],v:9},jistota:'mapa 1966, vrata a prosklení ze snímku z 19. 6. 1968'},
+ stozary:{vysoke:[-560,-490,-420,-350,-280,-210,-140,-70].map(w=>[196,w]),v:30,stredni:[-520,-380,-240,-100].map(w=>[85,w]),vs:17,jistota:'počet a výšky ze snímku 4. 7. 1968, místa odhad'},
+}
 // dva stožáry vpravo na F1: směr z fotografie, vzdálenost odhad (místo stavby uprostřed letiště na mapě 1966)
 export const STOZARY=[[1267,-130,20],[1267,-160,20]]
 // lampy se dvěma rameny před vstupem (P3): jen že tam stály, místa jsou odhad
@@ -71,6 +81,8 @@ export const POHLEDY={
  zabrana:{p:[bod(-2,25.2)[0],1.65,bod(-2,25.2)[1]],t:[bod(-12,70)[0],.6,bod(-12,70)[1]],fov:46},
  vypravny:{p:[...bod(8,96).slice(0,1),5.5,bod(8,96)[1]],t:[bod(2,-4)[0],7,bod(2,-4)[1]],fov:38},
  letiste:{p:[bod(-60,330)[0],190,bod(-60,330)[1]],t:[bod(10,50)[0],0,bod(10,50)[1]],fov:42},
+ sever:{p:[560,38,-150],t:[265,8,-290],fov:34},
+ hangar:{p:[1130,24,-420],t:[935,8,-590],fov:40},
  verejna:{p:[bod(-22,-62)[0],1.7,bod(-22,-62)[1]],t:[bod(-8,-16)[0],6.5,bod(-8,-16)[1]],fov:44},
 }
 // ---- světlo a počasí: nejbližší měření ČHMÚ (data/pocasi.json dodá ROZHRANÍ), tady jen výchozí okamžik prvního vstupu

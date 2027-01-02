@@ -97,6 +97,19 @@ Máťa: „Pusť se plnou parou do toho“. Půdorysy přečtené z mapy 1966 v 
 
 **Cena:** pohled F1 v okně telefonu 177 → 187 tisíc trojúhelníků, kreslení stejně (51).
 
+## Páté kolo (2. 1. 2027 poledne): pojezdovky a Sever
+**Pojezdovky.** Chyba z třetího kola: jemný práh zpevněných ploch jsem omezil na jádro plochy a tím zmizela jihozápadní a západní pojezdovka a západní roh plochy (nahlásila LETADLA, letadla jela 190 m po trávě). Jemný práh teď platí na celé letištní straně plochy. Okruh, po kterém letadla jezdí, je ve společných datech (`data/okruh68.json`, `misto.js` `OKRUH`) a `zem68.py` pod ním vždy kreslí zpevněný pás 20 m. Kontrola `/tmp/k/trasy.py` proti `nova/tools/letadla68/provoz.mjs`: 366 bodů tras na trávě → 0.
+
+**Sever** (`misto.js` `SEVER`, stavba v souřadnicích scény). Podklady: ortofotomapa 1966 a 1975 v kroku 0,4 m (`fetch_jih_hist.py ROK sever` → `ref/severROK.npy`), tři snímky ČTK z článku G4.
+- **Odbavovací hala** 86,5 × 113 m: skleněný plášť se štíhlými sloupy a vyložená střešní deska (snímek z haly 4. 7. 1968), uprostřed střechy světlík (mapa 1966 i 1975). Výška 15 m je odhad.
+- **Nízká prosklená křídla** k ploše se střešní terasou (snímky 4. 7. 1968), severní a jižní křídlo a krytá chodba (mapa 1966). Výšky a hloubka galerie odhad.
+- **Technické budovy** jižně od haly jako nízké bloky bez věže (věž je až z roku 1972, zadání ji zakazuje).
+- **Hangár**: hala 80 × 220 m s posuvnými vraty k východu (dole plná, nahoře prosklená) a prosklenými čely, na západě nižší dílny se čtyřmi pásy světlíků. Na mapě 1966 už stojí celý, snímek z 19. 6. 1968 je z jeho vnitřku. Výšky odhad.
+- **Osvětlovací stožáry plochy**: osm vysokých v řadě u budovy a čtyři nižší s širokou hlavou na druhé straně. Počet a výšky ze snímku 4. 7. 1968, **místa jsou odhad**.
+- **Zem**: mapa 1966 zastihla Sever jako staveniště. Plocha je proto celá betonová s asfaltovým pruhem u budovy (snímky 1968), před halou zpevněný pás a smyčka příjezdu (osa z mapy 1966), jinde tráva. Jak vypadalo okolí budovy v květnu 1968, nevíme.
+- Chybí záměrně: prsty, T2, mosty, věž. Chybí z nedostatku podkladů: sklady severovýchodně od haly (na mapě řady dlouhých hal), pruhovaná kopule za plochou ze snímku 4. 7. 1968, letadla a provoz (v květnu žádný nebyl).
+- Dva stožáry vpravo na F1 zůstávají, kde byly: podle úhlové výšky stojí blíž než Sever (asi 0,9 až 1,2 km), nejsou to stožáry nové plochy.
+
 ## Neověřené a slabiny
 - Za hranicí mapy 1966 (západ, okraje) zůstává dnešní zem včetně dnešní zástavby v dálce.
 - Domy kolem jsou hmoty s obecnými okny, ne portréty.
