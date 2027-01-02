@@ -216,6 +216,28 @@ def _():
 @nater('b738-ICE')
 def _():
     s=B738();M,T='#0c2c84','#5fd3b5';a,b,y0,y1=s.fin;s.vse(M,'k');s.vrstva(lambda S,V,bk:(mek((V-y0)-1.22*(S-(a+.50*(b-a)))+.3)*mek(1.25*(S-(a+.44*(b-a)))-(V-y0)+3.1),hx(T)),'k');s.vrstva(lambda S,V,bk:(mek((S-33.2)-(1.9-V)*.3),hx(M)),'t');s.text([('ICELANDAIR',M)],6.3,1.15,.70,SANI,obr=6,sirka=9.2);s.motory7(M);s.winglet(M);return s,RB+(SEDA,)
+# ---- A220-300 (arch má stejné rozvržení jako A320; čtvrtý údaj je barva konců křídel)
+BCS=lambda:Arch('bcs','bcs-300-cisty','bcs-300');RC=([1420,132,1496,160],[1420,544,1496,572])
+# kýl A220 z boku: náběžná a odtoková hrana jako přímky (změřeno na mřížce po metru), c je podíl hloubky, u podíl výšky
+NH=lambda V:32.0+.847*(V-3.65);OH=lambda V:35.93+.318*(V-3.0)
+def tvar(body,n=900,r=7):                           # mnohoúhelník v (c,u) se zaoblenými rohy -> funkce (c,u) -> 0..1
+    from PIL import ImageFilter
+    q=lambda c,u:((c+.25)/1.5*n,(1.15-u)/1.3*n);im=Image.new('L',(n,n));ImageDraw.Draw(im).polygon([q(c,u) for c,u in body],fill=255)
+    a=np.clip((np.asarray(im.filter(ImageFilter.GaussianBlur(r))).astype(float)/255-.5)*r*.9+.5,0,1)
+    def f(c,u):x,y=q(c,u);return a[np.clip(y,0,n-1).astype(int),np.clip(x,0,n-1).astype(int)]
+    return f
+@nater('bcs-300-AFR')
+def _():                                            # podle F-HZUS: bílý kýl, tři modré pruhy a červený souběžně s náběžnou hranou, nápis vcelku a červená šikmá čárka
+    s=BCS();M,C='#0b2265','#e4002b'
+    for d0,d1,c in((.45,1.45,M),(1.78,2.08,M),(2.43,2.62,M),(3.15,4.30,C)):s.vrstva(lambda S,V,bk,d0=d0,d1=d1,c=c:(mek(S-NH(V)-d0)*mek(d1-(S-NH(V)))*mek(V-2.2+.5*np.exp(-(S-NH(V)-d0)*5),.04),hx(c)),'k')
+    k=s.text([('AIRFRANCE',M)],6.6,.66,1.42,MON(800),sirka=7.4,bok=(0,));s.text([('AIRFRANCE',M)],7.3,.66,1.42,MON(800),sirka=7.4,bok=(1,))   # čárka je za nápisem, na pravém boku tedy směrem k přídi
+    s.vrstva(lambda S,V,bk:(mek(.205-abs(V-1.43))*np.where(bk<0,mek(S-k-.14-.6*(V-1.25))*mek(k+.56+.6*(V-1.25)-S),mek(S-6.6+.6*(V-1.6))*mek(7.16-.6*(V-1.6)-S)),hx(C)),'t');s.e=M;return s,RC+('#23262c',)
+@nater('bcs-300-CSA')
+def _():                                            # podle OK-FYC (létá za Smartwings): červený kýl s bílým zalomeným pásem, tmavomodrý nápis; červený znak u dveří schválně chybí
+    s=BCS();C,M='#e2231a','#1b2a63';s.vrstva(lambda S,V,bk:(mek(S-NH(V)+.3+2.2*np.clip(3.0-V,0,1.4))*mek(OH(V)+.25-S)*(V>1.2),hx(C)),'k')
+    f=tvar([(.55,1.02),(1.2,1.02),(1.2,.78),(1.0,.77),(.51,.675),(.20,.57),(.19,.505),(.37,.42),(.70,.27),(1.0,.115),(1.2,.10),(1.2,-.02),(1.0,.016),(.526,.226),(.073,.37),(.085,.45),(.11,.645),(.155,.77),(.30,.885)])
+    s.vrstva(lambda S,V,bk:(f((S-NH(V))/(OH(V)-NH(V)),(V-2.0)/6.03),np.full(3,250.)),'k')
+    s.text([('CZECH AIRLINES',M)],9.2,.68,1.44,MON(800),sirka=7.2);s.e=C;return s,RC+('#23262c',)
 if __name__=='__main__':
     sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
     from importlib import import_module

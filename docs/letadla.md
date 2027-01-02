@@ -186,3 +186,11 @@ Tabule letiště nezná nákladní, soukromé, vládní a vojenské lety. Proto 
 - Letadla bez vysílání polohy (část malých soukromých) vidět nejsou. Co přiletí a odletí mezi dvěma měřeními bez pojíždění, může utéct.
 - „Návštěva“ je výskyt oddělený aspoň hodinou a půl ticha, letadlo stojící přes půlnoc se počítá v obou dnech.
 - Po vyhodnocení úlohu z `vercel.json` zase vyndat.
+
+## A220 Air France a ČSA (2. 1. 2027)
+Dvě největší skupiny letů, které jely jen na bílém trupu s kýlem z A320 (Air France 227 letů za zimu, Smartwings v barvách ČSA 196). Oba nátěry jsou vlastní kresba v `malba.py` (`bcs-300-AFR`, `bcs-300-CSA`), Smartwings na A220 se dál převádí na ČSA.
+
+- **Air France** podle F-HZUS (Commons: „Air France, F-HZUS, Airbus A220-300 (53210658583)“ a „Air France Airbus A220-300 (F-HZUS) @ HEL, September 2025“): tři modré pruhy a červený souběžně s náběžnou hranou kýlu, nápis vcelku s červenou čárkou (na pravém boku směrem k přídi), tmavomodré konce křídel. Chybí okřídlený koník u přídě a na motorech a kroužek hvězd na kýlu.
+- **ČSA** podle OK-FYC (Commons: „SMARTWINGS CZECH AIRLINES AIRBUS A220-300 OK-FYC“, snímky 54531385434 a 54530322802): červený kýl s bílým zalomeným pásem, tmavomodrý nápis, červené konce křídel. Červený znak ČSA mezi dveřmi a nápisem schválně chybí.
+- Šířky pruhů a tvar pásu jsou odměřené ze snímků, ne z výkresu, takže sedí na decimetry, ne na centimetry. Písmo je jen podobné.
+- Konce křídel A220 nejsou zvláštní díl modelu, barví se podle vzdálenosti od osy (`detail(..., wx)` ve `stroj.js`), zatím jen u těchto dvou nátěrů. Swiss a airBaltic zůstávají, jak byly.
