@@ -32,12 +32,12 @@ export function ovladani68(D,E){
   else if(co==='pohled'){sled=null;ui.close();E.pohled(arg)}else if(co==='let'){const o=najdi(arg);if(o)karta(o)}else if(co==='sleduj'){const o=najdi(arg);ui.close();if(o)sleduj(o)}}
  document.addEventListener('click',klik,true)
  // ---- klepnutí na letadlo ve scéně
- let dol=null;const dolu=e=>{dol={x:e.clientX,y:e.clientY,t:performance.now()}},nahoru=e=>{if(!dol||performance.now()-dol.t>380||Math.hypot(e.clientX-dol.x,e.clientY-dol.y)>9){dol=null;return}dol=null
+ let dol=null;const dolu=e=>{dol={x:e.clientX,y:e.clientY,t:performance.now()}},nahoru=e=>{if(document.body.classList.contains('foto')){dol=null;return}/* při focení klepnutí ostří, kartu neotvírá */if(!dol||performance.now()-dol.t>380||Math.hypot(e.clientX-dol.x,e.clientY-dol.y)>9){dol=null;return}dol=null
   const r=platno.getBoundingClientRect(),v=new T.Vector3(),f=r.height/2/Math.tan(D.C.fov*Math.PI/360);let nej=null,nd=1e9
   for(const o of E.letadla.seznam()){v.copy(o.g.position);v.y+=3;const dal=v.distanceTo(D.C.position);v.project(D.C);if(v.z>1)continue;const x=r.left+(v.x*.5+.5)*r.width,y=r.top+(.5-v.y*.5)*r.height,q=Math.hypot(e.clientX-x,e.clientY-y),R=Math.max(30,(o.g.userData.L||30)*.5*f/dal);if(q<R&&q<nd){nd=q;nej=o}}
   if(nej)karta(nej)}
  platno.addEventListener('pointerdown',dolu);platno.addEventListener('pointerup',nahoru)
  uvod()
- return{sleduj,krok(){if(!sled)return;const g=sled.g;if(!g.parent||!g.visible){sled=null;return}d.copy(g.position).sub(byl);if(d.lengthSq()>0){D.C.position.add(d);D.orbit.target.add(d);byl.copy(g.position)}},
+ return{sleduj,jmeno:id=>{const o=najdi(id);return o?jmeno(o):null},/* pro popisek snímku z fotorežimu (main.js) */krok(){if(!sled)return;const g=sled.g;if(!g.parent||!g.visible){sled=null;return}d.copy(g.position).sub(byl);if(d.lengthSq()>0){D.C.position.add(d);D.orbit.target.add(d);byl.copy(g.position)}},
   pust(){sled=null},pryc(){document.removeEventListener('click',klik,true);platno.removeEventListener('pointerdown',dolu);platno.removeEventListener('pointerup',nahoru);for(const p of pridane)p.remove();ui.close()}}
 }

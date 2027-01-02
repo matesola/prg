@@ -149,7 +149,9 @@ foto=new Fotomod({canvas,R,S,C,lab,planes,vozy:()=>provoz?provoz.P.vozy.filter(v
  zmraz:(b,d)=>{if(b){const n=live.now();zmrazeno=performance.now();live.now=()=>n}else{zmrazeno=null;delete live.now;clock0+=d}},
  // popisek pod fotku: letadlo nejblíž středu rámečku; v ukázce se přizná, že let není skutečný
  popis:([cx,cy,w,h])=>{let best=null,bd=1e9;const v=V();for(const[k,p]of planes)if(p?.visible){v.copy(p.position);v.y+=3;const m=v.distanceTo(C.position);v.project(C);if(v.z>1||m>1500)continue;const x=(v.x*.5+.5)*W-cx,y=(.5-v.y*.5)*H-cy;if(Math.abs(x)>w*.56||Math.abs(y)>h*.56)continue;const d=Math.hypot(x,y)/w+m/400;if(d<bd){bd=d;best=k}}
-  const svetlo=light==='ted'?'':$('#cas').textContent.split(',')[0]+(light==='cas'?' '+popis:'');if(!best)return{a:'',b:mode==='ukazka'?'Ukázka':'Letiště Praha',svetlo};const c=best[0]==='u'&&CAST.find(q=>'u'+q.id===best),o=c||live.ac.get(best);return{...ui.jmeno(o,!!c),svetlo}}})
+  /* rok 1968: letadla epochy nejsou v živých datech ani v ukázce, jméno dává ovládání epochy. Na snímku stojí, že jde o rekonstrukci, ne dnešní datum */
+  if(E68){const j=best&&E68.ovl?.jmeno?.(best);return{a:j?[j.t,j.s].filter(Boolean).join(' '):'',b:'Ruzyně, květen 1968',svetlo:'rekonstrukce'}}
+  const svetlo=light==='ted'?'':$('#cas').textContent.split(',')[0]+(light==='cas'?' '+popis:''),nic={a:'',b:mode==='ukazka'?'Ukázka':'Letiště Praha',svetlo};if(!best)return nic;const c=best[0]==='u'&&CAST.find(q=>'u'+q.id===best),o=c||live.ac.get(best);return o?{...ui.jmeno(o,!!c),svetlo}:nic}})
 const zivne=()=>live.ok&&[...live.ac.values()].some(o=>{const b=o.B[o.B.length-1];return b&&(b.gnd?b.gs>2&&b.rw!=null:b.agl<900&&Math.hypot(b.x,b.y)<8000)})
 let chosen=Q.has('mod')
 live.onGone=o=>{const p=planes.get(o.h);if(p){S.remove(p);planes.delete(o.h)}if(sel===o.h){sel=null;show()}}
