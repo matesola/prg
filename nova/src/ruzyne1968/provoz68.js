@@ -63,4 +63,8 @@ export const kdo=(j,je=()=>true)=>{const m=PORADI[((j%4)+4)%4],l=KDO[m].filter(j
 // letadla odstavená stranou, nikam nejezdí. U hangárů: [klíč, s, q] místo přídě, příď k výpravně.
 // Na trávě jihozápadně od plochy: [klíč, x, z, směr přídě], místa a natočení tří Il-14 jsou odečtené z mapy 1966; že tam Il-14 ČSA stávaly i v květnu 1968, ukazuje pozadí snímku LZ-BEL (planes.cz 1007221). Která to byla, nevíme.
 const SIKMO=[-.903,-.43]
-export const ODSTAVENE=[['Tu-124|ČSA|OK-TEB',131,234],['Il-18|ČSA|OK-PAG',133,284],['Tu-104A|ČSA|OK-NDF',136,338],['Il-14|ČSA|OK-MCU',1818.7,-69,SIKMO],['Il-14|ČSA|OK-MCX',1799,-37.5,SIKMO],['Il-14|ČSA|OK-MCY',1740.5,-36,SIKMO]]
+export const ODSTAVENE=[['Tu-124|ČSA|OK-TEB',131,234],['Il-18|ČSA|OK-PAG',133,284],['Tu-104A|ČSA|OK-NDF',136,338],['Il-14|ČSA|OK-MCU',1818.7,-69,SIKMO],['Il-14|ČSA|OK-MCX',1799,-37.5,SIKMO],['Il-14|ČSA|OK-MCY',1740.5,-36,SIKMO],
+ // řada devíti L-60 Brigadýr na trávě pod nimi: špička vrtule a směr přídě každého stroje z mapy 1966 (rozpětí, rovné křídlo a jeden motor sedí na L-60). Kolik jich tu bylo v květnu 1968, nevíme. Kde stál OK-MIB (v Ruzyni 1965), je volba.
+ ...[[1793.5,-5.9,.83,.558],[1783.2,10.4,.851,.525],[1775.4,23.6,.851,.526],[1767.2,36.2,.837,.547],[1758.3,49.5,.824,.567],[1750.9,62.2,.849,.528],[1742.8,74.5,.841,.541],[1734.8,86.3,.838,.546],[1722.8,104.4,.8,.6]].map(([x,z,a,b],i)=>['L-60 Brigadýr|ČSA Agrolet'+(i?'':'|OK-MIB'),x,z,[a,b]]),
+ // za plotem u hangáru: na mapě 1966 dvoumotorové letadlo s rozpětím asi 12 m a dvojitým ocasem, tedy Morava. Dvě menší letadla vedle ní jsme neurčili, proto tu nejsou.
+ ['L-200 Morava|ČSA Aerotaxi',2091.3,-169,[.719,.695]]]

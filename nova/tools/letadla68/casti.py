@@ -86,13 +86,13 @@ class Letadlo(Dil):
         bv=s.kost('vetrak'+jm,[toc('n',(x,y,s0),(0,0,-1))])
         for i in range(lop):w=i*2*np.pi/lop;e=np.array([math.cos(w),math.sin(w),0]);f=np.array([-math.sin(w),math.cos(w),0]);P=np.array([[C+e*q-f*r*.075+[0,0,s0+.02],C+e*q+f*r*.09+[0,0,s0+.12]] for q in(hl*.9,r*.99)]);s.dt('lopatky',P,None,t='ocel',mat='vetrak',b=bv,col=col)
         s.ro('kotouc',C,[0,0,1],[(s0,hl*.95),(s0,r*.995)],t='mat',n=36,mat='vir',b=s.kost('vir'+jm,[toc('n',(x,y,s0),(0,0,-1)),t_('vir',(0,0,1),[(0,0),(1,0)])]));s.ro('jadro',C,[0,0,1],[(s0+.45,0),(s0+.45,r)],t='tma',n=22,col=(.02,.02,.022))
-    def vrtule(s,jm,x,y,sp,R,rs=.36,lop=4,kl=.9,barva=(.10,.10,.105),spin=(.82,.83,.83)):   # listy s náběhem a žlutými konci, kužel, kotouč v plných otáčkách
+    def vrtule(s,jm,x,y,sp,R,rs=.36,lop=4,kl=.9,barva=(.10,.10,.105),spin=(.82,.83,.83),konce=(.78,.60,.12)):   # listy s náběhem a žlutými konci, kužel, kotouč v plných otáčkách
         C=np.array([x,y,sp]);bv=s.kost('vetrak'+jm,[toc('n',C,(0,0,-1))]);bk=s.kost('kuzel'+jm,[toc('n',C,(0,0,-1))]);s.ro('spinner',C,[0,0,1],[(-kl,0),(-kl*.985,rs*.16),(-kl*.9,rs*.38),(-kl*.65,rs*.68),(-kl*.3,rs*.90),(0,rs),(.28,rs)],t='lak',n=26,b=bk,col=spin)
         for i in range(lop):
             w=i*2*np.pi/lop+.35;e=np.array([math.cos(w),math.sin(w),0]);f=np.array([-math.sin(w),math.cos(w),0]);z=np.array([0,0,1.]);q=np.linspace(rs*.8,R,13);c=np.interp(q/R,[.1,.25,.45,.75,.95,1],[.16,.30,.40,.38,.30,.20])*R/2.25;tl=np.interp(q/R,[.1,.3,1],[.11,.045,.012]);a=np.interp(q/R,[.15,.5,1],[62,42,24])*deg
             for h in(-1,1):
                 u=np.linspace(-.5,.5,6);P=C+q[:,None,None]*e+(u[None,:]*c[:,None]*np.cos(a)[:,None])[...,None]*f+(u[None,:]*c[:,None]*np.sin(a)[:,None]+h*tl[:,None]*(1-4*u[None,:]**2)*.5)[...,None]*z;n=np.broadcast_to((h*(z*np.cos(a)[:,None]-f*np.sin(a)[:,None]))[:,None],P.shape)
-                k=11;s.dt('listy',P[:k+1],n[:k+1],t='lak',b=bv,col=barva);s.dt('listy',P[k:],n[k:],t='lak',b=bv,col=(.78,.60,.12))
+                k=11;s.dt('listy',P[:k+1],n[:k+1],t='lak',b=bv,col=barva);s.dt('listy',P[k:],n[k:],t='lak',b=bv,col=konce)
         an=np.linspace(0,2*np.pi,49);e=lambda r,w:np.stack([C[0]+r*np.cos(w),C[1]+r*np.sin(w),C[2]+0*w],-1);P=np.stack([e(rs*.9,an),e(R,an)]);s.sit('kotouc',P,np.broadcast_to([0,0,-1.],P.shape),tuv(P,'lak'),mat='vrtule',b=s.kost('vir'+jm,[toc('n',C,(0,0,-1)),t_('vir',(0,0,1),[(0,0),(1,0)])]))
     def vytok(s,x,y,r,s1,hl=.5,**k):              # výtoková tryska zevnitř
         C=np.array([x,y,0]);s.ro('vytok',C,[0,0,1],[(s1,r),(s1+.02,r*.955),(s1-.25,r*.90),(s1-1.0,r*.85)],t='ocel',n=32,col=(.28,.26,.25));s.ro('vytok',C,[0,0,1],[(s1-1.0,r*.85),(s1-1.0,r*hl),(s1-1.0,r*hl),(s1-.15,.02),(s1-.14,0)],t='ocel',n=26,col=(.16,.15,.15))

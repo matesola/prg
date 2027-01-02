@@ -1654,5 +1654,179 @@
     ]
    ]
   }
+ },
+ "r68-l60": {
+  "typ": "L-60 Brigadýr",
+  "delka": 8.54,
+  "rozpeti": 13.96,
+  "vyska": 2.54,
+  "zmereno": {
+   "delka": 8.54,
+   "rozpeti": 13.96,
+   "vyska": 2.7
+  },
+  "podvozek": {
+   "prid": 0.56,
+   "hlavni": 1.72,
+   "rozvor": 1.16,
+   "rozchod": 2.98
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 2.47,
+    "prah": 0.95,
+    "sirka": 1.06,
+    "vyska": 0.86
+   }
+  ],
+  "motory": [
+   {
+    "x": 0,
+    "od": 0.3,
+    "do": 1.5
+   }
+  ],
+  "pramen": "Rozměry: L-60. Tvar: třípohledový výkres na airwar.ru. Nátěr a práškovací zařízení: OK-MIB, Praha-Ruzyně 1965, planes.cz 1067065.",
+  "odhad": [
+   "levý bok podle pravého",
+   "odstín křídla",
+   "práškovací zařízení zjednodušené"
+  ],
+  "kontakt": {
+   "typ": "L-60 Brigadýr",
+   "L": 8.54,
+   "S": 13.96,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": 0.57,
+     "b": 2.47,
+     "prah": 0.95,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": -0.57,
+    "b": 3.2,
+    "prah": 1.0
+   },
+   "kola": [
+    [
+     0,
+     0.56,
+     0.4
+    ],
+    [
+     -1.49,
+     1.72,
+     0.24
+    ],
+    [
+     1.49,
+     1.72,
+     0.24
+    ]
+   ],
+   "motor": [
+    [
+     0,
+     0.37,
+     1.75
+    ],
+    [
+     0,
+     0.37,
+     1.75
+    ]
+   ]
+  }
+ },
+ "r68-l200": {
+  "typ": "L-200 Morava",
+  "delka": 8.61,
+  "rozpeti": 12.31,
+  "vyska": 2.38,
+  "zmereno": {
+   "delka": 8.61,
+   "rozpeti": 12.31,
+   "vyska": 2.25
+  },
+  "podvozek": {
+   "prid": 0.1,
+   "hlavni": 2.93,
+   "rozvor": 2.83,
+   "rozchod": 3.46
+  },
+  "dvere": [
+   {
+    "k": "predni",
+    "s": 2.52,
+    "prah": 0.91,
+    "sirka": 1.1,
+    "vyska": 1.25
+   }
+  ],
+  "motory": [
+   {
+    "x": 1.7,
+    "od": 0.8,
+    "do": 3.8
+   }
+  ],
+  "pramen": "Rozměry: L-200A. Tvar: výkresy L-200A a L-200D na airwar.ru. Nátěr: snímek Aerotaxi ČSA na staré Ruzyni (leteckabadatelna.cz, bez data), barvy podle kresleného profilu OK-OFE.",
+  "odhad": [
+   "šířky trupu mezi řezy",
+   "přesné rozvržení barev na přídi",
+   "dvoulisté vrtule jako na snímku"
+  ],
+  "kontakt": {
+   "typ": "L-200 Morava",
+   "L": 8.61,
+   "S": 12.31,
+   "dvere": [
+    {
+     "k": "predni",
+     "a": 0.68,
+     "b": 2.52,
+     "prah": 0.91,
+     "schody": "nizke"
+    }
+   ],
+   "naklad": {
+    "a": -0.5,
+    "b": 4.18,
+    "prah": 1.0
+   },
+   "kola": [
+    [
+     0,
+     0.1,
+     0.36
+    ],
+    [
+     -1.73,
+     2.93,
+     0.25
+    ],
+    [
+     1.73,
+     2.93,
+     0.25
+    ]
+   ],
+   "motor": [
+    [
+     -1.7,
+     0.8,
+     1.45
+    ],
+    [
+     1.7,
+     0.8,
+     1.45
+    ]
+   ]
+  }
  }
 }

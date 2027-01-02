@@ -14,7 +14,11 @@ export function napoj(d){({V,G,clamp}=d.kit);({pripravRig,pripravGeo,pocitejOkna
 // nater: soubor nátěru; doklad: odkud je; kryty: červené kryty vstupů na stání
 // flotila: stroj prokazatelně patřil společnosti, ale že v Ruzyni na jaře 1968 stál, doložené není. Věta jde na kartu doslova.
 const FLOTILA='ČSA tenhle stroj v květnu 1968 opravdu měla ve flotile. Že stál zrovna tady na ploše, doložené není.' // planes.cz, článek 100026, a další seznamy v docs/1968-letadla.md
+const RADA='Na letecké mapě z roku 1966 tu stojí na trávě devět malých letadel v řadě. Rozměry a tvar sedí na Brigadýry letky Agrolet, která práškovala pole. Kolik jich tu bylo v květnu 1968 a s jakými značkami, doložené není.'
 export const LETADLA68={
+ 'L-60 Brigadýr|ČSA Agrolet|OK-MIB':{tvar:'r68-l60',nater:'l60-MIB',znacka:'OK-MIB',flotila:'Tenhle Brigadýr stál na ploše staré Ruzyně v roce 1965, je odtud barevný snímek (planes.cz 1067065). Že tu stál i v květnu 1968, doložené není.'},
+ 'L-200 Morava|ČSA Aerotaxi':{tvar:'r68-l200',nater:'l200-CSA',znacka:'',flotila:'Moravy aerotaxi ČSA na staré Ruzyni dokládá dobový snímek. Na tomhle místě stojí na letecké mapě z roku 1966 dvoumotorové letadlo s jejími rozměry. Jestli tu stála i v květnu 1968 a s jakou značkou, doložené není.'},
+ 'L-60 Brigadýr|ČSA Agrolet':{tvar:'r68-l60',nater:'l60-CSA',znacka:'',flotila:RADA},
  'Tu-104A|ČSA|OK-LDC':{tvar:'r68-tu104',nater:'tu104-CSA',znacka:'OK-LDC',doklad:'F1',kryty:true},
  'Tu-104A|ČSA|OK-LDA':{tvar:'r68-tu104',nater:'tu104-CSA-LDA',znacka:'OK-LDA',jmeno:'Praha',flotila:FLOTILA},
  'Tu-104A|ČSA|OK-NDF':{tvar:'r68-tu104',nater:'tu104-CSA-NDF',znacka:'OK-NDF',jmeno:'České Budějovice',flotila:FLOTILA,kryty:true},
@@ -81,7 +85,7 @@ export function kontakty68(){const o={};for(const id in LISTY){const l=LISTY[id]
 // ---- motory pro zvuk_letadel.js: proudové motory bez obtokového větráku, hlasité a bez bzukotu lopatek, a turbovrtule AI-20. Hlasitosti jsou odhad podle sluchu a tahu.
 const pr=(n,B,ot,vel,db,pocet,to=.35)=>({n,B,f:ot/60,vel,g:10**(db/20),bz:.12,to,pocet}),vrt=(n,ot,lop,db,pocet,vel=.8)=>({n,vrt:1,f:ot*lop/60,vel,g:10**(db/20),pocet})
 const MOTOR={'Tu-104A':pr('rd3',30,4650,1.35,9,2),'SE-210':pr('avon',28,8000,1,6,2),'Il-62':pr('nk8',26,5350,1.25,6,4,.5),'Tu-124':pr('d20',24,8550,.95,4,2,.5),'Comet 4C':pr('avon4',28,8000,1,7,4),'DC-8':pr('jt3d',35,6800,1.15,6,4,.9),'707':pr('jt3',35,6800,1.15,6,4,.9),'DC-9':pr('jt8',30,8600,.9,5,2,.8),'Il-18':vrt('ai20',1075,4,3,4),'Il-14':vrt('as82',1130,4,2,2,.7),
- '727':pr('jt8',30,8600,.9,5,3,.8),'Trident 1C':pr('spey',28,8500,.95,6,3,.6),'Britannia 318':vrt('proteus',960,4,1,4),'An-24':vrt('ai24',1245,4,2,2),'DC-6B':vrt('r2800',1150,3,4,4,.7),'r68-b707pa':pr('jt4',34,6400,1.25,8,4,.45)}
+ '727':pr('jt8',30,8600,.9,5,3,.8),'Trident 1C':pr('spey',28,8500,.95,6,3,.6),'Britannia 318':vrt('proteus',960,4,1,4),'An-24':vrt('ai24',1245,4,2,2),'L-60 Brigadýr':vrt('m208',2500,2,-8,1,.5),'L-200 Morava':vrt('m337',2500,2,-6,2,.5),'DC-6B':vrt('r2800',1150,3,4,4,.7),'r68-b707pa':pr('jt4',34,6400,1.25,8,4,.45)}
 // ---- kdo jezdí po staré Ruzyni: smyčka z provoz68.js, žádný řád a žádné hodiny. Letadla jsou i v D.planes, takže je slyší dnešní zvuk.
 const F1=POHLEDY.f1.utc,je=k=>!!LETADLA68[k],delka=k=>LISTY[LETADLA68[k].tvar].delka,PREDEM=70
 const STAV={'po přistání':'pojíždí na stání','k odletu':'pojíždí ke startu'},stavSlovy=s=>!s?'':s.co==='stojí'?s.odjezd<60?'čeká na odlet':'stojí':STAV[s.co]||s.co
@@ -97,6 +101,8 @@ export class Letadla68{
   const j0=Math.floor(t/K)-Pr.PORADI.length-5,j1=Math.floor((t+PREDEM+Pr.NA_PRISTANI)/K);for(const id of[...this.l.keys()])if(typeof id==='number'&&(id<j0||id>j1))this.uber(id)
   for(let j=j0;j<=j1;j++){const k=Pr.kdo(j,je),L=delka(k),f=Pr.let68(j,L);if(t>f.konec){this.uber(j);continue}if(!this.l.has(j))this.pridej(j,k)
    const o=this.l.get(j),g=o?.g;if(!g)continue;const s=o.s=Pr.stav(j,t,L);if(!s){g.visible=false;continue}g.visible=true;const ry=Math.atan2(-s.dx,-s.dz);if(s.v>.05||Math.abs(g.position.x-s.x)+Math.abs(g.position.z-s.z)>.01)z=1;g.position.set(s.x,s.y,s.z);g.rotation.y=ry;this.hyb(g,dt,t,{y:s.y,gnd:s.y<=.02,v:s.v,vr:s.vr||0,hd:ry,drah:!!s.drah,stoji:s.stoji||0,motory:s.co==='stojí'?s.stoji<9||s.odjezd<38?1:0:null,pitch:s.pitch},C,noc,s)}
+  // odstavená letadla: kotouč běžící vrtule se nekreslí vůbec a malá letadla vrhají stín jen zblízka (řada na trávě jinak zbytečně zatěžuje telefon)
+  for(const[id,o]of this.l)if(typeof id!=='number'&&o.g){const u=o.g.userData,m=u.stroj.m;if(m[3])m[3].visible=false;if(u.L<9){const b=C.position.distanceToSquared(o.g.position)<32400;m[0].castShadow=m[1].castShadow=b}}
   for(const[id,o]of this.l)if(typeof id!=='number'&&o.g)this.hyb(o.g,dt,t,{y:0,gnd:true,v:0,vr:0,hd:o.g.rotation.y,stoji:999,motory:0,pitch:0},C,noc,{co:'stojí',stoji:999})
   return!!z}
  hyb(g,dt,t,o,C,noc,s){const u=g.userData;u.krok(dt,o,C.position,C.fov,innerHeight);u.blink(t+g.id%7,{nav:noc>.3||!o.gnd,beacon:o.v>.5||!o.gnd||s.odjezd<38,strobe:false});u.shine(!o.gnd||o.drah&&o.v>1?2:o.v>1&&noc>.3?1:0,C.position,noc,C.fov);if(u.stroj.st.zad!=null||u.zaznam.tvar==='r68-caravelle'){const c=s.co==='stojí'&&s.stoji>14&&!(s.odjezd<55)?1:0,v=u.stroj.st.zad||0;if(v!==c)u.schody(v+clamp(c-v,-dt/7,dt/7))}}

@@ -33,7 +33,7 @@ KULISY později našly řešení, které obzor vysvětlí i s rovnou plochou (ok
 - `provoz68.js` je čistý výpočet bez three.js: `stav(j, t, L)` vrátí polohu letu `j` v čase `t`. Co 150 s jeden přistane a mezi dvěma přistáními jeden odletí. Kdo kde stojí, určuje `KDO`, odstavené stroje u hangárů `ODSTAVENE`.
 - `letadla.js`, třída `Letadla68`, podle toho posílá modely, vrtule, podvozek, světla i zvuk. Nátěry a tvary, které nikdo na ploše nemá, pouští z paměti. Na telefonu mají nátěry poloviční hranu.
 - Pro ostatní: `E.letadla.seznam()` vrací, co je právě vidět, kde a co to dělá (`misto`, `co`, `stav`, `stoji`, `odjezd`). `stav` je věta pro lidi: stojí, čeká na odlet, pojíždí na stání, pojíždí ke startu, přistává, vzlétá, odstavené stranou.
-- Cena: po vstupu se stáhne deset letadel ve střední podrobnosti, dohromady 2,05 MB i s odstavenými stroji a třemi Aviemi na trávě (měřeno 2. 1. 2027 na šířku telefonu). Podrobný tvar (asi 120 až 170 kB) se stahuje až zblízka. Čas `E.cas` řídí už jen světlo.
+- Cena: po vstupu se stáhne deset letadel ve střední podrobnosti, dohromady 2,35 MB i se všemi odstavenými stroji (měřeno 2. 1. 2027 na šířku telefonu). Podrobný tvar (asi 120 až 170 kB) se stahuje až zblízka. Čas `E.cas` řídí už jen světlo.
 - Kontrola rozestupů: `node nova/tools/letadla68/provoz.mjs`. Nejtěsnější je dvojice A1 a B1 (3,5 m), ta je daná záběrem F1.
 
 **Režie, ne doklad:** používá se dráha 04/22 směrem 22, pořadí strojů, doby stání a dvě stání posunutá o 45 m k jihovýchodu. Která dráha byla kdy v provozu, nevíme.
@@ -56,6 +56,8 @@ KULISY později našly řešení, které obzor vysvětlí i s rovnou plochou (ok
 | Britannia 318 | 37,87 × 43,36 × 11,43 | 4,15 / 16,61 / 9,48 | 6,41 a 22,47 (3,2) | 4,81 (vnitřní) |
 | An-24B | 23,53 × 29,20 × 8,32 | 2,42 / 10,13 / 7,94 | 16,35 (1,5) | 3,90 |
 | DC-6B | 32,18 × 35,81 × 8,74 | 2,58 / 13,45 / 7,71 | 18,55 (2,7) | 3,86 (vnitřní) |
+| L-60 Brigadýr | 8,54 × 13,96 × 2,70 | ostruhový: hlavní 1,94 / ostruha 7,32 / rozchod 2,98, stojí s přídí o 10,2° nahoru | 2,55 (obě strany) | v ose |
+| L-200A Morava | 8,61 × 12,31 × 2,25 | 0,10 / 2,93 / 3,46 | 2,52 (obě strany) | 1,70 |
 
 **Rozpor v podkladech: Il-18D.** `data/rozmery.csv` má délku 37,40 a rozpětí 35,90, tedy prohozené. Výkres, airwar.ru i další prameny uvádějí délku 35,90 a rozpětí 37,42. Model drží správné hodnoty.
 
@@ -95,6 +97,19 @@ V květnu 1968 je ČSA prokazatelně měla. **Že stály v Ruzyni zrovna v květ
 
 Klíč typu je `Il-14`, Avia 14 je licenční stavba téhož stroje a tvar sdílí s Il-14 Malév. Místa a natočení tří strojů na trávě jsou odečtené z mapy 1966, že tam stávaly i na jaře 1968, ukazuje pozadí snímku LZ-BEL (planes.cz 1007221). **Které to byly, nevíme, značky na těch místech jsou volba.** OK-LCD vypadla, byla to nákladní přestavba.
 
+## Malá letadla na trávě
+Mapa 1966 (krok 0,3 m) ukazuje jihozápadně od plochy pod třemi Il-14 **řadu devíti letadel**. Čekali jsme Moravy, ale nejsou to ony: křídlo je rovné, stejně hluboké po celé délce, má rozpětí asi 14 m, stín leží kus za křídlem (hornoplošník) a vepředu je jediný motor. To sedí na **L-60 Brigadýr** (13,96 m). Místa a natočení všech devíti jsou z mapy.
+Za plotem u hangáru stojí na mapě dvoumotorové letadlo, rozpětí asi 12 m, dvojitý ocas široký asi 3,8 m: **L-200 Morava** (12,31 m, ocas 3,84 m). Dvě menší letadla vedle ní (rozpětí asi 10,5 m) jsme neurčili, proto v modelu nejsou.
+
+| Co | Pramen |
+|---|---|
+| Brigadýr OK-MIB na staré ploše, 1965, barevně; v pozadí u plotu dvoumotorové letadlo | planes.cz 1067065 (archiv Petra Popeláře) |
+| Morava oddílu Aerotaxi ČSA na staré ploše, bez data | leteckabadatelna.cz, detail 1067 |
+| Agrolet (součást ČSA) měl Brigadýry v letech 1955 až 1969 | airhistory.net, článek o L-60 |
+| Tvary | výkresy na airwar.ru: `l60-1`, `l200-1`, `l200-2` |
+
+**Odhad:** že tam stály i v květnu 1968 a kolik jich bylo (na jaře se práškovalo, část mohla být pryč); které místo patřilo OK-MIB; levý bok Brigadýru podle pravého; odstín křídla; rozvržení barev na přídi Moravy. Ostatní stroje nemají značku. Stojí, nelétají.
+
 ## Nátěry
 Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich v nátěru není.
 | Stroj | Předloha | Co je odhad nebo chybí |
@@ -116,10 +131,12 @@ Předlohou k pohledu byly dobové snímky na Wikimedia Commons, žádný z nich 
 | DC-8 SAS SE-DBE | planes.cz 1007149 (černobílý), barvy SE-DBA a SE-DBB, 1966 až 1967 | nápisy jiným písmem než originál, pravý bok |
 | DC-9 KLM PH-DNA | planes.cz 1002697, barvy PH-DNN | koruna v kruhu na kýlu chybí |
 | 727, Trident, Britannia, An-24, DC-6B, 707 Pan Am | tabulka výš | pravé boky podle levých, znaky na kýlu zjednodušené, písma nejsou originál |
+| L-60 Brigadýr Agrolet | OK-MIB, planes.cz 1067065 | levý bok, odstín křídla |
+| L-200 Morava Aerotaxi | snímek ze staré Ruzyně (leteckabadatelna.cz, černobílý), barvy podle kresleného profilu OK-OFE | značka prázdná, linky na přídi zjednodušené |
 | Il-14 Malév | HA-MAD, Liverpool 9. 3. 1966 | znak na kýlu nahrazuje jednoduchý klín |
 | Il-18 Malév | HA-MOC a HA-MOA (1965) | totéž |
 | Caravelle Sabena | OO-SRC, Liverpool 26. 11. 1964 | S na kýlu a znak na gondole chybí; tvar je verze III, Sabena létala VI-N |
 
-Imatrikulaci nese dvanáct strojů doložených snímkem nebo pramenem a dvanáct strojů ČSA ze seznamu flotily. Ostatní ji mají prázdnou.
+Imatrikulaci nese dvanáct strojů doložených snímkem nebo pramenem, dvanáct strojů ČSA ze seznamu flotily a Brigadýr OK-MIB (v Ruzyni 1965). Ostatní ji mají prázdnou.
 
 Písma nápisů (Bio Rhyme, Archivo, Roboto Flex, Yellowtail, Josefin Sans, Aref Ruqaa, Krona One, Noto Sans Devanagari) jsou pod licencí OFL, FreeSerif pod GPL s výjimkou pro vložení. Ve stránce jsou jen jako obraz v nátěru.
